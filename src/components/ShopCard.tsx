@@ -33,14 +33,16 @@ export function ShopCard({ id, name, slug, locations, onClick }: ShopCardProps) 
       onClick={onClick}
     >
       <div className="flex flex-col space-y-4">
-        {/* Shop Image Placeholder */}
-        <div className="w-full h-48 bg-gradient-to-br from-brand-primary/5 to-brand-accent/10 rounded-lg flex items-center justify-center">
-          <div className="text-center">
-            <div className="text-3xl font-bold text-brand-primary mb-2">
-              {name.split(' ').map(word => word.charAt(0)).join('').slice(0, 2)}
-            </div>
-            <div className="text-sm text-muted-foreground">
-              {locations.length} {locations.length === 1 ? 'Location' : 'Locations'}
+        {/* Shop Image */}
+        <div className="relative w-full h-48 bg-gradient-to-br from-brand-primary/5 to-brand-accent/10 rounded-t-xl overflow-hidden">
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="text-center">
+              <div className="text-3xl font-bold text-brand-primary mb-2">
+                {name.split(' ').map(word => word.charAt(0)).join('').slice(0, 2)}
+              </div>
+              <div className="text-sm text-muted-foreground">
+                {locations.length} {locations.length === 1 ? 'Location' : 'Locations'}
+              </div>
             </div>
           </div>
         </div>

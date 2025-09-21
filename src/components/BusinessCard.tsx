@@ -5,7 +5,7 @@ interface BusinessCardProps {
   id: string;
   name: string;
   slug: string;
-  logoUrl?: string;
+  logoUrl?: string | null;
   address: {
     line1?: string;
     city?: string;
@@ -78,20 +78,16 @@ export function BusinessCard({
     >
       <div className="flex flex-col space-y-4">
         {/* Business Image */}
-        <div className="w-full h-48 bg-muted rounded-lg overflow-hidden">
-          {logoUrl ? (
-            <img
-              src={logoUrl}
-              alt={name}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-            />
-          ) : (
-            <div className="w-full h-full bg-gradient-to-br from-muted to-muted/80 flex items-center justify-center">
-              <div className="text-4xl font-bold text-muted-foreground">
-                {name.charAt(0)}
-              </div>
-            </div>
-          )}
+        <div className="relative w-full h-48 bg-muted rounded-t-xl overflow-hidden">
+          <img
+            src={logoUrl || "/placeholder-business.png"}
+            alt={name}
+            loading="lazy"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            onError={(e) => {
+              e.currentTarget.src = "/placeholder-business.png";
+            }}
+          />
         </div>
 
         {/* Business Info */}

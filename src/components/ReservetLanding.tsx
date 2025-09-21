@@ -150,7 +150,7 @@ export function ReservetLanding() {
                       id={business.id}
                       name={business.name}
                       slug={business.slug || ''}
-                      logoUrl={business.logo_url || undefined}
+                      logoUrl={business.logo_url}
                       address={{
                         line1: business.line1,
                         city: business.city,
@@ -242,7 +242,7 @@ export function ReservetLanding() {
                       id={business.id}
                       name={business.name}
                       slug={business.slug || ''}
-                      logoUrl={business.logo_url || undefined}
+                      logoUrl={business.logo_url}
                       address={{
                         line1: business.line1,
                         city: business.city,
