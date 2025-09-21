@@ -19,13 +19,55 @@ export default {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        
+        // Brand colors for Reservet
+        brand: {
+          primary: "hsl(var(--brand-primary))",
+          accent: "hsl(var(--brand-accent))",
+        },
+        
+        // Hero gradient
+        hero: {
+          from: "hsl(var(--hero-gradient-from))",
+          to: "hsl(var(--hero-gradient-to))",
+        },
+        
+        // Search button
+        search: {
+          button: "hsl(var(--search-button))",
+          "button-foreground": "hsl(var(--search-button-foreground))",
+        },
+        
+        // Tag pills
+        tag: {
+          nails: "hsl(var(--tag-nails))",
+          "nails-foreground": "hsl(var(--tag-nails-foreground))",
+          beauty: "hsl(var(--tag-beauty))",
+          "beauty-foreground": "hsl(var(--tag-beauty-foreground))",
+          barber: "hsl(var(--tag-barber))",
+          "barber-foreground": "hsl(var(--tag-barber-foreground))",
+          hair: "hsl(var(--tag-hair))",
+          "hair-foreground": "hsl(var(--tag-hair-foreground))",
+          default: "hsl(var(--tag-default))",
+          "default-foreground": "hsl(var(--tag-default-foreground))",
+        },
+        
+        // Status
+        verified: {
+          badge: "hsl(var(--verified-badge))",
+          foreground: "hsl(var(--verified-badge-foreground))",
+        },
+        rating: {
+          star: "hsl(var(--rating-star))",
+        },
+        
         primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
+          DEFAULT: "hsl(var(--brand-primary))",
+          foreground: "hsl(var(--background))",
         },
         secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
+          DEFAULT: "hsl(var(--muted))",
+          foreground: "hsl(var(--muted-foreground))",
         },
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
@@ -46,6 +88,8 @@ export default {
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
+          border: "hsl(var(--card-border))",
+          shadow: "hsl(var(--card-shadow))",
         },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",

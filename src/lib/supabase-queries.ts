@@ -1,0 +1,349 @@
+import { supabase } from "@/integrations/supabase/client";
+import { BusinessWithReviews, ShopWithLocations, SearchParams, ServiceCategory } from "@/types/reservet";
+
+export const formatAddress = (address: {
+  line1?: string | null;
+  line2?: string | null;
+  city?: string | null;
+  postcode?: string | null;
+  country?: string | null;
+}) => {
+  const parts = [address.line1, address.city, address.postcode].filter(Boolean);
+  return parts.join(", ");
+};
+
+export const computeWeekdayAndTime = (selectedDateTime: Date) => {
+  const weekday = selectedDateTime.getDay(); // 0=Sunday
+  const hours = selectedDateTime.getHours();
+  const minutes = selectedDateTime.getMinutes();
+  const timeString = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+  
+  return { weekday, timeString };
+};
+
+export const getServiceCategories = async (): Promise<string[]> => {
+  const { data, error } = await supabase
+    .from('service_categories')
+    .select('name')
+    .not('name', 'is', null)
+    .order('name');
+
+  if (error) {
+    console.error('Error fetching categories:', error);
+    return [];
+  }
+
+  // Get unique category names
+  const uniqueCategories = [...new Set(data.map(item => item.name))];
+  return uniqueCategories;
+};
+
+export const searchBusinesses = async (
+  params: SearchParams,
+  limit: number = 12,
+  offset: number = 0
+): Promise<BusinessWithReviews[]> => {
+  let query = supabase
+    .from('businesses')
+    .select(`
+      id,
+      name,
+      slug,
+      logo_url,
+      verified,
+      subscription_plan,
+      line1,
+      line2,
+      city,
+      postcode,
+      country,
+      recommended_rank,
+      created_at
+    `);
+
+  // Location filter
+  if (params.location) {
+    const likeTerm = `%${params.location}%`;
+    query = query.or(`city.ilike.${likeTerm},postcode.ilike.${likeTerm}`);
+  }
+
+  const { data: businesses, error } = await query
+    .order('recommended_rank', { ascending: true, nullsFirst: false })
+    .order('verified', { ascending: false })
+    .order('created_at', { ascending: false })
+    .range(offset, offset + limit - 1);
+
+  if (error) {
+    console.error('Error fetching businesses:', error);
+    return [];
+  }
+
+  if (!businesses || businesses.length === 0) {
+    return [];
+  }
+
+  // Get business IDs for additional queries
+  const businessIds = businesses.map(b => b.id);
+
+  // Get reviews for rating calculation
+  const { data: reviews } = await supabase
+    .from('reviews')
+    .select('business_id, rating')
+    .in('business_id', businessIds);
+
+  // Get services and categories for filtering and display
+  const { data: services } = await supabase
+    .from('services')
+    .select(`
+      business_id,
+      name,
+      service_categories!inner (
+        name
+      )
+    `)
+    .in('business_id', businessIds)
+    .eq('active', true);
+
+  // Process results
+  const businessesWithReviews: BusinessWithReviews[] = businesses.map(business => {
+    // Calculate average rating and count
+    const businessReviews = reviews?.filter(r => r.business_id === business.id) || [];
+    const avgRating = businessReviews.length > 0 
+      ? businessReviews.reduce((sum, r) => sum + r.rating, 0) / businessReviews.length
+      : 0;
+
+    // Get categories for this business
+    const businessServices = services?.filter(s => s.business_id === business.id) || [];
+    const categories = [...new Set(
+      businessServices
+        .map(s => s.service_categories?.name)
+        .filter(Boolean)
+    )] as string[];
+
+    return {
+      ...business,
+      avg_rating: avgRating,
+      reviews_count: businessReviews.length,
+      categories
+    };
+  });
+
+  // Apply additional filters
+  let filteredBusinesses = businessesWithReviews;
+
+  // Category filter
+  if (params.category) {
+    filteredBusinesses = filteredBusinesses.filter(business =>
+      business.categories.includes(params.category!)
+    );
+  }
+
+  // Treatment name filter
+  if (params.treatment) {
+    const treatmentTerm = params.treatment.toLowerCase();
+    const businessesWithMatchingServices = services?.filter(s =>
+      s.name.toLowerCase().includes(treatmentTerm)
+    ).map(s => s.business_id) || [];
+
+    filteredBusinesses = filteredBusinesses.filter(business =>
+      businessesWithMatchingServices.includes(business.id)
+    );
+  }
+
+  // Date/time availability filter
+  if (params.date && params.time && params.time !== "Any time") {
+    const { weekday, timeString } = computeWeekdayAndTime(params.date);
+    
+    // Get opening hours for filtering
+    const { data: openingHours } = await supabase
+      .from('provider_opening_hours')
+      .select('business_id, start_time, end_time')
+      .in('business_id', filteredBusinesses.map(b => b.id))
+      .eq('weekday', weekday);
+
+    // Get time-off periods
+    const { data: timeOff } = await supabase
+      .from('provider_time_off')
+      .select('business_id, starts_at, ends_at')
+      .in('business_id', filteredBusinesses.map(b => b.id))
+      .lte('starts_at', params.date.toISOString())
+      .gte('ends_at', params.date.toISOString());
+
+    filteredBusinesses = filteredBusinesses.filter(business => {
+      // Check if business is open at the requested time
+      const businessHours = openingHours?.filter(oh => oh.business_id === business.id) || [];
+      const hasOpenHours = businessHours.some(oh => 
+        timeString >= oh.start_time && timeString <= oh.end_time
+      );
+
+      // Check if business is not on time-off
+      const businessTimeOff = timeOff?.filter(to => to.business_id === business.id) || [];
+      const isNotOnTimeOff = businessTimeOff.length === 0;
+
+      return hasOpenHours && isNotOnTimeOff;
+    });
+  }
+
+  return filteredBusinesses;
+};
+
+export const getShops = async (
+  params: SearchParams,
+  limit: number = 12,
+  offset: number = 0
+): Promise<ShopWithLocations[]> => {
+  let query = supabase
+    .from('shops')
+    .select(`
+      id,
+      name,
+      slug,
+      shop_locations (
+        id,
+        shop_id,
+        label,
+        line1,
+        line2,
+        city,
+        postcode,
+        country
+      )
+    `)
+    .eq('approved_by_admin', true);
+
+  const { data: shops, error } = await query
+    .order('name')
+    .range(offset, offset + limit - 1);
+
+  if (error) {
+    console.error('Error fetching shops:', error);
+    return [];
+  }
+
+  if (!shops || shops.length === 0) {
+    return [];
+  }
+
+  // Get provider counts for each location
+  const locationIds = shops.flatMap(shop => 
+    shop.shop_locations?.map(loc => loc.id) || []
+  );
+
+  const { data: memberCounts } = await supabase
+    .from('shop_members')
+    .select('shop_location_id')
+    .in('shop_location_id', locationIds)
+    .eq('status', 'approved');
+
+  // Process results
+  const shopsWithLocations: ShopWithLocations[] = shops.map(shop => {
+    const locations = (shop.shop_locations || []).map(location => {
+      const providersCount = memberCounts?.filter(
+        mc => mc.shop_location_id === location.id
+      ).length || 0;
+
+      return {
+        ...location,
+        providersCount
+      };
+    });
+
+    return {
+      id: shop.id,
+      name: shop.name,
+      slug: shop.slug,
+      approved_by_admin: true,
+      locations
+    };
+  });
+
+  // Apply location filter
+  if (params.location) {
+    const likeTerm = params.location.toLowerCase();
+    return shopsWithLocations.filter(shop =>
+      shop.locations.some(loc =>
+        loc.city.toLowerCase().includes(likeTerm) ||
+        loc.postcode.toLowerCase().includes(likeTerm)
+      )
+    );
+  }
+
+  return shopsWithLocations;
+};
+
+export const getNewBusinesses = async (limit: number = 12): Promise<BusinessWithReviews[]> => {
+  const { data: businesses, error } = await supabase
+    .from('businesses')
+    .select(`
+      id,
+      name,
+      slug,
+      logo_url,
+      verified,
+      subscription_plan,
+      line1,
+      line2,
+      city,
+      postcode,
+      country,
+      recommended_rank,
+      created_at
+    `)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    console.error('Error fetching new businesses:', error);
+    return [];
+  }
+
+  if (!businesses || businesses.length === 0) {
+    return [];
+  }
+
+  // Get business IDs for additional queries
+  const businessIds = businesses.map(b => b.id);
+
+  // Get reviews for rating calculation
+  const { data: reviews } = await supabase
+    .from('reviews')
+    .select('business_id, rating')
+    .in('business_id', businessIds);
+
+  // Get services and categories
+  const { data: services } = await supabase
+    .from('services')
+    .select(`
+      business_id,
+      name,
+      service_categories!inner (
+        name
+      )
+    `)
+    .in('business_id', businessIds)
+    .eq('active', true);
+
+  // Process results
+  return businesses.map(business => {
+    // Calculate average rating and count
+    const businessReviews = reviews?.filter(r => r.business_id === business.id) || [];
+    const avgRating = businessReviews.length > 0 
+      ? businessReviews.reduce((sum, r) => sum + r.rating, 0) / businessReviews.length
+      : 0;
+
+    // Get categories for this business
+    const businessServices = services?.filter(s => s.business_id === business.id) || [];
+    const categories = [...new Set(
+      businessServices
+        .map(s => s.service_categories?.name)
+        .filter(Boolean)
+    )] as string[];
+
+    return {
+      ...business,
+      avg_rating: avgRating,
+      reviews_count: businessReviews.length,
+      categories
+    };
+  });
+};
