@@ -106,8 +106,8 @@ export function ReservetLanding() {
       <Navigation />
       
       {/* Hero Section */}
-      <section className="hero-gradient relative overflow-hidden pt-32 pb-48 min-h-screen flex items-center">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <section className="hero-gradient relative overflow-hidden pt-32 pb-48 min-h-screen flex items-center px-4 md:px-8">
+        <div className="max-w-7xl mx-auto w-full">
           <div className="text-center mb-20">
             <h1 className="text-6xl md:text-8xl font-light text-brand-primary mb-12 tracking-tight">
               don't just book it <span className="font-bold">Reservet.</span>
@@ -141,7 +141,7 @@ export function ReservetLanding() {
           </div>
         ) : (
           <>
-            {/* Businesses Grid */}
+            {/* Businesses Horizontal Scroll */}
             {businesses.length > 0 && (
               <section className="mb-16">
                 <div className="flex items-center justify-between mb-8">
@@ -150,52 +150,117 @@ export function ReservetLanding() {
                   </h2>
                 </div>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {businesses.map((business) => (
-                    <BusinessCard
-                      key={business.id}
-                      id={business.id}
-                      name={business.name}
-                      slug={business.slug || ''}
-                      logoUrl={business.logo_url}
-                      address={{
-                        line1: business.line1,
-                        city: business.city,
-                        postcode: business.postcode,
-                        country: business.country
-                      }}
-                      categories={business.categories}
-                      verified={business.verified}
-                      avgRating={business.avg_rating}
-                      reviewsCount={business.reviews_count}
-                      onClick={() => handleBusinessClick(business)}
-                    />
-                  ))}
-                  
-                  {/* Add Glam Nails Studio as a featured card */}
-                  <BusinessCard
-                    key="glam-nails-studio"
-                    id="glam-nails-studio"
-                    name="Glam Nails Studio"
-                    slug="glam-nails-studio"
-                    logoUrl=""
-                    address={{
-                      line1: "123 Beauty Street",
-                      city: "London",
-                      postcode: "SW1A 1AA",
-                      country: "UK"
+                <div className="relative">
+                  <div 
+                    className="flex gap-6 overflow-x-auto scrollbar-hide pb-4 scroll-smooth cursor-grab"
+                    style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                    onMouseDown={(e) => {
+                      const slider = e.currentTarget;
+                      let isDown = false;
+                      let startX = 0;
+                      let scrollLeft = 0;
+                      
+                      const handleMouseDown = (e: MouseEvent) => {
+                        isDown = true;
+                        startX = e.pageX - slider.offsetLeft;
+                        scrollLeft = slider.scrollLeft;
+                        slider.style.cursor = 'grabbing';
+                      };
+                      
+                      const handleMouseLeave = () => {
+                        isDown = false;
+                        slider.style.cursor = 'grab';
+                      };
+                      
+                      const handleMouseUp = () => {
+                        isDown = false;
+                        slider.style.cursor = 'grab';
+                      };
+                      
+                      const handleMouseMove = (e: MouseEvent) => {
+                        if (!isDown) return;
+                        e.preventDefault();
+                        const x = e.pageX - slider.offsetLeft;
+                        const walk = (x - startX) * 2;
+                        slider.scrollLeft = scrollLeft - walk;
+                      };
+                      
+                      slider.addEventListener('mousedown', handleMouseDown);
+                      slider.addEventListener('mouseleave', handleMouseLeave);
+                      slider.addEventListener('mouseup', handleMouseUp);
+                      slider.addEventListener('mousemove', handleMouseMove);
+                      
+                      return () => {
+                        slider.removeEventListener('mousedown', handleMouseDown);
+                        slider.removeEventListener('mouseleave', handleMouseLeave);
+                        slider.removeEventListener('mouseup', handleMouseUp);
+                        slider.removeEventListener('mousemove', handleMouseMove);
+                      };
                     }}
-                    categories={["Nails", "Beauty"]}
-                    verified={true}
-                    avgRating={4.8}
-                    reviewsCount={127}
-                    onClick={() => {}}
-                  />
+                  >
+                    {businesses.map((business) => (
+                      <div key={business.id} className="flex-none w-80">
+                        <BusinessCard
+                          id={business.id}
+                          name={business.name}
+                          slug={business.slug || ''}
+                          logoUrl={business.logo_url}
+                          address={{
+                            line1: business.line1,
+                            city: business.city,
+                            postcode: business.postcode,
+                            country: business.country
+                          }}
+                          categories={business.categories}
+                          verified={business.verified}
+                          avgRating={business.avg_rating}
+                          reviewsCount={business.reviews_count}
+                          onClick={() => handleBusinessClick(business)}
+                        />
+                      </div>
+                    ))}
+                    
+                    {/* Add Glam Nails Studio as a featured card */}
+                    <div className="flex-none w-80">
+                      <BusinessCard
+                        key="glam-nails-studio"
+                        id="glam-nails-studio"
+                        name="Glam Nails Studio"
+                        slug="glam-nails-studio"
+                        logoUrl=""
+                        address={{
+                          line1: "123 Beauty Street",
+                          city: "London",
+                          postcode: "SW1A 1AA",
+                          country: "UK"
+                        }}
+                        categories={["Nails", "Beauty"]}
+                        verified={true}
+                        avgRating={4.8}
+                        reviewsCount={127}
+                        onClick={() => {}}
+                      />
+                    </div>
+                  </div>
+                  
+                  {/* Scroll Button */}
+                  <button
+                    className="absolute right-0 top-1/2 -translate-y-1/2 glass-button p-3 rounded-full shadow-lg z-10"
+                    onClick={() => {
+                      const containers = document.querySelectorAll('.flex.gap-6.overflow-x-auto');
+                      const container = containers[0];
+                      if (container) {
+                        container.scrollBy({ left: 320, behavior: 'smooth' });
+                      }
+                    }}
+                  >
+                    <ChevronRight className="h-6 w-6" />
+                  </button>
                 </div>
               </section>
             )}
 
-            {/* Shops Grid */}
+            {/* Shops Horizontal Scroll */}
             {shops.length > 0 && (
               <section className="mb-16">
                 <div className="flex items-center justify-between mb-8">
@@ -204,17 +269,80 @@ export function ReservetLanding() {
                   </h2>
                 </div>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {shops.map((shop) => (
-                    <ShopCard
-                      key={shop.id}
-                      id={shop.id}
-                      name={shop.name}
-                      slug={shop.slug || ''}
-                      locations={shop.locations}
-                      onClick={() => handleShopClick(shop)}
-                    />
-                  ))}
+                <div className="relative">
+                  <div 
+                    className="flex gap-6 overflow-x-auto scrollbar-hide pb-4 scroll-smooth cursor-grab"
+                    style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                    onMouseDown={(e) => {
+                      const slider = e.currentTarget;
+                      let isDown = false;
+                      let startX = 0;
+                      let scrollLeft = 0;
+                      
+                      const handleMouseDown = (e: MouseEvent) => {
+                        isDown = true;
+                        startX = e.pageX - slider.offsetLeft;
+                        scrollLeft = slider.scrollLeft;
+                        slider.style.cursor = 'grabbing';
+                      };
+                      
+                      const handleMouseLeave = () => {
+                        isDown = false;
+                        slider.style.cursor = 'grab';
+                      };
+                      
+                      const handleMouseUp = () => {
+                        isDown = false;
+                        slider.style.cursor = 'grab';
+                      };
+                      
+                      const handleMouseMove = (e: MouseEvent) => {
+                        if (!isDown) return;
+                        e.preventDefault();
+                        const x = e.pageX - slider.offsetLeft;
+                        const walk = (x - startX) * 2;
+                        slider.scrollLeft = scrollLeft - walk;
+                      };
+                      
+                      slider.addEventListener('mousedown', handleMouseDown);
+                      slider.addEventListener('mouseleave', handleMouseLeave);
+                      slider.addEventListener('mouseup', handleMouseUp);
+                      slider.addEventListener('mousemove', handleMouseMove);
+                      
+                      return () => {
+                        slider.removeEventListener('mousedown', handleMouseDown);
+                        slider.removeEventListener('mouseleave', handleMouseLeave);
+                        slider.removeEventListener('mouseup', handleMouseUp);
+                        slider.removeEventListener('mousemove', handleMouseMove);
+                      };
+                    }}
+                  >
+                    {shops.map((shop) => (
+                      <div key={shop.id} className="flex-none w-80">
+                        <ShopCard
+                          id={shop.id}
+                          name={shop.name}
+                          slug={shop.slug || ''}
+                          locations={shop.locations}
+                          onClick={() => handleShopClick(shop)}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  
+                  {/* Scroll Button */}
+                  <button
+                    className="absolute right-0 top-1/2 -translate-y-1/2 glass-button p-3 rounded-full shadow-lg z-10"
+                    onClick={() => {
+                      const containers = document.querySelectorAll('.flex.gap-6.overflow-x-auto');
+                      const container = containers[1]; // Second scrollable container
+                      if (container) {
+                        container.scrollBy({ left: 320, behavior: 'smooth' });
+                      }
+                    }}
+                  >
+                    <ChevronRight className="h-6 w-6" />
+                  </button>
                 </div>
               </section>
             )}
