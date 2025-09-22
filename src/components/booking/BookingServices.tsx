@@ -156,7 +156,7 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
 
       {/* Category Tab Navigation */}
       {categories.length > 0 && (
-        <div className="sticky top-20 z-40 bg-background/95 backdrop-blur-sm -mx-4 px-4 py-4 border-b border-border/50">
+        <div className="sticky top-[72px] z-40 bg-background/95 backdrop-blur-sm -mx-4 px-4 py-4 border-b border-border/50">
           <div className="flex gap-3 overflow-x-auto scrollbar-hide">
             {categories.map(category => (
               <button

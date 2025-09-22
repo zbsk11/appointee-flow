@@ -14,7 +14,7 @@ export const BookingSummary = ({ business, bookingData }: BookingSummaryProps) =
   const totalDuration = bookingData.selectedServices.reduce((sum, service) => sum + service.duration_min, 0);
 
   return (
-    <div className="sticky top-20">
+    <div className="sticky top-[72px] h-fit">
       <div className="bg-card border border-border rounded-xl overflow-hidden">
         {/* Business Image */}
         <div className="aspect-video bg-muted">

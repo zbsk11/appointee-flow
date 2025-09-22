@@ -50,9 +50,8 @@ const BookingPage = () => {
 
   const steps = [
     { id: 1, title: 'Services', subtitle: 'Choose your services' },
-    { id: 2, title: 'Professional', subtitle: 'Select staff member' },
-    { id: 3, title: 'Time', subtitle: 'Pick date & time' },
-    { id: 4, title: 'Confirm', subtitle: 'Your details' },
+    { id: 2, title: 'Time', subtitle: 'Pick date & time' },
+    { id: 3, title: 'Confirm', subtitle: 'Your details' },
   ];
 
   useEffect(() => {
@@ -119,10 +118,8 @@ const BookingPage = () => {
       case 1:
         return bookingData.selectedServices.length > 0;
       case 2:
-        return true; // For now, skip professional selection
-      case 3:
         return bookingData.selectedDateTime !== null;
-      case 4:
+      case 3:
         return bookingData.emailVerified;
       default:
         return false;
@@ -162,12 +159,10 @@ const BookingPage = () => {
               <span>Back</span>
             </button>
             
-            {/* Breadcrumb Navigation */}
+            {/* Breadcrumb Navigation - moved to right */}
             <div className="text-sm text-muted-foreground">
-              Services &gt; Professional &gt; Time &gt; Confirm
+              Services &gt; Time &gt; Confirm
             </div>
-            
-            <div className="w-16" /> {/* Spacer */}
           </div>
           
           {/* Progress Bar */}
@@ -192,18 +187,6 @@ const BookingPage = () => {
               />
             )}
             {currentStep === 2 && (
-              <div className="text-center py-8 bg-card border border-border rounded-xl p-6">
-                <h2 className="text-2xl font-bold mb-4">Professional Selection</h2>
-                <p className="text-muted-foreground mb-8">Skip for now - automatically assign best available</p>
-                <button 
-                  onClick={handleNext}
-                  className="btn-primary"
-                >
-                  Continue with Auto Assignment
-                </button>
-              </div>
-            )}
-            {currentStep === 3 && (
               <BookingDateTime
                 business={business}
                 selectedServices={bookingData.selectedServices}
@@ -211,7 +194,7 @@ const BookingPage = () => {
                 onDateTimeChange={(dateTime) => updateBookingData({ selectedDateTime: dateTime })}
               />
             )}
-            {currentStep === 4 && (
+            {currentStep === 3 && (
               <BookingCustomer
                 bookingData={bookingData}
                 onUpdateCustomer={(customer) => updateBookingData({ customerDetails: customer })}
@@ -220,7 +203,7 @@ const BookingPage = () => {
             )}
 
             {/* Continue Button */}
-            {currentStep !== 2 && currentStep === 1 && (
+            {currentStep === 1 && (
               <div className="mt-6 flex justify-center">
                 <button
                   onClick={handleNext}
