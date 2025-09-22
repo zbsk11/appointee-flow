@@ -7,9 +7,12 @@ import businessPlaceholder from '@/assets/business-placeholder.png';
 interface BookingSummaryProps {
   business: any;
   bookingData: BookingData;
+  onNext: () => void;
+  canProceed: boolean;
+  currentStep: number;
 }
 
-export const BookingSummary = ({ business, bookingData }: BookingSummaryProps) => {
+export const BookingSummary = ({ business, bookingData, onNext, canProceed, currentStep }: BookingSummaryProps) => {
   const totalPrice = bookingData.selectedServices.reduce((sum, service) => sum + service.price, 0);
   const totalDuration = bookingData.selectedServices.reduce((sum, service) => sum + service.duration_min, 0);
 
@@ -83,7 +86,11 @@ export const BookingSummary = ({ business, bookingData }: BookingSummaryProps) =
             </div>
           )}
 
-          <button className="w-full bg-foreground text-background py-3 rounded-lg font-medium hover:bg-foreground/90 transition-colors mt-6">
+          <button 
+            onClick={onNext}
+            disabled={!canProceed}
+            className="w-full bg-foreground text-background py-3 rounded-lg font-medium hover:bg-foreground/90 transition-colors mt-6 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
             Continue
           </button>
         </div>

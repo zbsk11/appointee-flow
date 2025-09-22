@@ -202,23 +202,17 @@ const BookingPage = () => {
               />
             )}
 
-            {/* Continue Button */}
-            {currentStep === 1 && (
-              <div className="mt-6 flex justify-center">
-                <button
-                  onClick={handleNext}
-                  disabled={!canProceed()}
-                  className={`px-8 py-3 bg-foreground text-background rounded-full font-medium transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100`}
-                >
-                  Continue
-                </button>
-              </div>
-            )}
           </div>
 
           {/* Booking Summary */}
           <div className="lg:col-span-2">
-            <BookingSummary business={business} bookingData={bookingData} />
+            <BookingSummary 
+              business={business} 
+              bookingData={bookingData}
+              onNext={handleNext}
+              canProceed={canProceed()}
+              currentStep={currentStep}
+            />
           </div>
         </div>
       </div>
