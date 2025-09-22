@@ -150,11 +150,16 @@ All colors MUST be HSL.
   /* Enhanced liquid glass with premium white-to-transparent border */
   .glass-shine {
     background: hsl(var(--glass-background));
-    border: 1px solid;
-    border-image: linear-gradient(135deg, 
-      hsl(0 0% 100% / 0.8) 0%,
-      hsl(0 0% 100% / 0.4) 50%,
-      hsl(0 0% 100% / 0.1) 100%) 1;
+    border: 2px solid transparent;
+    border-radius: 1rem;
+    background-image: 
+      linear-gradient(hsl(var(--glass-background)), hsl(var(--glass-background))),
+      linear-gradient(135deg, 
+        hsl(0 0% 100% / 0.8) 0%,
+        hsl(0 0% 100% / 0.4) 50%,
+        hsl(0 0% 100% / 0.1) 100%);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
     backdrop-filter: var(--glass-backdrop-blur);
     -webkit-backdrop-filter: var(--glass-backdrop-blur);
     box-shadow: 
@@ -165,11 +170,16 @@ All colors MUST be HSL.
   
   /* Premium glass border for cards and components */
   .glass-border {
-    border: 1px solid;
-    border-image: linear-gradient(135deg, 
-      hsl(0 0% 100% / 0.6) 0%,
-      hsl(0 0% 100% / 0.2) 50%,
-      hsl(0 0% 100% / 0.05) 100%) 1;
+    border: 2px solid transparent;
+    border-radius: 1.5rem;
+    background-image: 
+      linear-gradient(hsl(var(--card)), hsl(var(--card))),
+      linear-gradient(135deg, 
+        hsl(0 0% 100% / 0.6) 0%,
+        hsl(0 0% 100% / 0.2) 50%,
+        hsl(0 0% 100% / 0.05) 100%);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
   }
   
   /* Liquid glass button effect with premium borders */
@@ -177,11 +187,18 @@ All colors MUST be HSL.
     background: linear-gradient(135deg, 
       hsl(var(--glass-background)) 0%,
       hsl(0 0% 100% / 0.9) 100%);
-    border: 1px solid;
-    border-image: linear-gradient(135deg, 
-      hsl(0 0% 100% / 0.7) 0%,
-      hsl(0 0% 100% / 0.3) 50%,
-      hsl(0 0% 100% / 0.1) 100%) 1;
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-image: 
+      linear-gradient(135deg, 
+        hsl(var(--glass-background)) 0%,
+        hsl(0 0% 100% / 0.9) 100%),
+      linear-gradient(135deg, 
+        hsl(0 0% 100% / 0.7) 0%,
+        hsl(0 0% 100% / 0.3) 50%,
+        hsl(0 0% 100% / 0.1) 100%);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
     backdrop-filter: var(--glass-backdrop-blur);
     -webkit-backdrop-filter: var(--glass-backdrop-blur);
     box-shadow: 
@@ -192,9 +209,14 @@ All colors MUST be HSL.
   }
   
   .glass-button:hover {
-    background: linear-gradient(135deg, 
-      hsl(0 0% 100% / 0.95) 0%,
-      hsl(0 0% 100% / 0.85) 100%);
+    background-image: 
+      linear-gradient(135deg, 
+        hsl(0 0% 100% / 0.95) 0%,
+        hsl(0 0% 100% / 0.85) 100%),
+      linear-gradient(135deg, 
+        hsl(0 0% 100% / 0.8) 0%,
+        hsl(0 0% 100% / 0.4) 50%,
+        hsl(0 0% 100% / 0.2) 100%);
     transform: translateY(-2px);
     box-shadow: 
       inset 0 1px 0 0 hsl(0 0% 100% / 0.3),
@@ -224,11 +246,14 @@ All colors MUST be HSL.
       radial-gradient(ellipse 600px 400px at 20% 60%, hsl(213 70% 92% / 0.3) 0%, transparent 70%),
       radial-gradient(ellipse 500px 600px at 80% 40%, hsl(204 65% 90% / 0.25) 0%, transparent 70%),
       radial-gradient(ellipse 400px 500px at 60% 80%, hsl(220 60% 95% / 0.2) 0%, transparent 70%),
+      radial-gradient(ellipse 700px 300px at 10% 10%, hsl(213 85% 85% / 0.2) 0%, transparent 60%),
+      radial-gradient(ellipse 300px 500px at 90% 90%, hsl(220 80% 90% / 0.15) 0%, transparent 60%),
       linear-gradient(180deg, 
         hsl(var(--hero-gradient-end)) 0%,
-        hsl(var(--background)) 60%,
+        hsl(213 100% 98%) 40%,
+        hsl(var(--background)) 80%,
         hsl(var(--background)) 100%);
-    background-size: 300% 300%, 250% 250%, 200% 200%, 100% 100%;
+    background-size: 300% 300%, 250% 250%, 200% 200%, 350% 350%, 280% 280%, 100% 100%;
     animation: gradient-flow-extended 25s ease-in-out infinite;
   }
   

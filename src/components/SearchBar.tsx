@@ -56,7 +56,17 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
 
   return (
     <div className="w-full">
-      <div className="glass-shine glass-border rounded-full p-3 shadow-2xl">
+      <div className="rounded-full p-3 shadow-2xl border-2 border-transparent bg-white/20 backdrop-blur-xl" style={{
+        backgroundImage: `
+          linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.2)),
+          linear-gradient(135deg, 
+            rgba(255, 255, 255, 0.8) 0%,
+            rgba(255, 255, 255, 0.4) 50%,
+            rgba(255, 255, 255, 0.1) 100%)
+        `,
+        backgroundOrigin: "border-box",
+        backgroundClip: "padding-box, border-box"
+      }}>
         <div className="flex flex-col lg:flex-row gap-3">
           {/* Category Filter */}
           <div className="flex-1">
