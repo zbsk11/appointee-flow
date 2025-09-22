@@ -4,6 +4,7 @@ import { Navigation } from "./Navigation";
 import { SearchBar } from "./SearchBar";
 import { BusinessCard } from "./BusinessCard";
 import { ShopCard } from "./ShopCard";
+import { Footer } from "./Footer";
 import { Button } from "@/components/ui/button";
 import { SearchParams, BusinessWithReviews, ShopWithLocations } from "@/types/reservet";
 import { 
@@ -105,22 +106,27 @@ export function ReservetLanding() {
       <Navigation />
       
       {/* Hero Section */}
-      <section className="bg-gradient-to-b from-hero-from to-hero-to">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-          <div className="text-center mb-12">
-            <h1 className="text-5xl md:text-6xl font-bold text-brand-primary mb-6">
-              Your Next Appointment Made Easy
+      <section className="hero-gradient relative overflow-hidden pt-24 pb-32">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h1 className="text-6xl md:text-7xl font-light text-brand-primary mb-8 tracking-tight">
+              Consider yourself <span className="font-bold">limitless.</span>
             </h1>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Book with top-rated professionals near you in minutes.
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto font-light">
+              If you can describe it, you can book it.
             </p>
           </div>
           
-          <SearchBar 
-            categories={categories} 
-            onSearch={handleSearch}
-          />
+          <div className="max-w-5xl mx-auto">
+            <SearchBar 
+              categories={categories} 
+              onSearch={handleSearch}
+            />
+          </div>
         </div>
+        
+        {/* Gradient overlay for seamless transition */}
+        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent"></div>
       </section>
 
       {/* Main Content */}
@@ -202,26 +208,26 @@ export function ReservetLanding() {
                 New to Reservet
               </h2>
               
-              <div className="flex items-center space-x-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={prevSlide}
-                  disabled={currentSlide === 0}
-                  className="rounded-full"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={nextSlide}
-                  disabled={currentSlide >= maxSlide}
-                  className="rounded-full"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-              </div>
+            <div className="flex items-center space-x-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={prevSlide}
+                disabled={currentSlide === 0}
+                className="rounded-full h-10 w-10 p-0 hover:bg-brand-primary/10 disabled:opacity-30"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={nextSlide}
+                disabled={currentSlide >= maxSlide}
+                className="rounded-full h-10 w-10 p-0 hover:bg-brand-primary/10 disabled:opacity-30"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </Button>
+            </div>
             </div>
             
             <div className="overflow-hidden">
@@ -274,6 +280,9 @@ export function ReservetLanding() {
           </div>
         )}
       </main>
+
+      {/* Footer */}
+      <Footer />
     </div>
   );
 }

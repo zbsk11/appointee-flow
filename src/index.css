@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Reservet Design System - Modern, clean aesthetic inspired by Apple/Fresha/Airbnb
+/* Reservet Design System - Modern, clean aesthetic with liquid glass effects
 All colors MUST be HSL.
 */
 
@@ -11,6 +11,17 @@ All colors MUST be HSL.
     /* Base colors */
     --background: 0 0% 100%;
     --foreground: 210 11% 15%;
+    
+    /* Liquid glass effects */
+    --glass-background: 0 0% 100% / 0.8;
+    --glass-border: 0 0% 100% / 0.2;
+    --glass-backdrop-blur: blur(20px);
+    
+    /* Animated gradient */
+    --hero-gradient-start: 213 100% 96%;
+    --hero-gradient-mid: 204 94% 94%;
+    --hero-gradient-end: 220 91% 96%;
+    --hero-overlay: 220 91% 96% / 0.3;
     
     /* Hero gradient colors */
     --hero-gradient-from: 210 40% 97%;
@@ -122,5 +133,51 @@ All colors MUST be HSL.
 
   body {
     @apply bg-background text-foreground;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+}
+
+@layer components {
+  /* Liquid glass effect */
+  .glass {
+    background: hsl(var(--glass-background));
+    border: 1px solid hsl(var(--glass-border));
+    backdrop-filter: var(--glass-backdrop-blur);
+    -webkit-backdrop-filter: var(--glass-backdrop-blur);
+  }
+  
+  /* Animated gradient background */
+  .hero-gradient {
+    background: linear-gradient(135deg, 
+      hsl(var(--hero-gradient-start)) 0%,
+      hsl(var(--hero-gradient-mid)) 50%,
+      hsl(var(--hero-gradient-end)) 100%);
+    background-size: 200% 200%;
+    animation: gradient-flow 8s ease-in-out infinite;
+  }
+  
+  /* Scroll animations */
+  .nav-scroll {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  /* Enhanced card hover effects */
+  .card-hover {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .card-hover:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px -12px hsl(var(--card-shadow) / 0.25);
+  }
+}
+
+@keyframes gradient-flow {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
   }
 }

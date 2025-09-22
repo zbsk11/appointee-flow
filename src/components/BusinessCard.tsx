@@ -71,83 +71,95 @@ export function BusinessCard({
     return stars;
   };
 
+  const getCategoryStyle = (category: string) => {
+    const styles = categoryColors[category];
+    if (styles) {
+      return `${styles.bg} ${styles.text}`;
+    }
+    return "bg-tag-default text-tag-default-foreground";
+  };
+
+  // Hardcoded placeholder images for now
+  const placeholderImages = [
+    "https://images.unsplash.com/photo-1560066984-138dadb4c035?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
+    "https://images.unsplash.com/photo-1633681926022-84c23e8cb2d6?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
+    "https://images.unsplash.com/photo-1562322140-8baeececf3df?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
+    "https://images.unsplash.com/photo-1559599101-f09722fb4948?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
+    "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80"
+  ];
+  
+  const randomImage = placeholderImages[Math.floor(Math.random() * placeholderImages.length)];
+
   return (
     <div
-      className="group bg-card border border-card-border rounded-xl p-6 cursor-pointer transition-all duration-300 hover:shadow-lg hover:-translate-y-1 hover:border-card-shadow/20"
+      className="group bg-card border border-card-border rounded-2xl overflow-hidden cursor-pointer card-hover"
       onClick={onClick}
     >
-      <div className="flex flex-col space-y-4">
+      <div className="flex flex-col">
         {/* Business Image */}
-        <div className="relative w-full h-48 bg-muted rounded-t-xl overflow-hidden">
+        <div className="relative w-full aspect-[4/3] bg-muted overflow-hidden">
           <img
-            src={logoUrl || "/placeholder-business.png"}
+            src={randomImage}
             alt={name}
             loading="lazy"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-            onError={(e) => {
-              e.currentTarget.src = "/placeholder-business.png";
-            }}
+            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
           />
         </div>
 
         {/* Business Info */}
-        <div className="space-y-3">
+        <div className="p-6 space-y-4">
           <div className="flex items-start justify-between">
             <h3 className="font-semibold text-lg text-brand-primary group-hover:text-brand-accent transition-colors">
               {name}
             </h3>
             {verified && (
-              <div className="flex items-center space-x-1 bg-verified-badge text-verified-foreground px-2 py-1 rounded-full text-xs font-medium">
-                <CheckCircle className="h-3 w-3" />
-                <span>Verified</span>
-              </div>
-            )}
-          </div>
-
-          {/* Address */}
-          <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-            <MapPin className="h-4 w-4 flex-shrink-0" />
-            <span className="line-clamp-1">{formatAddress(address)}</span>
-          </div>
-
-          {/* Categories */}
-          <div className="flex flex-wrap gap-2">
-            {categories.slice(0, 2).map((category) => {
-              const colors = categoryColors[category] || categoryColors["default"] || {
-                bg: "bg-tag-default",
-                text: "text-tag-default-foreground"
-              };
-              return (
-                <Badge
-                  key={category}
-                  variant="secondary"
-                  className={`${colors.bg} ${colors.text} text-xs font-medium border-0`}
-                >
-                  {category}
-                </Badge>
-              );
-            })}
-            {categories.length > 2 && (
-              <Badge variant="outline" className="text-xs">
-                +{categories.length - 2} more
+              <Badge 
+                variant="outline" 
+                className="text-xs bg-verified-badge text-verified-badge-foreground border-0 rounded-full px-3 py-1"
+              >
+                Verified
               </Badge>
             )}
           </div>
 
           {/* Rating */}
-          {reviewsCount > 0 && (
+          {avgRating > 0 && (
             <div className="flex items-center space-x-2">
               <div className="flex items-center space-x-1">
-                {renderStars()}
+                <Star className="h-4 w-4 fill-rating-star text-rating-star" />
+                <span className="text-sm font-semibold text-foreground">
+                  {avgRating.toFixed(1)}
+                </span>
               </div>
-              <span className="text-sm font-medium text-foreground">
-                {avgRating.toFixed(1)}
-              </span>
               <span className="text-sm text-muted-foreground">
-                ({reviewsCount} {reviewsCount === 1 ? 'review' : 'reviews'})
+                ({reviewsCount})
               </span>
             </div>
           )}
+
+          {/* Address */}
+          <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+            <MapPin className="h-4 w-4 flex-shrink-0" />
+            <span className="line-clamp-1 font-light">{formatAddress(address)}</span>
+          </div>
+
+          {/* Category Tags */}
+          <div className="flex flex-wrap gap-2">
+            {categories.slice(0, 2).map((category) => (
+              <Badge
+                key={category}
+                variant="outline"
+                className={`text-xs border-0 rounded-full px-3 py-1 font-medium ${getCategoryStyle(category)}`}
+              >
+                {category}
+              </Badge>
+            ))}
+            {categories.length > 2 && (
+              <Badge variant="outline" className="text-xs rounded-full px-3 py-1">
+                +{categories.length - 2}
+              </Badge>
+            )}
+          </div>
         </div>
       </div>
     </div>
