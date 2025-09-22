@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Navigation } from "./Navigation";
 import { SearchBar } from "./SearchBar";
@@ -22,6 +22,10 @@ export function ReservetLanding() {
   const [loading, setLoading] = useState(true);
   const [searchLoading, setSearchLoading] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [businessScrollPosition, setBusinessScrollPosition] = useState(0);
+  const [shopScrollPosition, setShopScrollPosition] = useState(0);
+  const businessScrollRef = useRef<HTMLDivElement>(null);
+  const shopScrollRef = useRef<HTMLDivElement>(null);
 
   // Load initial data
   useEffect(() => {
@@ -87,6 +91,41 @@ export function ReservetLanding() {
     setCurrentSlide(prev => Math.max(prev - 1, 0));
   };
 
+  const scrollBusinesses = (direction: 'left' | 'right') => {
+    const container = businessScrollRef.current;
+    if (container) {
+      const scrollAmount = 320;
+      const newScrollLeft = direction === 'right' 
+        ? container.scrollLeft + scrollAmount 
+        : container.scrollLeft - scrollAmount;
+      
+      container.scrollTo({ left: newScrollLeft, behavior: 'smooth' });
+      setBusinessScrollPosition(newScrollLeft);
+    }
+  };
+
+  const scrollShops = (direction: 'left' | 'right') => {
+    const container = shopScrollRef.current;
+    if (container) {
+      const scrollAmount = 320;
+      const newScrollLeft = direction === 'right' 
+        ? container.scrollLeft + scrollAmount 
+        : container.scrollLeft - scrollAmount;
+      
+      container.scrollTo({ left: newScrollLeft, behavior: 'smooth' });
+      setShopScrollPosition(newScrollLeft);
+    }
+  };
+
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>, type: 'business' | 'shop') => {
+    const scrollLeft = e.currentTarget.scrollLeft;
+    if (type === 'business') {
+      setBusinessScrollPosition(scrollLeft);
+    } else {
+      setShopScrollPosition(scrollLeft);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
@@ -109,7 +148,7 @@ export function ReservetLanding() {
       <section className="hero-gradient relative overflow-hidden pt-32 pb-48 min-h-screen flex items-center px-4 md:px-8">
         <div className="max-w-7xl mx-auto w-full">
           <div className="text-center mb-20">
-            <h1 className="text-6xl md:text-8xl font-light text-brand-primary mb-12 tracking-tight">
+            <h1 className="text-4xl md:text-6xl lg:text-7xl font-light text-brand-primary mb-12 tracking-tight">
               don't just book it <span className="font-bold">Reservet.</span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto font-light">
@@ -130,8 +169,8 @@ export function ReservetLanding() {
       </section>
 
       {/* Main Content */}
-      <main className="page-gradient">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <main className="hero-gradient">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 py-16">
         
         {/* Search Results */}
         {searchLoading ? (
@@ -152,8 +191,10 @@ export function ReservetLanding() {
                 
                 <div className="relative">
                   <div 
+                    ref={businessScrollRef}
                     className="flex gap-6 overflow-x-auto scrollbar-hide pb-4 scroll-smooth cursor-grab"
                     style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                    onScroll={(e) => handleScroll(e, 'business')}
                     onMouseDown={(e) => {
                       const slider = e.currentTarget;
                       let isDown = false;
@@ -243,16 +284,20 @@ export function ReservetLanding() {
                     </div>
                   </div>
                   
-                  {/* Scroll Button */}
+                  {/* Left Scroll Button */}
+                  {businessScrollPosition > 0 && (
+                    <button
+                      className="absolute left-0 top-1/2 -translate-y-1/2 glass-button p-3 rounded-full shadow-lg z-10"
+                      onClick={() => scrollBusinesses('left')}
+                    >
+                      <ChevronLeft className="h-6 w-6" />
+                    </button>
+                  )}
+                  
+                  {/* Right Scroll Button */}
                   <button
                     className="absolute right-0 top-1/2 -translate-y-1/2 glass-button p-3 rounded-full shadow-lg z-10"
-                    onClick={() => {
-                      const containers = document.querySelectorAll('.flex.gap-6.overflow-x-auto');
-                      const container = containers[0];
-                      if (container) {
-                        container.scrollBy({ left: 320, behavior: 'smooth' });
-                      }
-                    }}
+                    onClick={() => scrollBusinesses('right')}
                   >
                     <ChevronRight className="h-6 w-6" />
                   </button>
@@ -271,8 +316,10 @@ export function ReservetLanding() {
                 
                 <div className="relative">
                   <div 
+                    ref={shopScrollRef}
                     className="flex gap-6 overflow-x-auto scrollbar-hide pb-4 scroll-smooth cursor-grab"
                     style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                    onScroll={(e) => handleScroll(e, 'shop')}
                     onMouseDown={(e) => {
                       const slider = e.currentTarget;
                       let isDown = false;
@@ -330,16 +377,20 @@ export function ReservetLanding() {
                     ))}
                   </div>
                   
-                  {/* Scroll Button */}
+                  {/* Left Scroll Button */}
+                  {shopScrollPosition > 0 && (
+                    <button
+                      className="absolute left-0 top-1/2 -translate-y-1/2 glass-button p-3 rounded-full shadow-lg z-10"
+                      onClick={() => scrollShops('left')}
+                    >
+                      <ChevronLeft className="h-6 w-6" />
+                    </button>
+                  )}
+                  
+                  {/* Right Scroll Button */}
                   <button
                     className="absolute right-0 top-1/2 -translate-y-1/2 glass-button p-3 rounded-full shadow-lg z-10"
-                    onClick={() => {
-                      const containers = document.querySelectorAll('.flex.gap-6.overflow-x-auto');
-                      const container = containers[1]; // Second scrollable container
-                      if (container) {
-                        container.scrollBy({ left: 320, behavior: 'smooth' });
-                      }
-                    }}
+                    onClick={() => scrollShops('right')}
                   >
                     <ChevronRight className="h-6 w-6" />
                   </button>
