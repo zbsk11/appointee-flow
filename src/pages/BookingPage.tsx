@@ -142,10 +142,12 @@ const BookingPage = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-background relative overflow-hidden">
       {/* Animated background splashes */}
-      <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute w-96 h-96 rounded-full bg-primary/5 blur-3xl animate-pulse top-20 -left-48 animation-delay-0"></div>
-        <div className="absolute w-80 h-80 rounded-full bg-primary/7 blur-3xl animate-pulse top-1/2 -right-40 animation-delay-1000"></div>
-        <div className="absolute w-64 h-64 rounded-full bg-primary/4 blur-3xl animate-pulse bottom-20 left-1/3 animation-delay-2000"></div>
+      <div className="fixed inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute w-96 h-96 rounded-full bg-gradient-to-r from-primary/8 to-primary/4 blur-3xl animate-pulse top-20 -left-48 animation-delay-0"></div>
+        <div className="absolute w-80 h-80 rounded-full bg-gradient-to-l from-primary/10 to-primary/5 blur-3xl animate-pulse top-1/2 -right-40 animation-delay-1000"></div>
+        <div className="absolute w-64 h-64 rounded-full bg-gradient-to-tr from-primary/6 to-primary/3 blur-3xl animate-pulse bottom-20 left-1/3 animation-delay-2000"></div>
+        <div className="absolute w-72 h-72 rounded-full bg-gradient-to-bl from-primary/5 to-primary/2 blur-3xl animate-pulse top-1/3 left-1/4 animation-delay-3000"></div>
+        <div className="absolute w-88 h-88 rounded-full bg-gradient-to-tr from-primary/4 to-primary/8 blur-3xl animate-pulse bottom-1/3 right-1/4 animation-delay-4000"></div>
       </div>
 
       {/* Header */}
@@ -160,9 +162,20 @@ const BookingPage = () => {
               <span>Back</span>
             </button>
             
-            <BookingProgress steps={steps} currentStep={currentStep} />
+            {/* Breadcrumb Navigation */}
+            <div className="text-sm text-muted-foreground">
+              Services &gt; Professional &gt; Time &gt; Confirm
+            </div>
             
             <div className="w-16" /> {/* Spacer */}
+          </div>
+          
+          {/* Progress Bar */}
+          <div className="w-full bg-muted h-1">
+            <div 
+              className="bg-primary h-1 transition-all duration-500 ease-out"
+              style={{ width: `${(currentStep / steps.length) * 100}%` }}
+            />
           </div>
         </div>
       </header>
