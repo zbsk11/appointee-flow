@@ -32,6 +32,8 @@ const BookingPage = () => {
   const [business, setBusiness] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   
+  console.log('BookingPage mounted with businessId:', businessId);
+  
   const [bookingData, setBookingData] = useState<BookingData>({
     businessId: businessId || '',
     selectedServices: [],

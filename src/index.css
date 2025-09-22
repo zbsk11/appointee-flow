@@ -70,6 +70,16 @@ All colors MUST be HSL.
     --ring: 210 11% 15%;
     --radius: 0.75rem;
 
+    /* Primary theme colors for proper button styling */
+    --primary: 210 11% 15%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 13% 96%;
+    --secondary-foreground: 220 13% 25%;
+    --accent: 220 13% 96%;
+    --accent-foreground: 220 13% 25%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
     --sidebar-background: 0 0% 98%;
 
     --sidebar-foreground: 240 5.3% 26.1%;

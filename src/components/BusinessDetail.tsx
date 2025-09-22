@@ -389,7 +389,11 @@ export function BusinessDetail() {
                 <Button 
                   className="w-full mb-4" 
                   size="lg"
-                  onClick={() => navigate(`/book/${business.id}`)}
+                  onClick={() => {
+                    console.log('Book now clicked, business ID:', business.id);
+                    console.log('Navigating to:', `/book/${business.id}`);
+                    navigate(`/book/${business.id}`);
+                  }}
                 >
                   Book now
                 </Button>
