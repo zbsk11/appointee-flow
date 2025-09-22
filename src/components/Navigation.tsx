@@ -16,12 +16,12 @@ export function Navigation() {
 
   return (
     <nav className="fixed top-0 w-full z-50 nav-scroll flex justify-center pt-4">
-      <div className={`transition-all duration-500 ease-out ${
+      <div className={`nav-scroll ${
         isScrolled 
-          ? 'glass-shine rounded-full px-8 py-2 mx-4 w-auto' 
+          ? 'glass-shine rounded-full px-12 py-3 mx-4 min-w-[600px] max-w-4xl' 
           : 'bg-transparent px-0 py-0 mx-0 w-full'
       }`}>
-        <div className={`flex justify-between items-center transition-all duration-500 ${
+        <div className={`flex justify-between items-center nav-scroll ${
           isScrolled ? 'h-12' : 'h-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full'
         }`}>
           <div className="flex items-center">

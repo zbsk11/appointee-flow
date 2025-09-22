@@ -147,72 +147,94 @@ All colors MUST be HSL.
     -webkit-backdrop-filter: var(--glass-backdrop-blur);
   }
   
-  /* Enhanced liquid glass with shine border */
+  /* Enhanced liquid glass with premium white-to-transparent border */
   .glass-shine {
     background: hsl(var(--glass-background));
-    border: 1px solid hsl(0 0% 100% / 0.3);
+    border: 1px solid;
+    border-image: linear-gradient(135deg, 
+      hsl(0 0% 100% / 0.8) 0%,
+      hsl(0 0% 100% / 0.4) 50%,
+      hsl(0 0% 100% / 0.1) 100%) 1;
     backdrop-filter: var(--glass-backdrop-blur);
     -webkit-backdrop-filter: var(--glass-backdrop-blur);
     box-shadow: 
-      inset 0 1px 0 0 hsl(0 0% 100% / 0.1),
-      0 0 0 1px hsl(0 0% 0% / 0.05),
-      0 4px 20px -2px hsl(0 0% 0% / 0.1);
+      inset 0 1px 0 0 hsl(0 0% 100% / 0.15),
+      0 0 0 1px hsl(0 0% 100% / 0.2),
+      0 8px 32px -8px hsl(0 0% 0% / 0.12);
   }
   
-  /* Liquid glass button effect */
+  /* Premium glass border for cards and components */
+  .glass-border {
+    border: 1px solid;
+    border-image: linear-gradient(135deg, 
+      hsl(0 0% 100% / 0.6) 0%,
+      hsl(0 0% 100% / 0.2) 50%,
+      hsl(0 0% 100% / 0.05) 100%) 1;
+  }
+  
+  /* Liquid glass button effect with premium borders */
   .glass-button {
     background: linear-gradient(135deg, 
       hsl(var(--glass-background)) 0%,
       hsl(0 0% 100% / 0.9) 100%);
-    border: 1px solid hsl(0 0% 100% / 0.4);
+    border: 1px solid;
+    border-image: linear-gradient(135deg, 
+      hsl(0 0% 100% / 0.7) 0%,
+      hsl(0 0% 100% / 0.3) 50%,
+      hsl(0 0% 100% / 0.1) 100%) 1;
     backdrop-filter: var(--glass-backdrop-blur);
     -webkit-backdrop-filter: var(--glass-backdrop-blur);
     box-shadow: 
       inset 0 1px 0 0 hsl(0 0% 100% / 0.2),
-      0 0 0 1px hsl(0 0% 0% / 0.05),
-      0 2px 10px -2px hsl(0 0% 0% / 0.1);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      0 0 0 1px hsl(0 0% 100% / 0.15),
+      0 4px 16px -4px hsl(0 0% 0% / 0.1);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   }
   
   .glass-button:hover {
     background: linear-gradient(135deg, 
       hsl(0 0% 100% / 0.95) 0%,
       hsl(0 0% 100% / 0.85) 100%);
-    transform: translateY(-1px);
+    transform: translateY(-2px);
     box-shadow: 
       inset 0 1px 0 0 hsl(0 0% 100% / 0.3),
-      0 0 0 1px hsl(0 0% 0% / 0.05),
-      0 8px 25px -5px hsl(0 0% 0% / 0.15);
+      0 0 0 1px hsl(0 0% 100% / 0.25),
+      0 12px 32px -8px hsl(0 0% 0% / 0.15);
   }
   
-  /* Animated gradient background */
+  /* Animated gradient background with blue splashes */
   .hero-gradient {
     background: 
-      radial-gradient(circle at 20% 80%, hsl(213 100% 96% / 0.8) 0%, transparent 50%),
-      radial-gradient(circle at 80% 20%, hsl(204 94% 94% / 0.6) 0%, transparent 50%),
-      radial-gradient(circle at 40% 40%, hsl(220 91% 96% / 0.4) 0%, transparent 50%),
+      radial-gradient(ellipse 800px 600px at 10% 20%, hsl(213 85% 85% / 0.6) 0%, transparent 50%),
+      radial-gradient(ellipse 600px 800px at 90% 80%, hsl(220 80% 90% / 0.4) 0%, transparent 50%),
+      radial-gradient(ellipse 700px 500px at 70% 10%, hsl(204 75% 88% / 0.5) 0%, transparent 50%),
+      radial-gradient(ellipse 500px 700px at 30% 90%, hsl(215 70% 92% / 0.3) 0%, transparent 50%),
+      radial-gradient(ellipse 400px 600px at 50% 50%, hsl(210 65% 89% / 0.4) 0%, transparent 50%),
       linear-gradient(135deg, 
         hsl(var(--hero-gradient-start)) 0%,
         hsl(var(--hero-gradient-mid)) 50%,
         hsl(var(--hero-gradient-end)) 100%);
-    background-size: 300% 300%, 250% 250%, 200% 200%, 100% 100%;
-    animation: gradient-flow 12s ease-in-out infinite;
+    background-size: 400% 400%, 350% 350%, 300% 300%, 250% 250%, 200% 200%, 100% 100%;
+    animation: gradient-flow 20s ease-in-out infinite;
   }
   
-  /* Extended gradient for page flow */
+  /* Extended gradient for page flow with more blue splashes */
   .page-gradient {
     background: 
-      radial-gradient(ellipse at 30% 70%, hsl(213 100% 96% / 0.3) 0%, transparent 60%),
-      radial-gradient(ellipse at 70% 30%, hsl(204 94% 94% / 0.2) 0%, transparent 60%),
+      radial-gradient(ellipse 600px 400px at 20% 60%, hsl(213 70% 92% / 0.3) 0%, transparent 70%),
+      radial-gradient(ellipse 500px 600px at 80% 40%, hsl(204 65% 90% / 0.25) 0%, transparent 70%),
+      radial-gradient(ellipse 400px 500px at 60% 80%, hsl(220 60% 95% / 0.2) 0%, transparent 70%),
       linear-gradient(180deg, 
         hsl(var(--hero-gradient-end)) 0%,
-        hsl(var(--background)) 40%,
+        hsl(var(--background)) 60%,
         hsl(var(--background)) 100%);
+    background-size: 300% 300%, 250% 250%, 200% 200%, 100% 100%;
+    animation: gradient-flow-extended 25s ease-in-out infinite;
   }
   
-  /* Scroll animations */
+  /* Scroll animations - smoother and more elegant */
   .nav-scroll {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   }
   
   /* Enhanced card hover effects */
@@ -228,12 +250,33 @@ All colors MUST be HSL.
 
 @keyframes gradient-flow {
   0%, 100% {
-    background-position: 0% 50%, 0% 50%, 0% 50%, 0% 50%;
+    background-position: 0% 0%, 100% 100%, 50% 0%, 0% 100%, 100% 50%, 0% 50%;
   }
-  33% {
-    background-position: 100% 50%, 0% 50%, 50% 50%, 0% 50%;
+  20% {
+    background-position: 30% 20%, 70% 80%, 80% 30%, 20% 70%, 60% 40%, 0% 50%;
   }
-  66% {
-    background-position: 50% 100%, 100% 50%, 0% 50%, 0% 50%;
+  40% {
+    background-position: 70% 60%, 30% 40%, 10% 70%, 90% 30%, 40% 80%, 0% 50%;
+  }
+  60% {
+    background-position: 80% 80%, 20% 20%, 60% 90%, 40% 10%, 80% 20%, 0% 50%;
+  }
+  80% {
+    background-position: 40% 90%, 60% 10%, 90% 40%, 10% 60%, 20% 70%, 0% 50%;
+  }
+}
+
+@keyframes gradient-flow-extended {
+  0%, 100% {
+    background-position: 0% 0%, 100% 100%, 50% 50%, 0% 50%;
+  }
+  25% {
+    background-position: 100% 0%, 0% 100%, 0% 50%, 0% 50%;
+  }
+  50% {
+    background-position: 100% 100%, 0% 0%, 100% 50%, 0% 50%;
+  }
+  75% {
+    background-position: 0% 100%, 100% 0%, 50% 0%, 0% 50%;
   }
 }

@@ -29,7 +29,7 @@ export function ShopCard({ id, name, slug, locations, onClick }: ShopCardProps) 
 
   return (
     <div
-      className="group bg-card border border-card-border rounded-xl p-6 cursor-pointer transition-all duration-300 hover:shadow-lg hover:-translate-y-1 hover:border-card-shadow/20"
+      className="group glass-shine glass-border rounded-xl p-6 cursor-pointer transition-all duration-300 hover:shadow-lg hover:-translate-y-1 hover:border-card-shadow/20 border-0"
       onClick={onClick}
     >
       <div className="flex flex-col space-y-4">

@@ -56,15 +56,15 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
 
   return (
     <div className="w-full">
-      <div className="glass-shine rounded-full p-3 shadow-2xl">
+      <div className="glass-shine glass-border rounded-full p-3 shadow-2xl">
         <div className="flex flex-col lg:flex-row gap-3">
           {/* Category Filter */}
           <div className="flex-1">
             <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger className="h-12 glass-button border-0 rounded-full text-left px-6 transition-colors">
+              <SelectTrigger className="h-12 glass-button glass-border border-0 rounded-full text-left px-6 transition-colors">
                 <SelectValue placeholder="All treatments and venues" />
               </SelectTrigger>
-              <SelectContent className="glass-shine border-0 rounded-2xl">
+              <SelectContent className="glass-shine glass-border border-0 rounded-2xl">
                 {categories.map((cat) => (
                   <SelectItem key={cat} value={cat}>
                     {cat}
@@ -83,7 +83,7 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
                 placeholder="Current location"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="h-12 pl-14 glass-button border-0 rounded-full transition-colors"
+                className="h-12 pl-14 glass-button glass-border border-0 rounded-full transition-colors"
               />
             </div>
           </div>
@@ -95,7 +95,7 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
                 <Button
                   variant="outline"
                   className={cn(
-                    "w-full h-12 justify-start text-left font-normal glass-button border-0 rounded-full transition-colors px-6",
+                    "w-full h-12 justify-start text-left font-normal glass-button glass-border border-0 rounded-full transition-colors px-6",
                     !date && "text-muted-foreground"
                   )}
                 >
@@ -103,7 +103,7 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
                   {date ? format(date, "dd/MM/yyyy") : "Any date"}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-0 glass-shine border-0 rounded-2xl" align="start">
+              <PopoverContent className="w-auto p-0 glass-shine glass-border border-0 rounded-2xl" align="start">
                 <CalendarComponent
                   mode="single"
                   selected={date}
@@ -119,10 +119,10 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
           {/* Time Filter */}
           <div className="flex-1">
             <Select value={time} onValueChange={setTime}>
-              <SelectTrigger className="h-12 glass-button border-0 rounded-full transition-colors">
+              <SelectTrigger className="h-12 glass-button glass-border border-0 rounded-full transition-colors">
                 <SelectValue placeholder="Any time" />
               </SelectTrigger>
-              <SelectContent className="glass-shine border-0 rounded-2xl">
+              <SelectContent className="glass-shine glass-border border-0 rounded-2xl">
                 {timeSlots.map((slot) => (
                   <SelectItem key={slot} value={slot}>
                     {slot}
@@ -136,7 +136,7 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
           <div className="lg:w-auto">
             <Button 
               onClick={handleSearch}
-              className="h-12 px-8 rounded-full font-medium w-full lg:w-auto glass-button hover:scale-105 transition-all duration-200 border-0 bg-search-button text-search-button-foreground"
+              className="h-12 px-8 rounded-full font-medium w-full lg:w-auto glass-button glass-border hover:scale-105 transition-all duration-200 border-0 bg-search-button text-search-button-foreground"
             >
               Search
             </Button>

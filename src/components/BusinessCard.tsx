@@ -92,7 +92,7 @@ export function BusinessCard({
 
   return (
     <div
-      className="group glass-shine rounded-3xl overflow-hidden cursor-pointer card-hover border-0"
+      className="group glass-shine glass-border rounded-3xl overflow-hidden cursor-pointer card-hover border-0"
       onClick={onClick}
     >
       <div className="relative w-full aspect-[4/3] overflow-hidden">

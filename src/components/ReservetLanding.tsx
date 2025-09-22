@@ -106,10 +106,10 @@ export function ReservetLanding() {
       <Navigation />
       
       {/* Hero Section */}
-      <section className="hero-gradient relative overflow-hidden pt-24 pb-32">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h1 className="text-6xl md:text-7xl font-light text-brand-primary mb-8 tracking-tight">
+      <section className="hero-gradient relative overflow-hidden pt-32 pb-48 min-h-screen flex items-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+          <div className="text-center mb-20">
+            <h1 className="text-6xl md:text-8xl font-light text-brand-primary mb-12 tracking-tight">
               don't just book it <span className="font-bold">Reservet.</span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto font-light">
@@ -145,7 +145,7 @@ export function ReservetLanding() {
             {businesses.length > 0 && (
               <section className="mb-16">
                 <div className="flex items-center justify-between mb-8">
-                  <h2 className="text-3xl font-bold text-brand-primary">
+                  <h2 className="text-3xl font-medium text-brand-primary">
                     Recommended for you
                   </h2>
                 </div>
@@ -171,6 +171,26 @@ export function ReservetLanding() {
                       onClick={() => handleBusinessClick(business)}
                     />
                   ))}
+                  
+                  {/* Add Glam Nails Studio as a featured card */}
+                  <BusinessCard
+                    key="glam-nails-studio"
+                    id="glam-nails-studio"
+                    name="Glam Nails Studio"
+                    slug="glam-nails-studio"
+                    logoUrl=""
+                    address={{
+                      line1: "123 Beauty Street",
+                      city: "London",
+                      postcode: "SW1A 1AA",
+                      country: "UK"
+                    }}
+                    categories={["Nails", "Beauty"]}
+                    verified={true}
+                    avgRating={4.8}
+                    reviewsCount={127}
+                    onClick={() => {}}
+                  />
                 </div>
               </section>
             )}
@@ -179,7 +199,7 @@ export function ReservetLanding() {
             {shops.length > 0 && (
               <section className="mb-16">
                 <div className="flex items-center justify-between mb-8">
-                  <h2 className="text-3xl font-bold text-brand-primary">
+                  <h2 className="text-3xl font-medium text-brand-primary">
                     Popular shops
                   </h2>
                 </div>
