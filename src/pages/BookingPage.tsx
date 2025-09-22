@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { BookingServices } from '@/components/booking/BookingServices';
 import { BookingDateTime } from '@/components/booking/BookingDateTime';
@@ -7,6 +7,7 @@ import { BookingCustomer } from '@/components/booking/BookingCustomer';
 import { BookingProgress } from '@/components/booking/BookingProgress';
 import { BookingSummary } from '@/components/booking/BookingSummary';
 import { getBusinessDetail } from '@/lib/supabase-queries';
+import { supabase } from '@/integrations/supabase/client';
 
 export interface BookingData {
   businessId: string;
@@ -28,6 +29,7 @@ export interface BookingData {
 const BookingPage = () => {
   const { businessId } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [currentStep, setCurrentStep] = useState(1);
   const [business, setBusiness] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -60,6 +62,29 @@ const BookingPage = () => {
       try {
         const businessData = await getBusinessDetail(businessId);
         setBusiness(businessData);
+        
+        // Check if there's a pre-selected service
+        const serviceId = searchParams.get('serviceId');
+        if (serviceId) {
+          const { data: serviceData } = await supabase
+            .from('services')
+            .select('*')
+            .eq('id', serviceId)
+            .eq('business_id', businessId)
+            .single();
+          
+          if (serviceData) {
+            setBookingData(prev => ({
+              ...prev,
+              selectedServices: [{
+                id: serviceData.id,
+                name: serviceData.name,
+                price: serviceData.price,
+                duration_min: serviceData.duration_min,
+              }]
+            }));
+          }
+        }
       } catch (error) {
         console.error('Error loading business:', error);
         navigate('/');
@@ -69,7 +94,7 @@ const BookingPage = () => {
     };
 
     loadBusiness();
-  }, [businessId, navigate]);
+  }, [businessId, navigate, searchParams]);
 
   const updateBookingData = (updates: Partial<BookingData>) => {
     setBookingData(prev => ({ ...prev, ...updates }));

@@ -304,7 +304,16 @@ export function BusinessDetail() {
                         </div>
                         <div className="text-right">
                           <p className="font-semibold text-brand-primary">{formatPrice(service.price)}</p>
-                          <Button size="sm" className="mt-2">Book</Button>
+                          <Button 
+                            size="sm" 
+                            className="mt-2"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/book/${business.id}?serviceId=${service.id}`);
+                            }}
+                          >
+                            Book
+                          </Button>
                         </div>
                       </div>
                     ))}
