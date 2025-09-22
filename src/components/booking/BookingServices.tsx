@@ -1,14 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Minus, Check } from 'lucide-react';
+import { Check, Plus } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
 interface Service {
   id: string;
   name: string;
-  description: string;
+  description?: string;
   price: number;
   duration_min: number;
-  category_name?: string;
+  category_id?: string;
+}
+
+interface Category {
+  id: string;
+  name: string;
 }
 
 interface BookingServicesProps {
@@ -29,56 +34,64 @@ interface BookingServicesProps {
 
 export const BookingServices = ({ business, selectedServices, onServicesChange }: BookingServicesProps) => {
   const [services, setServices] = useState<Service[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [activeCategory, setActiveCategory] = useState<string>('');
   const [loading, setLoading] = useState(true);
+  const [isSticky, setIsSticky] = useState(false);
 
   useEffect(() => {
-    const loadServices = async () => {
+    const fetchServices = async () => {
       if (!business?.id) return;
 
       try {
-        const { data: servicesData } = await supabase
+        // Fetch services with their categories
+        const { data: servicesData, error: servicesError } = await supabase
           .from('services')
           .select(`
-            id,
-            name,
-            description,
-            price,
-            duration_min,
+            *,
             service_categories (
+              id,
               name
             )
           `)
           .eq('business_id', business.id)
           .eq('active', true)
-          .order('sort_order');
+          .order('sort_order', { ascending: true });
 
-        if (servicesData) {
-          const formattedServices = servicesData.map(service => ({
-            ...service,
-            category_name: service.service_categories?.name || 'Other'
-          }));
+        if (servicesError) throw servicesError;
 
-          setServices(formattedServices);
+        // Fetch all categories for this business
+        const { data: categoriesData, error: categoriesError } = await supabase
+          .from('service_categories')
+          .select('*')
+          .eq('business_id', business.id)
+          .order('name', { ascending: true });
 
-          // Get unique categories
-          const uniqueCategories = [...new Set(formattedServices.map(s => s.category_name))];
-          setCategories(uniqueCategories);
-          
-          if (uniqueCategories.length > 0 && !activeCategory) {
-            setActiveCategory(uniqueCategories[0]);
-          }
-        }
+        if (categoriesError) throw categoriesError;
+
+        setServices(servicesData || []);
+        setCategories(categoriesData || []);
+        setActiveCategory(categoriesData?.[0]?.id || '');
       } catch (error) {
-        console.error('Error loading services:', error);
+        console.error('Error fetching services:', error);
       } finally {
         setLoading(false);
       }
     };
 
-    loadServices();
-  }, [business?.id, activeCategory]);
+    fetchServices();
+  }, [business?.id]);
+
+  // Handle scroll for sticky behavior
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollY = window.scrollY;
+      setIsSticky(scrollY > 120);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const handleServiceToggle = (service: Service) => {
     const isSelected = selectedServices.some(s => s.id === service.id);
@@ -95,15 +108,24 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
     }
   };
 
-  const filteredServices = services.filter(service => service.category_name === activeCategory);
+  const filteredServices = services.filter(service => 
+    service.category_id === activeCategory
+  );
+
+  const getActiveCategoryName = () => {
+    return categories.find(cat => cat.id === activeCategory)?.name || '';
+  };
 
   if (loading) {
     return (
-      <div className="animate-pulse">
-        <div className="h-8 bg-muted rounded mb-4"></div>
+      <div className="space-y-6">
+        <div className="h-8 bg-gray-200 rounded animate-pulse" />
         <div className="space-y-4">
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-20 bg-muted rounded"></div>
+          {[1, 2, 3].map(i => (
+            <div key={i} className="p-4 border border-border rounded-xl">
+              <div className="h-4 bg-gray-200 rounded animate-pulse mb-2" />
+              <div className="h-3 bg-gray-200 rounded animate-pulse w-2/3" />
+            </div>
           ))}
         </div>
       </div>
@@ -111,90 +133,89 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
   }
 
   return (
-    <div>
-      <h2 className="text-2xl font-bold mb-6">Services</h2>
-      
-      {/* Category Tabs */}
-      {categories.length > 1 && (
-        <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
-          {categories.map((category) => (
+    <div className="space-y-6">
+      {/* Breadcrumb */}
+      <div className="text-sm text-muted-foreground">
+        Services &gt; Professional &gt; Time &gt; Confirm
+      </div>
+
+      {/* Page Title */}
+      <div className={`transition-all duration-300 ${isSticky ? 'pb-4' : ''}`}>
+        <h1 className="text-3xl font-bold">Services</h1>
+      </div>
+
+      {/* Category Navigation */}
+      <div className={`transition-all duration-300 ${isSticky ? 'sticky top-14 z-40 bg-background/95 backdrop-blur-sm -mx-4 px-4 py-4 border-b border-border/50' : ''}`}>
+        <div className="flex gap-3 overflow-x-auto scrollbar-hide">
+          {categories.map(category => (
             <button
-              key={category}
-              onClick={() => setActiveCategory(category)}
+              key={category.id}
+              onClick={() => setActiveCategory(category.id)}
               className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
-                activeCategory === category
-                  ? 'bg-primary text-primary-foreground'
+                activeCategory === category.id
+                  ? 'bg-foreground text-background'
                   : 'bg-muted text-muted-foreground hover:bg-muted/80'
               }`}
             >
-              {category}
+              {category.name}
             </button>
           ))}
         </div>
-      )}
+      </div>
 
-      {/* Current Category Title */}
-      <h3 className="text-xl font-semibold mb-4">{activeCategory}</h3>
+      {/* Active Category Title */}
+      <div>
+        <h2 className="text-2xl font-bold mb-4">{getActiveCategoryName()}</h2>
+      </div>
 
       {/* Services List */}
-      <div className="space-y-3">
-        {filteredServices.map((service) => {
-          const isSelected = selectedServices.some(s => s.id === service.id);
-          
-          return (
-            <div
-              key={service.id}
-              onClick={() => handleServiceToggle(service)}
-              className={`glass-card p-4 cursor-pointer transition-all hover:scale-[1.01] ${
-                isSelected 
-                  ? 'ring-2 ring-primary bg-primary/5' 
-                  : 'hover:bg-white/5'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-1">
-                    <h4 className="font-medium">{service.name}</h4>
-                    <span className="text-sm text-muted-foreground">
-                      {service.duration_min} mins
-                    </span>
-                  </div>
-                  {service.description && (
+      <div className="space-y-4">
+        {filteredServices.length === 0 ? (
+          <p className="text-muted-foreground text-center py-8">
+            No services available in this category.
+          </p>
+        ) : (
+          filteredServices.map(service => {
+            const isSelected = selectedServices.some(s => s.id === service.id);
+            
+            return (
+              <div
+                key={service.id}
+                onClick={() => handleServiceToggle(service)}
+                className={`p-4 border rounded-xl cursor-pointer transition-all hover:border-primary/30 ${
+                  isSelected ? 'border-primary bg-primary/5' : 'border-border'
+                }`}
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-lg mb-1">{service.name}</h3>
                     <p className="text-sm text-muted-foreground mb-2">
-                      {service.description}
+                      {service.duration_min} mins
                     </p>
-                  )}
-                  <p className="font-semibold text-lg">
-                    £{service.price}
-                  </p>
-                </div>
-                
-                <div className="ml-4">
-                  <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
-                      isSelected
-                        ? 'bg-primary text-primary-foreground'
-                        : 'border-2 border-muted-foreground'
-                    }`}
-                  >
+                    <p className="text-lg font-semibold">£{service.price}</p>
+                    {service.description && (
+                      <p className="text-sm text-muted-foreground mt-2">
+                        {service.description}
+                      </p>
+                    )}
+                  </div>
+                  <div className="ml-4">
                     {isSelected ? (
-                      <Check className="h-4 w-4" />
+                      <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center">
+                        <Check className="w-4 h-4 text-primary-foreground" />
+                      </div>
                     ) : (
-                      <Plus className="h-4 w-4" />
+                      <div className="w-6 h-6 border-2 border-border rounded-full flex items-center justify-center hover:border-primary/50">
+                        <Plus className="w-4 h-4 text-muted-foreground" />
+                      </div>
                     )}
                   </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </div>
-      
-      {filteredServices.length === 0 && (
-        <p className="text-center text-muted-foreground py-8">
-          No services available in this category.
-        </p>
-      )}
     </div>
   );
 };

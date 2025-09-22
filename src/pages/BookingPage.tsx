@@ -115,11 +115,18 @@ const BookingPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background/95 to-primary/5">
+    <div className="min-h-screen bg-gradient-to-br from-background to-background relative overflow-hidden">
+      {/* Animated background splashes */}
+      <div className="fixed inset-0 pointer-events-none">
+        <div className="absolute w-96 h-96 rounded-full bg-primary/5 blur-3xl animate-pulse top-20 -left-48 animation-delay-0"></div>
+        <div className="absolute w-80 h-80 rounded-full bg-primary/7 blur-3xl animate-pulse top-1/2 -right-40 animation-delay-1000"></div>
+        <div className="absolute w-64 h-64 rounded-full bg-primary/4 blur-3xl animate-pulse bottom-20 left-1/3 animation-delay-2000"></div>
+      </div>
+
       {/* Header */}
-      <header className="sticky top-0 z-50 glass-card border-b border-white/10 backdrop-blur-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
+      <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="flex items-center justify-between h-14">
             <button
               onClick={handleBack}
               className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
@@ -135,63 +142,61 @@ const BookingPage = () => {
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
           {/* Main Content */}
-          <div className="lg:col-span-2">
-            <div className="glass-card p-6">
-              {currentStep === 1 && (
-                <BookingServices
-                  business={business}
-                  selectedServices={bookingData.selectedServices}
-                  onServicesChange={(services) => updateBookingData({ selectedServices: services })}
-                />
-              )}
-              {currentStep === 2 && (
-                <div className="text-center py-8">
-                  <h2 className="text-2xl font-bold mb-4">Professional Selection</h2>
-                  <p className="text-muted-foreground mb-8">Skip for now - automatically assign best available</p>
-                  <button 
-                    onClick={handleNext}
-                    className="btn-primary"
-                  >
-                    Continue with Auto Assignment
-                  </button>
-                </div>
-              )}
-              {currentStep === 3 && (
-                <BookingDateTime
-                  business={business}
-                  selectedServices={bookingData.selectedServices}
-                  selectedDateTime={bookingData.selectedDateTime}
-                  onDateTimeChange={(dateTime) => updateBookingData({ selectedDateTime: dateTime })}
-                />
-              )}
-              {currentStep === 4 && (
-                <BookingCustomer
-                  bookingData={bookingData}
-                  onUpdateCustomer={(customer) => updateBookingData({ customerDetails: customer })}
-                  onEmailVerified={() => updateBookingData({ emailVerified: true })}
-                />
-              )}
-            </div>
+          <div className="lg:col-span-3">
+            {currentStep === 1 && (
+              <BookingServices
+                business={business}
+                selectedServices={bookingData.selectedServices}
+                onServicesChange={(services) => updateBookingData({ selectedServices: services })}
+              />
+            )}
+            {currentStep === 2 && (
+              <div className="text-center py-8 bg-card border border-border rounded-xl p-6">
+                <h2 className="text-2xl font-bold mb-4">Professional Selection</h2>
+                <p className="text-muted-foreground mb-8">Skip for now - automatically assign best available</p>
+                <button 
+                  onClick={handleNext}
+                  className="btn-primary"
+                >
+                  Continue with Auto Assignment
+                </button>
+              </div>
+            )}
+            {currentStep === 3 && (
+              <BookingDateTime
+                business={business}
+                selectedServices={bookingData.selectedServices}
+                selectedDateTime={bookingData.selectedDateTime}
+                onDateTimeChange={(dateTime) => updateBookingData({ selectedDateTime: dateTime })}
+              />
+            )}
+            {currentStep === 4 && (
+              <BookingCustomer
+                bookingData={bookingData}
+                onUpdateCustomer={(customer) => updateBookingData({ customerDetails: customer })}
+                onEmailVerified={() => updateBookingData({ emailVerified: true })}
+              />
+            )}
 
             {/* Continue Button */}
-            {currentStep !== 2 && (
-              <div className="mt-6 flex justify-end">
+            {currentStep !== 2 && currentStep === 1 && (
+              <div className="mt-6 flex justify-center">
                 <button
                   onClick={handleNext}
                   disabled={!canProceed()}
-                  className={`btn-primary ${!canProceed() ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  className={`px-8 py-3 bg-foreground text-background rounded-full font-medium transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100`}
                 >
-                  {currentStep === steps.length ? 'Complete Booking' : 'Continue'}
+                  Continue
                 </button>
               </div>
             )}
           </div>
 
           {/* Booking Summary */}
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-2">
             <BookingSummary business={business} bookingData={bookingData} />
           </div>
         </div>

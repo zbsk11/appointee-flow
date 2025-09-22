@@ -1,148 +1,84 @@
 import React from 'react';
-import { MapPin, Star, Clock, Calendar } from 'lucide-react';
 import { format } from 'date-fns';
-import { formatAddress } from '@/lib/supabase-queries';
+import { Clock, MapPin, Star } from 'lucide-react';
+import { BookingData } from '../../pages/BookingPage';
 
 interface BookingSummaryProps {
   business: any;
-  bookingData: any;
+  bookingData: BookingData;
 }
 
 export const BookingSummary = ({ business, bookingData }: BookingSummaryProps) => {
-  if (!business) return null;
-
-  const totalPrice = bookingData.selectedServices.reduce(
-    (sum: number, service: any) => sum + service.price, 
-    0
-  );
-  
-  const totalDuration = bookingData.selectedServices.reduce(
-    (sum: number, service: any) => sum + service.duration_min, 
-    0
-  );
+  const totalPrice = bookingData.selectedServices.reduce((sum, service) => sum + service.price, 0);
+  const totalDuration = bookingData.selectedServices.reduce((sum, service) => sum + service.duration_min, 0);
 
   return (
-    <div className="glass-card p-6 sticky top-24">
-      {/* Business Info */}
-      <div className="flex items-start gap-4 mb-6">
-        <div className="w-16 h-16 rounded-lg bg-muted overflow-hidden flex-shrink-0">
-          {business.logo_url ? (
-            <img 
-              src={business.logo_url} 
-              alt={business.name}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center">
-              <span className="text-primary font-bold text-lg">
-                {business.name?.charAt(0) || '?'}
-              </span>
-            </div>
-          )}
-        </div>
-        
-        <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-lg truncate">{business.name}</h3>
-          {business.avg_rating > 0 && (
-            <div className="flex items-center gap-1 mt-1">
-              <Star className="h-4 w-4 fill-primary text-primary" />
-              <span className="text-sm font-medium">{business.avg_rating.toFixed(1)}</span>
-              <span className="text-sm text-muted-foreground">
-                ({business.reviews_count} reviews)
-              </span>
-            </div>
-          )}
-          
-          <div className="flex items-start gap-1 mt-2">
-            <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
-            <span className="text-sm text-muted-foreground">
-              {formatAddress({
-                line1: business.line1,
-                line2: business.line2,
-                city: business.city,
-                postcode: business.postcode,
-                country: business.country,
-              })}
-            </span>
-          </div>
-        </div>
+    <div className="bg-card border border-border rounded-xl p-6 sticky top-20">
+      {/* Hardcoded business image for now */}
+      <div className="w-full h-32 bg-gradient-to-r from-slate-100 to-slate-200 rounded-lg mb-4 overflow-hidden">
+        <img 
+          src="/placeholder-business.png" 
+          alt="Business"
+          className="w-full h-full object-cover"
+        />
       </div>
 
-      {/* Selected Services */}
-      {bookingData.selectedServices.length > 0 && (
-        <div className="mb-6">
-          <h4 className="font-semibold mb-3">Selected Services</h4>
-          <div className="space-y-3">
-            {bookingData.selectedServices.map((service: any) => (
-              <div key={service.id} className="flex justify-between items-start">
+      <div className="mb-4">
+        <h3 className="font-bold text-xl mb-1">{business?.name || 'ADAM Grooming Atelier'} - Canary Wharf</h3>
+        <p className="text-sm text-muted-foreground mb-2">Jubilee Station</p>
+        <div className="flex items-center gap-1 text-sm">
+          <Star className="w-4 h-4 fill-yellow-500 text-yellow-500" />
+          <span className="font-medium">4.9</span>
+          <span className="text-muted-foreground">(158)</span>
+        </div>
+        <p className="text-sm text-muted-foreground mt-1">
+          Unit 1, Underground Station, Western Concourse
+        </p>
+      </div>
+
+      <div className="border-t border-border pt-4">
+        {bookingData.selectedServices.length > 0 ? (
+          <>
+            {bookingData.selectedServices.map(service => (
+              <div key={service.id} className="flex justify-between items-start mb-3">
                 <div className="flex-1">
                   <p className="font-medium">{service.name}</p>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Clock className="h-3 w-3" />
-                    <span>{service.duration_min} mins</span>
+                  <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                    <Clock className="w-3 h-3" />
+                    <span>{service.duration_min} mins with any professional</span>
                   </div>
                 </div>
-                <span className="font-semibold">£{service.price}</span>
+                <span className="font-semibold ml-4">£{service.price}</span>
               </div>
             ))}
-          </div>
-          
-          {bookingData.selectedServices.length > 1 && (
-            <div className="mt-3 pt-3 border-t border-border">
-              <div className="flex justify-between text-sm text-muted-foreground">
-                <span>Total duration</span>
-                <span>{totalDuration} mins</span>
+            
+            <div className="border-t border-border pt-4 mt-4">
+              <div className="flex justify-between items-center text-lg font-bold">
+                <span>Total</span>
+                <span>£{totalPrice}</span>
               </div>
             </div>
-          )}
-        </div>
-      )}
 
-      {/* Selected Date & Time */}
+            {/* Continue Button */}
+            <button className="w-full mt-4 bg-foreground text-background py-3 rounded-full font-medium hover:scale-105 transition-transform">
+              Continue
+            </button>
+          </>
+        ) : (
+          <p className="text-muted-foreground text-center py-4">
+            No services selected
+          </p>
+        )}
+      </div>
+
       {bookingData.selectedDateTime && (
-        <div className="mb-6">
-          <h4 className="font-semibold mb-3">Appointment Time</h4>
-          <div className="glass-card p-4">
-            <div className="flex items-center gap-2 text-primary">
-              <Calendar className="h-4 w-4" />
-              <span className="font-medium">
-                {format(bookingData.selectedDateTime, 'EEEE, MMMM do \'at\' HH:mm')}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Customer Details */}
-      {bookingData.customerDetails.name && (
-        <div className="mb-6">
-          <h4 className="font-semibold mb-3">Customer Details</h4>
-          <div className="space-y-2 text-sm">
-            <div>
-              <span className="text-muted-foreground">Name: </span>
-              <span>{bookingData.customerDetails.name}</span>
-            </div>
-            <div>
-              <span className="text-muted-foreground">Email: </span>
-              <span>{bookingData.customerDetails.email}</span>
-            </div>
-            <div>
-              <span className="text-muted-foreground">Phone: </span>
-              <span>{bookingData.customerDetails.phone}</span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Price Breakdown */}
-      {bookingData.selectedServices.length > 0 && (
-        <div className="border-t border-border pt-6">
-          <div className="flex justify-between items-center text-lg font-semibold">
-            <span>Total</span>
-            <span>£{totalPrice}</span>
-          </div>
-          <p className="text-sm text-muted-foreground mt-1">
-            Payment required upon arrival
+        <div className="mt-6 p-4 bg-primary/5 rounded-lg">
+          <p className="font-medium">Selected Time</p>
+          <p className="text-sm text-muted-foreground">
+            {format(bookingData.selectedDateTime, 'EEEE, MMMM d, yyyy')}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            {format(bookingData.selectedDateTime, 'h:mm a')}
           </p>
         </div>
       )}
