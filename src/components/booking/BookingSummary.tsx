@@ -14,78 +14,79 @@ export const BookingSummary = ({ business, bookingData }: BookingSummaryProps) =
   const totalDuration = bookingData.selectedServices.reduce((sum, service) => sum + service.duration_min, 0);
 
   return (
-    <div className="bg-card border border-border rounded-xl overflow-hidden">
-      {/* Business Image */}
-      <div className="aspect-video bg-muted">
-        <img 
-          src={businessPlaceholder} 
-          alt="Business" 
-          className="w-full h-full object-cover"
-        />
-      </div>
-      
-      <div className="p-6">
-        <h3 className="text-xl font-bold mb-4">Booking Summary</h3>
-        
-        {/* Business Info */}
-        {business && (
-          <div className="mb-6">
-            <h4 className="font-semibold mb-2">{business.name}</h4>
-            <p className="text-sm text-muted-foreground">
-              {business.line1 && `${business.line1}, `}
-              {business.city && `${business.city}, `}
-              {business.postcode}
-            </p>
-          </div>
-        )}
-
-        {/* Services List */}
-        <div className="border-t border-border pt-4">
-          {bookingData.selectedServices.length > 0 ? (
-            <>
-              {bookingData.selectedServices.map(service => (
-                <div key={service.id} className="flex justify-between items-start mb-3">
-                  <div className="flex-1">
-                    <p className="font-medium">{service.name}</p>
-                    <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                      <Clock className="w-3 h-3" />
-                      <span>{service.duration_min} mins</span>
-                    </div>
-                  </div>
-                  <span className="font-semibold ml-4">£{service.price}</span>
-                </div>
-              ))}
-              
-              <div className="border-t border-border pt-4 mt-4">
-                <div className="flex justify-between items-center text-lg font-bold">
-                  <span>Total</span>
-                  <span>£{totalPrice}</span>
-                </div>
-              </div>
-            </>
-          ) : (
-            <p className="text-muted-foreground text-center py-4">
-              No services selected
-            </p>
-          )}
+    <div className="sticky top-[72px] h-fit">
+      <div className="bg-card border border-border rounded-xl overflow-hidden">
+        {/* Business Image */}
+        <div className="aspect-video bg-muted">
+          <img 
+            src={businessPlaceholder} 
+            alt="Business" 
+            className="w-full h-full object-cover"
+          />
         </div>
-
-        {/* Selected Date/Time */}
-        {bookingData.selectedDateTime && (
-          <div className="mt-6 p-4 bg-primary/5 rounded-lg">
-            <p className="font-medium">Selected Time</p>
-            <p className="text-sm text-muted-foreground">
-              {format(bookingData.selectedDateTime, 'EEEE, MMMM d, yyyy')}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {format(bookingData.selectedDateTime, 'h:mm a')}
-            </p>
+        
+        <div className="p-6">
+          <h3 className="text-xl font-bold mb-4">Booking Summary</h3>
+          
+          {/* Business Info */}
+          {business && (
+            <div className="mb-6">
+              <h4 className="font-semibold mb-2">{business.name}</h4>
+              <p className="text-sm text-muted-foreground">
+                {business.line1 && `${business.line1}, `}
+                {business.city && `${business.city}, `}
+                {business.postcode}
+              </p>
+            </div>
+          )}
+          {/* Services List */}
+          <div className="border-t border-border pt-4">
+            {bookingData.selectedServices.length > 0 ? (
+              <>
+                {bookingData.selectedServices.map(service => (
+                  <div key={service.id} className="flex justify-between items-start mb-3">
+                    <div className="flex-1">
+                      <p className="font-medium">{service.name}</p>
+                      <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                        <Clock className="w-3 h-3" />
+                        <span>{service.duration_min} mins</span>
+                      </div>
+                    </div>
+                    <span className="font-semibold ml-4">£{service.price}</span>
+                  </div>
+                ))}
+                
+                <div className="border-t border-border pt-4 mt-4">
+                  <div className="flex justify-between items-center text-lg font-bold">
+                    <span>Total</span>
+                    <span>£{totalPrice}</span>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <p className="text-muted-foreground text-center py-4">
+                No services selected
+              </p>
+            )}
           </div>
-        )}
 
-        <button className="w-full bg-foreground text-background py-3 rounded-lg font-medium hover:bg-foreground/90 transition-colors mt-6">
-          Continue
-        </button>
+          {/* Selected Date/Time */}
+          {bookingData.selectedDateTime && (
+            <div className="mt-6 p-4 bg-primary/5 rounded-lg">
+              <p className="font-medium">Selected Time</p>
+              <p className="text-sm text-muted-foreground">
+                {format(bookingData.selectedDateTime, 'EEEE, MMMM d, yyyy')}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {format(bookingData.selectedDateTime, 'h:mm a')}
+              </p>
+            </div>
+          )}
+
+          <button className="w-full bg-foreground text-background py-3 rounded-lg font-medium hover:bg-foreground/90 transition-colors mt-6">
+            Continue
+          </button>
+        </div>
       </div>
     </div>
   );
