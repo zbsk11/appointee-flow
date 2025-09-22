@@ -176,9 +176,9 @@ const BookingPage = () => {
       </header>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 relative">
           {/* Main Content */}
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-3 relative">
             {currentStep === 1 && (
               <BookingServices
                 business={business}
@@ -216,9 +216,11 @@ const BookingPage = () => {
             )}
           </div>
 
-          {/* Booking Summary */}
-          <div className="lg:col-span-2">
-            <BookingSummary business={business} bookingData={bookingData} />
+          {/* Booking Summary - Fixed positioning */}
+          <div className="lg:col-span-2 relative">
+            <div className="sticky top-20 h-fit">
+              <BookingSummary business={business} bookingData={bookingData} />
+            </div>
           </div>
         </div>
       </div>
