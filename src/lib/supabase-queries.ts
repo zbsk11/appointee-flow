@@ -187,6 +187,94 @@ export const searchBusinesses = async (
   return filteredBusinesses;
 };
 
+export const getBusinessDetail = async (identifier: string): Promise<any> => {
+  // First try to get by slug, then by ID
+  let query = supabase
+    .from('businesses')
+    .select(`
+      id,
+      name,
+      slug,
+      logo_url,
+      verified,
+      subscription_plan,
+      line1,
+      line2,
+      city,
+      postcode,
+      country,
+      phone,
+      website,
+      description,
+      created_at
+    `);
+
+  // Try slug first, then id
+  const { data: businesses } = await query.or(`slug.eq.${identifier},id.eq.${identifier}`);
+
+  if (!businesses || businesses.length === 0) {
+    throw new Error('Business not found');
+  }
+
+  const business = businesses[0];
+
+  // Get services
+  const { data: services } = await supabase
+    .from('services')
+    .select(`
+      id,
+      name,
+      description,
+      price,
+      duration_min,
+      service_categories (
+        name
+      )
+    `)
+    .eq('business_id', business.id)
+    .eq('active', true)
+    .order('sort_order');
+
+  // Get opening hours
+  const { data: openingHours } = await supabase
+    .from('provider_opening_hours')
+    .select('weekday, start_time, end_time')
+    .eq('business_id', business.id)
+    .order('weekday');
+
+  // Get reviews
+  const { data: reviews } = await supabase
+    .from('reviews')
+    .select('id, rating, review_text, full_name, created_at')
+    .eq('business_id', business.id)
+    .eq('approved', true)
+    .order('created_at', { ascending: false })
+    .limit(10);
+
+  // Calculate average rating
+  const avgRating = reviews && reviews.length > 0 
+    ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
+    : 0;
+
+  // Get categories
+  const categories = [...new Set(
+    services?.map(s => s.service_categories?.name).filter(Boolean) || []
+  )] as string[];
+
+  return {
+    ...business,
+    avg_rating: avgRating,
+    reviews_count: reviews?.length || 0,
+    categories,
+    services: services?.map(s => ({
+      ...s,
+      category_name: s.service_categories?.name
+    })) || [],
+    opening_hours: openingHours || [],
+    reviews: reviews || []
+  };
+};
+
 export const getShops = async (
   params: SearchParams,
   limit: number = 12,

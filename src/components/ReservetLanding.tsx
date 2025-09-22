@@ -97,7 +97,7 @@ export function ReservetLanding() {
       const scrollAmount = 320;
       const newScrollLeft = direction === 'right' 
         ? container.scrollLeft + scrollAmount 
-        : container.scrollLeft - scrollAmount;
+        : Math.max(0, container.scrollLeft - scrollAmount);
       
       container.scrollTo({ left: newScrollLeft, behavior: 'smooth' });
       setBusinessScrollPosition(newScrollLeft);
@@ -110,7 +110,7 @@ export function ReservetLanding() {
       const scrollAmount = 320;
       const newScrollLeft = direction === 'right' 
         ? container.scrollLeft + scrollAmount 
-        : container.scrollLeft - scrollAmount;
+        : Math.max(0, container.scrollLeft - scrollAmount);
       
       container.scrollTo({ left: newScrollLeft, behavior: 'smooth' });
       setShopScrollPosition(newScrollLeft);
@@ -260,28 +260,6 @@ export function ReservetLanding() {
                         />
                       </div>
                     ))}
-                    
-                    {/* Add Glam Nails Studio as a featured card */}
-                    <div className="flex-none w-80">
-                      <BusinessCard
-                        key="glam-nails-studio"
-                        id="glam-nails-studio"
-                        name="Glam Nails Studio"
-                        slug="glam-nails-studio"
-                        logoUrl=""
-                        address={{
-                          line1: "123 Beauty Street",
-                          city: "London",
-                          postcode: "SW1A 1AA",
-                          country: "UK"
-                        }}
-                        categories={["Nails", "Beauty"]}
-                        verified={true}
-                        avgRating={4.8}
-                        reviewsCount={127}
-                        onClick={() => {}}
-                      />
-                    </div>
                   </div>
                   
                   {/* Left Scroll Button */}
