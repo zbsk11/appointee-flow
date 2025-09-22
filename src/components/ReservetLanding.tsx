@@ -110,7 +110,7 @@ export function ReservetLanding() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h1 className="text-6xl md:text-7xl font-light text-brand-primary mb-8 tracking-tight">
-              Consider yourself <span className="font-bold">limitless.</span>
+              don't just book it <span className="font-bold">Reservet.</span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto font-light">
               If you can describe it, you can book it.
@@ -130,7 +130,8 @@ export function ReservetLanding() {
       </section>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <main className="page-gradient">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         
         {/* Search Results */}
         {searchLoading ? (
@@ -200,73 +201,6 @@ export function ReservetLanding() {
           </>
         )}
 
-        {/* New to Reservet Carousel */}
-        {newBusinesses.length > 0 && (
-          <section className="mb-16">
-            <div className="flex items-center justify-between mb-8">
-              <h2 className="text-3xl font-bold text-brand-primary">
-                New to Reservet
-              </h2>
-              
-            <div className="flex items-center space-x-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={prevSlide}
-                disabled={currentSlide === 0}
-                className="rounded-full h-10 w-10 p-0 hover:bg-brand-primary/10 disabled:opacity-30"
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={nextSlide}
-                disabled={currentSlide >= maxSlide}
-                className="rounded-full h-10 w-10 p-0 hover:bg-brand-primary/10 disabled:opacity-30"
-              >
-                <ChevronRight className="h-5 w-5" />
-              </Button>
-            </div>
-            </div>
-            
-            <div className="overflow-hidden">
-              <div 
-                className="flex transition-transform duration-300 ease-in-out"
-                style={{ 
-                  transform: `translateX(-${currentSlide * (100 / itemsPerView)}%)`,
-                  width: `${Math.ceil(newBusinesses.length / itemsPerView) * 100}%`
-                }}
-              >
-                {newBusinesses.map((business) => (
-                  <div 
-                    key={business.id} 
-                    className="flex-shrink-0 px-3"
-                    style={{ width: `${100 / newBusinesses.length * itemsPerView}%` }}
-                  >
-                    <BusinessCard
-                      id={business.id}
-                      name={business.name}
-                      slug={business.slug || ''}
-                      logoUrl={business.logo_url}
-                      address={{
-                        line1: business.line1,
-                        city: business.city,
-                        postcode: business.postcode,
-                        country: business.country
-                      }}
-                      categories={business.categories}
-                      verified={business.verified}
-                      avgRating={business.avg_rating}
-                      reviewsCount={business.reviews_count}
-                      onClick={() => handleBusinessClick(business)}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
 
         {/* Empty State */}
         {!searchLoading && businesses.length === 0 && shops.length === 0 && (
@@ -279,6 +213,7 @@ export function ReservetLanding() {
             </p>
           </div>
         )}
+        </div>
       </main>
 
       {/* Footer */}

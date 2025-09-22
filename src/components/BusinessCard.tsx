@@ -92,30 +92,31 @@ export function BusinessCard({
 
   return (
     <div
-      className="group bg-card border border-card-border rounded-2xl overflow-hidden cursor-pointer card-hover"
+      className="group glass-shine rounded-3xl overflow-hidden cursor-pointer card-hover border-0"
       onClick={onClick}
     >
-      <div className="flex flex-col">
+      <div className="relative w-full aspect-[4/3] overflow-hidden">
         {/* Business Image */}
-        <div className="relative w-full aspect-[4/3] bg-muted overflow-hidden">
-          <img
-            src={randomImage}
-            alt={name}
-            loading="lazy"
-            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-          />
-        </div>
-
-        {/* Business Info */}
-        <div className="p-6 space-y-4">
-          <div className="flex items-start justify-between">
-            <h3 className="font-semibold text-lg text-brand-primary group-hover:text-brand-accent transition-colors">
+        <img
+          src={randomImage}
+          alt={name}
+          loading="lazy"
+          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+        />
+        
+        {/* Dark gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+        
+        {/* Content overlay */}
+        <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
+          <div className="flex items-start justify-between mb-3">
+            <h3 className="font-semibold text-xl text-white group-hover:text-white/90 transition-colors">
               {name}
             </h3>
             {verified && (
               <Badge 
                 variant="outline" 
-                className="text-xs bg-verified-badge text-verified-badge-foreground border-0 rounded-full px-3 py-1"
+                className="text-xs glass-button border-white/30 text-white rounded-full px-3 py-1"
               >
                 Verified
               </Badge>
@@ -124,21 +125,21 @@ export function BusinessCard({
 
           {/* Rating */}
           {avgRating > 0 && (
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2 mb-3">
               <div className="flex items-center space-x-1">
-                <Star className="h-4 w-4 fill-rating-star text-rating-star" />
-                <span className="text-sm font-semibold text-foreground">
+                <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                <span className="text-sm font-semibold text-white">
                   {avgRating.toFixed(1)}
                 </span>
               </div>
-              <span className="text-sm text-muted-foreground">
+              <span className="text-sm text-white/80">
                 ({reviewsCount})
               </span>
             </div>
           )}
 
           {/* Address */}
-          <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+          <div className="flex items-center space-x-2 text-sm text-white/90 mb-3">
             <MapPin className="h-4 w-4 flex-shrink-0" />
             <span className="line-clamp-1 font-light">{formatAddress(address)}</span>
           </div>
@@ -149,13 +150,13 @@ export function BusinessCard({
               <Badge
                 key={category}
                 variant="outline"
-                className={`text-xs border-0 rounded-full px-3 py-1 font-medium ${getCategoryStyle(category)}`}
+                className="text-xs glass-button border-white/30 text-white rounded-full px-3 py-1 font-medium"
               >
                 {category}
               </Badge>
             ))}
             {categories.length > 2 && (
-              <Badge variant="outline" className="text-xs rounded-full px-3 py-1">
+              <Badge variant="outline" className="text-xs glass-button border-white/30 text-white rounded-full px-3 py-1">
                 +{categories.length - 2}
               </Badge>
             )}
