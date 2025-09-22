@@ -241,6 +241,45 @@ export type Database = {
           },
         ]
       }
+      business_images: {
+        Row: {
+          business_id: string
+          caption: string | null
+          created_at: string
+          id: string
+          path: string
+        }
+        Insert: {
+          business_id: string
+          caption?: string | null
+          created_at?: string
+          id?: string
+          path: string
+        }
+        Update: {
+          business_id?: string
+          caption?: string | null
+          created_at?: string
+          id?: string
+          path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_images_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_images_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "v_public_businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       business_members: {
         Row: {
           accepted_at: string | null
@@ -318,6 +357,7 @@ export type Database = {
       }
       businesses: {
         Row: {
+          booking_notice_min: number | null
           booking_slot_min: number
           cancel_deadline_min: number | null
           city: string | null
@@ -331,6 +371,7 @@ export type Database = {
           instagram: string | null
           line1: string | null
           line2: string | null
+          logo_path: string | null
           logo_url: string | null
           name: string
           phone: string | null
@@ -346,6 +387,7 @@ export type Database = {
           website: string | null
         }
         Insert: {
+          booking_notice_min?: number | null
           booking_slot_min?: number
           cancel_deadline_min?: number | null
           city?: string | null
@@ -359,6 +401,7 @@ export type Database = {
           instagram?: string | null
           line1?: string | null
           line2?: string | null
+          logo_path?: string | null
           logo_url?: string | null
           name: string
           phone?: string | null
@@ -374,6 +417,7 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          booking_notice_min?: number | null
           booking_slot_min?: number
           cancel_deadline_min?: number | null
           city?: string | null
@@ -387,6 +431,7 @@ export type Database = {
           instagram?: string | null
           line1?: string | null
           line2?: string | null
+          logo_path?: string | null
           logo_url?: string | null
           name?: string
           phone?: string | null
@@ -920,6 +965,45 @@ export type Database = {
           },
         ]
       }
+      shop_images: {
+        Row: {
+          caption: string | null
+          created_at: string
+          id: string
+          path: string
+          shop_id: string
+        }
+        Insert: {
+          caption?: string | null
+          created_at?: string
+          id?: string
+          path: string
+          shop_id: string
+        }
+        Update: {
+          caption?: string | null
+          created_at?: string
+          id?: string
+          path?: string
+          shop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_images_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_images_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "v_public_shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shop_locations: {
         Row: {
           city: string
@@ -1044,6 +1128,7 @@ export type Database = {
           id: string
           line1: string
           line2: string | null
+          logo_path: string | null
           name: string
           owner_business_id: string
           postcode: string
@@ -1059,6 +1144,7 @@ export type Database = {
           id?: string
           line1: string
           line2?: string | null
+          logo_path?: string | null
           name: string
           owner_business_id: string
           postcode: string
@@ -1074,6 +1160,7 @@ export type Database = {
           id?: string
           line1?: string
           line2?: string | null
+          logo_path?: string | null
           name?: string
           owner_business_id?: string
           postcode?: string

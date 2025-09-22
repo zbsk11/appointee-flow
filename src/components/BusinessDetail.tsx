@@ -386,7 +386,11 @@ export function BusinessDetail() {
                   <span className="font-semibold">{business.avg_rating.toFixed(1)}</span>
                   <span className="text-sm text-muted-foreground">({business.reviews_count})</span>
                 </div>
-                <Button className="w-full mb-4" size="lg">
+                <Button 
+                  className="w-full mb-4" 
+                  size="lg"
+                  onClick={() => navigate(`/book/${business.id}`)}
+                >
                   Book now
                 </Button>
                 <div className="flex items-center space-x-2 text-sm text-muted-foreground">

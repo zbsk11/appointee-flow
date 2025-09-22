@@ -91,3 +91,30 @@ export interface SearchParams {
   weekday?: number;
   timeOfDay?: string;
 }
+
+// Booking related interfaces
+export interface BookingService {
+  id: string;
+  name: string;
+  price: number;
+  duration_min: number;
+}
+
+export interface BookingCustomer {
+  name: string;
+  email: string;
+  phone: string;
+}
+
+export interface Booking {
+  id: string;
+  business_id: string;
+  customer_id: string;
+  services: BookingService[];
+  start_at: string;
+  end_at: string;
+  total_price: number;
+  status: 'pending' | 'confirmed' | 'cancelled' | 'completed';
+  customer_details: BookingCustomer;
+  created_at: string;
+}
