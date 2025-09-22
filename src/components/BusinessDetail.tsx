@@ -58,6 +58,8 @@ export function BusinessDetail() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("services");
 
+  console.log('BusinessDetail params:', { businessId, slug });
+
   useEffect(() => {
     const loadBusinessDetail = async () => {
       if (!businessId && !slug) return;

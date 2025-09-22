@@ -188,8 +188,10 @@ export const searchBusinesses = async (
 };
 
 export const getBusinessDetail = async (identifier: string): Promise<any> => {
-  // First try to get by slug, then by ID
-  let query = supabase
+  console.log('Searching for business with identifier:', identifier);
+  
+  // First try to get by slug
+  let { data: businesses, error } = await supabase
     .from('businesses')
     .select(`
       id,
@@ -207,10 +209,42 @@ export const getBusinessDetail = async (identifier: string): Promise<any> => {
       website,
       description,
       created_at
-    `);
+    `)
+    .eq('slug', identifier);
 
-  // Try slug first, then id
-  const { data: businesses } = await query.or(`slug.eq.${identifier},id.eq.${identifier}`);
+  // If not found by slug, try by ID
+  if (!businesses || businesses.length === 0) {
+    const result = await supabase
+      .from('businesses')
+      .select(`
+        id,
+        name,
+        slug,
+        logo_url,
+        verified,
+        subscription_plan,
+        line1,
+        line2,
+        city,
+        postcode,
+        country,
+        phone,
+        website,
+        description,
+        created_at
+      `)
+      .eq('id', identifier);
+    
+    businesses = result.data;
+    error = result.error;
+  }
+
+  console.log('Business query result:', { businesses, error, identifier });
+
+  if (error) {
+    console.error('Database error:', error);
+    throw new Error(`Database error: ${error.message}`);
+  }
 
   if (!businesses || businesses.length === 0) {
     throw new Error('Business not found');

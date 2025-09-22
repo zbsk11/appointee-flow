@@ -70,8 +70,10 @@ export function ReservetLanding() {
   };
 
   const handleBusinessClick = (business: BusinessWithReviews) => {
+    console.log('Clicking business:', business);
     const url = business.slug ? `/p/${business.slug}` : `/business/${business.id}`;
-    window.open(url, '_self');
+    console.log('Navigating to:', url);
+    window.location.href = url; // Use window.location for more reliable navigation
   };
 
   const handleShopClick = (shop: ShopWithLocations) => {
