@@ -53,11 +53,15 @@ export const BookingDateTime = ({
       // Get opening hours for the selected day
       const weekday = date.getDay(); // 0=Sunday
       
-      const { data: openingHours } = await supabase
+      console.log('Fetching opening hours for weekday:', weekday, 'business:', business.id);
+      
+      const { data: openingHours, error: hoursError } = await supabase
         .from('provider_opening_hours')
         .select('start_time, end_time')
         .eq('business_id', business.id)
         .eq('weekday', weekday);
+
+      console.log('Opening hours response:', { openingHours, hoursError });
 
       // Check for time-off periods
       const { data: timeOff } = await supabase
@@ -80,8 +84,11 @@ export const BookingDateTime = ({
       const now = new Date();
       const minBookingTime = addMinutes(now, bookingNotice);
 
+      console.log('Total duration:', totalDuration, 'minutes');
+
       if (openingHours && openingHours.length > 0) {
         for (const hours of openingHours) {
+          console.log('Processing hours:', hours);
           const [startHour, startMin] = hours.start_time.split(':').map(Number);
           const [endHour, endMin] = hours.end_time.split(':').map(Number);
           
@@ -90,6 +97,8 @@ export const BookingDateTime = ({
           
           const endTime = new Date(date);
           endTime.setHours(endHour, endMin, 0, 0);
+          
+          console.log('Business hours:', format(currentTime, 'HH:mm'), 'to', format(endTime, 'HH:mm'));
           
           while (currentTime < endTime) {
             const slotEndTime = addMinutes(currentTime, totalDuration);
@@ -102,11 +111,13 @@ export const BookingDateTime = ({
               // Check if slot is in the past or within booking notice
               if (isBefore(currentTime, minBookingTime)) {
                 available = false;
+                console.log('Slot', timeString, 'is too soon - booking notice');
               }
               
               // Check against time-off periods
               if (timeOff && timeOff.length > 0) {
                 available = false;
+                console.log('Slot', timeString, 'blocked by time-off');
               }
               
               // Check against existing appointments
@@ -120,22 +131,29 @@ export const BookingDateTime = ({
                     (currentTime < appointmentEnd && slotEndTime > appointmentStart)
                   ) {
                     available = false;
+                    console.log('Slot', timeString, 'conflicts with appointment');
                     break;
                   }
                 }
               }
               
+              console.log('Adding slot:', timeString, 'available:', available);
               slots.push({
                 time: timeString,
                 available
               });
+            } else {
+              console.log('Slot would end after business hours, skipping');
             }
             
             currentTime = addMinutes(currentTime, slotInterval);
           }
         }
+      } else {
+        console.log('No opening hours found for weekday:', weekday);
       }
       
+      console.log('Total slots generated:', slots.length);
       setTimeSlots(slots);
     } catch (error) {
       console.error('Error generating time slots:', error);
