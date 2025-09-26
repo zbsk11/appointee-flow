@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar } from '@/components/ui/calendar';
 import { supabase } from '@/integrations/supabase/client';
-import { format, addDays, addMinutes, startOfDay, isBefore, isAfter } from 'date-fns';
+import { format, addDays, addMinutes, startOfDay, isBefore, isAfter, startOfToday, addWeeks, subWeeks, startOfWeek, endOfWeek } from 'date-fns';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface TimeSlot {
   time: string;
@@ -29,6 +29,7 @@ export const BookingDateTime = ({
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([]);
   const [loading, setLoading] = useState(false);
+  const [weekStart, setWeekStart] = useState<Date>(startOfWeek(new Date(), { weekStartsOn: 1 }));
 
   // Calculate total duration of selected services
   const totalDuration = selectedServices.reduce((sum, service) => sum + service.duration_min, 0);
@@ -144,10 +145,35 @@ export const BookingDateTime = ({
     }
   };
 
-  const handleDateSelect = (date: Date | undefined) => {
-    if (date) {
-      setSelectedDate(date);
+  const handleDateSelect = (date: Date) => {
+    setSelectedDate(date);
+  };
+
+  const navigateWeek = (direction: 'prev' | 'next') => {
+    setWeekStart(direction === 'prev' ? subWeeks(weekStart, 1) : addWeeks(weekStart, 1));
+  };
+
+  const generateWeekDays = () => {
+    const days = [];
+    const today = startOfToday();
+    
+    for (let i = 0; i < 7; i++) {
+      const day = addDays(weekStart, i);
+      const isToday = format(day, 'yyyy-MM-dd') === format(today, 'yyyy-MM-dd');
+      const isPast = isBefore(day, today);
+      const isSelected = format(day, 'yyyy-MM-dd') === format(selectedDate, 'yyyy-MM-dd');
+      
+      days.push({
+        date: day,
+        dayNumber: format(day, 'd'),
+        dayName: format(day, 'EEE'),
+        isToday,
+        isPast,
+        isSelected
+      });
     }
+    
+    return days;
   };
 
   const handleTimeSelect = (timeString: string) => {
@@ -181,13 +207,56 @@ export const BookingDateTime = ({
         <div>
           <h3 className="text-lg font-semibold mb-4">Choose Date</h3>
           <div className="glass-card p-4">
-            <Calendar
-              mode="single"
-              selected={selectedDate}
-              onSelect={handleDateSelect}
-              disabled={(date) => isBefore(date, new Date())}
-              className="w-full pointer-events-auto"
-            />
+            {/* Month Navigation */}
+            <div className="flex items-center justify-between mb-6">
+              <button
+                onClick={() => navigateWeek('prev')}
+                className="p-2 hover:bg-muted rounded-lg transition-colors"
+                aria-label="Previous week"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              
+              <div className="text-sm font-medium text-muted-foreground">
+                {format(weekStart, 'MMMM yyyy')}
+              </div>
+              
+              <button
+                onClick={() => navigateWeek('next')}
+                className="p-2 hover:bg-muted rounded-lg transition-colors"
+                aria-label="Next week"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* Date Slider */}
+            <div className="grid grid-cols-7 gap-2">
+              {generateWeekDays().map((day, index) => (
+                <button
+                  key={index}
+                  onClick={() => !day.isPast && handleDateSelect(day.date)}
+                  disabled={day.isPast}
+                  className={`
+                    flex flex-col items-center p-3 rounded-xl transition-all duration-200
+                    ${day.isSelected
+                      ? 'bg-primary text-primary-foreground shadow-lg scale-105'
+                      : day.isToday && !day.isSelected
+                        ? 'bg-primary/10 text-primary border-2 border-primary/20'
+                        : day.isPast
+                          ? 'text-muted-foreground opacity-50 cursor-not-allowed'
+                          : 'hover:bg-muted text-foreground'
+                    }
+                  `}
+                >
+                  <span className="text-lg font-semibold mb-1">{day.dayNumber}</span>
+                  <span className="text-xs font-medium">{day.dayName}</span>
+                  {day.isToday && (
+                    <div className="w-1 h-1 bg-primary rounded-full mt-1"></div>
+                  )}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
