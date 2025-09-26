@@ -128,7 +128,7 @@ const BookingPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-background/95 to-primary/5 flex items-center justify-center">
+      <div className="min-h-screen hero-gradient flex items-center justify-center">
         <div className="glass-card p-8">
           <div className="animate-pulse">Loading...</div>
         </div>
@@ -137,7 +137,7 @@ const BookingPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-background relative overflow-hidden">
+    <div className="min-h-screen hero-gradient relative overflow-hidden">
       {/* Animated background splashes */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
         <div className="absolute w-96 h-96 rounded-full bg-gradient-to-r from-primary/8 to-primary/4 blur-3xl animate-pulse top-20 -left-48 animation-delay-0"></div>
