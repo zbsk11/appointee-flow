@@ -202,115 +202,105 @@ export const BookingDateTime = ({
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Date Selection */}
-        <div>
-          <h3 className="text-lg font-semibold mb-4">Choose Date</h3>
-          <div className="glass-card p-4">
-            {/* Month Navigation */}
-            <div className="flex items-center justify-between mb-6">
-              <button
-                onClick={() => navigateWeek('prev')}
-                className="p-2 hover:bg-muted rounded-lg transition-colors"
-                aria-label="Previous week"
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-              
-              <div className="text-sm font-medium text-muted-foreground">
-                {format(weekStart, 'MMMM yyyy')}
-              </div>
-              
-              <button
-                onClick={() => navigateWeek('next')}
-                className="p-2 hover:bg-muted rounded-lg transition-colors"
-                aria-label="Next week"
-              >
-                <ChevronRight className="h-5 w-5" />
-              </button>
+      {/* Date Selection */}
+      <div className="mb-6">
+        <div className="glass-card p-4">
+          {/* Month Navigation */}
+          <div className="flex items-center justify-between mb-6">
+            <button
+              onClick={() => navigateWeek('prev')}
+              className="p-2 hover:bg-muted rounded-lg transition-colors"
+              aria-label="Previous week"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            
+            <div className="text-sm font-medium text-muted-foreground">
+              {format(weekStart, 'MMMM yyyy')}
             </div>
-
-            {/* Date Slider */}
-            <div className="grid grid-cols-7 gap-2">
-              {generateWeekDays().map((day, index) => (
-                <button
-                  key={index}
-                  onClick={() => !day.isPast && handleDateSelect(day.date)}
-                  disabled={day.isPast}
-                  className={`
-                    flex flex-col items-center p-3 rounded-xl transition-all duration-200
-                    ${day.isSelected
-                      ? 'bg-primary text-primary-foreground shadow-lg scale-105'
-                      : day.isToday && !day.isSelected
-                        ? 'bg-primary/10 text-primary border-2 border-primary/20'
-                        : day.isPast
-                          ? 'text-muted-foreground opacity-50 cursor-not-allowed'
-                          : 'hover:bg-muted text-foreground'
-                    }
-                  `}
-                >
-                  <span className="text-lg font-semibold mb-1">{day.dayNumber}</span>
-                  <span className="text-xs font-medium">{day.dayName}</span>
-                  {day.isToday && (
-                    <div className="w-1 h-1 bg-primary rounded-full mt-1"></div>
-                  )}
-                </button>
-              ))}
-            </div>
+            
+            <button
+              onClick={() => navigateWeek('next')}
+              className="p-2 hover:bg-muted rounded-lg transition-colors"
+              aria-label="Next week"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
           </div>
-        </div>
 
-        {/* Time Selection */}
-        <div>
-          <h3 className="text-lg font-semibold mb-4">
-            Available Times - {format(selectedDate, 'EEEE, MMMM do')}
-          </h3>
-          
-          {loading ? (
-            <div className="glass-card p-4">
-              <div className="animate-pulse space-y-3">
-                {[...Array(6)].map((_, i) => (
-                  <div key={i} className="h-12 bg-muted rounded"></div>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="glass-card p-4 max-h-96 overflow-y-auto">
-              <div className="space-y-2">
-                {timeSlots.map((slot) => (
-                  <button
-                    key={slot.time}
-                    onClick={() => slot.available && handleTimeSelect(slot.time)}
-                    disabled={!slot.available}
-                    className={`w-full p-3 rounded-lg text-left transition-all ${
-                      selectedDateTime && format(selectedDateTime, 'HH:mm') === slot.time
-                        ? 'bg-primary text-primary-foreground'
-                        : slot.available
-                          ? 'hover:bg-white/5 border border-border'
-                          : 'opacity-50 cursor-not-allowed bg-muted'
-                    }`}
-                  >
-                    {slot.time}
-                  </button>
-                ))}
-                
-                {timeSlots.length === 0 && (
-                  <p className="text-center text-muted-foreground py-8">
-                    No available time slots for this date.
-                  </p>
+          {/* Date Slider */}
+          <div className="grid grid-cols-7 gap-2">
+            {generateWeekDays().map((day, index) => (
+              <button
+                key={index}
+                onClick={() => !day.isPast && handleDateSelect(day.date)}
+                disabled={day.isPast}
+                className={`
+                  flex flex-col items-center p-3 rounded-xl transition-all duration-200
+                  ${day.isSelected
+                    ? 'bg-primary text-primary-foreground shadow-lg scale-105'
+                    : day.isToday && !day.isSelected
+                      ? 'bg-primary/10 text-primary border-2 border-primary/20'
+                      : day.isPast
+                        ? 'text-muted-foreground opacity-50 cursor-not-allowed'
+                        : 'hover:bg-muted text-foreground'
+                  }
+                `}
+              >
+                <span className="text-lg font-semibold mb-1">{day.dayNumber}</span>
+                <span className="text-xs font-medium">{day.dayName}</span>
+                {day.isToday && (
+                  <div className="w-1 h-1 bg-primary rounded-full mt-1"></div>
                 )}
-              </div>
-            </div>
-          )}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      {selectedDateTime && (
-        <div className="mt-6 p-4 glass-card">
-          <p className="font-medium">Selected appointment:</p>
-          <p className="text-lg text-primary">{formatSelectedDateTime()}</p>
-        </div>
-      )}
+      {/* Time Selection */}
+      <div>
+        <h3 className="text-lg font-semibold mb-4">
+          Available Times - {format(selectedDate, 'EEEE, MMMM do')}
+        </h3>
+        
+        {loading ? (
+          <div className="glass-card p-4">
+            <div className="animate-pulse space-y-3">
+              {[...Array(6)].map((_, i) => (
+                <div key={i} className="h-12 bg-muted rounded"></div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="glass-card p-4 max-h-96 overflow-y-auto">
+            <div className="space-y-2">
+              {timeSlots.map((slot) => (
+                <button
+                  key={slot.time}
+                  onClick={() => slot.available && handleTimeSelect(slot.time)}
+                  disabled={!slot.available}
+                  className={`w-full p-3 rounded-lg text-left transition-all ${
+                    selectedDateTime && format(selectedDateTime, 'HH:mm') === slot.time
+                      ? 'bg-primary text-primary-foreground'
+                      : slot.available
+                        ? 'hover:bg-white/5 border border-border'
+                        : 'opacity-50 cursor-not-allowed bg-muted'
+                  }`}
+                >
+                  {slot.time}
+                </button>
+              ))}
+              
+              {timeSlots.length === 0 && (
+                <p className="text-center text-muted-foreground py-8">
+                  No available time slots for this date.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 };
