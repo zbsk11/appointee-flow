@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Menu } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -31,8 +32,8 @@ export function Navigation() {
           <div className={`flex items-center space-x-4 ${
             isScrolled ? 'hidden md:flex' : 'flex'
           }`}>
-            <Button variant="ghost" className="glass-button border-0 text-brand-primary hover:text-brand-accent font-medium px-4 py-2 rounded-full">
-              For business
+            <Button variant="ghost" className="glass-button border-0 text-brand-primary hover:text-brand-accent font-medium px-4 py-2 rounded-full" asChild>
+              <Link to="/business-signin">For business</Link>
             </Button>
             <Button variant="ghost" className="glass-button border-0 text-brand-primary hover:text-brand-accent font-medium px-4 py-2 rounded-full">
               Pricing

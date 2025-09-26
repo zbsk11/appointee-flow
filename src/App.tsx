@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import BookingPage from "./pages/BookingPage";
+import BusinessSignIn from "./pages/BusinessSignIn";
 import { BusinessDetail } from "./components/BusinessDetail";
 import { ShopDetail } from "./components/ShopDetail";
 
@@ -19,6 +20,7 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
+          <Route path="/business-signin" element={<BusinessSignIn />} />
           <Route path="/p/:slug" element={<BusinessDetail />} />
           <Route path="/business/:businessId" element={<BusinessDetail />} />
           <Route path="/shop/:shopSlug" element={<ShopDetail />} />
