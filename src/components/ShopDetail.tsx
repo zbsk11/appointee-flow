@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, MapPin, Users, Clock, Star } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
+import { LiquidGlassButton } from '@/components/ui/liquid-glass-button';
 import { Navigation } from './Navigation';
 import { Footer } from './Footer';
 
@@ -58,31 +59,27 @@ export const ShopDetail = () => {
         if (shopError) throw shopError;
         setShop(shopData);
 
-        // Fetch approved providers in this shop
+        // Fetch approved providers in this shop using shop_roster view
         const { data: providersData, error: providersError } = await supabase
-          .from('shop_members')
-          .select(`
-            business_id,
-            businesses (
-              id,
-              name,
-              description,
-              logo_url,
-              city,
-              postcode,
-              line1
-            )
-          `)
+          .from('v_shop_roster')
+          .select('*')
           .eq('shop_id', shopData.id)
           .eq('status', 'approved');
 
         if (providersError) throw providersError;
 
+        // Get detailed business information for each provider
+        const businessIds = (providersData || []).map((p: any) => p.provider_id);
+        const { data: businessData, error: businessError } = await supabase
+          .from('businesses')
+          .select('*')
+          .in('id', businessIds);
+
+        if (businessError) throw businessError;
+
         // Transform the data and fetch reviews for each provider
         const transformedProviders = await Promise.all(
-          (providersData || []).map(async (item: any) => {
-            const business = item.businesses;
-            
+          (businessData || []).map(async (business: any) => {
             // Fetch average rating and review count
             const { data: reviewStats } = await supabase
               .from('reviews')
@@ -132,17 +129,17 @@ export const ShopDetail = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen hero-gradient">
+      <div className="min-h-screen bg-gradient-to-b from-primary/10 via-transparent to-white">
         <Navigation />
         <div className="container mx-auto px-4 pt-24">
           <div className="animate-pulse space-y-8">
-            <div className="h-8 bg-white/20 rounded w-1/3"></div>
+            <div className="h-8 bg-gray-300 rounded w-1/3"></div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[1, 2, 3].map(i => (
-                <div key={i} className="glass-card p-6 border border-white/20 rounded-xl">
-                  <div className="h-20 bg-white/20 rounded mb-4"></div>
-                  <div className="h-4 bg-white/20 rounded mb-2"></div>
-                  <div className="h-3 bg-white/20 rounded w-2/3"></div>
+                <div key={i} className="bg-white p-6 rounded-2xl shadow-lg">
+                  <div className="h-20 bg-gray-300 rounded mb-4"></div>
+                  <div className="h-4 bg-gray-300 rounded mb-2"></div>
+                  <div className="h-3 bg-gray-300 rounded w-2/3"></div>
                 </div>
               ))}
             </div>
@@ -154,13 +151,13 @@ export const ShopDetail = () => {
 
   if (error || !shop) {
     return (
-      <div className="min-h-screen hero-gradient">
+      <div className="min-h-screen bg-gradient-to-b from-primary/10 via-transparent to-white">
         <Navigation />
         <div className="container mx-auto px-4 pt-24">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-white mb-4">Shop Not Found</h1>
-            <p className="text-white/80 mb-8">{error || 'The shop you are looking for does not exist.'}</p>
-            <Button onClick={handleBack} variant="outline" className="glass-card border-white/20">
+          <div className="text-center bg-white rounded-2xl shadow-lg p-8">
+            <h1 className="text-2xl font-bold text-gray-900 mb-4">Shop Not Found</h1>
+            <p className="text-gray-600 mb-8">{error || 'The shop you are looking for does not exist.'}</p>
+            <Button onClick={handleBack} variant="outline" className="border-primary text-primary hover:bg-primary/10">
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Home
             </Button>
@@ -171,37 +168,30 @@ export const ShopDetail = () => {
   }
 
   return (
-    <div className="min-h-screen hero-gradient">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-blue-500/20 rounded-full mix-blend-multiply filter blur-xl animate-blob"></div>
-        <div className="absolute top-40 right-10 w-72 h-72 bg-purple-500/20 rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-2000"></div>
-        <div className="absolute bottom-20 left-20 w-72 h-72 bg-pink-500/20 rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-4000"></div>
-      </div>
-
+    <div className="min-h-screen bg-gradient-to-b from-primary/10 via-transparent to-white">
       <Navigation />
       
-      <main className="relative z-10 container mx-auto px-4 pt-24 pb-16">
+      <main className="container mx-auto px-4 pt-24 pb-16">
         {/* Back Button */}
         <Button 
           onClick={handleBack}
           variant="ghost" 
-          className="mb-6 text-white/80 hover:text-white hover:bg-white/10"
+          className="mb-6 text-primary hover:bg-primary/10"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
           Back to Home
         </Button>
 
         {/* Shop Header */}
-        <div className="glass-card p-8 border border-white/20 rounded-2xl mb-8">
+        <div className="bg-white rounded-2xl shadow-lg p-8 mb-8">
           <div className="flex items-start justify-between">
             <div className="flex-1">
-              <h1 className="text-4xl font-bold text-white mb-4">{shop.name}</h1>
-              <div className="flex items-center text-white/80 mb-2">
+              <h1 className="text-4xl font-bold text-gray-900 mb-4">{shop.name}</h1>
+              <div className="flex items-center text-gray-600 mb-2">
                 <MapPin className="w-5 h-5 mr-2" />
                 <span>{shop.line1}{shop.line2 && `, ${shop.line2}`}, {shop.city}, {shop.postcode}</span>
               </div>
-              <div className="flex items-center text-white/80">
+              <div className="flex items-center text-gray-600">
                 <Users className="w-5 h-5 mr-2" />
                 <span>{providers.length} service provider{providers.length !== 1 ? 's' : ''} available</span>
               </div>
@@ -211,24 +201,24 @@ export const ShopDetail = () => {
 
         {/* Providers Section */}
         <div className="mb-8">
-          <h2 className="text-2xl font-bold text-white mb-6">Choose Your Service Provider</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-6">Choose Your Service Provider</h2>
           
           {providers.length === 0 ? (
-            <div className="glass-card p-8 border border-white/20 rounded-2xl text-center">
-              <Users className="w-16 h-16 text-white/40 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-white mb-2">No Providers Available</h3>
-              <p className="text-white/60">This shop doesn't have any active service providers at the moment.</p>
+            <div className="bg-white rounded-2xl shadow-lg p-8 text-center">
+              <Users className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">No Providers Available</h3>
+              <p className="text-gray-500">This shop doesn't have any active service providers at the moment.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {providers.map((provider) => (
                 <div
                   key={provider.id}
-                  className="glass-card p-6 border border-white/20 rounded-xl cursor-pointer transition-all hover:border-primary/40 hover:bg-white/10 group"
+                  className="bg-white rounded-2xl shadow-lg p-6 cursor-pointer transition-all hover:shadow-xl hover:scale-[1.02] group"
                   onClick={() => handleProviderSelect(provider)}
                 >
                   {/* Provider Logo */}
-                  <div className="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center mb-4 group-hover:bg-white/20 transition-colors">
+                  <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4 group-hover:bg-primary/10 transition-colors">
                     {provider.logo_url ? (
                       <img 
                         src={provider.logo_url} 
@@ -236,8 +226,8 @@ export const ShopDetail = () => {
                         className="w-12 h-12 rounded-full object-cover"
                       />
                     ) : (
-                      <div className="w-12 h-12 bg-primary/30 rounded-full flex items-center justify-center">
-                        <span className="text-white font-semibold text-lg">
+                      <div className="w-12 h-12 bg-primary/20 rounded-full flex items-center justify-center">
+                        <span className="text-primary font-semibold text-lg">
                           {provider.name.charAt(0).toUpperCase()}
                         </span>
                       </div>
@@ -245,36 +235,36 @@ export const ShopDetail = () => {
                   </div>
 
                   {/* Provider Info */}
-                  <h3 className="text-xl font-semibold text-white mb-2 group-hover:text-primary transition-colors">
+                  <h3 className="text-xl font-semibold text-gray-900 mb-2 group-hover:text-primary transition-colors">
                     {provider.name}
                   </h3>
                   
                   {provider.description && (
-                    <p className="text-white/70 text-sm mb-3 line-clamp-2">
+                    <p className="text-gray-600 text-sm mb-3 line-clamp-2">
                       {provider.description}
                     </p>
                   )}
 
-                  <div className="flex items-center text-white/60 text-sm mb-3">
+                  <div className="flex items-center text-gray-500 text-sm mb-3">
                     <MapPin className="w-4 h-4 mr-1" />
                     <span>{provider.city}, {provider.postcode}</span>
                   </div>
 
                   {/* Rating */}
                   {provider.reviewCount > 0 && (
-                    <div className="flex items-center text-white/70 text-sm mb-4">
+                    <div className="flex items-center text-gray-600 text-sm mb-4">
                       <Star className="w-4 h-4 mr-1 fill-yellow-400 text-yellow-400" />
                       <span>{provider.averageRating} ({provider.reviewCount} review{provider.reviewCount !== 1 ? 's' : ''})</span>
                     </div>
                   )}
 
                   {/* Action Button */}
-                  <Button 
-                    className="w-full mt-4 glass-card border-white/20 hover:border-primary/40 hover:bg-primary/20 text-white"
-                    variant="outline"
+                  <LiquidGlassButton 
+                    className="w-full mt-4"
+                    variant="default"
                   >
                     View Services & Book
-                  </Button>
+                  </LiquidGlassButton>
                 </div>
               ))}
             </div>
