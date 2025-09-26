@@ -215,16 +215,94 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
       )}
 
       {/* Services by Category */}
-      <div className="space-y-8">
-        {categories.map(category => {
+      <div className="space-y-12">
+        {categories.map((category, index) => {
           const categoryServices = servicesByCategory[category.id] || [];
           if (categoryServices.length === 0) return null;
 
           return (
-            <div key={category.id} id={`category-${category.id}`} className="space-y-4">
-              <h2 className="text-2xl font-bold">{category.name}</h2>
+            <div key={category.id} className="relative">
+              {/* Category Divider - only show after first category */}
+              {index > 0 && (
+                <div className="absolute -top-6 left-0 right-0 flex items-center">
+                  <div className="flex-1 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+                </div>
+              )}
+              
+              <div id={`category-${category.id}`} className="space-y-6">
+                {/* Category Header */}
+                <div className="space-y-2">
+                  <h2 className="text-2xl font-bold text-white">{category.name}</h2>
+                  <div className="w-12 h-0.5 bg-gradient-to-r from-primary/60 to-transparent rounded-full" />
+                </div>
+                
+                {/* Category Services */}
+                <div className="space-y-4">
+                  {categoryServices.map(service => {
+                    const isSelected = selectedServices.some(s => s.id === service.id);
+                    
+                    return (
+                      <div
+                        key={service.id}
+                        onClick={() => handleServiceToggle(service)}
+                        className={`glass-card p-4 border rounded-xl cursor-pointer transition-all hover:border-primary/30 hover:bg-white/30 ${
+                          isSelected ? 'border-primary bg-primary/10' : 'border-white/20'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <h3 className="font-semibold text-lg mb-1">{service.name}</h3>
+                            <p className="text-sm text-muted-foreground mb-2">
+                              {service.duration_min} mins
+                            </p>
+                            <p className="text-lg font-semibold">£{service.price}</p>
+                            {service.description && (
+                              <p className="text-sm text-muted-foreground mt-2">
+                                {service.description}
+                              </p>
+                            )}
+                          </div>
+                          <div className="ml-4">
+                            {isSelected ? (
+                              <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center">
+                                <Check className="w-4 h-4 text-primary-foreground" />
+                              </div>
+                            ) : (
+                              <div className="w-6 h-6 border-2 border-border rounded-full flex items-center justify-center hover:border-primary/50">
+                                <Plus className="w-4 h-4 text-muted-foreground" />
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+
+        {/* Uncategorized Services */}
+        {uncategorizedServices.length > 0 && (
+          <div className="relative">
+            {/* Category Divider - only show if there are other categories */}
+            {categories.length > 0 && (
+              <div className="absolute -top-6 left-0 right-0 flex items-center">
+                <div className="flex-1 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+              </div>
+            )}
+            
+            <div id="category-uncategorized" className="space-y-6">
+              {/* Category Header */}
+              <div className="space-y-2">
+                <h2 className="text-2xl font-bold text-white">Other Services</h2>
+                <div className="w-12 h-0.5 bg-gradient-to-r from-primary/60 to-transparent rounded-full" />
+              </div>
+              
+              {/* Category Services */}
               <div className="space-y-4">
-                {categoryServices.map(service => {
+                {uncategorizedServices.map(service => {
                   const isSelected = selectedServices.some(s => s.id === service.id);
                   
                   return (
@@ -264,54 +342,6 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
                   );
                 })}
               </div>
-            </div>
-          );
-        })}
-
-        {/* Uncategorized Services */}
-        {uncategorizedServices.length > 0 && (
-          <div id="category-uncategorized" className="space-y-4">
-            <h2 className="text-2xl font-bold">Other Services</h2>
-            <div className="space-y-4">
-              {uncategorizedServices.map(service => {
-                const isSelected = selectedServices.some(s => s.id === service.id);
-                
-                return (
-                  <div
-                    key={service.id}
-                    onClick={() => handleServiceToggle(service)}
-                    className={`glass-card p-4 border rounded-xl cursor-pointer transition-all hover:border-primary/30 hover:bg-white/30 ${
-                      isSelected ? 'border-primary bg-primary/10' : 'border-white/20'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-lg mb-1">{service.name}</h3>
-                        <p className="text-sm text-muted-foreground mb-2">
-                          {service.duration_min} mins
-                        </p>
-                        <p className="text-lg font-semibold">£{service.price}</p>
-                        {service.description && (
-                          <p className="text-sm text-muted-foreground mt-2">
-                            {service.description}
-                          </p>
-                        )}
-                      </div>
-                      <div className="ml-4">
-                        {isSelected ? (
-                          <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center">
-                            <Check className="w-4 h-4 text-primary-foreground" />
-                          </div>
-                        ) : (
-                          <div className="w-6 h-6 border-2 border-border rounded-full flex items-center justify-center hover:border-primary/50">
-                            <Plus className="w-4 h-4 text-muted-foreground" />
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
             </div>
           </div>
         )}
