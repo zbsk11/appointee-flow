@@ -212,13 +212,6 @@ export const BookingDateTime = ({
     <div>
       <h2 className="text-2xl font-bold mb-6">Select time</h2>
       
-      {totalDuration > 0 && (
-        <div className="mb-6 p-4 glass-card">
-          <p className="text-sm text-muted-foreground">
-            Total appointment duration: <span className="font-medium">{totalDuration} minutes</span>
-          </p>
-        </div>
-      )}
 
       {/* Date Selection */}
       <div className="mb-6">
@@ -287,7 +280,7 @@ export const BookingDateTime = ({
             </div>
           </div>
         ) : (
-          <div className="glass-card p-4 max-h-96 overflow-y-auto">
+          <div className="glass-card p-4">
             <div className="space-y-2">
               {timeSlots.map((slot) => (
                 <button

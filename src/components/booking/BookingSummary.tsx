@@ -64,6 +64,10 @@ export const BookingSummary = ({ business, bookingData, onNext, canProceed, curr
                     <span>Total</span>
                     <span>£{totalPrice}</span>
                   </div>
+                  <div className="flex items-center gap-1 text-sm text-muted-foreground mt-1">
+                    <Clock className="w-3 h-3" />
+                    <span>{totalDuration} mins total</span>
+                  </div>
                 </div>
               </>
             ) : (
