@@ -1,11 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, MapPin, Users, Clock, Star } from 'lucide-react';
+import { ArrowLeft, MapPin, Users, Clock, Star, Phone, Mail, Globe } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { LiquidGlassButton } from '@/components/ui/liquid-glass-button';
 import { Navigation } from './Navigation';
 import { Footer } from './Footer';
+
+// Import placeholder images
+import provider1 from '@/assets/provider-1.jpg';
+import provider2 from '@/assets/provider-2.jpg';
+import provider3 from '@/assets/provider-3.jpg';
+import shopLogo from '@/assets/shop-logo.jpg';
+import shopImage1 from '@/assets/shop-image-1.jpg';
+import shopImage2 from '@/assets/shop-image-2.jpg';
+import shopImage3 from '@/assets/shop-image-3.jpg';
 
 interface ShopProvider {
   id: string;
@@ -182,12 +191,19 @@ export const ShopDetail = () => {
           Back to Home
         </Button>
 
-        {/* Shop Header */}
+        {/* Shop Images Section */}
         <div className="bg-white rounded-2xl shadow-lg p-8 mb-8">
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <h1 className="text-4xl font-bold text-gray-900 mb-4">{shop.name}</h1>
-              <div className="flex items-center text-gray-600 mb-2">
+          <div className="flex items-center gap-6 mb-6">
+            <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-100">
+              <img 
+                src={shopLogo} 
+                alt={`${shop.name} logo`}
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div>
+              <h1 className="text-4xl font-bold text-gray-900 mb-2">{shop.name}</h1>
+              <div className="flex items-center text-gray-600 mb-1">
                 <MapPin className="w-5 h-5 mr-2" />
                 <span>{shop.line1}{shop.line2 && `, ${shop.line2}`}, {shop.city}, {shop.postcode}</span>
               </div>
@@ -196,6 +212,25 @@ export const ShopDetail = () => {
                 <span>{providers.length} service provider{providers.length !== 1 ? 's' : ''} available</span>
               </div>
             </div>
+          </div>
+          
+          {/* Shop Images Gallery */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <img 
+              src={shopImage1} 
+              alt="Shop interior"
+              className="w-full h-48 object-cover rounded-lg"
+            />
+            <img 
+              src={shopImage2} 
+              alt="Shop services"
+              className="w-full h-48 object-cover rounded-lg"
+            />
+            <img 
+              src={shopImage3} 
+              alt="Shop atmosphere"
+              className="w-full h-48 object-cover rounded-lg"
+            />
           </div>
         </div>
 
@@ -210,63 +245,89 @@ export const ShopDetail = () => {
               <p className="text-gray-500">This shop doesn't have any active service providers at the moment.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {providers.map((provider) => (
-                <div
-                  key={provider.id}
-                  className="bg-white rounded-2xl shadow-lg p-6 cursor-pointer transition-all hover:shadow-xl hover:scale-[1.02] group"
-                  onClick={() => handleProviderSelect(provider)}
-                >
-                  {/* Provider Logo */}
-                  <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4 group-hover:bg-primary/10 transition-colors">
-                    {provider.logo_url ? (
-                      <img 
-                        src={provider.logo_url} 
-                        alt={`${provider.name} logo`}
-                        className="w-12 h-12 rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-12 h-12 bg-primary/20 rounded-full flex items-center justify-center">
-                        <span className="text-primary font-semibold text-lg">
-                          {provider.name.charAt(0).toUpperCase()}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Provider Info */}
-                  <h3 className="text-xl font-semibold text-gray-900 mb-2 group-hover:text-primary transition-colors">
-                    {provider.name}
-                  </h3>
+            <div className="bg-white rounded-2xl shadow-lg p-8">
+              {/* Provider Slider */}
+              <div className="flex justify-center gap-4 mb-8 overflow-x-auto pb-4">
+                {providers.map((provider, index) => {
+                  const placeholderImages = [provider1, provider2, provider3];
+                  const providerImage = placeholderImages[index % placeholderImages.length];
                   
-                  {provider.description && (
-                    <p className="text-gray-600 text-sm mb-3 line-clamp-2">
-                      {provider.description}
-                    </p>
-                  )}
+                  return (
+                    <div
+                      key={provider.id}
+                      className={`flex-shrink-0 cursor-pointer transition-all duration-300 ${
+                        selectedProvider?.id === provider.id 
+                          ? 'transform scale-110' 
+                          : 'hover:transform hover:scale-105'
+                      }`}
+                      onClick={() => setSelectedProvider(provider)}
+                    >
+                      <div className={`w-20 h-20 rounded-full overflow-hidden border-4 transition-all duration-300 ${
+                        selectedProvider?.id === provider.id 
+                          ? 'border-primary shadow-lg' 
+                          : 'border-gray-200 hover:border-primary/50'
+                      }`}>
+                        <img 
+                          src={providerImage}
+                          alt={provider.name}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <p className="text-sm text-center mt-2 font-medium text-gray-700">
+                        {provider.name.split(' ')[0]}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
 
-                  <div className="flex items-center text-gray-500 text-sm mb-3">
-                    <MapPin className="w-4 h-4 mr-1" />
-                    <span>{provider.city}, {provider.postcode}</span>
+              {/* Selected Provider Details */}
+              {selectedProvider ? (
+                <div className="border-t pt-8">
+                  <div className="flex items-start justify-between mb-6">
+                    <div className="flex-1">
+                      <h3 className="text-2xl font-bold text-gray-900 mb-2">{selectedProvider.name}</h3>
+                      
+                      {selectedProvider.description && (
+                        <p className="text-gray-600 mb-4">{selectedProvider.description}</p>
+                      )}
+
+                      <div className="flex items-center text-gray-500 mb-3">
+                        <MapPin className="w-4 h-4 mr-2" />
+                        <span>{selectedProvider.line1}, {selectedProvider.city}, {selectedProvider.postcode}</span>
+                      </div>
+
+                      {selectedProvider.reviewCount > 0 && (
+                        <div className="flex items-center text-gray-600 mb-4">
+                          <Star className="w-4 h-4 mr-1 fill-yellow-400 text-yellow-400" />
+                          <span>{selectedProvider.averageRating} ({selectedProvider.reviewCount} review{selectedProvider.reviewCount !== 1 ? 's' : ''})</span>
+                        </div>
+                      )}
+                    </div>
                   </div>
 
-                  {/* Rating */}
-                  {provider.reviewCount > 0 && (
-                    <div className="flex items-center text-gray-600 text-sm mb-4">
-                      <Star className="w-4 h-4 mr-1 fill-yellow-400 text-yellow-400" />
-                      <span>{provider.averageRating} ({provider.reviewCount} review{provider.reviewCount !== 1 ? 's' : ''})</span>
-                    </div>
-                  )}
-
-                  {/* Action Button */}
-                  <LiquidGlassButton 
-                    className="w-full mt-4"
-                    variant="default"
-                  >
-                    View Services & Book
-                  </LiquidGlassButton>
+                  {/* Action Buttons */}
+                  <div className="flex gap-4">
+                    <LiquidGlassButton 
+                      onClick={() => handleProviderSelect(selectedProvider)}
+                      className="flex-1"
+                      variant="active"
+                    >
+                      View Services & Book
+                    </LiquidGlassButton>
+                    <LiquidGlassButton 
+                      variant="default"
+                      className="px-6"
+                    >
+                      Contact
+                    </LiquidGlassButton>
+                  </div>
                 </div>
-              ))}
+              ) : (
+                <div className="border-t pt-8 text-center">
+                  <p className="text-gray-500">Select a service provider above to view their details</p>
+                </div>
+              )}
             </div>
           )}
         </div>
