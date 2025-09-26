@@ -18,7 +18,7 @@ export const BookingSummary = ({ business, bookingData, onNext, canProceed, curr
 
   return (
     <div className="sticky top-[72px] h-fit">
-      <div className="bg-card border border-border rounded-xl overflow-hidden">
+      <div className="bg-card/60 backdrop-blur-lg border border-white/20 rounded-xl overflow-hidden shadow-lg">
         {/* Business Image */}
         <div className="aspect-video bg-muted">
           <img 
@@ -79,7 +79,7 @@ export const BookingSummary = ({ business, bookingData, onNext, canProceed, curr
 
           {/* Selected Date/Time */}
           {bookingData.selectedDateTime && (
-            <div className="mt-6 p-4 bg-primary/5 rounded-lg">
+            <div className="mt-6 p-4 bg-primary/10 backdrop-blur-sm rounded-lg border border-white/20">
               <p className="font-medium">Selected Time</p>
               <p className="text-sm text-muted-foreground">
                 {format(bookingData.selectedDateTime, 'EEEE, MMMM d, yyyy')}

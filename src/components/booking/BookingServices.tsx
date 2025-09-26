@@ -156,13 +156,13 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
 
       {/* Category Tab Navigation */}
       {categories.length > 0 && (
-        <div className="sticky top-[72px] z-40 bg-background/95 backdrop-blur-sm -mx-4 px-4 py-4 border-b border-border/50">
+        <div className="sticky top-[72px] z-40 glass-card -mx-4 px-4 py-4 border-b border-white/20">
           <div className="flex gap-3 overflow-x-auto scrollbar-hide">
             {categories.map(category => (
               <button
                 key={category.id}
                 onClick={() => scrollToCategory(category.id)}
-                className="px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground border border-border"
+                className="px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all glass-card hover:bg-white/20 hover:text-foreground border border-white/10"
               >
                 {category.name}
               </button>
@@ -170,7 +170,7 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
             {uncategorizedServices.length > 0 && (
               <button
                 onClick={() => scrollToCategory('uncategorized')}
-                className="px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground border border-border"
+                className="px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all glass-card hover:bg-white/20 hover:text-foreground border border-white/10"
               >
                 Other Services
               </button>
@@ -196,8 +196,8 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
                     <div
                       key={service.id}
                       onClick={() => handleServiceToggle(service)}
-                      className={`p-4 border rounded-xl cursor-pointer transition-all hover:border-primary/30 ${
-                        isSelected ? 'border-primary bg-primary/5' : 'border-border'
+                      className={`glass-card p-4 border rounded-xl cursor-pointer transition-all hover:border-primary/30 hover:bg-white/30 ${
+                        isSelected ? 'border-primary bg-primary/10' : 'border-white/20'
                       }`}
                     >
                       <div className="flex items-start justify-between">
@@ -245,8 +245,8 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
                   <div
                     key={service.id}
                     onClick={() => handleServiceToggle(service)}
-                    className={`p-4 border rounded-xl cursor-pointer transition-all hover:border-primary/30 ${
-                      isSelected ? 'border-primary bg-primary/5' : 'border-border'
+                    className={`glass-card p-4 border rounded-xl cursor-pointer transition-all hover:border-primary/30 hover:bg-white/30 ${
+                      isSelected ? 'border-primary bg-primary/10' : 'border-white/20'
                     }`}
                   >
                     <div className="flex items-start justify-between">

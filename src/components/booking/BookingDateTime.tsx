@@ -291,8 +291,8 @@ export const BookingDateTime = ({
                     selectedDateTime && format(selectedDateTime, 'HH:mm') === slot.time
                       ? 'bg-primary text-primary-foreground'
                       : slot.available
-                        ? 'hover:bg-white/5 border border-border'
-                        : 'opacity-50 cursor-not-allowed bg-muted'
+                        ? 'hover:bg-white/20 border border-white/20 glass-card'
+                        : 'opacity-50 cursor-not-allowed bg-white/10'
                   }`}
                 >
                   {slot.time}
