@@ -260,10 +260,6 @@ export const BookingDateTime = ({
 
       {/* Time Selection */}
       <div>
-        <h3 className="text-lg font-semibold mb-4">
-          Available Times - {format(selectedDate, 'EEEE, MMMM do')}
-        </h3>
-        
         {loading ? (
           <div className="glass-card p-4">
             <div className="animate-pulse space-y-3">
