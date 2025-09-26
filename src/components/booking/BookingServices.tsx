@@ -191,8 +191,8 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
 
       {/* Category Tab Navigation */}
       {categories.length > 0 && (
-        <div className="sticky top-[72px] z-40 -mx-4 px-4 py-4">
-          <div className="flex gap-3 overflow-x-auto scrollbar-hide">
+        <div className="sticky top-[72px] z-40 -mx-4 px-4 py-4 pb-6">
+          <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2">
             {categories.map(category => (
               <LiquidGlassButton
                 key={category.id}

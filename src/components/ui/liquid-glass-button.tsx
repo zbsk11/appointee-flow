@@ -7,8 +7,8 @@ const liquidGlassVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-white/15 text-white/95 border-white/25 hover:bg-white/25 hover:text-white hover:border-white/35 shadow-black/10",
-        active: "bg-white/35 text-white border-white/50 shadow-white/15 shadow-xl backdrop-blur-xl font-semibold",
+        default: "bg-white/15 text-gray-700 border-white/25 hover:bg-white/25 hover:text-gray-800 hover:border-white/35 shadow-black/10",
+        active: "bg-white/35 text-gray-900 border-white/50 shadow-white/15 shadow-xl backdrop-blur-xl font-semibold",
       },
       size: {
         default: "px-4 py-2",
