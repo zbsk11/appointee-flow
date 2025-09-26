@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Check, Plus } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { LiquidGlassButton } from '@/components/ui/liquid-glass-button';
 
 interface Service {
   id: string;
@@ -71,7 +72,10 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
 
         setServices(servicesData || []);
         setCategories(categoriesData || []);
-        setActiveCategory(categoriesData?.[0]?.id || '');
+        // Set first category as active by default
+        if (categoriesData && categoriesData.length > 0) {
+          setActiveCategory(categoriesData[0].id);
+        }
       } catch (error) {
         console.error('Error fetching services:', error);
       } finally {
@@ -81,17 +85,6 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
 
     fetchServices();
   }, [business?.id]);
-
-  // Handle scroll for sticky behavior
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollY = window.scrollY;
-      setIsSticky(scrollY > 120);
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   const handleServiceToggle = (service: Service) => {
     const isSelected = selectedServices.some(s => s.id === service.id);
@@ -117,13 +110,55 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
   // Services without category
   const uncategorizedServices = services.filter(service => !service.category_id);
 
+  // Handle scroll for active category detection
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollY = window.scrollY;
+      setIsSticky(scrollY > 120);
+
+      // Detect which category is currently in view
+      const categoryElements = categories.map(cat => ({
+        id: cat.id,
+        element: document.getElementById(`category-${cat.id}`)
+      })).filter(item => item.element);
+
+      // Check uncategorized section too
+      const uncategorizedElement = document.getElementById('category-uncategorized');
+      if (uncategorizedElement && uncategorizedServices.length > 0) {
+        categoryElements.push({ id: 'uncategorized', element: uncategorizedElement });
+      }
+
+      // Find the category that's currently most visible
+      let currentActive = activeCategory;
+      for (const { id, element } of categoryElements) {
+        const rect = element.getBoundingClientRect();
+        const elementTop = rect.top;
+        const elementHeight = rect.height;
+        
+        // Consider a category active if it's in the upper portion of the viewport
+        if (elementTop <= 200 && elementTop + elementHeight > 100) {
+          currentActive = id;
+          break;
+        }
+      }
+
+      if (currentActive !== activeCategory) {
+        setActiveCategory(currentActive);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [categories, uncategorizedServices.length, activeCategory]);
+
   // Scroll to category function
-  const scrollToCategory = (categoryId: string) => {
+  const scrollToCategory = useCallback((categoryId: string) => {
     const element = document.getElementById(`category-${categoryId}`);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-  };
+    setActiveCategory(categoryId);
+  }, []);
 
   const getActiveCategoryName = () => {
     if (categories.length === 0) return 'All Services';
@@ -159,21 +194,21 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
         <div className="sticky top-[72px] z-40 glass-card -mx-4 px-4 py-4 border-b border-white/20">
           <div className="flex gap-3 overflow-x-auto scrollbar-hide">
             {categories.map(category => (
-              <button
+              <LiquidGlassButton
                 key={category.id}
+                variant={activeCategory === category.id ? 'active' : 'default'}
                 onClick={() => scrollToCategory(category.id)}
-                className="px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all glass-card hover:bg-white/20 hover:text-foreground border border-white/10"
               >
                 {category.name}
-              </button>
+              </LiquidGlassButton>
             ))}
             {uncategorizedServices.length > 0 && (
-              <button
+              <LiquidGlassButton
+                variant={activeCategory === 'uncategorized' ? 'active' : 'default'}
                 onClick={() => scrollToCategory('uncategorized')}
-                className="px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all glass-card hover:bg-white/20 hover:text-foreground border border-white/10"
               >
                 Other Services
-              </button>
+              </LiquidGlassButton>
             )}
           </div>
         </div>
