@@ -26,6 +26,32 @@ interface ShopProvider {
   line1: string;
   averageRating?: number;
   reviewCount?: number;
+  services?: Service[];
+  openingHours?: OpeningHour[];
+  reviews?: Review[];
+}
+
+interface Service {
+  id: string;
+  name: string;
+  description?: string;
+  duration_min: number;
+  price: number;
+}
+
+interface OpeningHour {
+  id: string;
+  weekday: number;
+  start_time: string;
+  end_time: string;
+}
+
+interface Review {
+  id: string;
+  rating: number;
+  review_text?: string;
+  full_name?: string;
+  created_at: string;
 }
 
 interface ShopDetails {
@@ -46,6 +72,7 @@ export const ShopDetail = () => {
   const [shop, setShop] = useState<ShopDetails | null>(null);
   const [providers, setProviders] = useState<ShopProvider[]>([]);
   const [selectedProvider, setSelectedProvider] = useState<ShopProvider | null>(null);
+  const [activeTab, setActiveTab] = useState<'services' | 'opening-times' | 'reviews'>('services');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -127,9 +154,86 @@ export const ShopDetail = () => {
     fetchShopData();
   }, [shopSlug, shopId]);
 
-  const handleProviderSelect = (provider: ShopProvider) => {
-    // Navigate to the provider's business detail page
-    navigate(`/business/${provider.id}`);
+  const fetchProviderDetails = async (providerId: string) => {
+    try {
+      // Fetch services
+      const { data: servicesData, error: servicesError } = await supabase
+        .from('services')
+        .select('*')
+        .eq('business_id', providerId)
+        .eq('active', true)
+        .order('sort_order', { ascending: true });
+
+      if (servicesError) throw servicesError;
+
+      // Fetch opening hours
+      const { data: hoursData, error: hoursError } = await supabase
+        .from('provider_opening_hours')
+        .select('*')
+        .eq('business_id', providerId)
+        .order('weekday', { ascending: true });
+
+      if (hoursError) throw hoursError;
+
+      // Fetch reviews
+      const { data: reviewsData, error: reviewsError } = await supabase
+        .from('reviews')
+        .select('*')
+        .eq('business_id', providerId)
+        .eq('approved', true)
+        .order('created_at', { ascending: false });
+
+      if (reviewsError) throw reviewsError;
+
+      return {
+        services: servicesData || [],
+        openingHours: hoursData || [],
+        reviews: reviewsData || []
+      };
+    } catch (error) {
+      console.error('Error fetching provider details:', error);
+      return null;
+    }
+  };
+
+  const handleProviderSelection = async (provider: ShopProvider) => {
+    setSelectedProvider(provider);
+    setActiveTab('services');
+    
+    const details = await fetchProviderDetails(provider.id);
+    if (details) {
+      setSelectedProvider(prev => prev ? {
+        ...prev,
+        services: details.services,
+        openingHours: details.openingHours,
+        reviews: details.reviews
+      } : null);
+    }
+  };
+
+  const formatTime = (timeString: string) => {
+    return new Date(`1970-01-01T${timeString}`).toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true
+    });
+  };
+
+  const getDayName = (weekday: number) => {
+    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    return days[weekday];
+  };
+
+  const handleServiceBook = (serviceId: string) => {
+    if (selectedProvider) {
+      navigate(`/book/${selectedProvider.id}?service=${serviceId}`);
+    }
+  };
+
+  const handleMainBook = () => {
+    if (selectedProvider) {
+      navigate(`/book/${selectedProvider.id}`);
+    }
   };
 
   const handleBack = () => {
@@ -260,7 +364,7 @@ export const ShopDetail = () => {
                           ? 'transform scale-110' 
                           : 'hover:transform hover:scale-105'
                       }`}
-                      onClick={() => setSelectedProvider(provider)}
+                      onClick={() => handleProviderSelection(provider)}
                     >
                       <div className={`w-20 h-20 rounded-full overflow-hidden border-4 transition-all duration-300 ${
                         selectedProvider?.id === provider.id 
@@ -284,43 +388,163 @@ export const ShopDetail = () => {
               {/* Selected Provider Details */}
               {selectedProvider ? (
                 <div className="border-t pt-8">
-                  <div className="flex items-start justify-between mb-6">
-                    <div className="flex-1">
-                      <h3 className="text-2xl font-bold text-gray-900 mb-2">{selectedProvider.name}</h3>
-                      
-                      {selectedProvider.description && (
-                        <p className="text-gray-600 mb-4">{selectedProvider.description}</p>
-                      )}
-
-                      <div className="flex items-center text-gray-500 mb-3">
-                        <MapPin className="w-4 h-4 mr-2" />
-                        <span>{selectedProvider.line1}, {selectedProvider.city}, {selectedProvider.postcode}</span>
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    {/* Main Content - Services/Opening Times/Reviews */}
+                    <div className="lg:col-span-2">
+                      {/* Tab Navigation */}
+                      <div className="flex space-x-4 mb-6">
+                        <LiquidGlassButton
+                          variant={activeTab === 'services' ? 'active' : 'default'}
+                          onClick={() => setActiveTab('services')}
+                        >
+                          Services
+                        </LiquidGlassButton>
+                        <LiquidGlassButton
+                          variant={activeTab === 'opening-times' ? 'active' : 'default'}
+                          onClick={() => setActiveTab('opening-times')}
+                        >
+                          Opening times
+                        </LiquidGlassButton>
+                        <LiquidGlassButton
+                          variant={activeTab === 'reviews' ? 'active' : 'default'}
+                          onClick={() => setActiveTab('reviews')}
+                        >
+                          Reviews
+                        </LiquidGlassButton>
                       </div>
 
-                      {selectedProvider.reviewCount > 0 && (
-                        <div className="flex items-center text-gray-600 mb-4">
-                          <Star className="w-4 h-4 mr-1 fill-yellow-400 text-yellow-400" />
-                          <span>{selectedProvider.averageRating} ({selectedProvider.reviewCount} review{selectedProvider.reviewCount !== 1 ? 's' : ''})</span>
+                      {/* Tab Content */}
+                      {activeTab === 'services' && (
+                        <div>
+                          <h3 className="text-xl font-semibold text-gray-900 mb-4">Services</h3>
+                          <div className="space-y-4">
+                            {selectedProvider.services?.map((service) => (
+                              <div key={service.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                <div className="flex-1">
+                                  <h4 className="font-semibold text-gray-900">{service.name}</h4>
+                                  {service.description && (
+                                    <p className="text-gray-600 text-sm mt-1">{service.description}</p>
+                                  )}
+                                  <p className="text-gray-500 text-sm mt-1">{service.duration_min} mins</p>
+                                </div>
+                                <div className="flex items-center gap-4">
+                                  <span className="text-xl font-bold text-gray-900">£{service.price}</span>
+                                  <Button
+                                    onClick={() => handleServiceBook(service.id)}
+                                    className="bg-gray-900 hover:bg-gray-800 text-white px-6 py-2 rounded-lg"
+                                  >
+                                    Book
+                                  </Button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {activeTab === 'opening-times' && (
+                        <div>
+                          <h3 className="text-xl font-semibold text-gray-900 mb-4">Opening Times</h3>
+                          <div className="space-y-3">
+                            {selectedProvider.openingHours?.map((hour) => (
+                              <div key={hour.id} className="flex justify-between py-2 border-b border-gray-200 last:border-0">
+                                <span className="text-gray-700">{getDayName(hour.weekday)}</span>
+                                <span className="text-gray-900 font-medium">
+                                  {formatTime(hour.start_time)} - {formatTime(hour.end_time)}
+                                </span>
+                              </div>
+                            ))}
+                            {(!selectedProvider.openingHours || selectedProvider.openingHours.length === 0) && (
+                              <p className="text-gray-500">No opening hours available</p>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      {activeTab === 'reviews' && (
+                        <div>
+                          <h3 className="text-xl font-semibold text-gray-900 mb-4">Reviews</h3>
+                          <div className="space-y-6">
+                            {selectedProvider.reviews?.map((review) => (
+                              <div key={review.id} className="border-b border-gray-200 pb-6 last:border-0">
+                                <div className="flex items-center justify-between mb-2">
+                                  <span className="font-medium text-gray-900">{review.full_name || 'Anonymous'}</span>
+                                  <div className="flex items-center">
+                                    {[...Array(5)].map((_, i) => (
+                                      <Star
+                                        key={i}
+                                        className={`w-4 h-4 ${
+                                          i < review.rating 
+                                            ? 'fill-yellow-400 text-yellow-400' 
+                                            : 'text-gray-300'
+                                        }`}
+                                      />
+                                    ))}
+                                  </div>
+                                </div>
+                                {review.review_text && (
+                                  <p className="text-gray-600 mb-2">{review.review_text}</p>
+                                )}
+                                <p className="text-gray-500 text-sm">
+                                  {new Date(review.created_at).toLocaleDateString()}
+                                </p>
+                              </div>
+                            ))}
+                            {(!selectedProvider.reviews || selectedProvider.reviews.length === 0) && (
+                              <p className="text-gray-500">No reviews available</p>
+                            )}
+                          </div>
                         </div>
                       )}
                     </div>
-                  </div>
 
-                  {/* Action Buttons */}
-                  <div className="flex gap-4">
-                    <LiquidGlassButton 
-                      onClick={() => handleProviderSelect(selectedProvider)}
-                      className="flex-1"
-                      variant="active"
-                    >
-                      View Services & Book
-                    </LiquidGlassButton>
-                    <LiquidGlassButton 
-                      variant="default"
-                      className="px-6"
-                    >
-                      Contact
-                    </LiquidGlassButton>
+                    {/* Sidebar - Provider Info & Booking */}
+                    <div className="lg:col-span-1">
+                      <div className="bg-gray-50 rounded-lg p-6 sticky top-4">
+                        <h3 className="text-xl font-bold text-gray-900 mb-4">{selectedProvider.name}</h3>
+                        
+                        {selectedProvider.reviewCount > 0 && (
+                          <div className="flex items-center text-gray-600 mb-4">
+                            <div className="flex items-center">
+                              {[...Array(5)].map((_, i) => (
+                                <Star
+                                  key={i}
+                                  className={`w-4 h-4 ${
+                                    i < Math.floor(selectedProvider.averageRating || 0)
+                                      ? 'fill-yellow-400 text-yellow-400' 
+                                      : 'text-gray-300'
+                                  }`}
+                                />
+                              ))}
+                            </div>
+                            <span className="ml-2">{selectedProvider.averageRating} ({selectedProvider.reviewCount})</span>
+                          </div>
+                        )}
+
+                        <Button
+                          onClick={handleMainBook}
+                          className="w-full bg-gray-900 hover:bg-gray-800 text-white py-3 rounded-lg mb-4"
+                        >
+                          Book now
+                        </Button>
+
+                        <div className="space-y-3 text-sm">
+                          <h4 className="font-semibold text-gray-900">Additional information</h4>
+                          <div className="flex items-center text-gray-600">
+                            <div className="w-2 h-2 bg-gray-400 rounded-full mr-2"></div>
+                            <span>Verified business by Reservet</span>
+                          </div>
+                          <div className="flex items-center text-green-600">
+                            <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                            <span>Instant Confirmation</span>
+                          </div>
+                          <div className="flex items-center text-blue-600">
+                            <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
+                            <span>Pay by app</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               ) : (
