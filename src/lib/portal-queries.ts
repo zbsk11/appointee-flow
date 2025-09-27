@@ -1,0 +1,295 @@
+import { supabase } from "@/integrations/supabase/client";
+
+// Get the current user's business
+export const getUserBusiness = async () => {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Not authenticated");
+
+  const { data: businessMember } = await supabase
+    .from('business_members')
+    .select(`
+      business_id,
+      role,
+      businesses (
+        id,
+        name,
+        slug,
+        logo_url,
+        description,
+        phone,
+        email,
+        website,
+        line1,
+        line2,
+        city,
+        postcode,
+        country,
+        subscription_plan,
+        verified,
+        booking_notice_min,
+        cancel_deadline_min,
+        reschedule_deadline_min,
+        deposit_required,
+        deposit_percent,
+        booking_slot_min
+      )
+    `)
+    .eq('user_id', user.id)
+    .single();
+
+  if (!businessMember) throw new Error("Business not found");
+  
+  return {
+    role: businessMember.role,
+    business: businessMember.businesses
+  };
+};
+
+// Get business services
+export const getBusinessServices = async (businessId: string) => {
+  const { data } = await supabase
+    .from('services')
+    .select(`
+      id,
+      name,
+      description,
+      price,
+      duration_min,
+      active,
+      sort_order,
+      service_categories (
+        id,
+        name
+      )
+    `)
+    .eq('business_id', businessId)
+    .order('sort_order');
+
+  return data || [];
+};
+
+// Get business service categories
+export const getBusinessServiceCategories = async (businessId: string) => {
+  const { data } = await supabase
+    .from('service_categories')
+    .select('id, name')
+    .eq('business_id', businessId)
+    .order('name');
+
+  return data || [];
+};
+
+// Get business addons
+export const getBusinessAddons = async (businessId: string) => {
+  const { data } = await supabase
+    .from('addons')
+    .select('*')
+    .eq('business_id', businessId)
+    .order('name');
+
+  return data || [];
+};
+
+// Get business opening hours
+export const getBusinessOpeningHours = async (businessId: string) => {
+  const { data } = await supabase
+    .from('provider_opening_hours')
+    .select('*')
+    .eq('business_id', businessId)
+    .order('weekday');
+
+  return data || [];
+};
+
+// Get business appointments
+export const getBusinessAppointments = async (businessId: string, limit = 50) => {
+  const { data } = await supabase
+    .from('appointments')
+    .select(`
+      *,
+      customers (
+        id,
+        full_name,
+        email,
+        phone
+      ),
+      services (
+        id,
+        name,
+        price,
+        duration_min
+      )
+    `)
+    .eq('business_id', businessId)
+    .order('start_at', { ascending: false })
+    .limit(limit);
+
+  return data || [];
+};
+
+// Get business reviews
+export const getBusinessReviews = async (businessId: string) => {
+  const { data } = await supabase
+    .from('reviews')
+    .select('*')
+    .eq('business_id', businessId)
+    .order('created_at', { ascending: false });
+
+  return data || [];
+};
+
+// Get business stats
+export const getBusinessStats = async (businessId: string) => {
+  const now = new Date();
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+
+  // Current month appointments
+  const { data: currentMonthAppointments } = await supabase
+    .from('appointments')
+    .select('id, total_price, status, created_at')
+    .eq('business_id', businessId)
+    .gte('created_at', startOfMonth.toISOString());
+
+  // Last month appointments for comparison
+  const { data: lastMonthAppointments } = await supabase
+    .from('appointments')
+    .select('id, total_price, status, created_at')
+    .eq('business_id', businessId)
+    .gte('created_at', startOfLastMonth.toISOString())
+    .lte('created_at', endOfLastMonth.toISOString());
+
+  // Get unique customers this month
+  const { data: currentMonthCustomers } = await supabase
+    .from('appointments')
+    .select('customer_id')
+    .eq('business_id', businessId)
+    .gte('created_at', startOfMonth.toISOString());
+
+  // Get unique customers last month
+  const { data: lastMonthCustomers } = await supabase
+    .from('appointments')
+    .select('customer_id')
+    .eq('business_id', businessId)
+    .gte('created_at', startOfLastMonth.toISOString())
+    .lte('created_at', endOfLastMonth.toISOString());
+
+  // Get average rating
+  const { data: reviews } = await supabase
+    .from('reviews')
+    .select('rating')
+    .eq('business_id', businessId);
+
+  const currentBookings = currentMonthAppointments?.length || 0;
+  const lastBookings = lastMonthAppointments?.length || 0;
+  const bookingChange = lastBookings > 0 ? ((currentBookings - lastBookings) / lastBookings) * 100 : 0;
+
+  const currentRevenue = currentMonthAppointments?.reduce((sum, apt) => sum + (apt.total_price || 0), 0) || 0;
+  const lastRevenue = lastMonthAppointments?.reduce((sum, apt) => sum + (apt.total_price || 0), 0) || 0;
+  const revenueChange = lastRevenue > 0 ? ((currentRevenue - lastRevenue) / lastRevenue) * 100 : 0;
+
+  const uniqueCurrentCustomers = new Set(currentMonthCustomers?.map(c => c.customer_id)).size;
+  const uniqueLastCustomers = new Set(lastMonthCustomers?.map(c => c.customer_id)).size;
+  const customerChange = uniqueLastCustomers > 0 ? ((uniqueCurrentCustomers - uniqueLastCustomers) / uniqueLastCustomers) * 100 : 0;
+
+  const avgRating = reviews && reviews.length > 0 
+    ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length 
+    : 0;
+
+  return {
+    totalBookings: currentBookings,
+    bookingChange: Math.round(bookingChange),
+    revenue: currentRevenue,
+    revenueChange: Math.round(revenueChange),
+    newCustomers: uniqueCurrentCustomers,
+    customerChange: Math.round(customerChange),
+    avgRating: Math.round(avgRating * 10) / 10,
+    reviewsCount: reviews?.length || 0
+  };
+};
+
+// Create service
+export const createService = async (businessId: string, serviceData: {
+  name: string;
+  description?: string;
+  price: number;
+  duration_min: number;
+  category_id?: string;
+}) => {
+  const { data, error } = await supabase
+    .from('services')
+    .insert([{
+      ...serviceData,
+      business_id: businessId
+    }])
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+};
+
+// Update service
+export const updateService = async (serviceId: string, serviceData: Partial<{
+  name: string;
+  description: string;
+  price: number;
+  duration_min: number;
+  category_id: string;
+  active: boolean;
+}>) => {
+  const { data, error } = await supabase
+    .from('services')
+    .update(serviceData)
+    .eq('id', serviceId)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+};
+
+// Create addon
+export const createAddon = async (businessId: string, addonData: {
+  name: string;
+  description?: string;
+  price: number;
+  duration_min?: number;
+  apply_to_all?: boolean;
+}) => {
+  const { data, error } = await supabase
+    .from('addons')
+    .insert([{
+      ...addonData,
+      business_id: businessId
+    }])
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+};
+
+// Update opening hours
+export const updateOpeningHours = async (businessId: string, hours: {
+  weekday: number;
+  start_time: string;
+  end_time: string;
+}[]) => {
+  // Delete existing hours
+  await supabase
+    .from('provider_opening_hours')
+    .delete()
+    .eq('business_id', businessId);
+
+  // Insert new hours
+  if (hours.length > 0) {
+    const { data, error } = await supabase
+      .from('provider_opening_hours')
+      .insert(hours.map(h => ({ ...h, business_id: businessId })));
+
+    if (error) throw error;
+    return data;
+  }
+};
