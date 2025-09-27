@@ -70,12 +70,129 @@ const handler = async (req: Request): Promise<Response> => {
       throw new Error("Verification update failed");
     }
 
-    // Return the business data for enrollment creation
+    const businessData = verification.business_data;
+    console.log("Creating business account for:", businessData.email);
+
+    // Create user account with default password
+    const { data: authUser, error: authError } = await supabase.auth.admin.createUser({
+      email: businessData.email,
+      password: "password", // Default password
+      email_confirm: true,
+      user_metadata: {
+        full_name: businessData.businessName,
+        needs_password_change: true
+      }
+    });
+
+    if (authError) {
+      console.error("Failed to create user:", authError);
+      throw new Error(`Failed to create user account: ${authError.message}`);
+    }
+
+    console.log("User created successfully:", authUser.user.id);
+
+    // Create business record
+    const { data: business, error: businessError } = await supabase
+      .from("businesses")
+      .insert({
+        name: businessData.businessName,
+        slug: businessData.slug,
+        description: businessData.description || "",
+        phone: businessData.phone,
+        email: businessData.email,
+        website: businessData.website || "",
+        instagram: businessData.instagram || "",
+        tiktok: businessData.tiktok || "",
+        line1: businessData.address?.line1 || "",
+        line2: businessData.address?.line2 || "",
+        city: businessData.address?.city || "",
+        postcode: businessData.address?.postcode || "",
+        country: businessData.address?.country || "GB",
+        booking_notice_min: 60,
+        booking_slot_min: 15,
+        cancel_deadline_min: 0,
+        reschedule_deadline_min: 0,
+        deposit_required: false,
+        verified: true,
+        user_id: authUser.user.id
+      })
+      .select()
+      .single();
+
+    if (businessError) {
+      console.error("Failed to create business:", businessError);
+      throw new Error(`Failed to create business: ${businessError.message}`);
+    }
+
+    console.log("Business created successfully:", business.id);
+
+    // Create business member (owner)
+    const { error: memberError } = await supabase
+      .from("business_members")
+      .insert({
+        business_id: business.id,
+        user_id: authUser.user.id,
+        role: "owner",
+        accepted_at: new Date().toISOString()
+      });
+
+    if (memberError) {
+      console.error("Failed to create business member:", memberError);
+      throw new Error(`Failed to create business member: ${memberError.message}`);
+    }
+
+    // Create opening hours
+    if (businessData.openingHours && businessData.openingHours.length > 0) {
+      const openingHoursData = businessData.openingHours
+        .filter((hour: any) => hour.isOpen)
+        .map((hour: any) => ({
+          business_id: business.id,
+          weekday: hour.day,
+          start_time: hour.openTime,
+          end_time: hour.closeTime
+        }));
+
+      if (openingHoursData.length > 0) {
+        const { error: hoursError } = await supabase
+          .from("provider_opening_hours")
+          .insert(openingHoursData);
+
+        if (hoursError) {
+          console.error("Failed to create opening hours:", hoursError);
+          // Don't throw error for opening hours, as it's not critical
+        }
+      }
+    }
+
+    // Create service categories
+    if (businessData.categories && businessData.categories.length > 0) {
+      const categoriesData = businessData.categories.map((category: string) => ({
+        business_id: business.id,
+        name: category
+      }));
+
+      const { error: categoriesError } = await supabase
+        .from("service_categories")
+        .insert(categoriesData);
+
+      if (categoriesError) {
+        console.error("Failed to create service categories:", categoriesError);
+        // Don't throw error for categories, as it's not critical
+      }
+    }
+
+    console.log("Business enrollment completed successfully");
+
+    // Return success with business data
     return new Response(
       JSON.stringify({ 
         success: true, 
-        businessData: verification.business_data,
-        message: "Email verified successfully" 
+        businessData: {
+          ...businessData,
+          businessId: business.id,
+          userId: authUser.user.id
+        },
+        message: "Business account created successfully" 
       }),
       {
         status: 200,

@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
 import { 
   LayoutDashboard, 
   Calendar, 
@@ -29,6 +30,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
+import { supabase } from "@/integrations/supabase/client";
 
 const sidebarItems = [
   { 
@@ -103,8 +105,40 @@ export default function PortalLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, loading, needsPasswordChange } = useAuth();
 
   const currentPath = location.pathname;
+
+  // Redirect to password change if needed
+  useEffect(() => {
+    if (!loading && needsPasswordChange && currentPath !== "/portal/password-change") {
+      navigate("/portal/password-change");
+    }
+  }, [loading, needsPasswordChange, currentPath, navigate]);
+
+  // Redirect to login if not authenticated
+  useEffect(() => {
+    if (!loading && !user) {
+      navigate("/");
+    }
+  }, [loading, user, navigate]);
+
+  // Show loading while checking auth
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[hsl(213_100%_98%)] via-background to-[hsl(220_91%_96%)] flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Don't render portal if user needs password change
+  if (needsPasswordChange) {
+    return null;
+  }
 
   const handleNavigation = (path: string) => {
     navigate(path);
@@ -154,7 +188,10 @@ export default function PortalLayout() {
       {/* Logout */}
       <div className="p-4 border-t border-sidebar-border">
         <button 
-          onClick={() => navigate("/")}
+          onClick={async () => {
+            await supabase.auth.signOut();
+            navigate("/");
+          }}
           className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-left text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-all duration-200 group"
         >
           <LogOut className="w-5 h-5 text-muted-foreground group-hover:text-sidebar-accent-foreground" />
@@ -245,7 +282,10 @@ export default function PortalLayout() {
                       Settings
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => navigate("/")}>
+                    <DropdownMenuItem onClick={async () => {
+                      await supabase.auth.signOut();
+                      navigate("/");
+                    }}>
                       <LogOut className="mr-2 h-4 w-4" />
                       Logout
                     </DropdownMenuItem>

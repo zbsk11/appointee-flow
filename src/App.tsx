@@ -14,35 +14,40 @@ import BusinessPortalLoading from "./pages/BusinessPortalLoading";
 import PortalLayout from "./components/portal/PortalLayout";
 import Dashboard from "./pages/portal/Dashboard";
 import Bookings from "./pages/portal/Bookings";
+import PasswordChange from "./pages/portal/PasswordChange";
+import { AuthProvider } from "./hooks/useAuth";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/business-signin" element={<BusinessSignIn />} />
-          <Route path="/enroll/:step" element={<BusinessEnrollment />} />
-          <Route path="/p/:slug" element={<BusinessDetail />} />
-          <Route path="/business/:businessId" element={<BusinessDetail />} />
-          <Route path="/shop/:shopSlug" element={<ShopDetail />} />
-          <Route path="/shop/:shopId" element={<ShopDetail />} />
-          <Route path="/book/:businessId" element={<BookingPage />} />
-          <Route path="/portal/loading" element={<BusinessPortalLoading />} />
-          <Route path="/portal" element={<PortalLayout />}>
-            <Route path="dashboard" element={<Dashboard />} />
-            <Route path="bookings" element={<Bookings />} />
-            <Route index element={<Dashboard />} />
-          </Route>
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
+    <AuthProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/business-signin" element={<BusinessSignIn />} />
+            <Route path="/enroll/:step" element={<BusinessEnrollment />} />
+            <Route path="/p/:slug" element={<BusinessDetail />} />
+            <Route path="/business/:businessId" element={<BusinessDetail />} />
+            <Route path="/shop/:shopSlug" element={<ShopDetail />} />
+            <Route path="/shop/:shopId" element={<ShopDetail />} />
+            <Route path="/book/:businessId" element={<BookingPage />} />
+            <Route path="/portal/loading" element={<BusinessPortalLoading />} />
+            <Route path="/portal/password-change" element={<PasswordChange />} />
+            <Route path="/portal" element={<PortalLayout />}>
+              <Route path="dashboard" element={<Dashboard />} />
+              <Route path="bookings" element={<Bookings />} />
+              <Route index element={<Dashboard />} />
+            </Route>
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </TooltipProvider>
+    </AuthProvider>
   </QueryClientProvider>
 );
 
