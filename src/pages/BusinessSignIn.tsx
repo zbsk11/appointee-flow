@@ -3,13 +3,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import beautyProfessionalsImage from "@/assets/beauty-professionals.jpg";
 
 export default function BusinessSignIn() {
-  const [isSignUp, setIsSignUp] = useState(false);
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    name: "",
     email: "",
     password: "",
   });
@@ -43,33 +42,15 @@ export default function BusinessSignIn() {
           {/* Form Header */}
           <div className="space-y-2">
             <h1 className="text-2xl font-bold text-foreground">
-              {isSignUp ? "Create an account" : "Sign in to your account"}
+              Sign in to your account
             </h1>
             <p className="text-muted-foreground">
-              {isSignUp 
-                ? "Let's get started with your business management system." 
-                : "Welcome back! Please sign in to continue."}
+              Welcome back! Please sign in to continue.
             </p>
           </div>
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
-            {isSignUp && (
-              <div className="space-y-2">
-                <Label htmlFor="name">Business Name</Label>
-                <Input
-                  id="name"
-                  name="name"
-                  type="text"
-                  placeholder="Enter your business name"
-                  value={formData.name}
-                  onChange={handleInputChange}
-                  required
-                  className="w-full"
-                />
-              </div>
-            )}
-            
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input
@@ -99,21 +80,21 @@ export default function BusinessSignIn() {
             </div>
 
             <Button type="submit" className="w-full">
-              {isSignUp ? "Create account" : "Sign in"}
+              Sign in
             </Button>
           </form>
 
-          {/* Toggle Sign In/Sign Up */}
+          {/* Sign Up Link */}
           <div className="text-center">
             <span className="text-muted-foreground">
-              {isSignUp ? "Already have an account? " : "Don't have an account? "}
+              Don't have an account? 
             </span>
             <button
               type="button"
-              onClick={() => setIsSignUp(!isSignUp)}
-              className="text-primary hover:underline font-medium"
+              onClick={() => navigate("/enroll/basics")}
+              className="text-primary hover:underline font-medium ml-1"
             >
-              {isSignUp ? "Sign in" : "Sign up"}
+              Enroll your business
             </button>
           </div>
 
