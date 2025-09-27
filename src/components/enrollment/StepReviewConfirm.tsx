@@ -10,8 +10,8 @@ import { Card } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { MapPin, Clock, Phone, Mail, Calendar, AlertCircle } from "lucide-react";
 import { useEnrollment } from "@/contexts/EnrollmentContext";
-import { EmailVerification } from "./EmailVerification";
 import { supabase } from "@/integrations/supabase/client";
+import { EmailVerification } from "./EmailVerification";
 
 const schema = z.object({
   agreeToTerms: z.boolean().refine(val => val === true, "You must agree to the terms and conditions"),
@@ -86,11 +86,32 @@ export function StepReviewConfirm() {
   const handleEmailVerified = async (businessData: any) => {
     setIsSubmitting(true);
     
-    // Update with verified data and submit enrollment
-    updateData(businessData);
-    
-    // Navigate to loading page instead of direct submission
-    window.location.href = "/portal/loading";
+    try {
+      // Update with verified data
+      updateData(businessData);
+      
+      // Automatically sign in the user with the default password
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: businessData.email || data.email,
+        password: "password" // Default password set during account creation
+      });
+
+      if (signInError) {
+        console.error("Auto sign-in failed:", signInError);
+        setError("Account created but sign-in failed. Please try signing in manually.");
+        setIsSubmitting(false);
+        setShowVerification(false);
+        return;
+      }
+      
+      // Successfully signed in, redirect to loading page
+      window.location.href = "/portal/loading";
+    } catch (error: any) {
+      console.error("Error during account setup:", error);
+      setError("Failed to complete account setup. Please try again.");
+      setIsSubmitting(false);
+      setShowVerification(false);
+    }
   };
 
   const handleBackToReview = () => {

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
 
 const loadingSteps = [
   "Setting up your business portal...",
@@ -17,8 +18,19 @@ export default function BusinessPortalLoading() {
   const [currentStep, setCurrentStep] = useState(0);
   const [progress, setProgress] = useState(0);
   const navigate = useNavigate();
+  const { user, loading } = useAuth();
 
   useEffect(() => {
+    // Redirect to home if not authenticated
+    if (!loading && !user) {
+      navigate("/");
+      return;
+    }
+  }, [loading, user, navigate]);
+
+  useEffect(() => {
+    // Only start the loading process if user is authenticated
+    if (!user) return;
     const stepInterval = setInterval(() => {
       setCurrentStep((prev) => {
         if (prev < loadingSteps.length - 1) {
@@ -47,7 +59,24 @@ export default function BusinessPortalLoading() {
       clearInterval(progressInterval);
       clearTimeout(navigationTimeout);
     };
-  }, [navigate]);
+  }, [navigate, user]);
+
+  // Show loading screen while checking auth
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-background via-[hsl(213_100%_98%)] to-[hsl(220_91%_96%)] flex items-center justify-center p-4">
+        <div className="text-center">
+          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Checking authentication...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Don't render loading screen if not authenticated (will be redirected)
+  if (!user) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-[hsl(213_100%_98%)] to-[hsl(220_91%_96%)] flex items-center justify-center p-4">
