@@ -7,8 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
-import { MapPin, Clock, Phone, Mail, Calendar } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { MapPin, Clock, Phone, Mail, Calendar, AlertCircle } from "lucide-react";
 import { useEnrollment } from "@/contexts/EnrollmentContext";
+import { EmailVerification } from "./EmailVerification";
+import { supabase } from "@/integrations/supabase/client";
 
 const schema = z.object({
   agreeToTerms: z.boolean().refine(val => val === true, "You must agree to the terms and conditions"),
@@ -31,6 +34,8 @@ const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 export function StepReviewConfirm() {
   const { data, updateData, submitEnrollment, isLoading } = useEnrollment();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showVerification, setShowVerification] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const form = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -42,15 +47,58 @@ export function StepReviewConfirm() {
 
   const onSubmit = async (formData: FormData) => {
     setIsSubmitting(true);
+    setError(null);
+
+    // Update data first
     updateData({
       agreeToTerms: formData.agreeToTerms,
       acquisitionSource: formData.acquisitionSource,
     });
 
+    try {
+      // Send verification email instead of directly submitting
+      const { data: emailData, error: emailError } = await supabase.functions.invoke('send-verification-email', {
+        body: {
+          email: data.email,
+          businessData: {
+            ...data,
+            agreeToTerms: formData.agreeToTerms,
+            acquisitionSource: formData.acquisitionSource,
+          },
+        },
+      });
+
+      if (emailError) throw emailError;
+
+      if (emailData.success) {
+        setShowVerification(true);
+      } else {
+        throw new Error(emailData.error || "Failed to send verification email");
+      }
+    } catch (err: any) {
+      console.error('Email sending error:', err);
+      setError(err.message || "Failed to send verification email. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleEmailVerified = async (businessData: any) => {
+    setIsSubmitting(true);
+    
+    // Update with verified data and submit enrollment
+    updateData(businessData);
+    
     const success = await submitEnrollment();
     if (!success) {
       setIsSubmitting(false);
+      setShowVerification(false);
     }
+  };
+
+  const handleBackToReview = () => {
+    setShowVerification(false);
+    setError(null);
   };
 
   const formatOpeningHours = () => {
@@ -61,6 +109,22 @@ export function StepReviewConfirm() {
       `${DAYS[h.day]}: ${h.openTime} - ${h.closeTime}`
     ).join(", ");
   };
+
+  // Show email verification screen if needed
+  if (showVerification) {
+    return (
+      <EmailVerification
+        email={data.email}
+        onVerified={handleEmailVerified}
+        onBack={handleBackToReview}
+        businessData={{
+          ...data,
+          agreeToTerms: form.getValues("agreeToTerms"),
+          acquisitionSource: form.getValues("acquisitionSource"),
+        }}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -124,6 +188,13 @@ export function StepReviewConfirm() {
           </div>
         </div>
       </Card>
+
+      {error && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">

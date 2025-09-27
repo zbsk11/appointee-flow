@@ -1198,6 +1198,36 @@ export type Database = {
           },
         ]
       }
+      verification_attempts: {
+        Row: {
+          business_data: Json
+          code: string
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          verified: boolean
+        }
+        Insert: {
+          business_data: Json
+          code: string
+          created_at?: string
+          email: string
+          expires_at: string
+          id?: string
+          verified?: boolean
+        }
+        Update: {
+          business_data?: Json
+          code?: string
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          verified?: boolean
+        }
+        Relationships: []
+      }
     }
     Views: {
       v_public_businesses: {
