@@ -1,45 +1,37 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { Eye, EyeOff, ArrowLeft } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent } from "@/components/ui/card";
+import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-
-const signInSchema = z.object({
-  email: z.string().email("Invalid email address"),
-  password: z.string().min(1, "Password is required")
-});
-
-type FormData = z.infer<typeof signInSchema>;
+import beautyProfessionalsImage from "@/assets/beauty-professionals.jpg";
 
 export default function BusinessSignIn() {
-  const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
-
-  const form = useForm<FormData>({
-    resolver: zodResolver(signInSchema),
-    defaultValues: {
-      email: "",
-      password: ""
-    }
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
   });
+  const [isLoading, setIsLoading] = useState(false);
 
-  const onSubmit = async (data: FormData) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
     setIsLoading(true);
     
     try {
       const { error } = await supabase.auth.signInWithPassword({
-        email: data.email,
-        password: data.password
+        email: formData.email,
+        password: formData.password
       });
 
       if (error) {
@@ -71,121 +63,112 @@ export default function BusinessSignIn() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[hsl(213_100%_98%)] via-background to-[hsl(220_91%_96%)] flex items-center justify-center p-4">
-      {/* Background decoration */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-1/2 -left-1/2 w-full h-full">
-          <div className="w-96 h-96 bg-gradient-to-br from-primary/10 to-transparent rounded-full blur-3xl animate-pulse" />
-        </div>
-        <div className="absolute -bottom-1/2 -right-1/2 w-full h-full">
-          <div className="w-96 h-96 bg-gradient-to-br from-blue-500/10 to-transparent rounded-full blur-3xl animate-pulse animation-delay-1000" />
+    <div className="min-h-screen flex">
+      {/* Left side - Form */}
+      <div className="flex-1 flex items-center justify-center p-8 bg-background">
+        <div className="w-full max-w-md space-y-8">
+          {/* Logo/Brand */}
+          <div className="flex items-center space-x-2">
+            <div className="w-8 h-8 bg-primary rounded-md flex items-center justify-center">
+              <span className="text-primary-foreground font-bold text-sm">R</span>
+            </div>
+            <span className="text-xl font-bold text-foreground">Reservet Business</span>
+          </div>
+
+          {/* Form Header */}
+          <div className="space-y-2">
+            <h1 className="text-2xl font-bold text-foreground">
+              Sign in to your account
+            </h1>
+            <p className="text-muted-foreground">
+              Welcome back! Please sign in to continue.
+            </p>
+          </div>
+
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="Enter your email"
+                value={formData.email}
+                onChange={handleInputChange}
+                required
+                className="w-full"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                name="password"
+                type="password"
+                placeholder="Enter your password"
+                value={formData.password}
+                onChange={handleInputChange}
+                required
+                className="w-full"
+              />
+            </div>
+
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading ? "Signing in..." : "Sign in"}
+            </Button>
+          </form>
+
+          {/* Sign Up Link */}
+          <div className="text-center">
+            <span className="text-muted-foreground">
+              Don't have an account? 
+            </span>
+            <button
+              type="button"
+              onClick={() => navigate("/enroll/basics")}
+              className="text-primary hover:underline font-medium ml-1"
+            >
+              Enroll your business
+            </button>
+          </div>
+
+          {/* Back to main site */}
+          <div className="text-center">
+            <Link to="/" className="text-muted-foreground hover:text-foreground text-sm">
+              ← Back to Reservet
+            </Link>
+          </div>
         </div>
       </div>
 
-      <div className="relative z-10 w-full max-w-md mx-auto">
-        <div className="mb-6">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate("/")}
-            className="flex items-center space-x-2 text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Home</span>
-          </Button>
+      {/* Right side - Image */}
+      <div className="flex-1 relative bg-muted">
+        <img
+          src={beautyProfessionalsImage}
+          alt="Beauty professionals working"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-black/40" />
+        
+        {/* Testimonial overlay */}
+        <div className="absolute inset-0 flex items-center justify-center p-12">
+          <Card className="bg-white/10 backdrop-blur-md border-white/20 max-w-md">
+            <CardContent className="p-8 text-center">
+              <div className="w-16 h-16 bg-white/20 rounded-lg mx-auto mb-4 flex items-center justify-center">
+                <span className="text-white text-2xl">💄</span>
+              </div>
+              <blockquote className="text-white text-lg mb-4">
+                "Reservet has streamlined our salon operations and helped our business grow with better appointment management and customer satisfaction."
+              </blockquote>
+              <div className="text-white/80">
+                <p className="font-semibold">Sarah Johnson</p>
+                <p className="text-sm">Owner, Elegance Beauty Salon</p>
+              </div>
+            </CardContent>
+          </Card>
         </div>
-
-        <Card className="bg-card border-card-border shadow-lg">
-          <CardHeader className="text-center space-y-4">
-            <div className="w-16 h-16 mx-auto bg-primary rounded-2xl flex items-center justify-center mb-4">
-              <span className="text-2xl font-bold text-primary-foreground">R</span>
-            </div>
-            <div>
-              <CardTitle className="text-2xl font-bold text-brand-primary">
-                Business Sign In
-              </CardTitle>
-              <p className="text-muted-foreground mt-2">
-                Access your business portal
-              </p>
-            </div>
-          </CardHeader>
-
-          <CardContent className="space-y-6">
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email Address</FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          type="email"
-                          placeholder="Enter your business email"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Password</FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <Input
-                            {...field}
-                            type={showPassword ? "text" : "password"}
-                            placeholder="Enter your password"
-                            className="pr-10"
-                          />
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                            onClick={() => setShowPassword(!showPassword)}
-                          >
-                            {showPassword ? (
-                              <EyeOff className="h-4 w-4 text-muted-foreground" />
-                            ) : (
-                              <Eye className="h-4 w-4 text-muted-foreground" />
-                            )}
-                          </Button>
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <Button
-                  type="submit"
-                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
-                  disabled={isLoading}
-                >
-                  {isLoading ? "Signing In..." : "Sign In"}
-                </Button>
-              </form>
-            </Form>
-
-            <div className="text-center text-sm text-muted-foreground">
-              Don't have a business account?{" "}
-              <Link 
-                to="/enroll/basics" 
-                className="text-primary hover:underline font-medium"
-              >
-                Get started
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
       </div>
     </div>
   );

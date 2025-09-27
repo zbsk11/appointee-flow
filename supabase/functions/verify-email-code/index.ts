@@ -73,23 +73,83 @@ const handler = async (req: Request): Promise<Response> => {
     const businessData = verification.business_data;
     console.log("Creating business account for:", businessData.email);
 
-    // Create user account with default password
-    const { data: authUser, error: authError } = await supabase.auth.admin.createUser({
-      email: businessData.email,
-      password: "password", // Default password
-      email_confirm: true,
-      user_metadata: {
-        full_name: businessData.businessName,
-        needs_password_change: true
-      }
-    });
+    // Check if user already exists first
+    const { data: existingUsers } = await supabase.auth.admin.listUsers();
+    const existingUser = existingUsers.users.find(user => user.email === businessData.email);
 
-    if (authError) {
-      console.error("Failed to create user:", authError);
-      throw new Error(`Failed to create user account: ${authError.message}`);
+    let authUser;
+    if (existingUser) {
+      console.log("User already exists:", existingUser.id);
+      // Update existing user metadata
+      const { data: updatedUser, error: updateError } = await supabase.auth.admin.updateUserById(
+        existingUser.id,
+        {
+          password: "password", // Reset to default password
+          user_metadata: {
+            full_name: businessData.businessName,
+            needs_password_change: true
+          }
+        }
+      );
+
+      if (updateError) {
+        console.error("Failed to update existing user:", updateError);
+        throw new Error(`Failed to update user account: ${updateError.message}`);
+      }
+
+      authUser = { user: updatedUser.user };
+      console.log("Existing user updated successfully:", authUser.user.id);
+    } else {
+      // Create new user account with default password
+      const { data: newUser, error: authError } = await supabase.auth.admin.createUser({
+        email: businessData.email,
+        password: "password", // Default password
+        email_confirm: true,
+        user_metadata: {
+          full_name: businessData.businessName,
+          needs_password_change: true
+        }
+      });
+
+      if (authError) {
+        console.error("Failed to create user:", authError);
+        throw new Error(`Failed to create user account: ${authError.message}`);
+      }
+
+      authUser = newUser;
+      console.log("New user created successfully:", authUser.user.id);
     }
 
-    console.log("User created successfully:", authUser.user.id);
+    // Check if business already exists for this user
+    const { data: existingBusiness } = await supabase
+      .from("businesses")
+      .select("id")
+      .eq("user_id", authUser.user.id)
+      .eq("email", businessData.email)
+      .single();
+
+    if (existingBusiness) {
+      console.log("Business already exists:", existingBusiness.id);
+      // Return success with existing business data
+      return new Response(
+        JSON.stringify({ 
+          success: true, 
+          businessData: {
+            ...businessData,
+            businessId: existingBusiness.id,
+            userId: authUser.user.id
+          },
+          message: "Account verified successfully" 
+        }),
+        {
+          status: 200,
+          headers: {
+            "Content-Type": "application/json",
+            ...corsHeaders,
+          },
+        }
+      );
+    }
 
     // Create business record
     const { data: business, error: businessError } = await supabase
