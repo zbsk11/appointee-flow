@@ -139,11 +139,13 @@ export default function Dashboard() {
     <div className="p-6 space-y-6">
       {/* Welcome Header */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-brand-primary">
-              Good morning{business?.name ? `, ${business.name}` : ''}!
-            </h1>
+        <div className="flex items-start justify-between">
+          <div className="flex-1">
+            <div className="flex items-center space-x-3 mb-2">
+              <h1 className="text-3xl font-bold text-brand-primary">
+                Good morning{business?.name ? `, ${business.name}` : ''}!
+              </h1>
+            </div>
             <p className="text-muted-foreground">
               Here's what's happening with your business today.
             </p>
@@ -152,7 +154,10 @@ export default function Dashboard() {
             <Button variant="outline" size="sm">
               Export Data
             </Button>
-            <Button className="bg-primary text-primary-foreground">
+            <Button 
+              className="bg-primary text-primary-foreground"
+              onClick={() => navigate("/portal/bookings")}
+            >
               <Plus className="w-4 h-4 mr-2" />
               New Booking
             </Button>
@@ -299,39 +304,26 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      {/* Popular Services */}
-      <Card className="bg-card border-card-border shadow-sm">
-        <CardHeader className="pb-4">
-          <CardTitle className="text-xl font-semibold text-card-foreground">
-            Popular Services This Month
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {[
-              { name: "Hair Cut & Style", bookings: 45, revenue: "£675" },
-              { name: "Full Color", bookings: 23, revenue: "£1,150" },
-              { name: "Beard Trim", bookings: 32, revenue: "£320" }
-            ].map((service, index) => (
-              <div key={index} className="p-4 rounded-lg bg-muted/30">
-                <h4 className="font-medium text-card-foreground mb-2">
-                  {service.name}
-                </h4>
-                <div className="space-y-1">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Bookings:</span>
-                    <span className="font-medium">{service.bookings}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Revenue:</span>
-                    <span className="font-medium text-green-600">{service.revenue}</span>
-                  </div>
-                </div>
+          {/* Popular Services */}
+          <Card className="bg-card border-card-border shadow-sm">
+            <CardHeader className="pb-4">
+              <CardTitle className="text-xl font-semibold text-card-foreground">
+                Popular Services This Month
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center py-8">
+                <TrendingUp className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-card-foreground mb-2">Service Analytics Coming Soon</h3>
+                <p className="text-muted-foreground mb-4">
+                  Detailed service performance metrics will be available here.
+                </p>
+                <Button variant="outline" onClick={() => navigate("/portal/services")}>
+                  Manage Services
+                </Button>
               </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+            </CardContent>
+          </Card>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Calendar, Filter, Search, Plus, MoreHorizontal, User, Clock, DollarSign } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,79 +14,35 @@ import {
   TableHeader, 
   TableRow 
 } from "@/components/ui/table";
-
-const bookings = [
-  {
-    id: "BK001",
-    customer: "Sarah Johnson",
-    email: "sarah@example.com",
-    service: "Hair Cut & Style",
-    date: "2024-01-15",
-    time: "10:00 AM",
-    duration: "60 min",
-    price: "£45",
-    status: "confirmed" as const,
-    staff: "Emma Wilson",
-    avatar: ""
-  },
-  {
-    id: "BK002",
-    customer: "Mike Chen",
-    email: "mike@example.com",
-    service: "Beard Trim",
-    date: "2024-01-15",
-    time: "2:30 PM",
-    duration: "30 min",
-    price: "£15",
-    status: "pending" as const,
-    staff: "John Smith",
-    avatar: ""
-  },
-  {
-    id: "BK003",
-    customer: "Emma Wilson",
-    email: "emma@example.com",
-    service: "Full Color",
-    date: "2024-01-16",
-    time: "11:00 AM",
-    duration: "120 min",
-    price: "£85",
-    status: "confirmed" as const,
-    staff: "Sarah Davis",
-    avatar: ""
-  },
-  {
-    id: "BK004",
-    customer: "James Brown",
-    email: "james@example.com",
-    service: "Men's Cut",
-    date: "2024-01-16",
-    time: "3:00 PM",
-    duration: "45 min",
-    price: "£25",
-    status: "completed" as const,
-    staff: "John Smith",
-    avatar: ""
-  },
-  {
-    id: "BK005",
-    customer: "Lisa Taylor",
-    email: "lisa@example.com",
-    service: "Highlights",
-    date: "2024-01-17",
-    time: "9:00 AM",
-    duration: "150 min",
-    price: "£120",
-    status: "cancelled" as const,
-    staff: "Emma Wilson",
-    avatar: ""
-  }
-];
+import { getUserBusiness, getBusinessAppointments } from "@/lib/portal-queries";
 
 export default function Bookings() {
+  const [business, setBusiness] = useState<any>(null);
+  const [bookings, setBookings] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [dateFilter, setDateFilter] = useState("all");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = async () => {
+    try {
+      const { business: businessData } = await getUserBusiness();
+      setBusiness(businessData);
+
+      if (businessData) {
+        const appointmentsData = await getBusinessAppointments(businessData.id);
+        setBookings(appointmentsData);
+      }
+    } catch (error) {
+      console.error('Error loading bookings:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -104,8 +60,10 @@ export default function Bookings() {
   };
 
   const filteredBookings = bookings.filter(booking => {
-    const matchesSearch = booking.customer.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         booking.service.toLowerCase().includes(searchTerm.toLowerCase());
+    const customerName = booking.customers?.full_name || '';
+    const serviceName = booking.services?.name || '';
+    const matchesSearch = customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         serviceName.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === "all" || booking.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -117,6 +75,21 @@ export default function Bookings() {
     completed: bookings.filter(b => b.status === "completed").length,
     cancelled: bookings.filter(b => b.status === "cancelled").length
   };
+
+  if (loading) {
+    return (
+      <div className="p-6 space-y-6">
+        <div className="animate-pulse space-y-4">
+          <div className="h-8 bg-muted rounded w-1/3"></div>
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="h-20 bg-muted rounded"></div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 space-y-6">
@@ -217,88 +190,91 @@ export default function Bookings() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Customer</TableHead>
-                <TableHead>Service</TableHead>
-                <TableHead>Date & Time</TableHead>
-                <TableHead>Staff</TableHead>
-                <TableHead>Price</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredBookings.map((booking) => (
-                <TableRow key={booking.id} className="hover:bg-muted/50">
-                  <TableCell>
-                    <div className="flex items-center space-x-3">
-                      <Avatar className="w-8 h-8">
-                        <AvatarImage src={booking.avatar} />
-                        <AvatarFallback className="bg-primary text-primary-foreground text-xs">
-                          {booking.customer.split(' ').map(n => n[0]).join('')}
-                        </AvatarFallback>
-                      </Avatar>
+          {filteredBookings.length > 0 ? (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Customer</TableHead>
+                  <TableHead>Service</TableHead>
+                  <TableHead>Date & Time</TableHead>
+                  <TableHead>Price</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredBookings.map((booking) => (
+                  <TableRow key={booking.id} className="hover:bg-muted/50">
+                    <TableCell>
+                      <div className="flex items-center space-x-3">
+                        <Avatar className="w-8 h-8">
+                          <AvatarImage src="" />
+                          <AvatarFallback className="bg-primary text-primary-foreground text-xs">
+                            {booking.customers?.full_name?.split(' ').map((n: string) => n[0]).join('') || 'C'}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <div className="font-medium text-card-foreground">
+                            {booking.customers?.full_name || 'Unknown Customer'}
+                          </div>
+                          <div className="text-sm text-muted-foreground">
+                            {booking.customers?.email}
+                          </div>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
                       <div>
                         <div className="font-medium text-card-foreground">
-                          {booking.customer}
+                          {booking.services?.name || 'Service'}
+                        </div>
+                        <div className="text-sm text-muted-foreground flex items-center">
+                          <Clock className="w-3 h-3 mr-1" />
+                          {booking.services?.duration_min || 0} min
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div>
+                        <div className="font-medium text-card-foreground">
+                          {new Date(booking.start_at).toLocaleDateString()}
                         </div>
                         <div className="text-sm text-muted-foreground">
-                          {booking.email}
+                          {new Date(booking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </div>
                       </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div>
-                      <div className="font-medium text-card-foreground">
-                        {booking.service}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center space-x-1">
+                        <DollarSign className="w-4 h-4 text-green-600" />
+                        <span className="font-medium text-green-600">
+                          £{booking.total_price?.toFixed(2)}
+                        </span>
                       </div>
-                      <div className="text-sm text-muted-foreground flex items-center">
-                        <Clock className="w-3 h-3 mr-1" />
-                        {booking.duration}
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div>
-                      <div className="font-medium text-card-foreground">
-                        {new Date(booking.date).toLocaleDateString()}
-                      </div>
-                      <div className="text-sm text-muted-foreground">
-                        {booking.time}
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center space-x-2">
-                      <User className="w-4 h-4 text-muted-foreground" />
-                      <span className="text-sm">{booking.staff}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center space-x-1">
-                      <DollarSign className="w-4 h-4 text-green-600" />
-                      <span className="font-medium text-green-600">
-                        {booking.price}
-                      </span>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge className={getStatusColor(booking.status)}>
-                      {booking.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="ghost" size="sm">
-                      <MoreHorizontal className="w-4 h-4" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+                    </TableCell>
+                    <TableCell>
+                      <Badge className={getStatusColor(booking.status)}>
+                        {booking.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="ghost" size="sm">
+                        <MoreHorizontal className="w-4 h-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          ) : (
+            <div className="text-center py-8">
+              <Calendar className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-card-foreground mb-2">No bookings found</h3>
+              <p className="text-muted-foreground">
+                {searchTerm || statusFilter !== "all" ? "No bookings match your filters." : "Your appointments will appear here."}
+              </p>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

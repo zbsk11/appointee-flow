@@ -103,11 +103,29 @@ const sidebarItems = [
 
 export default function PortalLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [business, setBusiness] = useState<any>(null);
   const location = useLocation();
   const navigate = useNavigate();
   const { user, loading, needsPasswordChange } = useAuth();
 
   const currentPath = location.pathname;
+
+  // Load business data
+  useEffect(() => {
+    const loadBusinessData = async () => {
+      if (user && !needsPasswordChange) {
+        try {
+          const { getUserBusiness } = await import("@/lib/portal-queries");
+          const { business: businessData } = await getUserBusiness();
+          setBusiness(businessData);
+        } catch (error) {
+          console.error('Error loading business:', error);
+        }
+      }
+    };
+
+    loadBusinessData();
+  }, [user, needsPasswordChange]);
 
   // Redirect to password change if needed
   useEffect(() => {
@@ -259,16 +277,16 @@ export default function PortalLayout() {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="flex items-center space-x-2 hover:bg-sidebar-accent">
-                      <Avatar className="w-8 h-8">
-                        <AvatarImage src="" />
-                        <AvatarFallback className="bg-primary text-primary-foreground text-sm">
-                          JD
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="hidden md:block text-left">
-                        <p className="text-sm font-medium">John Doe</p>
-                        <p className="text-xs text-muted-foreground">Business Owner</p>
-                      </div>
+                  <Avatar className="w-10 h-10">
+                    <AvatarImage src="" />
+                    <AvatarFallback className="bg-primary text-primary-foreground text-sm">
+                      {business?.name?.charAt(0) || 'B'}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="hidden md:block text-left">
+                    <p className="text-sm font-medium">{business?.name || 'Business'}</p>
+                    <p className="text-xs text-muted-foreground">Business Owner</p>
+                  </div>
                       <ChevronDown className="w-4 h-4 text-muted-foreground" />
                     </Button>
                   </DropdownMenuTrigger>

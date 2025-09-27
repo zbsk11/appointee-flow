@@ -14,6 +14,15 @@ import BusinessPortalLoading from "./pages/BusinessPortalLoading";
 import PortalLayout from "./components/portal/PortalLayout";
 import Dashboard from "./pages/portal/Dashboard";
 import Bookings from "./pages/portal/Bookings";
+import Services from "./pages/portal/Services";
+import Addons from "./pages/portal/Addons";
+import Timings from "./pages/portal/Timings";
+import Profile from "./pages/portal/Profile";
+import Reviews from "./pages/portal/Reviews";
+import Payments from "./pages/portal/Payments";
+import Breaks from "./pages/portal/Breaks";
+import Pricing from "./pages/portal/Pricing";
+import Settings from "./pages/portal/Settings";
 import PasswordChange from "./pages/portal/PasswordChange";
 import { AuthProvider } from "./hooks/useAuth";
 
@@ -40,6 +49,15 @@ const App = () => (
             <Route path="/portal" element={<PortalLayout />}>
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="bookings" element={<Bookings />} />
+              <Route path="services" element={<Services />} />
+              <Route path="addons" element={<Addons />} />
+              <Route path="pricing" element={<Pricing />} />
+              <Route path="timings" element={<Timings />} />
+              <Route path="breaks" element={<Breaks />} />
+              <Route path="payments" element={<Payments />} />
+              <Route path="reviews" element={<Reviews />} />
+              <Route path="profile" element={<Profile />} />
+              <Route path="settings" element={<Settings />} />
               <Route index element={<Dashboard />} />
             </Route>
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
