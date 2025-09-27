@@ -3,7 +3,7 @@ import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { 
   LayoutDashboard, 
-  Calendar, 
+  Calendar as CalendarIcon, 
   Wrench,
   Plus,
   DollarSign,
@@ -14,7 +14,6 @@ import {
   Building2,
   Settings,
   LogOut,
-  Menu,
   Bell,
   User,
   ChevronDown
@@ -28,8 +27,24 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+  useSidebar,
+} from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import { supabase } from "@/integrations/supabase/client";
 import CalendarSidebar from "./CalendarSidebar";
 import QuickBookingDialog from "./QuickBookingDialog";
@@ -45,7 +60,7 @@ const sidebarItems = [
   { 
     id: "bookings", 
     label: "Bookings", 
-    icon: Calendar, 
+    icon: CalendarIcon, 
     path: "/portal/bookings" 
   },
   { 
@@ -104,8 +119,100 @@ const sidebarItems = [
   },
 ];
 
+function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBooking: (date: Date, time?: string) => void }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { state } = useSidebar();
+  const isCollapsed = state === "collapsed";
+
+  const currentPath = location.pathname;
+  
+  const handleNavigation = (path: string) => {
+    navigate(path);
+  };
+
+  return (
+    <Sidebar collapsible="icon" className="border-r border-sidebar-border">
+      <SidebarHeader>
+        <div className="flex items-center space-x-3">
+          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+            <span className="text-sm font-bold text-primary-foreground">R</span>
+          </div>
+          {!isCollapsed && (
+            <div>
+              <h2 className="font-bold text-sidebar-foreground text-sm">Reservet</h2>
+              <p className="text-xs text-muted-foreground">Business Portal</p>
+            </div>
+          )}
+        </div>
+      </SidebarHeader>
+      
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {sidebarItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = currentPath === item.path;
+                
+                return (
+                  <SidebarMenuItem key={item.id}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={isActive}
+                      tooltip={isCollapsed ? item.label : undefined}
+                    >
+                      <button onClick={() => handleNavigation(item.path)}>
+                        <Icon />
+                        <span>{item.label}</span>
+                      </button>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        {!isCollapsed && (
+          <>
+            <Separator className="my-2" />
+            <SidebarGroup>
+              <SidebarGroupLabel>Calendar</SidebarGroupLabel>
+              <SidebarGroupContent className="px-0">
+                <CalendarSidebar onCreateBooking={onCreateBooking} />
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </>
+        )}
+      </SidebarContent>
+
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              tooltip={isCollapsed ? "Logout" : undefined}
+            >
+              <button 
+                onClick={async () => {
+                  await supabase.auth.signOut();
+                  navigate("/");
+                }}
+              >
+                <LogOut />
+                <span>Logout</span>
+              </button>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </Sidebar>
+  );
+}
+
 export default function PortalLayout() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [business, setBusiness] = useState<any>(null);
   const [showBookingDialog, setShowBookingDialog] = useState(false);
   const [bookingDate, setBookingDate] = useState<Date>(new Date());
@@ -164,11 +271,6 @@ export default function PortalLayout() {
     return null;
   }
 
-  const handleNavigation = (path: string) => {
-    navigate(path);
-    setSidebarOpen(false);
-  };
-
   const handleCreateBooking = (date: Date, time?: string) => {
     setBookingDate(date);
     if (time) setBookingTime(time);
@@ -176,99 +278,16 @@ export default function PortalLayout() {
     toast.success("Opening booking dialog...");
   };
 
-  const Sidebar = ({ mobile = false }: { mobile?: boolean }) => (
-    <div className="flex flex-col h-full">
-      {/* Logo */}
-      <div className="p-6 border-b border-sidebar-border">
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
-            <span className="text-lg font-bold text-primary-foreground">R</span>
-          </div>
-          <div>
-            <h2 className="font-bold text-sidebar-foreground">Reservet</h2>
-            <p className="text-xs text-muted-foreground">Business Portal</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Navigation */}
-      <nav className="flex-1 p-4 space-y-1">
-        {sidebarItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = currentPath === item.path;
-          
-          return (
-            <button
-              key={item.id}
-              onClick={() => handleNavigation(item.path)}
-              className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-left transition-all duration-200 group ${
-                isActive 
-                  ? "bg-primary text-primary-foreground shadow-sm" 
-                  : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-              }`}
-            >
-              <Icon className={`w-5 h-5 transition-colors ${
-                isActive ? "text-primary-foreground" : "text-muted-foreground group-hover:text-sidebar-accent-foreground"
-              }`} />
-              <span className="font-medium">{item.label}</span>
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* Logout */}
-      <div className="p-4 border-t border-sidebar-border">
-        <button 
-          onClick={async () => {
-            await supabase.auth.signOut();
-            navigate("/");
-          }}
-          className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-left text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-all duration-200 group"
-        >
-          <LogOut className="w-5 h-5 text-muted-foreground group-hover:text-sidebar-accent-foreground" />
-          <span className="font-medium">Logout</span>
-        </button>
-      </div>
-    </div>
-  );
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[hsl(213_100%_98%)] via-background to-[hsl(220_91%_96%)]">
-      <div className="flex h-screen">
-        {/* Desktop Sidebar */}
-        <div className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 z-50">
-          <div className="flex flex-col flex-grow bg-sidebar border-r border-sidebar-border shadow-sm">
-            <Sidebar />
-          </div>
-        </div>
-
-        {/* Mobile Sidebar */}
-        <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
-          <SheetContent side="left" className="p-0 w-64">
-            <div className="bg-sidebar h-full">
-              <Sidebar mobile />
-            </div>
-          </SheetContent>
-        </Sheet>
-
-        {/* Main Content */}
-        <div className="flex-1 lg:pl-64">
+    <SidebarProvider defaultOpen={true}>
+      <div className="min-h-screen bg-gradient-to-br from-[hsl(213_100%_98%)] via-background to-[hsl(220_91%_96%)] w-full flex">
+        <AppSidebar business={business} onCreateBooking={handleCreateBooking} />
+        <SidebarInset>
           {/* Top Bar */}
           <header className="bg-background/80 backdrop-blur-md border-b border-border sticky top-0 z-40">
             <div className="flex items-center justify-between px-4 py-3">
               <div className="flex items-center space-x-4">
-                <Sheet>
-                  <SheetTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="lg:hidden"
-                      onClick={() => setSidebarOpen(true)}
-                    >
-                      <Menu className="w-5 h-5" />
-                    </Button>
-                  </SheetTrigger>
-                </Sheet>
+                <SidebarTrigger className="lg:flex" />
                 
                 <div>
                   <h1 className="text-xl font-semibold text-brand-primary">
@@ -290,16 +309,16 @@ export default function PortalLayout() {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="flex items-center space-x-2 hover:bg-sidebar-accent">
-                  <Avatar className="w-10 h-10">
-                    <AvatarImage src="" />
-                    <AvatarFallback className="bg-primary text-primary-foreground text-sm">
-                      {business?.name?.charAt(0) || 'B'}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="hidden md:block text-left">
-                    <p className="text-sm font-medium">{business?.name || 'Business'}</p>
-                    <p className="text-xs text-muted-foreground">Business Owner</p>
-                  </div>
+                      <Avatar className="w-10 h-10">
+                        <AvatarImage src="" />
+                        <AvatarFallback className="bg-primary text-primary-foreground text-sm">
+                          {business?.name?.charAt(0) || 'B'}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="hidden md:block text-left">
+                        <p className="text-sm font-medium">{business?.name || 'Business'}</p>
+                        <p className="text-xs text-muted-foreground">Business Owner</p>
+                      </div>
                       <ChevronDown className="w-4 h-4 text-muted-foreground" />
                     </Button>
                   </DropdownMenuTrigger>
@@ -327,18 +346,10 @@ export default function PortalLayout() {
           </header>
 
           {/* Content Area */}
-          <div className="flex min-h-[calc(100vh-73px)]">
-            {/* Main Content */}
-            <main className="flex-1 overflow-auto">
-              <Outlet />
-            </main>
-
-            {/* Calendar Sidebar */}
-            <div className="hidden xl:block w-80 border-l border-border bg-muted/30 p-4">
-              <CalendarSidebar onCreateBooking={handleCreateBooking} />
-            </div>
-          </div>
-        </div>
+          <main className="flex-1 overflow-auto">
+            <Outlet />
+          </main>
+        </SidebarInset>
       </div>
 
       {/* Quick Booking Dialog */}
@@ -348,6 +359,6 @@ export default function PortalLayout() {
         initialDate={bookingDate}
         initialTime={bookingTime}
       />
-    </div>
+    </SidebarProvider>
   );
 }

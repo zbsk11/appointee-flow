@@ -60,7 +60,7 @@ interface CalendarSidebarProps {
 
 export default function CalendarSidebar({ onCreateBooking }: CalendarSidebarProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [view, setView] = useState<ViewType>("week");
+  const [view, setView] = useState<ViewType>("month");
   const [selectedBooking, setSelectedBooking] = useState<any>(null);
   const [showBookingDetails, setShowBookingDetails] = useState(false);
 
@@ -146,16 +146,16 @@ export default function CalendarSidebar({ onCreateBooking }: CalendarSidebarProp
     const weekDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
 
     return (
-      <div className="space-y-2">
+      <div className="space-y-1">
         {/* Week header */}
-        <div className="grid grid-cols-7 gap-1 mb-2">
+        <div className="grid grid-cols-7 gap-0.5 mb-1">
           {weekDays.map((day) => (
             <div key={day.toISOString()} className="text-center">
-              <div className="text-xs text-muted-foreground">
+              <div className="text-[10px] text-muted-foreground">
                 {format(day, "EEE")}
               </div>
               <div className={cn(
-                "text-sm font-medium",
+                "text-xs font-medium",
                 isToday(day) && "text-primary font-bold"
               )}>
                 {format(day, "d")}
@@ -164,14 +164,14 @@ export default function CalendarSidebar({ onCreateBooking }: CalendarSidebarProp
           ))}
         </div>
 
-        {/* Time slots */}
-        <div className="space-y-1 max-h-[400px] overflow-y-auto">
-          {timeSlots.slice(0, 16).map((time) => (
+        {/* Simplified time slots */}
+        <div className="space-y-0.5 max-h-[200px] overflow-y-auto">
+          {timeSlots.slice(0, 10).map((time) => (
             <div key={time} className="flex items-center space-x-1">
-              <div className="w-10 text-xs text-muted-foreground font-mono">
+              <div className="w-8 text-[10px] text-muted-foreground font-mono">
                 {time}
               </div>
-              <div className="flex-1 grid grid-cols-7 gap-1">
+              <div className="flex-1 grid grid-cols-7 gap-0.5">
                 {weekDays.map((day) => {
                   const bookings = getBookingsForTimeSlot(day, time);
                   const hasBooking = bookings.length > 0;
@@ -181,7 +181,7 @@ export default function CalendarSidebar({ onCreateBooking }: CalendarSidebarProp
                     <div
                       key={`${day.toISOString()}-${time}`}
                       className={cn(
-                        "h-6 rounded cursor-pointer transition-colors text-xs flex items-center justify-center",
+                        "h-4 rounded cursor-pointer transition-colors text-xs flex items-center justify-center",
                         hasBooking 
                           ? cn(booking.color, "text-white") 
                           : "hover:bg-muted/50 border border-transparent hover:border-muted"
@@ -209,11 +209,11 @@ export default function CalendarSidebar({ onCreateBooking }: CalendarSidebarProp
     );
 
     return (
-      <div className="space-y-1">
+      <div className="space-y-0.5">
         {/* Month header */}
-        <div className="grid grid-cols-7 gap-1 mb-2">
-          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
-            <div key={day} className="text-xs text-muted-foreground text-center py-1">
+        <div className="grid grid-cols-7 gap-0.5 mb-1">
+          {["M", "T", "W", "T", "F", "S", "S"].map((day, index) => (
+            <div key={index} className="text-[10px] text-muted-foreground text-center py-0.5">
               {day}
             </div>
           ))}
@@ -227,7 +227,7 @@ export default function CalendarSidebar({ onCreateBooking }: CalendarSidebarProp
           });
 
           return (
-            <div key={weekStart.toISOString()} className="grid grid-cols-7 gap-1">
+            <div key={weekStart.toISOString()} className="grid grid-cols-7 gap-0.5">
               {weekDays.map((day) => {
                 const dayBookings = getBookingsForDay(day);
                 const isCurrentMonth = isSameMonth(day, currentDate);
@@ -236,34 +236,31 @@ export default function CalendarSidebar({ onCreateBooking }: CalendarSidebarProp
                   <div
                     key={day.toISOString()}
                     className={cn(
-                      "p-1 rounded cursor-pointer transition-colors min-h-[40px]",
+                      "p-0.5 rounded cursor-pointer transition-colors min-h-[24px] text-center",
                       isCurrentMonth ? "hover:bg-muted/50" : "opacity-50",
                       isToday(day) && "bg-primary/10 border border-primary/20"
                     )}
                     onClick={() => onCreateBooking?.(day)}
                   >
                     <div className={cn(
-                      "text-xs font-medium",
+                      "text-[10px] font-medium",
                       isToday(day) && "text-primary font-bold"
                     )}>
                       {format(day, "d")}
                     </div>
-                    <div className="space-y-0.5 mt-0.5">
-                      {dayBookings.slice(0, 2).map((booking) => (
-                        <div
-                          key={booking.id}
-                          className={cn(
-                            "w-full h-1 rounded",
-                            booking.color
-                          )}
-                        />
-                      ))}
-                      {dayBookings.length > 2 && (
-                        <div className="text-[10px] text-muted-foreground">
-                          +{dayBookings.length - 2}
-                        </div>
-                      )}
-                    </div>
+                    {dayBookings.length > 0 && (
+                      <div className="flex justify-center space-x-0.5 mt-0.5">
+                        {dayBookings.slice(0, 3).map((booking, idx) => (
+                          <div
+                            key={booking.id}
+                            className={cn(
+                              "w-1 h-1 rounded-full",
+                              booking.color
+                            )}
+                          />
+                        ))}
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -303,34 +300,35 @@ export default function CalendarSidebar({ onCreateBooking }: CalendarSidebarProp
 
   return (
     <>
-      <Card className="bg-card border-card-border shadow-sm h-fit">
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between mb-3">
+      <div className="bg-card border border-card-border rounded-lg shadow-sm">
+        {/* Header */}
+        <div className="p-3 border-b border-border">
+          <div className="flex items-center justify-between mb-2">
             <div className="flex items-center space-x-1">
-              <CalendarIcon className="w-4 h-4 text-primary" />
-              <span className="font-semibold text-sm">Calendar</span>
+              <CalendarIcon className="w-3 h-3 text-primary" />
+              <span className="font-medium text-xs">Calendar</span>
             </div>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setCurrentDate(new Date())}
-              className="text-xs h-6 px-2"
+              className="text-xs h-5 px-1"
             >
               Today
             </Button>
           </div>
 
-          {/* View Toggle */}
-          <div className="flex space-x-1 mb-3">
-            {(["day", "week", "month"] as ViewType[]).map((viewType) => (
+          {/* View Toggle - Simplified */}
+          <div className="flex space-x-1 mb-2">
+            {(["week", "month"] as ViewType[]).map((viewType) => (
               <Button
                 key={viewType}
                 variant={view === viewType ? "default" : "ghost"}
                 size="sm"
                 onClick={() => setView(viewType)}
-                className="text-xs h-6 px-2"
+                className="text-xs h-5 px-2"
               >
-                {viewType.charAt(0).toUpperCase() + viewType.slice(1)}
+                {viewType === "week" ? "W" : "M"}
               </Button>
             ))}
           </div>
@@ -341,30 +339,30 @@ export default function CalendarSidebar({ onCreateBooking }: CalendarSidebarProp
               variant="ghost"
               size="sm"
               onClick={() => navigateDate("prev")}
-              className="h-6 w-6 p-0"
+              className="h-5 w-5 p-0"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-3 h-3" />
             </Button>
-            <div className="text-xs font-medium text-center flex-1 px-2">
+            <div className="text-xs font-medium text-center flex-1 px-1">
               {getDateRangeText()}
             </div>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => navigateDate("next")}
-              className="h-6 w-6 p-0"
+              className="h-5 w-5 p-0"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-3 h-3" />
             </Button>
           </div>
-        </CardHeader>
+        </div>
 
-        <CardContent className="pt-0">
-          {view === "day" && renderDayView()}
+        {/* Calendar Content */}
+        <div className="p-2">
           {view === "week" && renderWeekView()}
           {view === "month" && renderMonthView()}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Booking Details Dialog */}
       <Dialog open={showBookingDetails} onOpenChange={setShowBookingDetails}>
