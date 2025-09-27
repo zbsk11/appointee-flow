@@ -13,6 +13,7 @@ import { ShopDetail } from "./components/ShopDetail";
 import BusinessPortalLoading from "./pages/BusinessPortalLoading";
 import PortalLayout from "./components/portal/PortalLayout";
 import Dashboard from "./pages/portal/Dashboard";
+import Calendar from "./pages/portal/Calendar";
 import Bookings from "./pages/portal/Bookings";
 import Services from "./pages/portal/Services";
 import Addons from "./pages/portal/Addons";
@@ -48,6 +49,7 @@ const App = () => (
             <Route path="/portal/password-change" element={<PasswordChange />} />
             <Route path="/portal" element={<PortalLayout />}>
               <Route path="dashboard" element={<Dashboard />} />
+              <Route path="calendar" element={<Calendar />} />
               <Route path="bookings" element={<Bookings />} />
               <Route path="services" element={<Services />} />
               <Route path="addons" element={<Addons />} />

@@ -46,7 +46,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { supabase } from "@/integrations/supabase/client";
-import CalendarSidebar from "./CalendarSidebar";
+import SidebarCalendar from "./SidebarCalendar";
+import PlanBadge from "./PlanBadge";
 import QuickBookingDialog from "./QuickBookingDialog";
 import { toast } from "sonner";
 
@@ -58,9 +59,15 @@ const sidebarItems = [
     path: "/portal/dashboard" 
   },
   { 
+    id: "calendar", 
+    label: "Calendar", 
+    icon: CalendarIcon, 
+    path: "/portal/calendar" 
+  },
+  { 
     id: "bookings", 
     label: "Bookings", 
-    icon: CalendarIcon, 
+    icon: Clock, 
     path: "/portal/bookings" 
   },
   { 
@@ -179,9 +186,9 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
           <>
             <Separator className="my-2" />
             <SidebarGroup>
-              <SidebarGroupLabel>Calendar</SidebarGroupLabel>
-              <SidebarGroupContent className="px-0">
-                <CalendarSidebar onCreateBooking={onCreateBooking} />
+              <SidebarGroupContent className="px-0 space-y-3">
+                <SidebarCalendar onDateSelect={(date) => navigate("/portal/calendar")} />
+                <PlanBadge plan="free" />
               </SidebarGroupContent>
             </SidebarGroup>
           </>
