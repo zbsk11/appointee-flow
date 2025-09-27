@@ -89,10 +89,8 @@ export function EnrollmentLayout({
       </div>
 
       {/* Main Content */}
-      <div className="max-w-2xl mx-auto px-4 py-8">
-        <div className="bg-white rounded-xl shadow-sm border p-8">
-          {children}
-        </div>
+      <div className="max-w-4xl mx-auto px-6 py-8">
+        {children}
       </div>
     </div>
   );

@@ -5,17 +5,13 @@ import { useNavigate } from "react-router-dom";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
-import { Scissors, HandHeart, Sparkles, Eye, PaintBucket, Building, Globe, Clock } from "lucide-react";
+import { Scissors, HandHeart, Sparkles, Eye, PaintBucket, Building } from "lucide-react";
 import { useEnrollment } from "@/contexts/EnrollmentContext";
 
 const schema = z.object({
   businessName: z.string().min(2, "Business name must be at least 2 characters").max(60, "Business name must be less than 60 characters"),
   primaryCategory: z.string().min(1, "Please select your business category"),
-  country: z.string().min(1, "Country is required"),
-  currency: z.string().min(1, "Currency is required"),
-  timezone: z.string().min(1, "Timezone is required"),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -28,28 +24,6 @@ const CATEGORIES = [
   { value: "beauty", label: "Beauty", icon: PaintBucket, description: "General beauty services" },
 ];
 
-const COUNTRIES = [
-  { code: "GB", name: "United Kingdom" },
-  { code: "US", name: "United States" },
-  { code: "CA", name: "Canada" },
-  { code: "AU", name: "Australia" },
-];
-
-const CURRENCIES = [
-  { code: "GBP", symbol: "£" },
-  { code: "USD", symbol: "$" },
-  { code: "EUR", symbol: "€" },
-  { code: "CAD", symbol: "C$" },
-];
-
-const TIMEZONES = [
-  "Europe/London",
-  "America/New_York",
-  "America/Los_Angeles",
-  "America/Toronto",
-  "Australia/Sydney",
-];
-
 export function StepBusinessBasics() {
   const { data, updateData, saveProgress } = useEnrollment();
   const navigate = useNavigate();
@@ -59,9 +33,6 @@ export function StepBusinessBasics() {
     defaultValues: {
       businessName: data.businessName,
       primaryCategory: data.categories[0] || "",
-      country: data.country,
-      currency: data.currency,
-      timezone: data.timezone,
     },
   });
 
@@ -77,19 +48,16 @@ export function StepBusinessBasics() {
         .replace(/-+/g, "-")
         .trim(),
       categories,
-      country: formData.country,
-      currency: formData.currency,
-      timezone: formData.timezone,
     });
     
     saveProgress();
-    navigate("/enroll/delivery");
+    navigate("/enroll/location-settings");
   };
 
   const watchedCategory = form.watch("primaryCategory");
 
   return (
-    <div className="max-w-4xl mx-auto space-y-12 py-8">
+    <div className="space-y-16 py-4">
       {/* Header Section */}
       <div className="text-center space-y-4">
         <h1 className="text-4xl font-bold text-foreground">Let's get your business started</h1>
@@ -101,7 +69,7 @@ export function StepBusinessBasics() {
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-16">
           {/* Business Name Section */}
-          <div className="space-y-6">
+          <div className="space-y-8">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-black rounded-lg flex items-center justify-center">
                 <Building className="h-5 w-5 text-white" />
@@ -122,7 +90,7 @@ export function StepBusinessBasics() {
                     <Input 
                       placeholder="Enter your business name" 
                       {...field} 
-                      className="h-14 text-lg px-6 bg-white border-2 border-gray-200 focus:border-black transition-colors"
+                      className="h-14 text-lg px-6 bg-white border-2 border-gray-200 focus:border-black transition-colors shadow-sm"
                     />
                   </FormControl>
                   <FormMessage />
@@ -148,7 +116,7 @@ export function StepBusinessBasics() {
               name="primaryCategory"
               render={({ field }) => (
                 <FormItem>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {CATEGORIES.map((category) => {
                       const Icon = category.icon;
                       const isSelected = watchedCategory === category.value;
@@ -163,17 +131,17 @@ export function StepBusinessBasics() {
                           }`}
                           onClick={() => field.onChange(category.value)}
                         >
-                          <div className="text-center space-y-3">
-                            <div className={`w-12 h-12 mx-auto rounded-lg flex items-center justify-center ${
+                          <div className="text-center space-y-4">
+                            <div className={`w-14 h-14 mx-auto rounded-lg flex items-center justify-center ${
                               isSelected ? "bg-white/20" : "bg-gray-100"
                             }`}>
-                              <Icon className={`h-6 w-6 ${
+                              <Icon className={`h-7 w-7 ${
                                 isSelected ? "text-white" : "text-gray-600"
                               }`} />
                             </div>
                             <div>
-                              <h3 className="font-semibold text-lg">{category.label}</h3>
-                              <p className={`text-sm ${
+                              <h3 className="font-semibold text-xl">{category.label}</h3>
+                              <p className={`text-sm mt-1 ${
                                 isSelected ? "text-white/80" : "text-muted-foreground"
                               }`}>
                                 {category.description}
@@ -190,106 +158,13 @@ export function StepBusinessBasics() {
             />
           </div>
 
-          {/* Location & Settings Section */}
-          <div className="space-y-8">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-black rounded-lg flex items-center justify-center">
-                <Globe className="h-5 w-5 text-white" />
-              </div>
-              <div>
-                <h2 className="text-2xl font-semibold">Location & Settings</h2>
-                <p className="text-muted-foreground">Configure your regional preferences</p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <FormField
-                control={form.control}
-                name="country"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-base font-medium">Country *</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger className="h-12 bg-white border-2 border-gray-200 focus:border-black">
-                          <SelectValue />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {COUNTRIES.map((country) => (
-                          <SelectItem key={country.code} value={country.code}>
-                            {country.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="currency"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-base font-medium">Currency *</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger className="h-12 bg-white border-2 border-gray-200 focus:border-black">
-                          <SelectValue />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {CURRENCIES.map((currency) => (
-                          <SelectItem key={currency.code} value={currency.code}>
-                            {currency.symbol} {currency.code}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="timezone"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-base font-medium">Timezone *</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger className="h-12 bg-white border-2 border-gray-200 focus:border-black">
-                          <SelectValue />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {TIMEZONES.map((tz) => (
-                          <SelectItem key={tz} value={tz}>
-                            <div className="flex items-center space-x-2">
-                              <Clock className="h-4 w-4" />
-                              <span>{tz}</span>
-                            </div>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-          </div>
-
           {/* Continue Button */}
           <div className="flex justify-center pt-8">
             <Button 
               type="submit" 
               className="bg-black text-white hover:bg-black/90 rounded-full px-12 h-14 text-lg font-medium shadow-lg hover:shadow-xl transition-all"
             >
-              Continue to Next Step
+              Continue
             </Button>
           </div>
         </form>
