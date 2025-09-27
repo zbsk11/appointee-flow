@@ -31,6 +31,9 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
+import CalendarSidebar from "./CalendarSidebar";
+import QuickBookingDialog from "./QuickBookingDialog";
+import { toast } from "sonner";
 
 const sidebarItems = [
   { 
@@ -104,6 +107,9 @@ const sidebarItems = [
 export default function PortalLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [business, setBusiness] = useState<any>(null);
+  const [showBookingDialog, setShowBookingDialog] = useState(false);
+  const [bookingDate, setBookingDate] = useState<Date>(new Date());
+  const [bookingTime, setBookingTime] = useState<string>("09:00");
   const location = useLocation();
   const navigate = useNavigate();
   const { user, loading, needsPasswordChange } = useAuth();
@@ -161,6 +167,13 @@ export default function PortalLayout() {
   const handleNavigation = (path: string) => {
     navigate(path);
     setSidebarOpen(false);
+  };
+
+  const handleCreateBooking = (date: Date, time?: string) => {
+    setBookingDate(date);
+    if (time) setBookingTime(time);
+    setShowBookingDialog(true);
+    toast.success("Opening booking dialog...");
   };
 
   const Sidebar = ({ mobile = false }: { mobile?: boolean }) => (
@@ -313,12 +326,28 @@ export default function PortalLayout() {
             </div>
           </header>
 
-          {/* Page Content */}
-          <main className="flex-1 overflow-auto">
-            <Outlet />
-          </main>
+          {/* Content Area */}
+          <div className="flex min-h-[calc(100vh-73px)]">
+            {/* Main Content */}
+            <main className="flex-1 overflow-auto">
+              <Outlet />
+            </main>
+
+            {/* Calendar Sidebar */}
+            <div className="hidden xl:block w-80 border-l border-border bg-muted/30 p-4">
+              <CalendarSidebar onCreateBooking={handleCreateBooking} />
+            </div>
+          </div>
         </div>
       </div>
+
+      {/* Quick Booking Dialog */}
+      <QuickBookingDialog
+        open={showBookingDialog}
+        onOpenChange={setShowBookingDialog}
+        initialDate={bookingDate}
+        initialTime={bookingTime}
+      />
     </div>
   );
 }
