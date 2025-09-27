@@ -89,11 +89,8 @@ export function StepReviewConfirm() {
     // Update with verified data and submit enrollment
     updateData(businessData);
     
-    const success = await submitEnrollment();
-    if (!success) {
-      setIsSubmitting(false);
-      setShowVerification(false);
-    }
+    // Navigate to loading page instead of direct submission
+    window.location.href = "/portal/loading";
   };
 
   const handleBackToReview = () => {

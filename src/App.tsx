@@ -10,6 +10,10 @@ import BusinessSignIn from "./pages/BusinessSignIn";
 import BusinessEnrollment from "./pages/BusinessEnrollment";
 import { BusinessDetail } from "./components/BusinessDetail";
 import { ShopDetail } from "./components/ShopDetail";
+import BusinessPortalLoading from "./pages/BusinessPortalLoading";
+import PortalLayout from "./components/portal/PortalLayout";
+import Dashboard from "./pages/portal/Dashboard";
+import Bookings from "./pages/portal/Bookings";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +32,12 @@ const App = () => (
           <Route path="/shop/:shopSlug" element={<ShopDetail />} />
           <Route path="/shop/:shopId" element={<ShopDetail />} />
           <Route path="/book/:businessId" element={<BookingPage />} />
+          <Route path="/portal/loading" element={<BusinessPortalLoading />} />
+          <Route path="/portal" element={<PortalLayout />}>
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="bookings" element={<Bookings />} />
+            <Route index element={<Dashboard />} />
+          </Route>
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
