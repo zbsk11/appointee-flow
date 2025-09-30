@@ -46,7 +46,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { supabase } from "@/integrations/supabase/client";
-import SidebarCalendar from "./SidebarCalendar";
 import PlanBadge from "./PlanBadge";
 import QuickBookingDialog from "./QuickBookingDialog";
 import { toast } from "sonner";
@@ -132,10 +131,11 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
                         asChild
                         isActive={isActive}
                         tooltip={isCollapsed ? item.label : undefined}
+                        className={isActive ? "bg-primary/5 border-r-4 border-primary text-primary hover:bg-primary/10" : ""}
                       >
                         <button onClick={() => handleNavigation(item.path)}>
                           <Icon className={isActive ? "text-primary" : ""} />
-                          <span>{item.label}</span>
+                          <span className={isActive ? "text-primary font-medium" : ""}>{item.label}</span>
                         </button>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -145,18 +145,6 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
             </SidebarGroupContent>
           </SidebarGroup>
         ))}
-
-        {!isCollapsed && (
-          <>
-            <Separator className="my-2" />
-            <SidebarGroup>
-              <SidebarGroupContent className="px-0 space-y-3">
-                <SidebarCalendar onDateSelect={(date) => navigate("/portal/calendar")} />
-                <PlanBadge plan="free" />
-              </SidebarGroupContent>
-            </SidebarGroup>
-          </>
-        )}
       </SidebarContent>
 
       <SidebarFooter>
