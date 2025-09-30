@@ -1,45 +1,43 @@
-import { Star, MapPin, CheckCircle } from "lucide-react";
+import { Star, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
 
 interface BusinessCardProps {
   id: string;
   name: string;
   slug: string;
-  logoUrl?: string | null;
-  address: {
-    line1?: string;
-    city?: string;
-    postcode?: string;
-    country?: string;
+  category?: string | null;
+  address?: {
+    line1?: string | null;
+    line2?: string | null;
+    city?: string | null;
+    postcode?: string | null;
+    country?: string | null;
   };
-  categories: string[];
-  verified: boolean;
-  avgRating: number;
-  reviewsCount: number;
+  avgRating?: number;
+  reviewsCount?: number;
   onClick?: () => void;
 }
 
-const categoryColors: Record<string, { bg: string; text: string }> = {
-  "Nails": { bg: "bg-tag-nails", text: "text-tag-nails-foreground" },
-  "Beauty": { bg: "bg-tag-beauty", text: "text-tag-beauty-foreground" },
-  "Barber": { bg: "bg-tag-barber", text: "text-tag-barber-foreground" },
-  "Hair": { bg: "bg-tag-hair", text: "text-tag-hair-foreground" },
+const categoryColors: Record<string, string> = {
+  "barber": "bg-[#e8f4f8] text-black border-[#e8f4f8]",
+  "hair": "bg-[#f3e8f8] text-black border-[#f3e8f8]",
+  "nails": "bg-[#fce8f3] text-black border-[#fce8f3]",
+  "lashes": "bg-[#f8e8eb] text-black border-[#f8e8eb]",
+  "beauty": "bg-[#fff4e8] text-black border-[#fff4e8]",
 };
 
-export function BusinessCard({
-  id,
-  name,
+export function BusinessCard({ 
+  id, 
+  name, 
   slug,
-  logoUrl,
-  address,
-  categories,
-  verified,
-  avgRating,
-  reviewsCount,
-  onClick
+  category,
+  address, 
+  avgRating = 0, 
+  reviewsCount = 0, 
+  onClick 
 }: BusinessCardProps) {
   const formatAddress = (addr: typeof address) => {
+    if (!addr) return "";
     const parts = [addr.line1, addr.city, addr.postcode].filter(Boolean);
     return parts.join(", ");
   };
@@ -52,14 +50,14 @@ export function BusinessCard({
     for (let i = 0; i < 5; i++) {
       if (i < fullStars) {
         stars.push(
-          <Star key={i} className="h-4 w-4 fill-rating-star text-rating-star" />
+          <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
         );
       } else if (i === fullStars && hasHalfStar) {
         stars.push(
           <div key={i} className="relative">
             <Star className="h-4 w-4 text-gray-300" />
             <div className="absolute inset-0 overflow-hidden w-1/2">
-              <Star className="h-4 w-4 fill-rating-star text-rating-star" />
+              <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
             </div>
           </div>
         );
@@ -72,13 +70,13 @@ export function BusinessCard({
     return stars;
   };
 
-  const getCategoryStyle = (category: string) => {
-    const styles = categoryColors[category];
-    if (styles) {
-      return `${styles.bg} ${styles.text}`;
-    }
-    return "bg-tag-default text-black";
+  const getCategoryStyle = (cat: string) => {
+    return categoryColors[cat.toLowerCase()] || "bg-gray-100 text-black border-gray-200";
   };
+
+  const categoryLabel = category 
+    ? category.charAt(0).toUpperCase() + category.slice(1)
+    : null;
 
   // Hardcoded placeholder images for now
   const placeholderImages = [
@@ -93,84 +91,56 @@ export function BusinessCard({
 
   return (
     <div
-      className="group bg-white rounded-xl overflow-hidden cursor-pointer card-hover border border-border"
+      className="group glass-shine glass-border rounded-xl overflow-hidden cursor-pointer card-hover border-0 flex flex-col h-full"
       onClick={onClick}
     >
-      {/* Business Image */}
       <div className="relative w-full aspect-[4/3] overflow-hidden">
+        {/* Business Image */}
         <img
           src={randomImage}
           alt={name}
           loading="lazy"
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
         />
-        
-        {/* Verified badge overlay */}
-        {verified && (
-          <div className="absolute top-3 right-3">
-            <Badge 
-              variant="outline" 
-              className="text-xs bg-verified-badge border-verified-badge text-white rounded-full px-3 py-1 font-medium"
-            >
-              <CheckCircle className="h-3 w-3 mr-1" />
-              Verified
-            </Badge>
-          </div>
-        )}
       </div>
-      
-      {/* Content section - white background */}
-      <div className="bg-white p-4">
-        <div className="flex items-start justify-between mb-2">
-          <h3 className="font-semibold text-lg text-brand-primary group-hover:text-brand-accent transition-colors line-clamp-1">
-            {name}
-          </h3>
-        </div>
+
+      {/* White Content Section */}
+      <div className="bg-white p-5 flex-1 flex flex-col">
+        <h3 className="font-bold text-base text-foreground mb-2 group-hover:text-primary transition-colors">
+          {name}
+        </h3>
 
         {/* Rating */}
         {avgRating > 0 && (
-          <div className="flex items-center space-x-2 mb-2">
+          <div className="flex items-center space-x-2 mb-3">
             <div className="flex items-center space-x-1">
-              <Star className="h-4 w-4 fill-rating-star text-rating-star" />
-              <span className="text-sm font-semibold text-brand-primary">
-                {avgRating.toFixed(1)}
-              </span>
+              {renderStars()}
             </div>
             <span className="text-sm text-muted-foreground">
-              ({reviewsCount})
+              {avgRating.toFixed(1)} ({reviewsCount})
             </span>
           </div>
         )}
 
         {/* Address */}
-        <div className="flex items-center space-x-2 text-sm text-muted-foreground mb-3">
-          <MapPin className="h-4 w-4 flex-shrink-0" />
-          <span className="line-clamp-1">{formatAddress(address)}</span>
-        </div>
+        {address && (
+          <div className="flex items-start space-x-2 text-sm text-muted-foreground mb-4">
+            <MapPin className="h-4 w-4 flex-shrink-0 mt-0.5" />
+            <span className="line-clamp-2">{formatAddress(address)}</span>
+          </div>
+        )}
 
-        {/* Category Tags */}
-        <div className="flex flex-wrap gap-2">
-          {categories.slice(0, 2).map((category) => (
+        {/* Category Badge */}
+        {categoryLabel && (
+          <div className="mt-auto">
             <Badge
-              key={category}
               variant="outline"
-              className={cn(
-                "text-xs rounded-md px-2 py-1 font-medium border-border",
-                getCategoryStyle(category)
-              )}
+              className={`text-xs rounded-md px-3 py-1 font-medium border ${getCategoryStyle(category!)}`}
             >
-              {category}
+              {categoryLabel}
             </Badge>
-          ))}
-          {categories.length > 2 && (
-            <Badge 
-              variant="outline" 
-              className="text-xs bg-tag-default text-black border-border rounded-md px-2 py-1 font-medium"
-            >
-              +{categories.length - 2}
-            </Badge>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

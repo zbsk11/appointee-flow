@@ -113,6 +113,7 @@ export function EnrollmentProvider({ children }: { children: ReactNode }) {
           name: data.businessName,
           slug: data.slug,
           country: data.country,
+          category: data.categories[0] || null,
           user_id: user.user.id,
         })
         .select()

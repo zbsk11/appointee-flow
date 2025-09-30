@@ -360,6 +360,7 @@ export type Database = {
           booking_notice_min: number | null
           booking_slot_min: number
           cancel_deadline_min: number | null
+          category: string | null
           city: string | null
           country: string | null
           created_at: string
@@ -390,6 +391,7 @@ export type Database = {
           booking_notice_min?: number | null
           booking_slot_min?: number
           cancel_deadline_min?: number | null
+          category?: string | null
           city?: string | null
           country?: string | null
           created_at?: string
@@ -420,6 +422,7 @@ export type Database = {
           booking_notice_min?: number | null
           booking_slot_min?: number
           cancel_deadline_min?: number | null
+          category?: string | null
           city?: string | null
           country?: string | null
           created_at?: string

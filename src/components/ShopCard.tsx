@@ -1,4 +1,4 @@
-import { MapPin, Users } from "lucide-react";
+import { MapPin, Users, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 interface ShopLocation {
@@ -16,16 +16,33 @@ interface ShopCardProps {
   name: string;
   slug: string;
   locations: ShopLocation[];
+  category?: string;
   onClick?: () => void;
 }
 
-export function ShopCard({ id, name, slug, locations, onClick }: ShopCardProps) {
+const categoryColors: Record<string, string> = {
+  "barber": "bg-[#e8f4f8] text-black border-[#e8f4f8]",
+  "hair": "bg-[#f3e8f8] text-black border-[#f3e8f8]",
+  "nails": "bg-[#fce8f3] text-black border-[#fce8f3]",
+  "lashes": "bg-[#f8e8eb] text-black border-[#f8e8eb]",
+  "beauty": "bg-[#fff4e8] text-black border-[#fff4e8]",
+};
+
+export function ShopCard({ id, name, slug, locations, category = "nails", onClick }: ShopCardProps) {
   const primaryLocation = locations[0];
   const totalProviders = locations.reduce((sum, loc) => sum + loc.providersCount, 0);
 
   const formatAddress = (location: ShopLocation) => {
     return `${location.line1}, ${location.city}, ${location.postcode}`;
   };
+
+  const getCategoryStyle = (cat: string) => {
+    return categoryColors[cat.toLowerCase()] || "bg-gray-100 text-black border-gray-200";
+  };
+
+  const categoryLabel = category 
+    ? category.charAt(0).toUpperCase() + category.slice(1)
+    : "Shop";
 
   // Hardcoded placeholder images for popular shops
   const placeholderImages = [
@@ -38,7 +55,7 @@ export function ShopCard({ id, name, slug, locations, onClick }: ShopCardProps) 
 
   return (
     <div
-      className="group glass-shine glass-border rounded-3xl overflow-hidden cursor-pointer card-hover border-0"
+      className="group glass-shine glass-border rounded-xl overflow-hidden cursor-pointer card-hover border-0 flex flex-col h-full"
       onClick={onClick}
     >
       <div className="relative w-full aspect-[4/3] overflow-hidden">
@@ -49,55 +66,36 @@ export function ShopCard({ id, name, slug, locations, onClick }: ShopCardProps) 
           loading="lazy"
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
         />
-        
-        {/* Dark gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
-        
-        {/* Content overlay */}
-        <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-          <div className="flex items-start justify-between mb-3">
-            <h3 className="font-semibold text-xl text-white group-hover:text-white/90 transition-colors">
-              {name}
-            </h3>
-            <Badge 
-              variant="outline" 
-              className="text-xs glass-button border-white/30 text-white rounded-full px-3 py-1"
-            >
-              Shop
-            </Badge>
-          </div>
+      </div>
 
-          {/* Primary Location */}
-          <div className="flex items-center space-x-2 text-sm text-white/90 mb-3">
-            <MapPin className="h-4 w-4 flex-shrink-0" />
-            <span className="line-clamp-1 font-light">{formatAddress(primaryLocation)}</span>
-          </div>
+      {/* White Content Section */}
+      <div className="bg-white p-5 flex-1 flex flex-col">
+        <h3 className="font-bold text-base text-foreground mb-2 group-hover:text-primary transition-colors">
+          {name}
+        </h3>
 
-          {/* Providers Count */}
-          <div className="flex items-center space-x-2 text-sm text-white/90 mb-3">
-            <Users className="h-4 w-4 flex-shrink-0" />
-            <span className="font-medium">
-              {totalProviders} {totalProviders === 1 ? 'provider' : 'providers'}
-            </span>
-          </div>
+        {/* Providers Count as "Rating" */}
+        <div className="flex items-center space-x-2 mb-3">
+          <Users className="h-4 w-4 text-muted-foreground" />
+          <span className="text-sm text-muted-foreground">
+            {totalProviders} {totalProviders === 1 ? 'provider' : 'providers'}
+          </span>
+        </div>
 
-          {/* Location Pills */}
-          <div className="flex flex-wrap gap-2">
-            {locations.slice(0, 2).map((location) => (
-              <Badge
-                key={location.id}
-                variant="outline"
-                className="text-xs glass-button border-white/30 text-white rounded-full px-3 py-1 font-medium"
-              >
-                {location.label}
-              </Badge>
-            ))}
-            {locations.length > 2 && (
-              <Badge variant="outline" className="text-xs glass-button border-white/30 text-white rounded-full px-3 py-1">
-                +{locations.length - 2} more
-              </Badge>
-            )}
-          </div>
+        {/* Primary Location */}
+        <div className="flex items-start space-x-2 text-sm text-muted-foreground mb-4">
+          <MapPin className="h-4 w-4 flex-shrink-0 mt-0.5" />
+          <span className="line-clamp-2">{formatAddress(primaryLocation)}</span>
+        </div>
+
+        {/* Category Badge */}
+        <div className="mt-auto">
+          <Badge
+            variant="outline"
+            className={`text-xs rounded-md px-3 py-1 font-medium border ${getCategoryStyle(category)}`}
+          >
+            {categoryLabel}
+          </Badge>
         </div>
       </div>
     </div>

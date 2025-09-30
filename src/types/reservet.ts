@@ -5,6 +5,7 @@ export interface Business {
   logo_url: string | null;
   verified: boolean;
   subscription_plan: string | null;
+  category: string | null;
   line1: string | null;
   line2: string | null;
   city: string | null;

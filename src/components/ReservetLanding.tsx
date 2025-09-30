@@ -252,15 +252,13 @@ export function ReservetLanding() {
                           id={business.id}
                           name={business.name}
                           slug={business.slug || ''}
-                          logoUrl={business.logo_url}
+                          category={business.category}
                           address={{
                             line1: business.line1,
                             city: business.city,
                             postcode: business.postcode,
                             country: business.country
                           }}
-                          categories={business.categories}
-                          verified={business.verified}
                           avgRating={business.avg_rating}
                           reviewsCount={business.reviews_count}
                           onClick={() => handleBusinessClick(business)}
