@@ -56,12 +56,12 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
 
   return (
     <div className="w-full">
-      <div className="rounded-2xl p-3 bg-white border-2 border-white">
+      <div className="rounded-2xl p-3 bg-white border border-white">
         <div className="flex flex-col lg:flex-row gap-3">
           {/* Category Filter */}
           <div className="flex-1">
             <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger className="h-12 bg-white border-2 border-gray-200 rounded-xl text-left px-6 transition-colors hover:border-gray-300">
+              <SelectTrigger className="h-12 bg-transparent border-0 rounded-xl text-left px-6">
                 <SelectValue placeholder="All treatments and venues" />
               </SelectTrigger>
               <SelectContent className="bg-white border border-gray-200 rounded-xl">
@@ -83,7 +83,7 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
                 placeholder="Current location"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="h-12 pl-14 bg-white border-2 border-gray-200 rounded-xl transition-colors hover:border-gray-300"
+                className="h-12 pl-14 bg-transparent border-0 rounded-xl"
               />
             </div>
           </div>
@@ -93,9 +93,9 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
             <Popover>
               <PopoverTrigger asChild>
                 <Button
-                  variant="outline"
+                  variant="ghost"
                   className={cn(
-                    "w-full h-12 justify-start text-left font-normal bg-white border-2 border-gray-200 rounded-xl transition-colors hover:border-gray-300 px-6",
+                    "w-full h-12 justify-start text-left font-normal bg-transparent border-0 rounded-xl px-6 hover:bg-transparent",
                     !date && "text-muted-foreground"
                   )}
                 >
@@ -119,7 +119,7 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
           {/* Time Filter */}
           <div className="flex-1">
             <Select value={time} onValueChange={setTime}>
-              <SelectTrigger className="h-12 bg-white border-2 border-gray-200 rounded-xl transition-colors hover:border-gray-300">
+              <SelectTrigger className="h-12 bg-transparent border-0 rounded-xl">
                 <SelectValue placeholder="Any time" />
               </SelectTrigger>
               <SelectContent className="bg-white border border-gray-200 rounded-xl">
