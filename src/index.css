@@ -150,29 +150,28 @@ All colors MUST be HSL.
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     background: 
-      /* Primary top coverage - stops before reaching bottom */
+      /* Primary top coverage - extends far down the page */
       radial-gradient(ellipse 2500px 1500px at 50% -30%, hsl(210 85% 65% / 0.5) 0%, transparent 60%),
       radial-gradient(ellipse 2200px 1300px at 25% -20%, hsl(200 80% 60% / 0.45) 0%, transparent 55%),
       radial-gradient(ellipse 2000px 1200px at 75% -15%, hsl(195 75% 68% / 0.4) 0%, transparent 50%),
       
-      /* Large ambient elements - positioned in upper 2/3 of page */
+      /* Large ambient elements - stay in view with subtle movement */
       radial-gradient(circle 1000px at 10% 15%, hsl(205 90% 62% / 0.35) 0%, transparent 45%),
       radial-gradient(circle 900px at 90% 25%, hsl(190 85% 58% / 0.32) 0%, transparent 45%),
       radial-gradient(circle 1100px at 60% 40%, hsl(200 80% 65% / 0.3) 0%, transparent 50%),
       radial-gradient(circle 800px at 30% 50%, hsl(210 75% 70% / 0.28) 0%, transparent 45%),
       
-      /* Mid-section coverage only - no bottom elements */
+      /* Mid-section coverage */
       radial-gradient(ellipse 1400px 1000px at 40% 35%, hsl(198 70% 60% / 0.22) 0%, transparent 50%),
       radial-gradient(ellipse 1200px 800px at 70% 45%, hsl(205 80% 63% / 0.2) 0%, transparent 50%),
       
       hsl(var(--background));
     background-size: 
-      /* Top coverage - minimal size for subtle movement */
-      110% 110%, 108% 108%, 106% 106%,
-      /* Ambient elements - smaller size to keep them mostly in view */
-      150% 150%, 145% 145%, 140% 140%, 135% 135%,
-      /* Mid coverage elements */
-      125% 125%, 120% 120%;
+      /* Increased size to prevent empty areas when moving */
+      120% 120%, 118% 118%, 116% 116%,
+      180% 180%, 175% 175%, 170% 170%, 165% 165%,
+      160% 160%, 155% 155%;
+    background-position: center;
     animation: gradient-flow 40s ease-in-out infinite;
   }
 }
@@ -356,27 +355,27 @@ All colors MUST be HSL.
 @keyframes gradient-flow {
   0%, 100% {
     background-position: 
-      0% 0%, 0% 0%, 0% 0%,  /* Top elements stay anchored */
-      0% 0%, 0% 0%, 0% 0%, 0% 0%,  /* Start centered */
-      0% 0%, 0% 0%;
+      center center, center center, center center,  /* Top stays centered */
+      center center, center center, center center, center center,  /* Mid elements centered */
+      center center, center center;
   }
   25% {
     background-position: 
-      -2% 1%, 1% -1%, -1% 1%,  /* Very subtle drift */
-      10% 5%, -10% 8%, 5% -5%, -8% 10%,  /* Gentle movement */
-      -5% 5%, 5% -5%;
+      calc(50% - 15px) calc(50% + 10px), calc(50% + 10px) calc(50% - 10px), calc(50% - 10px) calc(50% + 10px),
+      calc(50% + 20px) calc(50% + 15px), calc(50% - 20px) calc(50% + 18px), calc(50% + 15px) calc(50% - 15px), calc(50% - 18px) calc(50% + 20px),
+      calc(50% - 15px) calc(50% + 15px), calc(50% + 15px) calc(50% - 15px);
   }
   50% {
     background-position: 
-      1% -1%, -1% 2%, 2% -1%,  /* Subtle oscillation */
-      -8% 10%, 8% -5%, -10% 8%, 5% -8%,  /* Gentle floating */
-      8% -8%, -8% 8%;
+      calc(50% + 10px) calc(50% - 10px), calc(50% - 10px) calc(50% + 15px), calc(50% + 15px) calc(50% - 10px),
+      calc(50% - 18px) calc(50% + 20px), calc(50% + 18px) calc(50% - 15px), calc(50% - 20px) calc(50% + 18px), calc(50% + 15px) calc(50% - 18px),
+      calc(50% + 18px) calc(50% - 18px), calc(50% - 18px) calc(50% + 18px);
   }
   75% {
     background-position: 
-      -1% -2%, 2% 1%, -2% 2%,  /* Return movement */
-      5% -8%, -5% 10%, 8% 5%, -10% 5%,  /* Floating back */
-      -10% 10%, 10% -10%;
+      calc(50% - 10px) calc(50% - 15px), calc(50% + 15px) calc(50% + 10px), calc(50% - 15px) calc(50% + 15px),
+      calc(50% + 15px) calc(50% - 18px), calc(50% - 15px) calc(50% + 20px), calc(50% + 18px) calc(50% + 15px), calc(50% - 20px) calc(50% + 15px),
+      calc(50% - 20px) calc(50% + 20px), calc(50% + 20px) calc(50% - 20px);
   }
 }
 
