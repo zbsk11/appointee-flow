@@ -164,17 +164,18 @@ export default function Timings() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6 space-y-4 max-w-4xl">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-brand-primary">Opening Hours</h1>
-          <p className="text-muted-foreground">Set your business hours and break times</p>
+          <h1 className="text-2xl font-bold text-brand-primary">Opening Hours</h1>
+          <p className="text-sm text-muted-foreground">Set your business hours and break times</p>
         </div>
         <Button 
           onClick={handleSave} 
           disabled={saving}
           className="bg-primary text-primary-foreground"
+          size="sm"
         >
           <Save className="w-4 h-4 mr-2" />
           {saving ? "Saving..." : "Save Changes"}
@@ -182,16 +183,16 @@ export default function Timings() {
       </div>
 
       {/* Schedule */}
-      <div className="space-y-4">
+      <div className="space-y-2">
         {schedule.map((day, dayIndex) => {
           const dayInfo = DAYS.find(d => d.value === day.weekday)!;
           
           return (
             <Card key={day.weekday} className="bg-card border-card-border shadow-sm">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center space-x-4">
-                    <h3 className="text-lg font-semibold text-card-foreground min-w-[100px]">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center space-x-3">
+                    <h3 className="text-base font-semibold text-card-foreground min-w-[90px]">
                       {dayInfo.label}
                     </h3>
                     <div className="flex items-center space-x-2">
@@ -199,7 +200,7 @@ export default function Timings() {
                         checked={day.isOpen}
                         onCheckedChange={(checked) => updateDaySchedule(dayIndex, { isOpen: checked })}
                       />
-                      <Label className="text-sm text-muted-foreground">
+                      <Label className="text-xs text-muted-foreground">
                         {day.isOpen ? "Open" : "Closed"}
                       </Label>
                     </div>
@@ -218,15 +219,15 @@ export default function Timings() {
                 </div>
 
                 {day.isOpen && (
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {day.sessions.map((session, sessionIndex) => (
-                      <div key={sessionIndex} className="flex items-center space-x-4">
+                      <div key={sessionIndex} className="flex items-center space-x-2">
                         <div className="flex items-center space-x-2 flex-1">
                           <Select
                             value={session.start_time}
                             onValueChange={(value) => updateSession(dayIndex, sessionIndex, 'start_time', value)}
                           >
-                            <SelectTrigger className="w-32">
+                            <SelectTrigger className="w-24 h-8 text-sm">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -238,13 +239,13 @@ export default function Timings() {
                             </SelectContent>
                           </Select>
                           
-                          <span className="text-muted-foreground">to</span>
+                          <span className="text-xs text-muted-foreground">to</span>
                           
                           <Select
                             value={session.end_time}
                             onValueChange={(value) => updateSession(dayIndex, sessionIndex, 'end_time', value)}
                           >
-                            <SelectTrigger className="w-32">
+                            <SelectTrigger className="w-24 h-8 text-sm">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -284,14 +285,13 @@ export default function Timings() {
 
       {/* Tips */}
       <Card className="bg-muted/50 border-muted">
-        <CardContent className="p-4">
-          <div className="flex items-start space-x-3">
-            <Clock className="w-5 h-5 text-muted-foreground mt-0.5" />
+        <CardContent className="p-3">
+          <div className="flex items-start space-x-2">
+            <Clock className="w-4 h-4 text-muted-foreground mt-0.5 flex-shrink-0" />
             <div>
-              <h4 className="font-medium text-card-foreground mb-1">Tips for setting opening hours:</h4>
-              <ul className="text-sm text-muted-foreground space-y-1">
-                <li>• Add multiple time slots per day to create breaks (e.g., lunch break)</li>
-                <li>• Ensure breaks are long enough for you to rest and prepare</li>
+              <h4 className="text-sm font-medium text-card-foreground mb-1">Tips:</h4>
+              <ul className="text-xs text-muted-foreground space-y-0.5">
+                <li>• Add multiple time slots per day to create breaks</li>
                 <li>• Consider peak hours when customers prefer appointments</li>
                 <li>• Leave buffer time between appointments for cleanup</li>
               </ul>
