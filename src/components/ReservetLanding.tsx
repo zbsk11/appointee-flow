@@ -144,7 +144,7 @@ export function ReservetLanding() {
   }
 
   return (
-    <div className="min-h-screen hero-gradient">
+    <div className="min-h-screen">
       <Navigation />
       
       {/* Hero Section */}
