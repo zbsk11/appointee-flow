@@ -146,24 +146,37 @@ export function BusinessDetail() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-white">
       <Navigation />
       
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-24 pb-16">
         {/* Back Button */}
         <Button
           onClick={() => navigate('/')}
-          className="mb-6 bg-black text-white hover:bg-black/90"
+          variant="outline"
+          className="mb-6"
         >
           <ArrowLeft className="h-4 w-4 mr-2" />
           Back to search
         </Button>
 
         {/* Business Header */}
-        <div className="bg-white/5 backdrop-blur-sm rounded-3xl p-8 mb-8">
+        <div className="mb-8">
           <div className="flex flex-col lg:flex-row gap-8">
-            {/* Business Images */}
+            {/* Left: Name, Location, and Images */}
             <div className="lg:w-1/2">
+              {/* Name and Location */}
+              <div className="mb-6">
+                <h1 className="text-4xl font-bold text-brand-primary mb-3">{business.name}</h1>
+                <div className="flex items-center space-x-2 text-muted-foreground">
+                  <MapPin className="h-5 w-5" />
+                  <span>
+                    {[business.line1, business.city, business.postcode].filter(Boolean).join(", ")}
+                  </span>
+                </div>
+              </div>
+
+              {/* Business Images */}
               <div className="grid grid-cols-2 gap-4 h-96">
                 <div className="col-span-2">
                   <img
@@ -185,12 +198,8 @@ export function BusinessDetail() {
               </div>
             </div>
 
-            {/* Business Info */}
+            {/* Right: Description, Rating, and Categories */}
             <div className="lg:w-1/2">
-              <div className="flex items-start justify-between mb-4">
-                <h1 className="text-4xl font-bold text-brand-primary">{business.name}</h1>
-              </div>
-
               {/* Rating */}
               {business.avg_rating > 0 && (
                 <div className="flex items-center space-x-2 mb-4">
@@ -201,18 +210,10 @@ export function BusinessDetail() {
                     {business.avg_rating.toFixed(1)}
                   </span>
                   <span className="text-muted-foreground">
-                    ({business.reviews_count} reviews)
+                    ({business.reviews_count})
                   </span>
                 </div>
               )}
-
-              {/* Address */}
-              <div className="flex items-center space-x-2 text-muted-foreground mb-4">
-                <MapPin className="h-5 w-5" />
-                <span>
-                  {[business.line1, business.city, business.postcode].filter(Boolean).join(", ")}
-                </span>
-              </div>
 
               {/* Description */}
               {business.description && (
@@ -221,17 +222,16 @@ export function BusinessDetail() {
                 </p>
               )}
 
-              {/* Categories */}
-              <div className="flex flex-wrap gap-2 mb-6">
-                {business.categories.map((category) => (
+              {/* Category Badge (from business.category field) */}
+              {business.category && (
+                <div className="mb-6">
                   <Badge 
-                    key={category} 
                     className="bg-brand-primary/20 text-brand-primary border-brand-primary/30 hover:bg-brand-primary/30"
                   >
-                    {category}
+                    {business.category}
                   </Badge>
-                ))}
-              </div>
+                </div>
+              )}
 
               {/* Contact Info */}
               <div className="space-y-2">
@@ -258,19 +258,22 @@ export function BusinessDetail() {
         <div className="flex space-x-4 mb-8">
           <Button
             onClick={() => setActiveTab("services")}
-            className={activeTab === "services" ? "bg-black text-white hover:bg-black/90" : "bg-white/5 backdrop-blur-sm hover:bg-white/10"}
+            variant={activeTab === "services" ? "default" : "outline"}
+            className={activeTab === "services" ? "bg-black text-white hover:bg-black/90" : "text-black"}
           >
             Services
           </Button>
           <Button
             onClick={() => setActiveTab("hours")}
-            className={activeTab === "hours" ? "bg-black text-white hover:bg-black/90" : "bg-white/5 backdrop-blur-sm hover:bg-white/10"}
+            variant={activeTab === "hours" ? "default" : "outline"}
+            className={activeTab === "hours" ? "bg-black text-white hover:bg-black/90" : "text-black"}
           >
             Opening times
           </Button>
           <Button
             onClick={() => setActiveTab("reviews")}
-            className={activeTab === "reviews" ? "bg-black text-white hover:bg-black/90" : "bg-white/5 backdrop-blur-sm hover:bg-white/10"}
+            variant={activeTab === "reviews" ? "default" : "outline"}
+            className={activeTab === "reviews" ? "bg-black text-white hover:bg-black/90" : "text-black"}
           >
             Reviews
           </Button>
@@ -280,14 +283,14 @@ export function BusinessDetail() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">
             {activeTab === "services" && (
-              <Card className="bg-white/5 backdrop-blur-sm border-0">
+              <Card className="bg-white border">
                 <CardHeader>
                   <CardTitle className="text-brand-primary">Services</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
                     {business.services.map((service) => (
-                      <div key={service.id} className="flex justify-between items-center p-4 glass-button rounded-xl">
+                      <div key={service.id} className="flex justify-between items-center p-4 bg-white/5 backdrop-blur-sm rounded-xl border">
                         <div>
                           <h4 className="font-semibold text-brand-primary">{service.name}</h4>
                           {service.description && (
@@ -316,7 +319,7 @@ export function BusinessDetail() {
             )}
 
             {activeTab === "hours" && (
-              <Card className="bg-white/5 backdrop-blur-sm border-0">
+              <Card className="bg-white border">
                 <CardHeader>
                   <CardTitle className="text-brand-primary">Opening times</CardTitle>
                 </CardHeader>
@@ -342,7 +345,7 @@ export function BusinessDetail() {
             )}
 
             {activeTab === "reviews" && (
-              <Card className="bg-white/5 backdrop-blur-sm border-0">
+              <Card className="bg-white border">
                 <CardHeader>
                   <CardTitle className="text-brand-primary">Reviews</CardTitle>
                 </CardHeader>
@@ -350,7 +353,7 @@ export function BusinessDetail() {
                   <div className="space-y-4">
                     {business.reviews.length > 0 ? (
                       business.reviews.map((review) => (
-                        <div key={review.id} className="p-4 glass-button rounded-xl">
+                        <div key={review.id} className="p-4 bg-white/5 backdrop-blur-sm rounded-xl border">
                           <div className="flex items-center justify-between mb-2">
                             <div className="flex items-center space-x-2">
                               <span className="font-medium">{review.full_name || 'Anonymous'}</span>
@@ -378,7 +381,7 @@ export function BusinessDetail() {
 
           {/* Sidebar */}
           <div className="space-y-6">
-            <Card className="bg-white/5 backdrop-blur-sm border-0">
+            <Card className="bg-white border">
               <CardContent className="p-6">
                 <h3 className="font-semibold text-brand-primary mb-4">{business.name}</h3>
                 <div className="flex items-center space-x-2 mb-4">
@@ -406,16 +409,12 @@ export function BusinessDetail() {
               </CardContent>
             </Card>
 
-            <Card className="bg-white/5 backdrop-blur-sm border-0">
+            <Card className="bg-white border">
               <CardHeader>
                 <CardTitle className="text-brand-primary">Additional information</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  <div className="flex items-center space-x-2">
-                    <CheckCircle className="h-4 w-4 text-brand-primary" />
-                    <span className="text-sm">Verified business by Reservet</span>
-                  </div>
                   <div className="flex items-center space-x-2">
                     <CheckCircle className="h-4 w-4 text-green-500" />
                     <span className="text-sm">Instant Confirmation</span>
