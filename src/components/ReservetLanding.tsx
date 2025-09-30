@@ -247,7 +247,7 @@ export function ReservetLanding() {
                     }}
                   >
                     {businesses.map((business) => (
-                      <div key={business.id} className="flex-none w-72">
+                      <div key={business.id} className="flex-none w-80">
                         <BusinessCard
                           id={business.id}
                           name={business.name}
@@ -348,7 +348,7 @@ export function ReservetLanding() {
                     }}
                   >
                     {shops.map((shop) => (
-                      <div key={shop.id} className="flex-none w-80">
+                      <div key={shop.id} className="flex-none w-96">
                         <ShopCard
                           id={shop.id}
                           name={shop.name}

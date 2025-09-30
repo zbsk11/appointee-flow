@@ -55,10 +55,10 @@ export function ShopCard({ id, name, slug, locations, category = "nails", onClic
 
   return (
     <div
-      className="group glass-shine glass-border rounded-xl overflow-hidden cursor-pointer card-hover border-0 flex flex-col h-full"
+      className="group rounded-xl overflow-hidden cursor-pointer border-2 border-white hover:border-white/80 transition-colors flex flex-col h-full bg-white"
       onClick={onClick}
     >
-      <div className="relative w-full aspect-[4/3] overflow-hidden">
+      <div className="relative w-full aspect-[3/2] overflow-hidden">
         {/* Shop Image */}
         <img
           src={randomImage}
@@ -69,22 +69,22 @@ export function ShopCard({ id, name, slug, locations, category = "nails", onClic
       </div>
 
       {/* White Content Section */}
-      <div className="bg-white p-5 flex-1 flex flex-col">
-        <h3 className="font-bold text-base text-foreground mb-2 group-hover:text-primary transition-colors">
+      <div className="bg-white p-4 flex-1 flex flex-col">
+        <h3 className="font-bold text-sm text-foreground mb-1.5 group-hover:text-primary transition-colors">
           {name}
         </h3>
 
         {/* Providers Count as "Rating" */}
-        <div className="flex items-center space-x-2 mb-3">
-          <Users className="h-4 w-4 text-muted-foreground" />
-          <span className="text-sm text-muted-foreground">
+        <div className="flex items-center space-x-2 mb-2">
+          <Users className="h-3.5 w-3.5 text-muted-foreground" />
+          <span className="text-xs text-muted-foreground">
             {totalProviders} {totalProviders === 1 ? 'provider' : 'providers'}
           </span>
         </div>
 
         {/* Primary Location */}
-        <div className="flex items-start space-x-2 text-sm text-muted-foreground mb-4">
-          <MapPin className="h-4 w-4 flex-shrink-0 mt-0.5" />
+        <div className="flex items-start space-x-2 text-xs text-muted-foreground mb-3">
+          <MapPin className="h-3.5 w-3.5 flex-shrink-0 mt-0.5" />
           <span className="line-clamp-2">{formatAddress(primaryLocation)}</span>
         </div>
 
@@ -92,7 +92,7 @@ export function ShopCard({ id, name, slug, locations, category = "nails", onClic
         <div className="mt-auto">
           <Badge
             variant="outline"
-            className={`text-xs rounded-md px-3 py-1 font-medium border ${getCategoryStyle(category)}`}
+            className={`text-xs rounded-md px-2.5 py-0.5 font-medium border ${getCategoryStyle(category)}`}
           >
             {categoryLabel}
           </Badge>
