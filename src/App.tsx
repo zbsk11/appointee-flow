@@ -24,6 +24,7 @@ import Profile from "./pages/portal/Profile";
 import Reviews from "./pages/portal/Reviews";
 import Payments from "./pages/portal/Payments";
 import Breaks from "./pages/portal/Breaks";
+import AddBreak from "./pages/portal/AddBreak";
 import Pricing from "./pages/portal/Pricing";
 import Settings from "./pages/portal/Settings";
 import PasswordChange from "./pages/portal/PasswordChange";
@@ -60,6 +61,7 @@ const App = () => (
               <Route path="pricing" element={<Pricing />} />
               <Route path="timings" element={<Timings />} />
               <Route path="breaks" element={<Breaks />} />
+              <Route path="breaks/add" element={<AddBreak />} />
               <Route path="payments" element={<Payments />} />
               <Route path="reviews" element={<Reviews />} />
               <Route path="profile" element={<Profile />} />

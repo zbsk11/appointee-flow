@@ -743,24 +743,36 @@ export type Database = {
           created_at: string
           ends_at: string
           id: string
+          is_recurring: boolean | null
           reason: string | null
+          recurrence_day: number | null
+          recurrence_pattern: string | null
           starts_at: string
+          type: string | null
         }
         Insert: {
           business_id: string
           created_at?: string
           ends_at: string
           id?: string
+          is_recurring?: boolean | null
           reason?: string | null
+          recurrence_day?: number | null
+          recurrence_pattern?: string | null
           starts_at: string
+          type?: string | null
         }
         Update: {
           business_id?: string
           created_at?: string
           ends_at?: string
           id?: string
+          is_recurring?: boolean | null
           reason?: string | null
+          recurrence_day?: number | null
+          recurrence_pattern?: string | null
           starts_at?: string
+          type?: string | null
         }
         Relationships: [
           {
