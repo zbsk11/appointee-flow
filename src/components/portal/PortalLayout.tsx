@@ -51,79 +51,39 @@ import PlanBadge from "./PlanBadge";
 import QuickBookingDialog from "./QuickBookingDialog";
 import { toast } from "sonner";
 
-const sidebarItems = [
-  { 
-    id: "dashboard", 
-    label: "Dashboard", 
-    icon: LayoutDashboard, 
-    path: "/portal/dashboard" 
+const sidebarGroups = [
+  {
+    label: "OVERVIEW",
+    items: [
+      { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, path: "/portal/dashboard" },
+      { id: "calendar", label: "Calendar", icon: CalendarIcon, path: "/portal/calendar" },
+      { id: "bookings", label: "Bookings", icon: Clock, path: "/portal/bookings" },
+    ]
   },
-  { 
-    id: "calendar", 
-    label: "Calendar", 
-    icon: CalendarIcon, 
-    path: "/portal/calendar" 
+  {
+    label: "SERVICES",
+    items: [
+      { id: "services", label: "Services", icon: Wrench, path: "/portal/services" },
+      { id: "addons", label: "Add-ons", icon: Plus, path: "/portal/addons" },
+    ]
   },
-  { 
-    id: "bookings", 
-    label: "Bookings", 
-    icon: Clock, 
-    path: "/portal/bookings" 
+  {
+    label: "SCHEDULING",
+    items: [
+      { id: "pricing", label: "Smart Pricing", icon: DollarSign, path: "/portal/pricing" },
+      { id: "timings", label: "Opening Hours", icon: Clock, path: "/portal/timings" },
+      { id: "breaks", label: "Breaks & Days Off", icon: Coffee, path: "/portal/breaks" },
+    ]
   },
-  { 
-    id: "services", 
-    label: "Services", 
-    icon: Wrench, 
-    path: "/portal/services" 
-  },
-  { 
-    id: "addons", 
-    label: "Add-ons", 
-    icon: Plus, 
-    path: "/portal/addons" 
-  },
-  { 
-    id: "pricing", 
-    label: "Smart Pricing", 
-    icon: DollarSign, 
-    path: "/portal/pricing" 
-  },
-  { 
-    id: "timings", 
-    label: "Opening Hours", 
-    icon: Clock, 
-    path: "/portal/timings" 
-  },
-  { 
-    id: "breaks", 
-    label: "Breaks & Days Off", 
-    icon: Coffee, 
-    path: "/portal/breaks" 
-  },
-  { 
-    id: "payments", 
-    label: "Payments", 
-    icon: CreditCard, 
-    path: "/portal/payments" 
-  },
-  { 
-    id: "reviews", 
-    label: "Reviews", 
-    icon: Star, 
-    path: "/portal/reviews" 
-  },
-  { 
-    id: "profile", 
-    label: "Business Profile", 
-    icon: Building2, 
-    path: "/portal/profile" 
-  },
-  { 
-    id: "settings", 
-    label: "Settings", 
-    icon: Settings, 
-    path: "/portal/settings" 
-  },
+  {
+    label: "BUSINESS",
+    items: [
+      { id: "payments", label: "Payments", icon: CreditCard, path: "/portal/payments" },
+      { id: "reviews", label: "Reviews", icon: Star, path: "/portal/reviews" },
+      { id: "profile", label: "Business Profile", icon: Building2, path: "/portal/profile" },
+      { id: "settings", label: "Settings", icon: Settings, path: "/portal/settings" },
+    ]
+  }
 ];
 
 function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBooking: (date: Date, time?: string) => void }) {
@@ -155,32 +115,36 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
       </SidebarHeader>
       
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Navigation</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {sidebarItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = currentPath === item.path;
-                
-                return (
-                  <SidebarMenuItem key={item.id}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={isActive}
-                      tooltip={isCollapsed ? item.label : undefined}
-                    >
-                      <button onClick={() => handleNavigation(item.path)}>
-                        <Icon />
-                        <span>{item.label}</span>
-                      </button>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {sidebarGroups.map((group, groupIndex) => (
+          <SidebarGroup key={group.label}>
+            <SidebarGroupLabel className="text-xs text-muted-foreground font-medium px-2">
+              {group.label}
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = currentPath === item.path;
+                  
+                  return (
+                    <SidebarMenuItem key={item.id}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={isActive}
+                        tooltip={isCollapsed ? item.label : undefined}
+                      >
+                        <button onClick={() => handleNavigation(item.path)}>
+                          <Icon className={isActive ? "text-primary" : ""} />
+                          <span>{item.label}</span>
+                        </button>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
 
         {!isCollapsed && (
           <>
@@ -298,7 +262,7 @@ export default function PortalLayout() {
                 
                 <div>
                   <h1 className="text-xl font-semibold text-brand-primary">
-                    {sidebarItems.find(item => item.path === currentPath)?.label || "Dashboard"}
+                    {sidebarGroups.flatMap(g => g.items).find(item => item.path === currentPath)?.label || "Dashboard"}
                   </h1>
                 </div>
               </div>

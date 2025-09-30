@@ -137,6 +137,35 @@ export default function Dashboard() {
 
   return (
     <div className="p-6 space-y-6">
+      {/* Upgrade Banner for Free Plan */}
+      {business?.subscription_plan === 'basic_monthly' && (
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary via-primary/90 to-primary/80 p-8 shadow-lg">
+          <div className="relative z-10 flex items-center justify-between">
+            <div className="flex-1">
+              <h2 className="text-2xl font-bold text-white mb-2">
+                Sharpen Your Skills with Professional Features
+              </h2>
+              <p className="text-white/90 mb-4">
+                Unlock unlimited bookings, advanced analytics, priority support and more
+              </p>
+              <Button 
+                size="lg"
+                className="bg-white text-primary hover:bg-white/90 font-semibold"
+                onClick={() => navigate("/portal/settings")}
+              >
+                Upgrade Now
+              </Button>
+            </div>
+            {/* Decorative wave effect */}
+            <div className="absolute right-0 top-0 h-full w-1/3 opacity-20">
+              <svg className="h-full w-full" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <path fill="white" d="M44.7,-76.4C58.8,-69.2,71.8,-59.1,79.6,-45.8C87.4,-32.6,90,-16.3,88.5,-0.9C87,14.6,81.4,29.2,73.1,42.2C64.8,55.2,53.8,66.6,40.3,73.8C26.8,81,10.8,84,-5.3,83.3C-21.4,82.6,-42.8,78.2,-58.1,68.2C-73.4,58.2,-82.6,42.6,-86.9,26.1C-91.2,9.6,-90.6,-7.8,-84.8,-23.4C-79,-39,-68,-52.8,-54.8,-60.4C-41.6,-68,-25.2,-69.4,-10.1,-72.9C5,-76.4,10,-82,24.7,-83.8C39.4,-85.6,30.6,-83.6,44.7,-76.4Z" transform="translate(100 100)" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Welcome Header */}
       <div className="space-y-2">
         <div className="flex items-start justify-between">
