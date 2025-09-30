@@ -294,46 +294,58 @@ export const ShopDetail = () => {
           Back to Home
         </Button>
 
-        {/* Shop Images Section */}
-        <div className="bg-white rounded-2xl border p-8 mb-8">
-          <div className="flex items-center gap-6 mb-6">
-            <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-100">
+        {/* Shop Header Section */}
+        <div className="mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+            {/* Left Side - Shop Details */}
+            <div className="flex gap-6">
+              <div className="w-20 h-20 rounded-full overflow-hidden bg-white flex-shrink-0">
+                <img 
+                  src={shopLogo} 
+                  alt={`${shop.name} logo`}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="flex-1">
+                <h1 className="text-4xl font-bold text-gray-900 mb-4">{shop.name}</h1>
+                <div className="flex items-start text-gray-600 mb-3">
+                  <MapPin className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" />
+                  <span>
+                    {shop.line1}
+                    {shop.line2 && <>, {shop.line2}</>}
+                    <br />
+                    {shop.city}, {shop.postcode}
+                  </span>
+                </div>
+                <div className="flex items-center text-gray-600">
+                  <Users className="w-5 h-5 mr-2" />
+                  <span>{providers.length} service provider{providers.length !== 1 ? 's' : ''} available</span>
+                </div>
+              </div>
+            </div>
+            
+            {/* Right Side - Shop Images Gallery */}
+            <div className="grid grid-cols-2 gap-3">
+              {/* Large image on top spanning full width */}
+              <div className="col-span-2">
+                <img 
+                  src={shopImage1} 
+                  alt="Shop interior"
+                  className="w-full h-48 object-cover rounded-lg"
+                />
+              </div>
+              {/* Two smaller images on bottom row */}
               <img 
-                src={shopLogo} 
-                alt={`${shop.name} logo`}
-                className="w-full h-full object-cover"
+                src={shopImage2} 
+                alt="Shop services"
+                className="w-full h-32 object-cover rounded-lg"
+              />
+              <img 
+                src={shopImage3} 
+                alt="Shop atmosphere"
+                className="w-full h-32 object-cover rounded-lg"
               />
             </div>
-            <div>
-              <h1 className="text-4xl font-bold text-gray-900 mb-2">{shop.name}</h1>
-              <div className="flex items-center text-gray-600 mb-1">
-                <MapPin className="w-5 h-5 mr-2" />
-                <span>{shop.line1}{shop.line2 && `, ${shop.line2}`}, {shop.city}, {shop.postcode}</span>
-              </div>
-              <div className="flex items-center text-gray-600">
-                <Users className="w-5 h-5 mr-2" />
-                <span>{providers.length} service provider{providers.length !== 1 ? 's' : ''} available</span>
-              </div>
-            </div>
-          </div>
-          
-          {/* Shop Images Gallery */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <img 
-              src={shopImage1} 
-              alt="Shop interior"
-              className="w-full h-48 object-cover rounded-lg"
-            />
-            <img 
-              src={shopImage2} 
-              alt="Shop services"
-              className="w-full h-48 object-cover rounded-lg"
-            />
-            <img 
-              src={shopImage3} 
-              alt="Shop atmosphere"
-              className="w-full h-48 object-cover rounded-lg"
-            />
           </div>
         </div>
 
