@@ -146,22 +146,21 @@ export function BusinessDetail() {
   }
 
   return (
-    <div className="min-h-screen page-gradient">
+    <div className="min-h-screen bg-background">
       <Navigation />
       
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-24 pb-16">
         {/* Back Button */}
         <Button
-          variant="ghost"
           onClick={() => navigate('/')}
-          className="mb-6 glass-button"
+          className="mb-6 bg-black text-white hover:bg-black/90"
         >
           <ArrowLeft className="h-4 w-4 mr-2" />
           Back to search
         </Button>
 
         {/* Business Header */}
-        <div className="glass-shine glass-border rounded-3xl p-8 mb-8">
+        <div className="bg-white/5 backdrop-blur-sm rounded-3xl p-8 mb-8">
           <div className="flex flex-col lg:flex-row gap-8">
             {/* Business Images */}
             <div className="lg:w-1/2">
@@ -190,12 +189,6 @@ export function BusinessDetail() {
             <div className="lg:w-1/2">
               <div className="flex items-start justify-between mb-4">
                 <h1 className="text-4xl font-bold text-brand-primary">{business.name}</h1>
-                {business.verified && (
-                  <Badge className="glass-button border-brand-primary/30 text-brand-primary">
-                    <CheckCircle className="h-4 w-4 mr-1" />
-                    Verified
-                  </Badge>
-                )}
               </div>
 
               {/* Rating */}
@@ -231,7 +224,10 @@ export function BusinessDetail() {
               {/* Categories */}
               <div className="flex flex-wrap gap-2 mb-6">
                 {business.categories.map((category) => (
-                  <Badge key={category} variant="outline" className="glass-button">
+                  <Badge 
+                    key={category} 
+                    className="bg-brand-primary/20 text-brand-primary border-brand-primary/30 hover:bg-brand-primary/30"
+                  >
                     {category}
                   </Badge>
                 ))}
@@ -261,23 +257,20 @@ export function BusinessDetail() {
         {/* Tabs */}
         <div className="flex space-x-4 mb-8">
           <Button
-            variant={activeTab === "services" ? "default" : "ghost"}
             onClick={() => setActiveTab("services")}
-            className="glass-button"
+            className={activeTab === "services" ? "bg-black text-white hover:bg-black/90" : "bg-white/5 backdrop-blur-sm hover:bg-white/10"}
           >
             Services
           </Button>
           <Button
-            variant={activeTab === "hours" ? "default" : "ghost"}
             onClick={() => setActiveTab("hours")}
-            className="glass-button"
+            className={activeTab === "hours" ? "bg-black text-white hover:bg-black/90" : "bg-white/5 backdrop-blur-sm hover:bg-white/10"}
           >
             Opening times
           </Button>
           <Button
-            variant={activeTab === "reviews" ? "default" : "ghost"}
             onClick={() => setActiveTab("reviews")}
-            className="glass-button"
+            className={activeTab === "reviews" ? "bg-black text-white hover:bg-black/90" : "bg-white/5 backdrop-blur-sm hover:bg-white/10"}
           >
             Reviews
           </Button>
@@ -287,7 +280,7 @@ export function BusinessDetail() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">
             {activeTab === "services" && (
-              <Card className="glass-shine glass-border border-0">
+              <Card className="bg-white/5 backdrop-blur-sm border-0">
                 <CardHeader>
                   <CardTitle className="text-brand-primary">Services</CardTitle>
                 </CardHeader>
@@ -323,7 +316,7 @@ export function BusinessDetail() {
             )}
 
             {activeTab === "hours" && (
-              <Card className="glass-shine glass-border border-0">
+              <Card className="bg-white/5 backdrop-blur-sm border-0">
                 <CardHeader>
                   <CardTitle className="text-brand-primary">Opening times</CardTitle>
                 </CardHeader>
@@ -349,7 +342,7 @@ export function BusinessDetail() {
             )}
 
             {activeTab === "reviews" && (
-              <Card className="glass-shine glass-border border-0">
+              <Card className="bg-white/5 backdrop-blur-sm border-0">
                 <CardHeader>
                   <CardTitle className="text-brand-primary">Reviews</CardTitle>
                 </CardHeader>
@@ -385,7 +378,7 @@ export function BusinessDetail() {
 
           {/* Sidebar */}
           <div className="space-y-6">
-            <Card className="glass-shine glass-border border-0">
+            <Card className="bg-white/5 backdrop-blur-sm border-0">
               <CardContent className="p-6">
                 <h3 className="font-semibold text-brand-primary mb-4">{business.name}</h3>
                 <div className="flex items-center space-x-2 mb-4">
@@ -413,7 +406,7 @@ export function BusinessDetail() {
               </CardContent>
             </Card>
 
-            <Card className="glass-shine glass-border border-0">
+            <Card className="bg-white/5 backdrop-blur-sm border-0">
               <CardHeader>
                 <CardTitle className="text-brand-primary">Additional information</CardTitle>
               </CardHeader>
