@@ -146,7 +146,7 @@ export function BusinessDetail() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen">
       <Navigation />
       
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-24 pb-16">
