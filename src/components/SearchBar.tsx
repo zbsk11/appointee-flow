@@ -56,15 +56,15 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
 
   return (
     <div className="w-full">
-      <div className="rounded-2xl p-3 bg-white/10 border border-white/20 backdrop-blur-md">
+      <div className="rounded-2xl p-3 bg-white border-2 border-white">
         <div className="flex flex-col lg:flex-row gap-3">
           {/* Category Filter */}
           <div className="flex-1">
             <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger className="h-12 bg-white/20 border border-white/30 backdrop-blur-sm rounded-xl text-left px-6 transition-colors hover:bg-white/30">
+              <SelectTrigger className="h-12 bg-white border-2 border-gray-200 rounded-xl text-left px-6 transition-colors hover:border-gray-300">
                 <SelectValue placeholder="All treatments and venues" />
               </SelectTrigger>
-              <SelectContent className="bg-white/95 backdrop-blur-md border border-white/30 rounded-xl">
+              <SelectContent className="bg-white border border-gray-200 rounded-xl">
                 {categories.map((cat) => (
                   <SelectItem key={cat} value={cat}>
                     {cat}
@@ -83,7 +83,7 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
                 placeholder="Current location"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="h-12 pl-14 bg-white/20 border border-white/30 backdrop-blur-sm rounded-xl transition-colors hover:bg-white/30"
+                className="h-12 pl-14 bg-white border-2 border-gray-200 rounded-xl transition-colors hover:border-gray-300"
               />
             </div>
           </div>
@@ -95,7 +95,7 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
                 <Button
                   variant="outline"
                   className={cn(
-                    "w-full h-12 justify-start text-left font-normal bg-white/20 border border-white/30 backdrop-blur-sm rounded-xl transition-colors hover:bg-white/30 px-6",
+                    "w-full h-12 justify-start text-left font-normal bg-white border-2 border-gray-200 rounded-xl transition-colors hover:border-gray-300 px-6",
                     !date && "text-muted-foreground"
                   )}
                 >
@@ -103,7 +103,7 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
                   {date ? format(date, "dd/MM/yyyy") : "Any date"}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-0 bg-white/95 backdrop-blur-md border border-white/30 rounded-xl" align="start">
+              <PopoverContent className="w-auto p-0 bg-white border border-gray-200 rounded-xl" align="start">
                 <CalendarComponent
                   mode="single"
                   selected={date}
@@ -119,10 +119,10 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
           {/* Time Filter */}
           <div className="flex-1">
             <Select value={time} onValueChange={setTime}>
-              <SelectTrigger className="h-12 bg-white/20 border border-white/30 backdrop-blur-sm rounded-xl transition-colors hover:bg-white/30">
+              <SelectTrigger className="h-12 bg-white border-2 border-gray-200 rounded-xl transition-colors hover:border-gray-300">
                 <SelectValue placeholder="Any time" />
               </SelectTrigger>
-              <SelectContent className="bg-white/95 backdrop-blur-md border border-white/30 rounded-xl">
+              <SelectContent className="bg-white border border-gray-200 rounded-xl">
                 {timeSlots.map((slot) => (
                   <SelectItem key={slot} value={slot}>
                     {slot}
