@@ -1,0 +1,289 @@
+import { useState, useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowLeft, Plus } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useForm } from "react-hook-form";
+import { getUserBusiness, getBusinessServices, getBusinessServiceCategories, createService, updateService } from "@/lib/portal-queries";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+interface ServiceForm {
+  name: string;
+  description: string;
+  price: number;
+  duration_min: number;
+  category_id: string;
+}
+
+interface CategoryForm {
+  name: string;
+}
+
+export default function AddService() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const serviceId = searchParams.get('id');
+  
+  const [business, setBusiness] = useState<any>(null);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
+
+  const { register, handleSubmit, setValue, formState: { errors } } = useForm<ServiceForm>();
+  const { register: registerCategory, handleSubmit: handleCategorySubmit, reset: resetCategory, formState: { errors: categoryErrors } } = useForm<CategoryForm>();
+
+  useEffect(() => {
+    loadData();
+  }, [serviceId]);
+
+  const loadData = async () => {
+    try {
+      const { business: businessData } = await getUserBusiness();
+      setBusiness(businessData);
+
+      if (businessData) {
+        const categoriesData = await getBusinessServiceCategories(businessData.id);
+        setCategories(categoriesData);
+
+        // If editing, load service data
+        if (serviceId) {
+          const servicesData = await getBusinessServices(businessData.id);
+          const service = servicesData.find((s: any) => s.id === serviceId);
+          
+          if (service) {
+            setValue('name', service.name);
+            setValue('description', service.description || '');
+            setValue('price', service.price);
+            setValue('duration_min', service.duration_min);
+            if (service.service_categories) {
+              setValue('category_id', service.service_categories.id);
+              setSelectedCategoryId(service.service_categories.id);
+            }
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error loading data:', error);
+      toast.error("Failed to load data");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onSubmit = async (data: ServiceForm) => {
+    try {
+      if (serviceId) {
+        await updateService(serviceId, data);
+        toast.success("Service updated successfully");
+      } else {
+        await createService(business.id, data);
+        toast.success("Service created successfully");
+      }
+      navigate('/portal/services');
+    } catch (error) {
+      console.error('Error saving service:', error);
+      toast.error("Failed to save service");
+    }
+  };
+
+  const onCreateCategory = async (data: CategoryForm) => {
+    try {
+      const { data: newCategory, error } = await supabase
+        .from('service_categories')
+        .insert([{
+          name: data.name,
+          business_id: business.id
+        }])
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      toast.success("Category created successfully");
+      setCategories([...categories, newCategory]);
+      setSelectedCategoryId(newCategory.id);
+      setValue('category_id', newCategory.id);
+      setCategoryDialogOpen(false);
+      resetCategory();
+    } catch (error) {
+      console.error('Error creating category:', error);
+      toast.error("Failed to create category");
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="p-6 space-y-6">
+        <div className="animate-pulse space-y-4">
+          <div className="h-8 bg-muted rounded w-1/3"></div>
+          <div className="h-96 bg-muted rounded"></div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-6 space-y-6">
+      {/* Header */}
+      <div className="flex items-center space-x-4">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => navigate('/portal/services')}
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Back to Services
+        </Button>
+        <div>
+          <h1 className="text-3xl font-bold text-brand-primary">
+            {serviceId ? 'Edit Service' : 'Add New Service'}
+          </h1>
+          <p className="text-muted-foreground">
+            {serviceId ? 'Update service details' : 'Create a new service for your business'}
+          </p>
+        </div>
+      </div>
+
+      {/* Form */}
+      <Card className="bg-card border-card-border shadow-sm max-w-3xl">
+        <CardContent className="p-6">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            <div>
+              <Label htmlFor="name">Service Name *</Label>
+              <Input
+                id="name"
+                {...register("name", { required: "Service name is required" })}
+                placeholder="e.g., Haircut & Style"
+                className="mt-1"
+              />
+              {errors.name && (
+                <p className="text-sm text-destructive mt-1">{errors.name.message}</p>
+              )}
+            </div>
+
+            <div>
+              <Label htmlFor="description">Description</Label>
+              <Textarea
+                id="description"
+                {...register("description")}
+                placeholder="Describe your service in detail..."
+                rows={4}
+                className="mt-1"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="price">Price (£) *</Label>
+                <Input
+                  id="price"
+                  type="number"
+                  step="0.01"
+                  {...register("price", { required: "Price is required", min: 0 })}
+                  placeholder="25.00"
+                  className="mt-1"
+                />
+                {errors.price && (
+                  <p className="text-sm text-destructive mt-1">{errors.price.message}</p>
+                )}
+              </div>
+
+              <div>
+                <Label htmlFor="duration_min">Duration (minutes) *</Label>
+                <Input
+                  id="duration_min"
+                  type="number"
+                  {...register("duration_min", { required: "Duration is required", min: 1 })}
+                  placeholder="60"
+                  className="mt-1"
+                />
+                {errors.duration_min && (
+                  <p className="text-sm text-destructive mt-1">{errors.duration_min.message}</p>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="category_id">Category</Label>
+              <div className="flex gap-2 mt-1">
+                <Select 
+                  value={selectedCategoryId} 
+                  onValueChange={(value) => {
+                    setSelectedCategoryId(value);
+                    setValue("category_id", value);
+                  }}
+                >
+                  <SelectTrigger className="flex-1">
+                    <SelectValue placeholder="Select a category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {categories.map((category) => (
+                      <SelectItem key={category.id} value={category.id}>
+                        {category.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                
+                <Dialog open={categoryDialogOpen} onOpenChange={setCategoryDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button type="button" variant="outline" size="icon">
+                      <Plus className="w-4 h-4" />
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-md">
+                    <DialogHeader>
+                      <DialogTitle>Create New Category</DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={handleCategorySubmit(onCreateCategory)} className="space-y-4">
+                      <div>
+                        <Label htmlFor="category_name">Category Name</Label>
+                        <Input
+                          id="category_name"
+                          {...registerCategory("name", { required: "Category name is required" })}
+                          placeholder="e.g., Hair Services"
+                          className="mt-1"
+                        />
+                        {categoryErrors.name && (
+                          <p className="text-sm text-destructive mt-1">{categoryErrors.name.message}</p>
+                        )}
+                      </div>
+                      <div className="flex justify-end space-x-2">
+                        <Button type="button" variant="outline" onClick={() => setCategoryDialogOpen(false)}>
+                          Cancel
+                        </Button>
+                        <Button type="submit">
+                          Create Category
+                        </Button>
+                      </div>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+              </div>
+            </div>
+
+            <div className="flex justify-end space-x-3 pt-4 border-t">
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={() => navigate('/portal/services')}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" className="bg-primary text-primary-foreground">
+                {serviceId ? 'Update Service' : 'Save Service'}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

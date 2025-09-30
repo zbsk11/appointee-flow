@@ -16,7 +16,9 @@ import Dashboard from "./pages/portal/Dashboard";
 import Calendar from "./pages/portal/Calendar";
 import Bookings from "./pages/portal/Bookings";
 import Services from "./pages/portal/Services";
+import AddService from "./pages/portal/AddService";
 import Addons from "./pages/portal/Addons";
+import AddAddon from "./pages/portal/AddAddon";
 import Timings from "./pages/portal/Timings";
 import Profile from "./pages/portal/Profile";
 import Reviews from "./pages/portal/Reviews";
@@ -52,7 +54,9 @@ const App = () => (
               <Route path="calendar" element={<Calendar />} />
               <Route path="bookings" element={<Bookings />} />
               <Route path="services" element={<Services />} />
+              <Route path="services/add" element={<AddService />} />
               <Route path="addons" element={<Addons />} />
+              <Route path="addons/add" element={<AddAddon />} />
               <Route path="pricing" element={<Pricing />} />
               <Route path="timings" element={<Timings />} />
               <Route path="breaks" element={<Breaks />} />

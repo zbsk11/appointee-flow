@@ -1,40 +1,19 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Plus, Search, Edit, Globe } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
-import { useForm } from "react-hook-form";
-import { getUserBusiness, getBusinessAddons, createAddon } from "@/lib/portal-queries";
+import { getUserBusiness, getBusinessAddons } from "@/lib/portal-queries";
 import { toast } from "sonner";
 
-interface AddonForm {
-  name: string;
-  description: string;
-  price: number;
-  duration_min: number;
-  apply_to_all: boolean;
-}
-
 export default function Addons() {
+  const navigate = useNavigate();
   const [business, setBusiness] = useState<any>(null);
   const [addons, setAddons] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
-  const [dialogOpen, setDialogOpen] = useState(false);
-
-  const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm<AddonForm>({
-    defaultValues: {
-      apply_to_all: false,
-      duration_min: 0
-    }
-  });
-
-  const applyToAll = watch("apply_to_all");
 
   useEffect(() => {
     loadData();
@@ -62,19 +41,6 @@ export default function Addons() {
     addon.description?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const onSubmit = async (data: AddonForm) => {
-    try {
-      await createAddon(business.id, data);
-      toast.success("Add-on created successfully");
-      setDialogOpen(false);
-      reset();
-      loadData();
-    } catch (error) {
-      console.error('Error creating addon:', error);
-      toast.error("Failed to create add-on");
-    }
-  };
-
   if (loading) {
     return (
       <div className="p-6 space-y-6">
@@ -98,93 +64,13 @@ export default function Addons() {
           <h1 className="text-3xl font-bold text-brand-primary">Add-ons</h1>
           <p className="text-muted-foreground">Manage optional extras for your services</p>
         </div>
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button 
-              className="bg-primary text-primary-foreground"
-              onClick={() => reset()}
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Add Add-on
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle>Add New Add-on</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              <div>
-                <Label htmlFor="name">Add-on Name</Label>
-                <Input
-                  id="name"
-                  {...register("name", { required: "Add-on name is required" })}
-                  placeholder="e.g., Hot Towel Treatment"
-                />
-                {errors.name && (
-                  <p className="text-sm text-destructive mt-1">{errors.name.message}</p>
-                )}
-              </div>
-
-              <div>
-                <Label htmlFor="description">Description</Label>
-                <Textarea
-                  id="description"
-                  {...register("description")}
-                  placeholder="Describe your add-on..."
-                  rows={3}
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="price">Price (£)</Label>
-                  <Input
-                    id="price"
-                    type="number"
-                    step="0.01"
-                    {...register("price", { required: "Price is required", min: 0 })}
-                    placeholder="5.00"
-                  />
-                  {errors.price && (
-                    <p className="text-sm text-destructive mt-1">{errors.price.message}</p>
-                  )}
-                </div>
-
-                <div>
-                  <Label htmlFor="duration_min">Extra Time (minutes)</Label>
-                  <Input
-                    id="duration_min"
-                    type="number"
-                    {...register("duration_min", { min: 0 })}
-                    placeholder="0"
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center space-x-2">
-                <Switch
-                  checked={applyToAll}
-                  onCheckedChange={(checked) => setValue("apply_to_all", checked)}
-                />
-                <Label htmlFor="apply_to_all" className="text-sm">
-                  Apply to all services by default
-                </Label>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                If enabled, this add-on will be available for all your services automatically.
-              </p>
-
-              <div className="flex justify-end space-x-2 pt-4">
-                <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
-                  Cancel
-                </Button>
-                <Button type="submit">
-                  Create Add-on
-                </Button>
-              </div>
-            </form>
-          </DialogContent>
-        </Dialog>
+        <Button 
+          className="bg-primary text-primary-foreground"
+          onClick={() => navigate('/portal/addons/add')}
+        >
+          <Plus className="w-4 h-4 mr-2" />
+          Add Add-on
+        </Button>
       </div>
 
       {/* Search */}
@@ -249,7 +135,11 @@ export default function Addons() {
                     </div>
                   </div>
 
-                  <Button variant="ghost" size="sm">
+                  <Button 
+                    variant="ghost" 
+                    size="sm"
+                    onClick={() => navigate(`/portal/addons/add?id=${addon.id}`)}
+                  >
                     <Edit className="w-4 h-4" />
                   </Button>
                 </div>
@@ -270,7 +160,7 @@ export default function Addons() {
               {searchTerm ? "No add-ons match your search." : "Boost your revenue by offering optional extras."}
             </p>
             {!searchTerm && (
-              <Button onClick={() => setDialogOpen(true)}>
+              <Button onClick={() => navigate('/portal/addons/add')}>
                 <Plus className="w-4 h-4 mr-2" />
                 Create Your First Add-on
               </Button>
