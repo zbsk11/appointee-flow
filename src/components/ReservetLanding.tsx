@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Navigation } from "./Navigation";
 import { SearchBar } from "./SearchBar";
 import { BusinessCard } from "./BusinessCard";
@@ -143,11 +144,11 @@ export function ReservetLanding() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen hero-gradient">
       <Navigation />
       
       {/* Hero Section */}
-      <section className="hero-gradient relative overflow-hidden pt-32 pb-48 min-h-screen flex items-center px-4 md:px-8">
+      <section className="relative overflow-hidden pt-32 pb-32 min-h-[85vh] flex items-center px-4 md:px-8">
         <div className="max-w-7xl mx-auto w-full">
           <div className="text-center mb-20">
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-light text-brand-primary mb-12 tracking-tight">
@@ -164,14 +165,18 @@ export function ReservetLanding() {
               onSearch={handleSearch}
             />
           </div>
+          
+          {/* Live stats below search */}
+          <div className="text-center mt-12">
+            <p className="text-lg text-brand-primary">
+              <span className="font-bold">12,847</span> appointments booked today
+            </p>
+          </div>
         </div>
-        
-        {/* Gradient overlay for seamless transition */}
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent"></div>
       </section>
 
       {/* Main Content */}
-      <main className="hero-gradient">
+      <main>
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-16">
         
         {/* Search Results */}
@@ -267,7 +272,7 @@ export function ReservetLanding() {
                   {/* Left Scroll Button */}
                   {businessScrollPosition > 0 && (
                     <button
-                      className="absolute left-0 top-1/2 -translate-y-1/2 glass-button p-3 rounded-full shadow-lg z-10"
+                      className="absolute left-0 top-1/2 -translate-y-1/2 bg-white border border-border p-3 rounded-full z-10 hover:bg-muted transition-colors"
                       onClick={() => scrollBusinesses('left')}
                     >
                       <ChevronLeft className="h-6 w-6" />
@@ -276,7 +281,7 @@ export function ReservetLanding() {
                   
                   {/* Right Scroll Button */}
                   <button
-                    className="absolute right-0 top-1/2 -translate-y-1/2 glass-button p-3 rounded-full shadow-lg z-10"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 bg-white border border-border p-3 rounded-full z-10 hover:bg-muted transition-colors"
                     onClick={() => scrollBusinesses('right')}
                   >
                     <ChevronRight className="h-6 w-6" />
@@ -360,7 +365,7 @@ export function ReservetLanding() {
                   {/* Left Scroll Button */}
                   {shopScrollPosition > 0 && (
                     <button
-                      className="absolute left-0 top-1/2 -translate-y-1/2 glass-button p-3 rounded-full shadow-lg z-10"
+                      className="absolute left-0 top-1/2 -translate-y-1/2 bg-white border border-border p-3 rounded-full z-10 hover:bg-muted transition-colors"
                       onClick={() => scrollShops('left')}
                     >
                       <ChevronLeft className="h-6 w-6" />
@@ -369,7 +374,7 @@ export function ReservetLanding() {
                   
                   {/* Right Scroll Button */}
                   <button
-                    className="absolute right-0 top-1/2 -translate-y-1/2 glass-button p-3 rounded-full shadow-lg z-10"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 bg-white border border-border p-3 rounded-full z-10 hover:bg-muted transition-colors"
                     onClick={() => scrollShops('right')}
                   >
                     <ChevronRight className="h-6 w-6" />
@@ -393,6 +398,131 @@ export function ReservetLanding() {
           </div>
         )}
         </div>
+
+        {/* Stats Section */}
+        <section className="py-24 px-4 md:px-8">
+          <div className="max-w-7xl mx-auto">
+            <h2 className="text-center text-3xl md:text-4xl font-medium text-brand-primary mb-16">
+              Trusted by professionals worldwide
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
+              <div>
+                <div className="text-5xl md:text-6xl font-bold text-brand-primary mb-2">
+                  50,000+
+                </div>
+                <div className="text-lg text-muted-foreground">
+                  partner businesses
+                </div>
+              </div>
+              <div>
+                <div className="text-5xl md:text-6xl font-bold text-brand-primary mb-2">
+                  85+ countries
+                </div>
+                <div className="text-lg text-muted-foreground">
+                  using Reservet
+                </div>
+              </div>
+              <div>
+                <div className="text-5xl md:text-6xl font-bold text-brand-primary mb-2">
+                  180,000+
+                </div>
+                <div className="text-lg text-muted-foreground">
+                  beauty professionals
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Business Portal Promo */}
+        <section className="py-24 px-4 md:px-8 bg-gradient-to-br from-muted/30 to-muted/10">
+          <div className="max-w-7xl mx-auto">
+            <div className="grid md:grid-cols-2 gap-16 items-center">
+              <div>
+                <h2 className="text-4xl md:text-5xl font-bold text-brand-primary mb-6">
+                  Reservet for Business
+                </h2>
+                <p className="text-xl text-muted-foreground mb-8 leading-relaxed">
+                  Supercharge your business with the world's leading booking platform for salons and spas. 
+                  Independently voted no. 1 by industry professionals.
+                </p>
+                <div className="space-y-4 mb-8">
+                  <div className="flex items-start gap-3">
+                    <div className="w-6 h-6 rounded-full bg-verified-badge flex items-center justify-center flex-shrink-0 mt-1">
+                      <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <div>
+                      <div className="font-medium text-brand-primary">Free to get started</div>
+                      <div className="text-muted-foreground">No setup fees or monthly charges</div>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <div className="w-6 h-6 rounded-full bg-verified-badge flex items-center justify-center flex-shrink-0 mt-1">
+                      <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <div>
+                      <div className="font-medium text-brand-primary">24/7 online booking</div>
+                      <div className="text-muted-foreground">Never miss a booking opportunity</div>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <div className="w-6 h-6 rounded-full bg-verified-badge flex items-center justify-center flex-shrink-0 mt-1">
+                      <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <div>
+                      <div className="font-medium text-brand-primary">Advanced calendar management</div>
+                      <div className="text-muted-foreground">Powerful scheduling tools built for professionals</div>
+                    </div>
+                  </div>
+                </div>
+                <Button 
+                  size="lg" 
+                  className="bg-search-button text-search-button-foreground hover:bg-search-button/90 text-lg px-8 py-6 rounded-full"
+                  asChild
+                >
+                  <Link to="/business-signin">Get started for free</Link>
+                </Button>
+              </div>
+              <div className="relative">
+                <div className="bg-white rounded-2xl border border-border p-8 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-blue-100 to-purple-100 rounded-full blur-3xl opacity-30 -mr-32 -mt-32" />
+                  <div className="relative space-y-6">
+                    <div className="flex items-center gap-4 p-4 bg-muted/30 rounded-xl">
+                      <div className="w-12 h-12 bg-verified-badge rounded-full flex items-center justify-center text-white font-bold text-xl">
+                        ✓
+                      </div>
+                      <div>
+                        <div className="font-semibold text-brand-primary">New booking confirmed</div>
+                        <div className="text-sm text-muted-foreground">Sarah booked a haircut at 2:00 PM</div>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="p-4 bg-blue-50 rounded-xl">
+                        <div className="text-3xl font-bold text-brand-primary mb-1">847</div>
+                        <div className="text-sm text-muted-foreground">Bookings this month</div>
+                      </div>
+                      <div className="p-4 bg-purple-50 rounded-xl">
+                        <div className="text-3xl font-bold text-brand-primary mb-1">4.9</div>
+                        <div className="text-sm text-muted-foreground">Average rating</div>
+                      </div>
+                    </div>
+                    <div className="p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl">
+                      <div className="text-sm text-muted-foreground mb-2">Monthly revenue</div>
+                      <div className="text-3xl font-bold text-brand-primary">£12,450</div>
+                      <div className="text-sm text-verified-badge mt-1">↗ +18% from last month</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
       {/* Footer */}
