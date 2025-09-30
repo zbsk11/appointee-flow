@@ -3,7 +3,6 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, MapPin, Users, Clock, Star, Phone, Mail, Globe } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
-import { LiquidGlassButton } from '@/components/ui/liquid-glass-button';
 import { Navigation } from './Navigation';
 import { Footer } from './Footer';
 
@@ -242,14 +241,14 @@ export const ShopDetail = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-primary/10 via-transparent to-white">
+      <div className="min-h-screen bg-background">
         <Navigation />
         <div className="container mx-auto px-4 pt-24">
           <div className="animate-pulse space-y-8">
             <div className="h-8 bg-gray-300 rounded w-1/3"></div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[1, 2, 3].map(i => (
-                <div key={i} className="bg-white p-6 rounded-2xl shadow-lg">
+                <div key={i} className="bg-white p-6 rounded-2xl border">
                   <div className="h-20 bg-gray-300 rounded mb-4"></div>
                   <div className="h-4 bg-gray-300 rounded mb-2"></div>
                   <div className="h-3 bg-gray-300 rounded w-2/3"></div>
@@ -264,10 +263,10 @@ export const ShopDetail = () => {
 
   if (error || !shop) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-primary/10 via-transparent to-white">
+      <div className="min-h-screen bg-background">
         <Navigation />
         <div className="container mx-auto px-4 pt-24">
-          <div className="text-center bg-white rounded-2xl shadow-lg p-8">
+          <div className="text-center bg-white rounded-2xl border p-8">
             <h1 className="text-2xl font-bold text-gray-900 mb-4">Shop Not Found</h1>
             <p className="text-gray-600 mb-8">{error || 'The shop you are looking for does not exist.'}</p>
             <Button onClick={handleBack} variant="outline" className="border-primary text-primary hover:bg-primary/10">
@@ -281,22 +280,22 @@ export const ShopDetail = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-primary/10 via-transparent to-white">
+    <div className="min-h-screen bg-background">
       <Navigation />
       
       <main className="container mx-auto px-4 pt-24 pb-16">
         {/* Back Button */}
         <Button 
           onClick={handleBack}
-          variant="ghost" 
-          className="mb-6 text-primary hover:bg-primary/10"
+          variant="outline" 
+          className="mb-6"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
           Back to Home
         </Button>
 
         {/* Shop Images Section */}
-        <div className="bg-white rounded-2xl shadow-lg p-8 mb-8">
+        <div className="bg-white rounded-2xl border p-8 mb-8">
           <div className="flex items-center gap-6 mb-6">
             <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-100">
               <img 
@@ -343,13 +342,13 @@ export const ShopDetail = () => {
           <h2 className="text-2xl font-bold text-gray-900 mb-6">Choose Your Service Provider</h2>
           
           {providers.length === 0 ? (
-            <div className="bg-white rounded-2xl shadow-lg p-8 text-center">
+            <div className="bg-white rounded-2xl border p-8 text-center">
               <Users className="w-16 h-16 text-gray-400 mx-auto mb-4" />
               <h3 className="text-xl font-semibold text-gray-900 mb-2">No Providers Available</h3>
               <p className="text-gray-500">This shop doesn't have any active service providers at the moment.</p>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl shadow-lg p-8">
+            <div className="bg-white rounded-2xl border p-8">
               {/* Provider Slider */}
               <div className="flex justify-center gap-4 mb-8 overflow-x-auto pb-4">
                 {providers.map((provider, index) => {
@@ -359,11 +358,7 @@ export const ShopDetail = () => {
                   return (
                     <div
                       key={provider.id}
-                      className={`flex-shrink-0 cursor-pointer transition-all duration-300 ${
-                        selectedProvider?.id === provider.id 
-                          ? 'transform scale-110' 
-                          : 'hover:transform hover:scale-105'
-                      }`}
+                      className="flex-shrink-0 cursor-pointer transition-all duration-300"
                       onClick={() => handleProviderSelection(provider)}
                     >
                       <div className={`w-20 h-20 rounded-full overflow-hidden border-4 transition-all duration-300 ${
@@ -393,33 +388,36 @@ export const ShopDetail = () => {
                     <div className="lg:col-span-2">
                       {/* Tab Navigation */}
                       <div className="flex space-x-4 mb-6">
-                        <LiquidGlassButton
-                          variant={activeTab === 'services' ? 'active' : 'default'}
+                        <Button
                           onClick={() => setActiveTab('services')}
+                          variant={activeTab === 'services' ? 'default' : 'outline'}
+                          className={activeTab === 'services' ? 'bg-black text-white hover:bg-black/90' : 'text-black'}
                         >
                           Services
-                        </LiquidGlassButton>
-                        <LiquidGlassButton
-                          variant={activeTab === 'opening-times' ? 'active' : 'default'}
+                        </Button>
+                        <Button
                           onClick={() => setActiveTab('opening-times')}
+                          variant={activeTab === 'opening-times' ? 'default' : 'outline'}
+                          className={activeTab === 'opening-times' ? 'bg-black text-white hover:bg-black/90' : 'text-black'}
                         >
                           Opening times
-                        </LiquidGlassButton>
-                        <LiquidGlassButton
-                          variant={activeTab === 'reviews' ? 'active' : 'default'}
+                        </Button>
+                        <Button
                           onClick={() => setActiveTab('reviews')}
+                          variant={activeTab === 'reviews' ? 'default' : 'outline'}
+                          className={activeTab === 'reviews' ? 'bg-black text-white hover:bg-black/90' : 'text-black'}
                         >
                           Reviews
-                        </LiquidGlassButton>
+                        </Button>
                       </div>
 
                       {/* Tab Content */}
                       {activeTab === 'services' && (
-                        <div>
+                        <div className="bg-white rounded-xl border p-6">
                           <h3 className="text-xl font-semibold text-gray-900 mb-4">Services</h3>
                           <div className="space-y-4">
                             {selectedProvider.services?.map((service) => (
-                              <div key={service.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                              <div key={service.id} className="flex items-center justify-between p-4 bg-white/5 backdrop-blur-sm rounded-xl border">
                                 <div className="flex-1">
                                   <h4 className="font-semibold text-gray-900">{service.name}</h4>
                                   {service.description && (
@@ -443,7 +441,7 @@ export const ShopDetail = () => {
                       )}
 
                       {activeTab === 'opening-times' && (
-                        <div>
+                        <div className="bg-white rounded-xl border p-6">
                           <h3 className="text-xl font-semibold text-gray-900 mb-4">Opening Times</h3>
                           <div className="space-y-3">
                             {selectedProvider.openingHours?.map((hour) => (
@@ -462,7 +460,7 @@ export const ShopDetail = () => {
                       )}
 
                       {activeTab === 'reviews' && (
-                        <div>
+                        <div className="bg-white rounded-xl border p-6">
                           <h3 className="text-xl font-semibold text-gray-900 mb-4">Reviews</h3>
                           <div className="space-y-6">
                             {selectedProvider.reviews?.map((review) => (
@@ -500,7 +498,7 @@ export const ShopDetail = () => {
 
                     {/* Sidebar - Provider Info & Booking */}
                     <div className="lg:col-span-1">
-                      <div className="bg-gray-50 rounded-lg p-6 sticky top-4">
+                      <div className="bg-white rounded-xl border p-6 sticky top-4">
                         <h3 className="text-xl font-bold text-gray-900 mb-4">{selectedProvider.name}</h3>
                         
                         {selectedProvider.reviewCount > 0 && (
