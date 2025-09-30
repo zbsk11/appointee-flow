@@ -26,13 +26,13 @@ export function Navigation() {
           </div>
           
           <div className="flex items-center space-x-2">
-            <Button variant="ghost" className="text-brand-primary hover:text-brand-accent font-medium px-4 py-2" asChild>
+            <Button variant="ghost" className="text-brand-primary hover:text-brand-accent font-medium px-4 py-2 bg-white/10 border border-white/20 backdrop-blur-md hover:bg-white/20 transition-all duration-300" asChild>
               <Link to="/business-signin">For business</Link>
             </Button>
-            <Button variant="ghost" className="text-brand-primary hover:text-brand-accent font-medium px-4 py-2">
+            <Button variant="ghost" className="text-brand-primary hover:text-brand-accent font-medium px-4 py-2 bg-white/10 border border-white/20 backdrop-blur-md hover:bg-white/20 transition-all duration-300">
               Pricing
             </Button>
-            <Button variant="ghost" size="sm" className="text-brand-primary hover:text-brand-accent px-4 py-2">
+            <Button variant="ghost" size="sm" className="text-brand-primary hover:text-brand-accent px-4 py-2 bg-white/10 border border-white/20 backdrop-blur-md hover:bg-white/20 transition-all duration-300">
               <Menu className="h-4 w-4 mr-1" />
               Menu
             </Button>
