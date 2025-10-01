@@ -210,6 +210,8 @@ export const getBusinessDetail = async (identifier: string): Promise<any> => {
       phone,
       website,
       description,
+      payment_method,
+      deposit_amount,
       created_at
     `)
     .eq('slug', identifier);
@@ -234,6 +236,8 @@ export const getBusinessDetail = async (identifier: string): Promise<any> => {
         phone,
         website,
         description,
+        payment_method,
+        deposit_amount,
         created_at
       `)
       .eq('id', identifier);

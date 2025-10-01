@@ -7,6 +7,7 @@ interface Addon {
   name: string;
   description?: string;
   price: number;
+  duration_min: number;
 }
 
 interface BookingAddonsProps {
@@ -15,11 +16,13 @@ interface BookingAddonsProps {
     id: string;
     name: string;
     price: number;
+    duration_min?: number;
   }>;
   onAddonsChange: (addons: Array<{
     id: string;
     name: string;
     price: number;
+    duration_min?: number;
   }>) => void;
 }
 
@@ -61,6 +64,7 @@ export const BookingAddons = ({ business, selectedAddons, onAddonsChange }: Book
         id: addon.id,
         name: addon.name,
         price: addon.price,
+        duration_min: addon.duration_min,
       }]);
     }
   };

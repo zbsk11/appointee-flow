@@ -94,7 +94,7 @@ export const BookingCustomer = ({
 
   const createAppointment = async () => {
     try {
-      // Calculate total price including add-ons
+      // Calculate totals including add-ons
       const servicesTotal = bookingData.selectedServices.reduce(
         (sum: number, service: any) => sum + Number(service.price),
         0
@@ -104,23 +104,47 @@ export const BookingCustomer = ({
         0
       );
       const totalPrice = servicesTotal + addonsTotal;
+      const servicesDuration = bookingData.selectedServices.reduce(
+        (sum: number, service: any) => sum + Number(service.duration_min || 0),
+        0
+      );
+      const addonsDuration = (bookingData.selectedAddons || []).reduce(
+        (sum: number, addon: any) => sum + Number(addon.duration_min || 0),
+        0
+      );
+      const totalDuration = servicesDuration + addonsDuration;
 
-      // Upsert customer (insert or update if email exists)
-      const { data: customer, error: customerError } = await supabase
+      // Try to insert customer first
+      let customerId: string | null = null;
+      const { data: inserted, error: insertError } = await supabase
         .from('customers')
-        .upsert({
+        .insert({
           email: bookingData.customerDetails.email,
           full_name: bookingData.customerDetails.name,
           phone: bookingData.customerDetails.phone,
-        }, {
-          onConflict: 'email',
-          ignoreDuplicates: false
         })
         .select('id')
-        .single();
+        .maybeSingle();
 
-      if (customerError) throw customerError;
-      const customerId = customer.id;
+      if (insertError) {
+        // If unique violation, fetch existing customer id
+        // PostgREST returns code '23505' for unique constraint violations
+        if ((insertError as any).code === '23505') {
+          const { data: existing, error: selectError } = await supabase
+            .from('customers')
+            .select('id')
+            .eq('email', bookingData.customerDetails.email)
+            .maybeSingle();
+          if (selectError || !existing) throw selectError || new Error('Customer lookup failed');
+          customerId = existing.id;
+        } else {
+          throw insertError;
+        }
+      } else if (inserted) {
+        customerId = inserted.id;
+      }
+
+      if (!customerId) throw new Error('Unable to resolve customer id');
 
       // Create appointment
       const { data: appointment, error: appointmentError } = await supabase

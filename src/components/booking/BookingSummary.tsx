@@ -13,8 +13,12 @@ interface BookingSummaryProps {
 }
 
 export const BookingSummary = ({ business, bookingData, onNext, canProceed, currentStep }: BookingSummaryProps) => {
-  const totalPrice = bookingData.selectedServices.reduce((sum, service) => sum + service.price, 0);
-  const totalDuration = bookingData.selectedServices.reduce((sum, service) => sum + service.duration_min, 0);
+  const servicesTotal = bookingData.selectedServices.reduce((sum, service) => sum + Number(service.price), 0);
+  const addonsTotal = (bookingData.selectedAddons || []).reduce((sum, addon) => sum + Number(addon.price || 0), 0);
+  const totalPrice = servicesTotal + addonsTotal;
+  const servicesDuration = bookingData.selectedServices.reduce((sum, service) => sum + Number(service.duration_min || 0), 0);
+  const addonsDuration = (bookingData.selectedAddons || []).reduce((sum, addon) => sum + Number(addon.duration_min || 0), 0);
+  const totalDuration = servicesDuration + addonsDuration;
 
   return (
     <div className="sticky top-[72px] h-fit">
@@ -49,7 +53,27 @@ export const BookingSummary = ({ business, bookingData, onNext, canProceed, curr
                     <span className="font-semibold ml-4">£{service.price}</span>
                   </div>
                 ))}
-                
+                {/* Add-ons List */}
+                {bookingData.selectedAddons && bookingData.selectedAddons.length > 0 && (
+                  <div className="mt-4">
+                    <p className="text-sm font-semibold text-foreground mb-2">Add-ons</p>
+                    {bookingData.selectedAddons.map(addon => (
+                      <div key={addon.id} className="flex justify-between items-start mb-2 pl-4">
+                        <div className="flex-1">
+                          <p className="text-sm">{addon.name}</p>
+                          {addon.duration_min ? (
+                            <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                              <Clock className="w-3 h-3" />
+                              <span>{addon.duration_min} mins</span>
+                            </div>
+                          ) : null}
+                        </div>
+                        <span className="text-sm font-medium ml-4">£{addon.price}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 <div className="border-t border-border pt-4 mt-4">
                   <div className="flex justify-between items-center text-lg font-bold">
                     <span>Total</span>

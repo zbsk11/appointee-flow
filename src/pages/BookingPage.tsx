@@ -22,6 +22,7 @@ export interface BookingData {
     id: string;
     name: string;
     price: number;
+    duration_min?: number;
   }>;
   selectedDateTime: Date | null;
   customerDetails: {
