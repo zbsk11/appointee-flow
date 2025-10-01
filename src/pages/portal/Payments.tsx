@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { CreditCard, TrendingUp, Calendar, Download, CheckCircle2, XCircle, AlertCircle, DollarSign, Percent, Save } from "lucide-react";
+import { CreditCard, TrendingUp, Calendar, Download, CheckCircle2, XCircle, AlertCircle, DollarSign, Percent, Save, ExternalLink, RefreshCw, Building2, Banknote } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getUserBusiness } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -15,11 +16,14 @@ import { toast } from "sonner";
 export default function Payments() {
   const [business, setBusiness] = useState<any>(null);
   const [stripeAccount, setStripeAccount] = useState<any>(null);
+  const [stripeAccountStatus, setStripeAccountStatus] = useState<any>(null);
   const [payments, setPayments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [creatingAccount, setCreatingAccount] = useState(false);
   const [statusFilter, setStatusFilter] = useState("all");
   const [periodFilter, setPeriodFilter] = useState("all");
+  const [activeTab, setActiveTab] = useState("overview");
   
   const [paymentSettings, setPaymentSettings] = useState({
     payment_method: 'pay_at_venue',
@@ -51,6 +55,11 @@ export default function Payments() {
         
         setStripeAccount(stripeData);
 
+        // Load Stripe account status if connected
+        if (stripeData?.stripe_account_id) {
+          await loadStripeAccountStatus(stripeData.stripe_account_id);
+        }
+
         // Load payments
         const { data: paymentsData } = await supabase
           .from('payments')
@@ -78,6 +87,19 @@ export default function Payments() {
       toast.error("Failed to load payments");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadStripeAccountStatus = async (accountId: string) => {
+    try {
+      const { data, error } = await supabase.functions.invoke('get-stripe-account-status', {
+        body: { accountId }
+      });
+
+      if (error) throw error;
+      setStripeAccountStatus(data);
+    } catch (error) {
+      console.error('Error loading Stripe account status:', error);
     }
   };
 
@@ -119,52 +141,88 @@ export default function Payments() {
     }
   };
 
-  const handleConnectStripe = () => {
+  const handleCreateStripeAccount = async () => {
     if (!business) return;
     
-    // Stripe Connect OAuth URL
-    const stripeClientId = 'ca_RYFMfiV6xUBhA6fEAXcq8eB8Z87n3FLC'; // Replace with your Stripe Connect client ID
-    const redirectUri = `${window.location.origin}/portal/payments`;
-    const state = business.id; // Use business ID as state for verification
-    
-    const stripeAuthUrl = `https://connect.stripe.com/oauth/authorize?response_type=code&client_id=${stripeClientId}&scope=read_write&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}`;
-    
-    // Open Stripe Connect in new window
-    window.location.href = stripeAuthUrl;
-  };
-
-  useEffect(() => {
-    // Handle OAuth callback
-    const urlParams = new URLSearchParams(window.location.search);
-    const code = urlParams.get('code');
-    const state = urlParams.get('state');
-    
-    if (code && state && business?.id === state) {
-      handleStripeCallback(code, state);
-      // Clean URL
-      window.history.replaceState({}, '', window.location.pathname);
-    }
-  }, [business]);
-
-  const handleStripeCallback = async (code: string, state: string) => {
+    setCreatingAccount(true);
     try {
-      toast.loading("Connecting your Stripe account...");
+      toast.loading("Creating your Stripe account...");
       
-      const { data, error } = await supabase.functions.invoke('stripe-connect-oauth', {
-        body: { code, state }
+      const { data, error } = await supabase.functions.invoke('create-stripe-account', {
+        body: { businessId: business.id }
       });
 
       if (error) throw error;
 
       toast.dismiss();
-      toast.success("Stripe account connected successfully!");
-      await loadData();
+      toast.success("Stripe account created! Complete onboarding to start accepting payments.");
+      
+      // Immediately start onboarding
+      await handleStartOnboarding(data.accountId);
     } catch (error) {
       toast.dismiss();
-      console.error('Error connecting Stripe:', error);
-      toast.error("Failed to connect Stripe account");
+      console.error('Error creating Stripe account:', error);
+      toast.error("Failed to create Stripe account");
+    } finally {
+      setCreatingAccount(false);
     }
   };
+
+  const handleStartOnboarding = async (accountId: string) => {
+    try {
+      const returnUrl = `${window.location.origin}/portal/payments?onboarding=complete`;
+      const refreshUrl = `${window.location.origin}/portal/payments?onboarding=refresh`;
+
+      const { data, error } = await supabase.functions.invoke('create-account-onboarding-link', {
+        body: { 
+          accountId: accountId || stripeAccount?.stripe_account_id,
+          returnUrl,
+          refreshUrl
+        }
+      });
+
+      if (error) throw error;
+
+      // Redirect to Stripe onboarding
+      window.location.href = data.url;
+    } catch (error) {
+      console.error('Error starting onboarding:', error);
+      toast.error("Failed to start onboarding");
+    }
+  };
+
+  const handleOpenExpressDashboard = async () => {
+    if (!stripeAccount?.stripe_account_id) return;
+
+    try {
+      const { data, error } = await supabase.functions.invoke('create-express-dashboard-link', {
+        body: { accountId: stripeAccount.stripe_account_id }
+      });
+
+      if (error) throw error;
+
+      // Open Express dashboard in new window
+      window.open(data.url, '_blank');
+    } catch (error) {
+      console.error('Error opening Express dashboard:', error);
+      toast.error("Failed to open dashboard");
+    }
+  };
+
+  useEffect(() => {
+    // Handle onboarding completion/refresh
+    const urlParams = new URLSearchParams(window.location.search);
+    const onboarding = urlParams.get('onboarding');
+    
+    if (onboarding === 'complete') {
+      toast.success("Onboarding completed! Your account is being reviewed.");
+      loadData();
+      window.history.replaceState({}, '', window.location.pathname);
+    } else if (onboarding === 'refresh') {
+      toast.info("Please complete the onboarding process.");
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, []);
 
   const filteredPayments = payments.filter(payment => {
     if (statusFilter !== "all" && payment.status !== statusFilter) {
@@ -257,7 +315,7 @@ export default function Payments() {
         </div>
       </div>
 
-      {/* Stripe Connection Status */}
+      {/* Stripe Account Management */}
       <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/20 dark:to-indigo-950/20 border-blue-200 dark:border-blue-800">
         <CardHeader>
           <div className="flex items-center justify-between">
@@ -267,42 +325,139 @@ export default function Payments() {
               </div>
               <div>
                 <CardTitle className="flex items-center gap-2">
-                  Stripe Connection
+                  Stripe Account
                   {isStripeConnected ? (
                     <Badge className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 border-green-300">
                       <CheckCircle2 className="w-3 h-3 mr-1" />
-                      Connected
+                      {stripeAccountStatus?.account?.chargesEnabled ? 'Active' : 'Setup Required'}
                     </Badge>
                   ) : (
                     <Badge className="bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300 border-orange-300">
                       <XCircle className="w-3 h-3 mr-1" />
-                      Not Connected
+                      Not Created
                     </Badge>
                   )}
                 </CardTitle>
                 <CardDescription>
                   {isStripeConnected 
-                    ? "Your Stripe account is connected and ready to accept payments"
-                    : "Connect your Stripe account to accept online payments and deposits"
+                    ? stripeAccountStatus?.account?.chargesEnabled 
+                      ? "Your Stripe account is active and ready to accept payments"
+                      : "Complete onboarding to start accepting payments"
+                    : "Create a Stripe account to accept online payments and deposits"
                   }
                 </CardDescription>
               </div>
             </div>
-            {!isStripeConnected && (
-              <Button onClick={handleConnectStripe} className="bg-primary hover:bg-primary/90">
-                Connect Stripe
-              </Button>
-            )}
+            <div className="flex gap-2">
+              {!isStripeConnected ? (
+                <Button 
+                  onClick={handleCreateStripeAccount} 
+                  disabled={creatingAccount}
+                  className="bg-primary hover:bg-primary/90"
+                >
+                  <Building2 className="w-4 h-4 mr-2" />
+                  {creatingAccount ? "Creating..." : "Create Stripe Account"}
+                </Button>
+              ) : !stripeAccountStatus?.account?.chargesEnabled ? (
+                <Button 
+                  onClick={() => handleStartOnboarding(stripeAccount.stripe_account_id)} 
+                  className="bg-orange-600 hover:bg-orange-700 text-white"
+                >
+                  <AlertCircle className="w-4 h-4 mr-2" />
+                  Complete Onboarding
+                </Button>
+              ) : (
+                <Button 
+                  onClick={handleOpenExpressDashboard} 
+                  variant="outline"
+                  className="border-blue-300 hover:bg-blue-50"
+                >
+                  <ExternalLink className="w-4 h-4 mr-2" />
+                  Manage Account
+                </Button>
+              )}
+              {isStripeConnected && (
+                <Button 
+                  onClick={() => loadStripeAccountStatus(stripeAccount.stripe_account_id)}
+                  variant="outline"
+                  size="icon"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                </Button>
+              )}
+            </div>
           </div>
         </CardHeader>
         {isStripeConnected && (
-          <CardContent>
+          <CardContent className="space-y-4">
+            {/* Platform Fee Notice */}
             <div className="flex items-start gap-2 p-3 bg-blue-50 dark:bg-blue-950/50 rounded-lg border border-blue-200 dark:border-blue-800">
               <AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5" />
               <div className="text-sm text-blue-700 dark:text-blue-300">
                 <strong>Platform Fee:</strong> Reservet charges 1% on every online transaction. Payment processing fees also apply per Stripe's standard rates.
               </div>
             </div>
+
+            {/* Account Status Details */}
+            {stripeAccountStatus && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="p-3 bg-white dark:bg-gray-900 rounded-lg border">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Banknote className="w-4 h-4 text-emerald-600" />
+                    <div className="text-xs text-muted-foreground">Available Balance</div>
+                  </div>
+                  <div className="text-lg font-bold text-emerald-600">
+                    {stripeAccountStatus.balance?.available?.[0] 
+                      ? `£${(stripeAccountStatus.balance.available[0].amount / 100).toFixed(2)}`
+                      : '£0.00'}
+                  </div>
+                </div>
+
+                <div className="p-3 bg-white dark:bg-gray-900 rounded-lg border">
+                  <div className="flex items-center gap-2 mb-1">
+                    <DollarSign className="w-4 h-4 text-blue-600" />
+                    <div className="text-xs text-muted-foreground">Pending Balance</div>
+                  </div>
+                  <div className="text-lg font-bold text-blue-600">
+                    {stripeAccountStatus.balance?.pending?.[0] 
+                      ? `£${(stripeAccountStatus.balance.pending[0].amount / 100).toFixed(2)}`
+                      : '£0.00'}
+                  </div>
+                </div>
+
+                <div className="p-3 bg-white dark:bg-gray-900 rounded-lg border">
+                  <div className="flex items-center gap-2 mb-1">
+                    <CheckCircle2 className="w-4 h-4 text-violet-600" />
+                    <div className="text-xs text-muted-foreground">Account Status</div>
+                  </div>
+                  <div className="text-sm font-medium">
+                    {stripeAccountStatus.account?.chargesEnabled && stripeAccountStatus.account?.payoutsEnabled 
+                      ? <span className="text-green-600">Fully Active</span>
+                      : stripeAccountStatus.account?.requirements?.currently_due?.length > 0
+                      ? <span className="text-orange-600">Action Required</span>
+                      : <span className="text-blue-600">Under Review</span>
+                    }
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Requirements Warning */}
+            {stripeAccountStatus?.account?.requirements?.currently_due?.length > 0 && (
+              <div className="flex items-start gap-2 p-3 bg-orange-50 dark:bg-orange-950/50 rounded-lg border border-orange-200 dark:border-orange-800">
+                <AlertCircle className="w-5 h-5 text-orange-600 dark:text-orange-400 mt-0.5" />
+                <div className="text-sm text-orange-700 dark:text-orange-300">
+                  <strong>Action Required:</strong> Complete your account setup to enable payments. 
+                  <Button 
+                    variant="link" 
+                    className="p-0 h-auto ml-1 text-orange-700 underline"
+                    onClick={() => handleStartOnboarding(stripeAccount.stripe_account_id)}
+                  >
+                    Complete now
+                  </Button>
+                </div>
+              </div>
+            )}
           </CardContent>
         )}
       </Card>
