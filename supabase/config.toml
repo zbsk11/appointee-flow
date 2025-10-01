@@ -3,6 +3,15 @@ project_id = "ucmbfzvvhpvffvpnjwxv"
 [functions.stripe-webhook]
 verify_jwt = false
 
+[functions.send-booking-verification-email]
+verify_jwt = false
+
+[functions.verify-booking-code]
+verify_jwt = false
+
+[functions.send-booking-confirmation]
+verify_jwt = false
+
 [functions.send-verification-email]
 verify_jwt = false
 

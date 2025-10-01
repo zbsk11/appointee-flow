@@ -241,6 +241,33 @@ export type Database = {
           },
         ]
       }
+      booking_verifications: {
+        Row: {
+          code: string
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          verified: boolean
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          email: string
+          expires_at: string
+          id?: string
+          verified?: boolean
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          verified?: boolean
+        }
+        Relationships: []
+      }
       business_images: {
         Row: {
           business_id: string
@@ -1400,6 +1427,10 @@ export type Database = {
       }
     }
     Functions: {
+      cleanup_old_booking_verifications: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       is_advanced_plan: {
         Args: { biz_id: string }
         Returns: boolean

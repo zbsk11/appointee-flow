@@ -196,9 +196,11 @@ const BookingPage = () => {
             )}
             {currentStep === 3 && (
               <BookingCustomer
+                business={business}
                 bookingData={bookingData}
                 onUpdateCustomer={(customer) => updateBookingData({ customerDetails: customer })}
                 onEmailVerified={() => updateBookingData({ emailVerified: true })}
+                onBookingComplete={() => navigate(`/business/${businessId}`)}
               />
             )}
 
