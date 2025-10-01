@@ -1,12 +1,23 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Search, Tag } from "lucide-react";
+import { Plus, Search, Tag, Trash2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { getUserBusiness, getBusinessAddons } from "@/lib/portal-queries";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { getUserBusiness, getBusinessAddons, deleteAddon } from "@/lib/portal-queries";
 import { toast } from "sonner";
 
 export default function Addons() {
@@ -44,6 +55,17 @@ export default function Addons() {
 
   const applyToAllAddons = filteredAddons.filter(addon => addon.apply_to_all);
   const serviceSpecificAddons = filteredAddons.filter(addon => !addon.apply_to_all);
+
+  const handleDeleteAddon = async (addonId: string, addonName: string) => {
+    try {
+      await deleteAddon(addonId);
+      toast.success(`Deleted "${addonName}"`);
+      loadData(); // Reload the data
+    } catch (error) {
+      console.error('Error deleting addon:', error);
+      toast.error("Failed to delete add-on");
+    }
+  };
 
   if (loading) {
     return (
@@ -137,13 +159,36 @@ export default function Addons() {
                             <p className="text-xs text-muted-foreground">+{addon.duration_min} min</p>
                           )}
                         </div>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => navigate(`/portal/addons/add?id=${addon.id}`)}
-                        >
-                          Edit
-                        </Button>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => navigate(`/portal/addons/add?id=${addon.id}`)}
+                          >
+                            Edit
+                          </Button>
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button variant="destructive" size="sm">
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>Delete Add-on</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  Are you sure you want to delete "{addon.name}"? This action cannot be undone.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleDeleteAddon(addon.id, addon.name)}>
+                                  Delete
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        </div>
                       </div>
                     </div>
                   </CardContent>
@@ -194,13 +239,36 @@ export default function Addons() {
                             <p className="text-xs text-muted-foreground">+{addon.duration_min} min</p>
                           )}
                         </div>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => navigate(`/portal/addons/add?id=${addon.id}`)}
-                        >
-                          Edit
-                        </Button>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => navigate(`/portal/addons/add?id=${addon.id}`)}
+                          >
+                            Edit
+                          </Button>
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button variant="destructive" size="sm">
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>Delete Add-on</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  Are you sure you want to delete "{addon.name}"? This action cannot be undone.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleDeleteAddon(addon.id, addon.name)}>
+                                  Delete
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        </div>
                       </div>
                     </div>
                   </CardContent>
@@ -259,13 +327,36 @@ export default function Addons() {
                             <p className="text-xs text-muted-foreground">+{addon.duration_min} min</p>
                           )}
                         </div>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => navigate(`/portal/addons/add?id=${addon.id}`)}
-                        >
-                          Edit
-                        </Button>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => navigate(`/portal/addons/add?id=${addon.id}`)}
+                          >
+                            Edit
+                          </Button>
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button variant="destructive" size="sm">
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>Delete Add-on</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  Are you sure you want to delete "{addon.name}"? This action cannot be undone.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleDeleteAddon(addon.id, addon.name)}>
+                                  Delete
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        </div>
                       </div>
                     </div>
                   </CardContent>

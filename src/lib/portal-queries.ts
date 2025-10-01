@@ -353,3 +353,20 @@ export const deleteCategory = async (categoryId: string) => {
 
   if (error) throw error;
 };
+
+// Delete addon
+export const deleteAddon = async (addonId: string) => {
+  // First delete service associations
+  await supabase
+    .from('service_addons')
+    .delete()
+    .eq('addon_id', addonId);
+
+  // Then delete the addon
+  const { error } = await supabase
+    .from('addons')
+    .delete()
+    .eq('id', addonId);
+
+  if (error) throw error;
+};

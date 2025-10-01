@@ -263,9 +263,9 @@ export default function AddAddon() {
                 </div>
 
                 {/* Apply to All Services Switch */}
-                <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/50">
+                <div className="flex items-center justify-between p-4 border-2 rounded-lg bg-primary/5 border-primary/20">
                   <div className="space-y-0.5">
-                    <Label htmlFor="apply_to_all" className="flex items-center gap-2">
+                    <Label htmlFor="apply_to_all" className="flex items-center gap-2 font-semibold text-primary">
                       <Tag className="w-4 h-4" />
                       Apply to All Services
                     </Label>
