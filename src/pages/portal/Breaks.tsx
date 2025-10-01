@@ -78,7 +78,7 @@ export default function Breaks() {
   };
 
   const getTypeLabel = (type: string) => {
-    return type === 'break' ? 'Break' : 'Day Off';
+    return type === 'break' ? 'Break' : 'Holiday';
   };
 
   const getRecurrenceLabel = (pattern: string, day: number) => {
@@ -119,8 +119,8 @@ export default function Breaks() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-brand-primary">Breaks & Days Off</h1>
-          <p className="text-sm text-muted-foreground">Manage your time off and break periods</p>
+          <h1 className="text-2xl font-bold text-brand-primary">Holidays & Days Off</h1>
+          <p className="text-sm text-muted-foreground">Manage holidays, vacations, and one-off breaks</p>
         </div>
         <Button 
           className="bg-primary text-primary-foreground"
@@ -128,7 +128,7 @@ export default function Breaks() {
           size="sm"
         >
           <Plus className="w-4 h-4 mr-2" />
-          Add Time Off
+          Add Holiday
         </Button>
       </div>
 
@@ -179,14 +179,9 @@ export default function Breaks() {
                       <Badge variant="outline" className="text-xs">
                         {getTypeLabel(period.type)}
                       </Badge>
-                      {period.is_recurring && getRecurrenceLabel(period.recurrence_pattern, period.recurrence_day) && (
-                        <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
-                          🔁 {getRecurrenceLabel(period.recurrence_pattern, period.recurrence_day)}
-                        </Badge>
-                      )}
                     </div>
                     
-                    {!period.is_recurring && period.starts_at && period.ends_at && (
+                    {period.starts_at && period.ends_at && (
                       <div className="flex items-center space-x-4 text-sm text-muted-foreground">
                         <div className="flex items-center space-x-1">
                           <Calendar className="w-3 h-3" />
@@ -251,18 +246,22 @@ export default function Breaks() {
       )}
 
       {/* Info Card */}
-      <Card className="bg-muted/50 border-muted">
+      <Card className="bg-primary/5 border-primary/20">
         <CardContent className="p-3">
           <div className="flex items-start space-x-2">
-            <Clock className="w-4 h-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+            <Clock className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
             <div>
-              <h4 className="text-sm font-medium text-card-foreground mb-1">Managing time off:</h4>
-              <ul className="text-xs text-muted-foreground space-y-0.5">
-                <li>• Recurring breaks will automatically split your opening hours</li>
-                <li>• Recurring weekly days off will remove that day from opening hours</li>
-                <li>• Time off periods will block new bookings for those dates</li>
-                <li>• You can only delete upcoming time off periods</li>
-              </ul>
+              <h4 className="text-sm font-medium text-card-foreground mb-1">💡 Need recurring breaks?</h4>
+              <p className="text-xs text-muted-foreground">
+                For regular breaks (like lunch breaks) or recurring days off, set them up in the{" "}
+                <button 
+                  onClick={() => navigate('/portal/timings')}
+                  className="text-primary hover:underline font-medium"
+                >
+                  Opening Hours
+                </button>
+                {" "}page by adding multiple time slots per day.
+              </p>
             </div>
           </div>
         </CardContent>

@@ -1,32 +1,23 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Calendar as CalendarIcon } from "lucide-react";
-import { format } from "date-fns";
-import { Card, CardContent } from "@/components/ui/card";
+import { ArrowLeft, Calendar as CalendarIcon, Clock, Coffee, Trash2 } from "lucide-react";
+import { format, differenceInDays } from "date-fns";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useForm } from "react-hook-form";
-import { getUserBusiness, getBusinessOpeningHours, updateOpeningHours } from "@/lib/portal-queries";
+import { getUserBusiness } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-
-const DAYS = [
-  { value: 0, label: "Sunday" },
-  { value: 1, label: "Monday" },
-  { value: 2, label: "Tuesday" },
-  { value: 3, label: "Wednesday" },
-  { value: 4, label: "Thursday" },
-  { value: 5, label: "Friday" },
-  { value: 6, label: "Saturday" }
-];
 
 const TIME_OPTIONS = Array.from({ length: 48 }, (_, i) => {
   const hour = Math.floor(i / 2);
@@ -35,15 +26,9 @@ const TIME_OPTIONS = Array.from({ length: 48 }, (_, i) => {
   return { value: time, label: time };
 });
 
-interface BreakForm {
-  type: 'break' | 'day_off';
+interface HolidayForm {
+  type: 'break' | 'holiday';
   reason: string;
-  date?: Date;
-  start_time?: string;
-  end_time?: string;
-  is_recurring: boolean;
-  recurrence_pattern?: 'none' | 'weekly' | 'biweekly' | 'monthly';
-  recurrence_day?: number;
 }
 
 export default function AddBreak() {
@@ -54,15 +39,15 @@ export default function AddBreak() {
   const [business, setBusiness] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [selectedType, setSelectedType] = useState<'break' | 'day_off'>('day_off');
-  const [isRecurring, setIsRecurring] = useState(false);
+  const [selectedType, setSelectedType] = useState<'break' | 'holiday'>('holiday');
   const [date, setDate] = useState<Date>();
+  const [startDate, setStartDate] = useState<Date>();
+  const [endDate, setEndDate] = useState<Date>();
   const [startTime, setStartTime] = useState<string>("09:00");
   const [endTime, setEndTime] = useState<string>("17:00");
-  const [recurrencePattern, setRecurrencePattern] = useState<string>("none");
-  const [recurrenceDay, setRecurrenceDay] = useState<number>(1);
+  const [allTimeOff, setAllTimeOff] = useState<any[]>([]);
 
-  const { register, handleSubmit, setValue, formState: { errors } } = useForm<BreakForm>();
+  const { register, handleSubmit, setValue, formState: { errors } } = useForm<HolidayForm>();
 
   useEffect(() => {
     loadData();
@@ -73,30 +58,43 @@ export default function AddBreak() {
       const { business: businessData } = await getUserBusiness();
       setBusiness(businessData);
 
-      if (businessData && breakId) {
-        const { data: breakData } = await supabase
+      if (businessData) {
+        // Load all time off periods for the sidebar
+        const { data: timeOffData } = await supabase
           .from('provider_time_off')
           .select('*')
-          .eq('id', breakId)
           .eq('business_id', businessData.id)
-          .single();
+          .order('starts_at', { ascending: false });
         
-        if (breakData) {
-          const dataType = breakData.type as 'break' | 'day_off';
-          setSelectedType(dataType || 'day_off');
-          setValue('reason', breakData.reason || '');
-          setIsRecurring(breakData.is_recurring || false);
-          setRecurrencePattern(breakData.recurrence_pattern || 'none');
-          setRecurrenceDay(breakData.recurrence_day || 1);
+        setAllTimeOff(timeOffData || []);
+
+        if (breakId) {
+          const { data: breakData } = await supabase
+            .from('provider_time_off')
+            .select('*')
+            .eq('id', breakId)
+            .eq('business_id', businessData.id)
+            .single();
           
-          if (breakData.starts_at) {
-            const startDate = new Date(breakData.starts_at);
-            setDate(startDate);
-            setStartTime(format(startDate, 'HH:mm'));
-          }
-          if (breakData.ends_at) {
-            const endDate = new Date(breakData.ends_at);
-            setEndTime(format(endDate, 'HH:mm'));
+          if (breakData) {
+            // Map database types to form types
+            const dataType = breakData.type === 'day_off' ? 'holiday' : 'break';
+            setSelectedType(dataType);
+            setValue('reason', breakData.reason || '');
+            
+            if (breakData.starts_at) {
+              const startDateTime = new Date(breakData.starts_at);
+              const endDateTime = new Date(breakData.ends_at);
+              
+              if (breakData.type === 'break') {
+                setDate(startDateTime);
+                setStartTime(format(startDateTime, 'HH:mm'));
+                setEndTime(format(endDateTime, 'HH:mm'));
+              } else {
+                setStartDate(startDateTime);
+                setEndDate(endDateTime);
+              }
+            }
           }
         }
       }
@@ -108,96 +106,41 @@ export default function AddBreak() {
     }
   };
 
-  const applyRecurringBreakToOpeningHours = async () => {
-    if (selectedType !== 'break' || !isRecurring || recurrencePattern === 'none') {
-      return;
-    }
-
-    try {
-      const openingHours = await getBusinessOpeningHours(business.id);
-      const updatedHours = [...openingHours];
-
-      if (recurrencePattern === 'weekly' && recurrenceDay !== undefined) {
-        // Find opening hours for this day
-        const dayHours = openingHours.filter(h => h.weekday === recurrenceDay);
-        
-        if (dayHours.length > 0) {
-          // Remove existing hours for this day
-          const otherDays = updatedHours.filter(h => h.weekday !== recurrenceDay);
-          
-          // Create two sessions: before break and after break
-          const morningSession = {
-            weekday: recurrenceDay,
-            start_time: dayHours[0].start_time,
-            end_time: startTime
-          };
-          
-          const afternoonSession = {
-            weekday: recurrenceDay,
-            start_time: endTime,
-            end_time: dayHours[0].end_time
-          };
-          
-          await updateOpeningHours(business.id, [...otherDays, morningSession, afternoonSession]);
-          toast.success("Opening hours updated with recurring break");
-        }
-      }
-    } catch (error) {
-      console.error('Error updating opening hours:', error);
-      toast.error("Failed to update opening hours with break");
-    }
-  };
-
-  const applyRecurringDayOffToOpeningHours = async () => {
-    if (selectedType !== 'day_off' || !isRecurring || recurrencePattern !== 'weekly') {
-      return;
-    }
-
-    try {
-      const openingHours = await getBusinessOpeningHours(business.id);
-      
-      // Remove this day from opening hours
-      const updatedHours = openingHours.filter(h => h.weekday !== recurrenceDay);
-      
-      await updateOpeningHours(business.id, updatedHours);
-      toast.success("Day removed from opening hours");
-    } catch (error) {
-      console.error('Error updating opening hours:', error);
-      toast.error("Failed to update opening hours");
-    }
-  };
-
-  const onSubmit = async (data: BreakForm) => {
+  const onSubmit = async (data: HolidayForm) => {
     try {
       setSaving(true);
-
-      if (!isRecurring && !date) {
-        toast.error("Please select a date");
-        return;
-      }
 
       let starts_at: string | null = null;
       let ends_at: string | null = null;
 
-      if (!isRecurring && date) {
-        if (selectedType === 'break') {
-          starts_at = new Date(`${format(date, 'yyyy-MM-dd')}T${startTime}`).toISOString();
-          ends_at = new Date(`${format(date, 'yyyy-MM-dd')}T${endTime}`).toISOString();
-        } else {
-          starts_at = new Date(`${format(date, 'yyyy-MM-dd')}T00:00:00`).toISOString();
-          ends_at = new Date(`${format(date, 'yyyy-MM-dd')}T23:59:59`).toISOString();
+      if (selectedType === 'break') {
+        if (!date) {
+          toast.error("Please select a date for the break");
+          return;
         }
+        starts_at = new Date(`${format(date, 'yyyy-MM-dd')}T${startTime}`).toISOString();
+        ends_at = new Date(`${format(date, 'yyyy-MM-dd')}T${endTime}`).toISOString();
+      } else {
+        // Holiday
+        if (!startDate) {
+          toast.error("Please select a start date");
+          return;
+        }
+        starts_at = new Date(`${format(startDate, 'yyyy-MM-dd')}T00:00:00`).toISOString();
+        ends_at = endDate 
+          ? new Date(`${format(endDate, 'yyyy-MM-dd')}T23:59:59`).toISOString()
+          : new Date(`${format(startDate, 'yyyy-MM-dd')}T23:59:59`).toISOString();
       }
 
       const timeOffData = {
         business_id: business.id,
-        type: selectedType,
+        type: selectedType === 'break' ? 'break' : 'day_off',
         reason: data.reason,
         starts_at,
         ends_at,
-        is_recurring: isRecurring,
-        recurrence_pattern: isRecurring ? recurrencePattern : 'none',
-        recurrence_day: isRecurring ? recurrenceDay : null
+        is_recurring: false,
+        recurrence_pattern: 'none',
+        recurrence_day: null
       };
 
       if (breakId) {
@@ -207,29 +150,20 @@ export default function AddBreak() {
           .eq('id', breakId);
         
         if (error) throw error;
-        toast.success(`${selectedType === 'break' ? 'Break' : 'Day off'} updated successfully`);
+        toast.success(`${selectedType === 'break' ? 'Break' : 'Holiday'} updated successfully`);
       } else {
         const { error } = await supabase
           .from('provider_time_off')
           .insert([timeOffData]);
         
         if (error) throw error;
-        toast.success(`${selectedType === 'break' ? 'Break' : 'Day off'} added successfully`);
-      }
-
-      // Apply recurring break/day off to opening hours
-      if (isRecurring) {
-        if (selectedType === 'break') {
-          await applyRecurringBreakToOpeningHours();
-        } else if (selectedType === 'day_off' && recurrencePattern === 'weekly') {
-          await applyRecurringDayOffToOpeningHours();
-        }
+        toast.success(`${selectedType === 'break' ? 'Break' : 'Holiday'} added successfully`);
       }
 
       navigate('/portal/breaks');
     } catch (error) {
       console.error('Error saving time off:', error);
-      toast.error("Failed to save time off");
+      toast.error("Failed to save");
     } finally {
       setSaving(false);
     }
@@ -246,243 +180,342 @@ export default function AddBreak() {
     );
   }
 
+  const singleDayTimeOff = allTimeOff.filter(t => {
+    if (!t.starts_at || !t.ends_at) return false;
+    const days = differenceInDays(new Date(t.ends_at), new Date(t.starts_at));
+    return days <= 1;
+  });
+
+  const multiDayTimeOff = allTimeOff.filter(t => {
+    if (!t.starts_at || !t.ends_at) return false;
+    const days = differenceInDays(new Date(t.ends_at), new Date(t.starts_at));
+    return days > 1;
+  });
+
   return (
-    <div className="p-6 space-y-4 max-w-3xl">
-      <div className="flex items-center space-x-4">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => navigate('/portal/breaks')}
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Breaks
-        </Button>
-        <div>
-          <h1 className="text-2xl font-bold text-brand-primary">
-            {breakId ? 'Edit Time Off' : 'Add Break or Day Off'}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Schedule breaks or days off for your business
-          </p>
-        </div>
+    <div className="p-6 space-y-4">
+      {/* Back Button */}
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => navigate("/portal/breaks")}
+      >
+        <ArrowLeft className="w-4 h-4 mr-2" />
+        Back to Holidays
+      </Button>
+
+      {/* Title */}
+      <div>
+        <h1 className="text-3xl font-bold">
+          {breakId ? "Edit Time Off" : "Add Holiday or Break"}
+        </h1>
+        <p className="text-muted-foreground mt-1">
+          {breakId ? "Update time off details" : "Schedule a one-off break or holiday period"}
+        </p>
       </div>
 
-      <Card className="bg-card border-card-border shadow-sm">
-        <CardContent className="p-6">
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            {/* Type Selection */}
-            <div>
-              <Label className="text-base font-semibold mb-3 block">Type</Label>
-              <RadioGroup value={selectedType} onValueChange={(value: 'break' | 'day_off') => setSelectedType(value)}>
-                <div className="flex items-center space-x-2 p-3 border rounded-lg">
-                  <RadioGroupItem value="break" id="break" />
-                  <Label htmlFor="break" className="flex-1 cursor-pointer">
-                    <div className="font-medium">Break</div>
-                    <div className="text-xs text-muted-foreground">Split your day into multiple sessions</div>
-                  </Label>
-                </div>
-                <div className="flex items-center space-x-2 p-3 border rounded-lg">
-                  <RadioGroupItem value="day_off" id="day_off" />
-                  <Label htmlFor="day_off" className="flex-1 cursor-pointer">
-                    <div className="font-medium">Day Off</div>
-                    <div className="text-xs text-muted-foreground">Close for the entire day</div>
-                  </Label>
-                </div>
-              </RadioGroup>
-            </div>
-
-            {/* Reason */}
-            <div>
-              <Label htmlFor="reason">Reason (Optional)</Label>
-              <Textarea
-                id="reason"
-                {...register("reason")}
-                placeholder="e.g., Lunch break, Holiday, Personal appointment..."
-                rows={3}
-                className="mt-1"
-              />
-            </div>
-
-            {/* Recurring Toggle */}
-            <div className="space-y-3">
-              <div className="flex items-center space-x-2">
-                <Switch
-                  checked={isRecurring}
-                  onCheckedChange={setIsRecurring}
-                />
-                <Label className="text-sm font-normal">Make this recurring</Label>
-              </div>
-              {isRecurring && (
-                <p className="text-xs text-muted-foreground">
-                  Recurring {selectedType === 'break' ? 'breaks' : 'days off'} will be applied automatically based on the pattern you choose
-                </p>
-              )}
-            </div>
-
-            {/* Recurrence Pattern */}
-            {isRecurring ? (
-              <>
-                <div>
-                  <Label htmlFor="recurrence_pattern">Recurrence Pattern</Label>
-                  <Select value={recurrencePattern} onValueChange={setRecurrencePattern}>
-                    <SelectTrigger className="mt-1">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="weekly">Every Week</SelectItem>
-                      <SelectItem value="biweekly">Every Two Weeks</SelectItem>
-                      <SelectItem value="monthly">Every Month</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {recurrencePattern === 'weekly' || recurrencePattern === 'biweekly' ? (
-                  <div>
-                    <Label htmlFor="recurrence_day">Day of Week</Label>
-                    <Select value={recurrenceDay.toString()} onValueChange={(value) => setRecurrenceDay(parseInt(value))}>
-                      <SelectTrigger className="mt-1">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {DAYS.map((day) => (
-                          <SelectItem key={day.value} value={day.value.toString()}>
-                            {day.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                ) : recurrencePattern === 'monthly' ? (
-                  <div>
-                    <Label htmlFor="recurrence_day">Day of Month (1-31)</Label>
-                    <Input
-                      type="number"
-                      min="1"
-                      max="31"
-                      value={recurrenceDay}
-                      onChange={(e) => setRecurrenceDay(parseInt(e.target.value))}
-                      className="mt-1"
-                    />
-                  </div>
-                ) : null}
-
-                {selectedType === 'break' && (
-                  <div className="grid grid-cols-2 gap-4">
+      {/* Two Column Layout */}
+      <div className="grid lg:grid-cols-3 gap-6">
+        {/* Left Column - Form */}
+        <div className="lg:col-span-2">
+          <Card className="bg-card border-card-border shadow-sm">
+            <CardContent className="p-6">
+              <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+                {/* Type Selection */}
+                <div className="space-y-2">
+                  <Label>Type</Label>
+                  <RadioGroup 
+                    value={selectedType} 
+                    onValueChange={(value) => setSelectedType(value as 'break' | 'holiday')}
+                    className="grid grid-cols-2 gap-4"
+                  >
                     <div>
-                      <Label>Start Time</Label>
-                      <Select value={startTime} onValueChange={setStartTime}>
-                        <SelectTrigger className="mt-1">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {TIME_OPTIONS.map((time) => (
-                            <SelectItem key={time.value} value={time.value}>
-                              {time.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div>
-                      <Label>End Time</Label>
-                      <Select value={endTime} onValueChange={setEndTime}>
-                        <SelectTrigger className="mt-1">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {TIME_OPTIONS.map((time) => (
-                            <SelectItem key={time.value} value={time.value}>
-                              {time.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                )}
-              </>
-            ) : (
-              <>
-                {/* Single Date Selection */}
-                <div>
-                  <Label>Date</Label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className={cn(
-                          "w-full justify-start text-left font-normal mt-1",
-                          !date && "text-muted-foreground"
-                        )}
-                      >
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {date ? format(date, "PPP") : <span>Pick a date</span>}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        selected={date}
-                        onSelect={setDate}
-                        initialFocus
-                        className="pointer-events-auto"
+                      <RadioGroupItem
+                        value="holiday"
+                        id="holiday"
+                        className="peer sr-only"
                       />
-                    </PopoverContent>
-                  </Popover>
+                      <Label
+                        htmlFor="holiday"
+                        className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer"
+                      >
+                        <CalendarIcon className="mb-2 h-6 w-6" />
+                        <span className="text-sm font-medium">Holiday / Day Off</span>
+                        <span className="text-xs text-muted-foreground text-center mt-1">Full day(s) off</span>
+                      </Label>
+                    </div>
+                    <div>
+                      <RadioGroupItem
+                        value="break"
+                        id="break"
+                        className="peer sr-only"
+                      />
+                      <Label
+                        htmlFor="break"
+                        className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer"
+                      >
+                        <Coffee className="mb-2 h-6 w-6" />
+                        <span className="text-sm font-medium">One-off Break</span>
+                        <span className="text-xs text-muted-foreground text-center mt-1">Specific time slot</span>
+                      </Label>
+                    </div>
+                  </RadioGroup>
                 </div>
 
-                {selectedType === 'break' && (
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label>Start Time</Label>
-                      <Select value={startTime} onValueChange={setStartTime}>
-                        <SelectTrigger className="mt-1">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {TIME_OPTIONS.map((time) => (
-                            <SelectItem key={time.value} value={time.value}>
-                              {time.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div>
-                      <Label>End Time</Label>
-                      <Select value={endTime} onValueChange={setEndTime}>
-                        <SelectTrigger className="mt-1">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {TIME_OPTIONS.map((time) => (
-                            <SelectItem key={time.value} value={time.value}>
-                              {time.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                )}
-              </>
-            )}
+                {/* Info about recurring breaks */}
+                <Card className="bg-primary/5 border-primary/20">
+                  <CardContent className="p-3">
+                    <p className="text-xs text-muted-foreground">
+                      💡 <strong>Need recurring breaks?</strong> Set up regular breaks (like lunch) in{" "}
+                      <button 
+                        type="button"
+                        onClick={() => navigate('/portal/timings')}
+                        className="text-primary hover:underline font-medium"
+                      >
+                        Opening Hours
+                      </button>
+                      {" "}by adding multiple time slots.
+                    </p>
+                  </CardContent>
+                </Card>
 
-            <div className="flex justify-end space-x-3 pt-4 border-t">
-              <Button 
-                type="button" 
-                variant="outline" 
-                onClick={() => navigate('/portal/breaks')}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" className="bg-primary text-primary-foreground" disabled={saving}>
-                {saving ? "Saving..." : breakId ? 'Update' : 'Save'}
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+                {/* Reason/Description */}
+                <div className="space-y-2">
+                  <Label htmlFor="reason">
+                    Reason / Description
+                  </Label>
+                  <Textarea
+                    id="reason"
+                    {...register("reason")}
+                    placeholder={selectedType === 'break' ? "e.g., Doctor's appointment" : "e.g., Christmas Holiday, Vacation"}
+                    rows={2}
+                  />
+                </div>
+
+                {/* Date/Time Selection based on type */}
+                {selectedType === 'break' ? (
+                  <>
+                    {/* Single Date for Break */}
+                    <div className="space-y-2">
+                      <Label>Date *</Label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            className={cn(
+                              "w-full justify-start text-left font-normal",
+                              !date && "text-muted-foreground"
+                            )}
+                          >
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {date ? format(date, "PPP") : <span>Pick a date</span>}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={date}
+                            onSelect={setDate}
+                            initialFocus
+                            className={cn("p-3 pointer-events-auto")}
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+
+                    {/* Time Selection */}
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Start Time *</Label>
+                        <Select value={startTime} onValueChange={setStartTime}>
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {TIME_OPTIONS.map((time) => (
+                              <SelectItem key={time.value} value={time.value}>
+                                {time.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label>End Time *</Label>
+                        <Select value={endTime} onValueChange={setEndTime}>
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {TIME_OPTIONS.map((time) => (
+                              <SelectItem key={time.value} value={time.value}>
+                                {time.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    {/* Date Range for Holiday */}
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Start Date *</Label>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button
+                              variant="outline"
+                              className={cn(
+                                "w-full justify-start text-left font-normal",
+                                !startDate && "text-muted-foreground"
+                              )}
+                            >
+                              <CalendarIcon className="mr-2 h-4 w-4" />
+                              {startDate ? format(startDate, "PPP") : <span>Start date</span>}
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                              mode="single"
+                              selected={startDate}
+                              onSelect={setStartDate}
+                              initialFocus
+                              className={cn("p-3 pointer-events-auto")}
+                            />
+                          </PopoverContent>
+                        </Popover>
+                      </div>
+                      <div className="space-y-2">
+                        <Label>End Date (Optional)</Label>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button
+                              variant="outline"
+                              className={cn(
+                                "w-full justify-start text-left font-normal",
+                                !endDate && "text-muted-foreground"
+                              )}
+                            >
+                              <CalendarIcon className="mr-2 h-4 w-4" />
+                              {endDate ? format(endDate, "PPP") : <span>End date</span>}
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                              mode="single"
+                              selected={endDate}
+                              onSelect={setEndDate}
+                              disabled={(date) => startDate ? date < startDate : false}
+                              initialFocus
+                              className={cn("p-3 pointer-events-auto")}
+                            />
+                          </PopoverContent>
+                        </Popover>
+                        <p className="text-xs text-muted-foreground">
+                          Leave empty for single day
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Duration Display */}
+                    {startDate && endDate && (
+                      <div className="bg-muted/50 p-3 rounded-lg">
+                        <p className="text-sm text-muted-foreground">
+                          Duration: <strong>{differenceInDays(endDate, startDate) + 1} day(s)</strong>
+                        </p>
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {/* Action Buttons */}
+                <div className="flex justify-end space-x-3 pt-4">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => navigate("/portal/breaks")}
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={saving}>
+                    {saving ? "Saving..." : breakId ? "Update" : "Add Time Off"}
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Right Column - Existing Time Off */}
+        <div className="lg:col-span-1">
+          <Card className="bg-card border-card-border shadow-sm sticky top-6">
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Coffee className="w-5 h-5" />
+                Existing Time Off
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Tabs defaultValue="single">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="single" className="text-xs">Single Day</TabsTrigger>
+                  <TabsTrigger value="multiple" className="text-xs">Multiple Days</TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="single" className="space-y-3 mt-4">
+                  <div className="space-y-2 max-h-[500px] overflow-y-auto">
+                    {singleDayTimeOff.map((timeOff) => (
+                      <div key={timeOff.id} className="p-3 border rounded-lg space-y-1 hover:bg-muted/50 transition-colors">
+                        <div className="flex items-start justify-between">
+                          <h4 className="font-medium text-sm">{timeOff.reason || 'Time Off'}</h4>
+                          <Badge variant={timeOff.type === 'break' ? 'default' : 'outline'} className="text-xs">
+                            {timeOff.type === 'break' ? 'Break' : 'Day Off'}
+                          </Badge>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          {format(new Date(timeOff.starts_at), "PPP")}
+                        </p>
+                        {timeOff.type === 'break' && (
+                          <p className="text-xs text-muted-foreground flex items-center gap-1">
+                            <Clock className="w-3 h-3" />
+                            {format(new Date(timeOff.starts_at), "HH:mm")} - {format(new Date(timeOff.ends_at), "HH:mm")}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                    {singleDayTimeOff.length === 0 && (
+                      <p className="text-sm text-muted-foreground text-center py-8">No single-day time off</p>
+                    )}
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="multiple" className="space-y-3 mt-4">
+                  <div className="space-y-2 max-h-[500px] overflow-y-auto">
+                    {multiDayTimeOff.map((timeOff) => (
+                      <div key={timeOff.id} className="p-3 border rounded-lg space-y-2 hover:bg-muted/50 transition-colors">
+                        <div className="flex items-start justify-between">
+                          <h4 className="font-medium text-sm">{timeOff.reason || 'Holiday'}</h4>
+                          <Badge variant="outline" className="text-xs">
+                            {differenceInDays(new Date(timeOff.ends_at), new Date(timeOff.starts_at))} days
+                          </Badge>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          {format(new Date(timeOff.starts_at), "MMM d")} - {format(new Date(timeOff.ends_at), "MMM d, yyyy")}
+                        </p>
+                      </div>
+                    ))}
+                    {multiDayTimeOff.length === 0 && (
+                      <p className="text-sm text-muted-foreground text-center py-8">No multi-day holidays</p>
+                    )}
+                  </div>
+                </TabsContent>
+              </Tabs>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
     </div>
   );
 }

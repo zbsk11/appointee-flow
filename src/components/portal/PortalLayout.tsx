@@ -71,7 +71,7 @@ const sidebarGroups = [
     items: [
       { id: "pricing", label: "Smart Pricing", icon: DollarSign, path: "/portal/pricing" },
       { id: "timings", label: "Opening Hours", icon: Clock, path: "/portal/timings" },
-      { id: "breaks", label: "Breaks & Days Off", icon: Coffee, path: "/portal/breaks" },
+      { id: "breaks", label: "Holidays & Days Off", icon: Coffee, path: "/portal/breaks" },
     ]
   },
   {
