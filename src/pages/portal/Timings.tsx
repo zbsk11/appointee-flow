@@ -58,6 +58,8 @@ export default function Timings() {
       if (businessData) {
         const hoursData = await getBusinessOpeningHours(businessData.id);
         
+        console.log('Loaded opening hours:', hoursData);
+        
         // Group hours by day and create sessions for breaks
         const scheduleMap = new Map<number, { start_time: string; end_time: string }[]>();
         
@@ -71,8 +73,13 @@ export default function Timings() {
           });
         });
 
+        console.log('Schedule map:', Object.fromEntries(scheduleMap));
+
         const updatedSchedule = DAYS.map(day => {
           const sessions = scheduleMap.get(day.value) || [];
+          // Sort sessions by start time
+          sessions.sort((a, b) => a.start_time.localeCompare(b.start_time));
+          
           return {
             weekday: day.value,
             isOpen: sessions.length > 0,
@@ -80,6 +87,7 @@ export default function Timings() {
           };
         });
 
+        console.log('Final schedule:', updatedSchedule);
         setSchedule(updatedSchedule);
       }
     } catch (error) {
@@ -221,58 +229,77 @@ export default function Timings() {
                 {day.isOpen && (
                   <div className="space-y-2">
                     {day.sessions.map((session, sessionIndex) => (
-                      <div key={sessionIndex} className="flex items-center space-x-2">
-                        <div className="flex items-center space-x-2 flex-1">
-                          <Select
-                            value={session.start_time}
-                            onValueChange={(value) => updateSession(dayIndex, sessionIndex, 'start_time', value)}
-                          >
-                            <SelectTrigger className="w-24 h-8 text-sm">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {TIME_OPTIONS.map((time) => (
-                                <SelectItem key={time.value} value={time.value}>
-                                  {time.label}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          
-                          <span className="text-xs text-muted-foreground">to</span>
-                          
-                          <Select
-                            value={session.end_time}
-                            onValueChange={(value) => updateSession(dayIndex, sessionIndex, 'end_time', value)}
-                          >
-                            <SelectTrigger className="w-24 h-8 text-sm">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {TIME_OPTIONS.map((time) => (
-                                <SelectItem key={time.value} value={time.value}>
-                                  {time.label}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
+                      <div key={sessionIndex} className="space-y-1">
+                        <div className="flex items-center space-x-2">
+                          {sessionIndex > 0 && (
+                            <span className="text-xs text-muted-foreground font-medium min-w-[60px]">
+                              Session {sessionIndex + 1}:
+                            </span>
+                          )}
+                          {sessionIndex === 0 && day.sessions.length > 1 && (
+                            <span className="text-xs text-muted-foreground font-medium min-w-[60px]">
+                              Session 1:
+                            </span>
+                          )}
+                          <div className="flex items-center space-x-2 flex-1">
+                            <Select
+                              value={session.start_time}
+                              onValueChange={(value) => updateSession(dayIndex, sessionIndex, 'start_time', value)}
+                            >
+                              <SelectTrigger className="w-24 h-8 text-sm">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {TIME_OPTIONS.map((time) => (
+                                  <SelectItem key={time.value} value={time.value}>
+                                    {time.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            
+                            <span className="text-xs text-muted-foreground">to</span>
+                            
+                            <Select
+                              value={session.end_time}
+                              onValueChange={(value) => updateSession(dayIndex, sessionIndex, 'end_time', value)}
+                            >
+                              <SelectTrigger className="w-24 h-8 text-sm">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {TIME_OPTIONS.map((time) => (
+                                  <SelectItem key={time.value} value={time.value}>
+                                    {time.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
 
-                        {day.sessions.length > 1 && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => removeSession(dayIndex, sessionIndex)}
-                          >
-                            <Trash2 className="w-4 h-4 text-destructive" />
-                          </Button>
+                          {day.sessions.length > 1 && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => removeSession(dayIndex, sessionIndex)}
+                              className="flex-shrink-0"
+                            >
+                              <Trash2 className="w-4 h-4 text-destructive" />
+                            </Button>
+                          )}
+                        </div>
+                        {sessionIndex < day.sessions.length - 1 && (
+                          <div className="ml-16 text-xs text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
+                            <Clock className="w-3 h-3" />
+                            Break until next session
+                          </div>
                         )}
                       </div>
                     ))}
                     
                     {day.sessions.length > 1 && (
-                      <p className="text-xs text-muted-foreground mt-2">
-                        Multiple time slots indicate breaks between sessions
+                      <p className="text-xs text-muted-foreground mt-3 bg-muted/30 p-2 rounded border border-muted">
+                        💡 Multiple time slots mean there's a break between sessions (e.g., lunch break)
                       </p>
                     )}
                   </div>

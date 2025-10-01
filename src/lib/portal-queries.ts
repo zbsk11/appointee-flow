@@ -136,9 +136,15 @@ export const getBusinessOpeningHours = async (businessId: string) => {
     .from('provider_opening_hours')
     .select('*')
     .eq('business_id', businessId)
-    .order('weekday');
+    .order('weekday', { ascending: true })
+    .order('start_time', { ascending: true });
 
-  return data || [];
+  // Convert time format from HH:MM:SS to HH:MM
+  return (data || []).map(hour => ({
+    ...hour,
+    start_time: hour.start_time.substring(0, 5),
+    end_time: hour.end_time.substring(0, 5)
+  }));
 };
 
 // Get business appointments
