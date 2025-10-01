@@ -87,6 +87,11 @@ serve(async (req) => {
 
     console.log('Creating Stripe Express account for business:', businessId);
 
+    // Generate business profile URL on Reservet platform
+    const businessProfileUrl = business.slug 
+      ? `https://reservet.app/${business.slug}`
+      : `https://reservet.app/business/${businessId}`;
+
     // Create Express connected account
     const account = await stripe.accounts.create({
       type: 'express',
@@ -99,12 +104,13 @@ serve(async (req) => {
       business_type: 'individual',
       business_profile: {
         name: business.name,
-        url: business.website || undefined,
+        url: businessProfileUrl, // Use Reservet profile URL
         mcc: '7230', // Barber and beauty shops
       },
       metadata: {
         business_id: businessId,
         user_id: user.id,
+        platform: 'reservet',
       },
     });
 
