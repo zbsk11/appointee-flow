@@ -120,8 +120,50 @@ export default function Payments() {
   };
 
   const handleConnectStripe = () => {
-    toast.info("Stripe Connect integration coming soon");
-    // TODO: Implement Stripe Connect OAuth flow
+    if (!business) return;
+    
+    // Stripe Connect OAuth URL
+    const stripeClientId = 'ca_RYFMfiV6xUBhA6fEAXcq8eB8Z87n3FLC'; // Replace with your Stripe Connect client ID
+    const redirectUri = `${window.location.origin}/portal/payments`;
+    const state = business.id; // Use business ID as state for verification
+    
+    const stripeAuthUrl = `https://connect.stripe.com/oauth/authorize?response_type=code&client_id=${stripeClientId}&scope=read_write&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}`;
+    
+    // Open Stripe Connect in new window
+    window.location.href = stripeAuthUrl;
+  };
+
+  useEffect(() => {
+    // Handle OAuth callback
+    const urlParams = new URLSearchParams(window.location.search);
+    const code = urlParams.get('code');
+    const state = urlParams.get('state');
+    
+    if (code && state && business?.id === state) {
+      handleStripeCallback(code, state);
+      // Clean URL
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, [business]);
+
+  const handleStripeCallback = async (code: string, state: string) => {
+    try {
+      toast.loading("Connecting your Stripe account...");
+      
+      const { data, error } = await supabase.functions.invoke('stripe-connect-oauth', {
+        body: { code, state }
+      });
+
+      if (error) throw error;
+
+      toast.dismiss();
+      toast.success("Stripe account connected successfully!");
+      await loadData();
+    } catch (error) {
+      toast.dismiss();
+      console.error('Error connecting Stripe:', error);
+      toast.error("Failed to connect Stripe account");
+    }
   };
 
   const filteredPayments = payments.filter(payment => {
