@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Plus } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { ArrowLeft, Plus, Clock, DollarSign, Tag, List, FileText } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useForm } from "react-hook-form";
 import { getUserBusiness, getBusinessServices, getBusinessServiceCategories, createService, updateService } from "@/lib/portal-queries";
@@ -32,9 +33,11 @@ export default function AddService() {
   
   const [business, setBusiness] = useState<any>(null);
   const [categories, setCategories] = useState<any[]>([]);
+  const [services, setServices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
+  const [activeTab, setActiveTab] = useState<string>("all");
 
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<ServiceForm>();
   const { register: registerCategory, handleSubmit: handleCategorySubmit, reset: resetCategory, formState: { errors: categoryErrors } } = useForm<CategoryForm>();
@@ -52,9 +55,12 @@ export default function AddService() {
         const categoriesData = await getBusinessServiceCategories(businessData.id);
         setCategories(categoriesData);
 
+        // Load all services for the preview panel
+        const servicesData = await getBusinessServices(businessData.id);
+        setServices(servicesData);
+
         // If editing, load service data
         if (serviceId) {
-          const servicesData = await getBusinessServices(businessData.id);
           const service = servicesData.find((s: any) => s.id === serviceId);
           
           if (service) {
@@ -131,6 +137,10 @@ export default function AddService() {
     }
   };
 
+  const filteredServices = activeTab === "all" 
+    ? services 
+    : services.filter(s => s.service_categories?.id === activeTab);
+
   if (loading) {
     return (
       <div className="p-6 space-y-6">
@@ -143,13 +153,14 @@ export default function AddService() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6 space-y-4">
       {/* Header */}
-      <div className="flex items-center space-x-4">
+      <div className="space-y-3">
         <Button
           variant="outline"
           size="sm"
           onClick={() => navigate('/portal/services')}
+          className="w-fit"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
           Back to Services
@@ -164,12 +175,23 @@ export default function AddService() {
         </div>
       </div>
 
-      {/* Form */}
-      <Card className="bg-card border-card-border shadow-sm max-w-3xl">
-        <CardContent className="p-6">
+      {/* Two Column Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left: Form */}
+        <Card className="bg-card border-card-border shadow-sm lg:col-span-2">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <FileText className="w-5 h-5" />
+            Service Details
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-6 pt-0">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div>
-              <Label htmlFor="name">Service Name *</Label>
+              <Label htmlFor="name" className="flex items-center gap-2">
+                <Tag className="w-4 h-4" />
+                Service Name *
+              </Label>
               <Input
                 id="name"
                 {...register("name", { required: "Service name is required" })}
@@ -194,7 +216,10 @@ export default function AddService() {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="price">Price (£) *</Label>
+                <Label htmlFor="price" className="flex items-center gap-2">
+                  <DollarSign className="w-4 h-4" />
+                  Price (£) *
+                </Label>
                 <Input
                   id="price"
                   type="number"
@@ -209,7 +234,10 @@ export default function AddService() {
               </div>
 
               <div>
-                <Label htmlFor="duration_min">Duration (minutes) *</Label>
+                <Label htmlFor="duration_min" className="flex items-center gap-2">
+                  <Clock className="w-4 h-4" />
+                  Duration (minutes) *
+                </Label>
                 <Input
                   id="duration_min"
                   type="number"
@@ -317,6 +345,68 @@ export default function AddService() {
           </form>
         </CardContent>
       </Card>
+
+        {/* Right: Existing Services Preview */}
+        <Card className="bg-card border-card-border shadow-sm lg:col-span-1 h-fit sticky top-6">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <List className="w-5 h-5" />
+              Existing Services
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-6 pt-0">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+              <TabsList className="w-full grid grid-flow-col auto-cols-fr">
+                <TabsTrigger value="all" className="text-xs">All</TabsTrigger>
+                {categories.map((cat) => (
+                  <TabsTrigger key={cat.id} value={cat.id} className="text-xs">
+                    {cat.name}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+
+              <TabsContent value={activeTab} className="mt-4 space-y-3 max-h-[600px] overflow-y-auto">
+                {filteredServices.length === 0 ? (
+                  <div className="text-center py-8 text-sm text-muted-foreground">
+                    No services found
+                  </div>
+                ) : (
+                  filteredServices.map((service) => (
+                    <div
+                      key={service.id}
+                      className="p-3 border border-border rounded-lg hover:bg-muted/50 transition-colors space-y-2"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <h4 className="font-medium text-sm line-clamp-1">{service.name}</h4>
+                        {service.service_categories && (
+                          <Badge variant="secondary" className="text-xs shrink-0">
+                            {service.service_categories.name}
+                          </Badge>
+                        )}
+                      </div>
+                      {service.description && (
+                        <p className="text-xs text-muted-foreground line-clamp-2">
+                          {service.description}
+                        </p>
+                      )}
+                      <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                        <span className="flex items-center gap-1">
+                          <DollarSign className="w-3 h-3" />
+                          £{service.price}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          {service.duration_min} min
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </TabsContent>
+            </Tabs>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
