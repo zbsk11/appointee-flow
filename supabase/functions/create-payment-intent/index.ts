@@ -59,9 +59,8 @@ serve(async (req) => {
     const business = appointment.businesses;
     const stripeAccount = business.business_stripe?.[0];
 
-    if (!stripeAccount?.stripe_account_id) {
-      throw new Error('Business has not connected Stripe');
-    }
+    // Detect if we're using a Stripe test key (sk_test_...) to allow platform charges in test mode
+    const isTestKey = stripeSecretKey.startsWith('sk_test_');
 
     // Calculate amounts
     const totalAmount = Math.round(Number(appointment.total_price) * 100); // Convert to cents
@@ -73,32 +72,54 @@ serve(async (req) => {
       chargeAmount = Math.max(depositAmountCents, 1000); // Ensure minimum £10
     }
 
-    // Calculate 1% platform fee
-    const platformFeeAmount = Math.round(chargeAmount * 0.01);
+    // Calculate 1% platform fee (only applicable when charging through a connected account)
+    let platformFeeAmount = Math.round(chargeAmount * 0.01);
 
     console.log('Creating payment intent:', {
       appointmentId,
       totalAmount,
       chargeAmount,
       platformFeeAmount,
-      connectedAccountId: stripeAccount.stripe_account_id,
+      connectedAccountId: stripeAccount?.stripe_account_id,
+      isTestKey,
     });
 
-    // Create payment intent with application fee
-    const paymentIntent = await stripe.paymentIntents.create({
-      amount: chargeAmount,
-      currency: 'gbp',
-      application_fee_amount: platformFeeAmount,
-      metadata: {
-        appointment_id: appointmentId,
-        business_id: business.id,
-        customer_name: appointment.customers.full_name,
-        service_name: appointment.services?.name || 'Booking',
-      },
-      description: `Booking: ${appointment.services?.name || 'Service'} - ${appointment.customers.full_name}`,
-    }, {
-      stripeAccount: stripeAccount.stripe_account_id,
-    });
+    // Create payment intent
+    let paymentIntent;
+    if (stripeAccount?.stripe_account_id) {
+      // Connected account present: create PI on the connected account and apply platform fee
+      paymentIntent = await stripe.paymentIntents.create({
+        amount: chargeAmount,
+        currency: 'gbp',
+        application_fee_amount: platformFeeAmount,
+        metadata: {
+          appointment_id: appointmentId,
+          business_id: business.id,
+          customer_name: appointment.customers.full_name,
+          service_name: appointment.services?.name || 'Booking',
+        },
+        description: `Booking: ${appointment.services?.name || 'Service'} - ${appointment.customers.full_name}`,
+      }, {
+        stripeAccount: stripeAccount.stripe_account_id,
+      });
+    } else if (isTestKey) {
+      // TEST MODE FALLBACK: No connected account -> create PI on platform account without application fee
+      platformFeeAmount = 0;
+      paymentIntent = await stripe.paymentIntents.create({
+        amount: chargeAmount,
+        currency: 'gbp',
+        metadata: {
+          appointment_id: appointmentId,
+          business_id: business.id,
+          customer_name: appointment.customers.full_name,
+          service_name: appointment.services?.name || 'Booking',
+          note: 'TEST_MODE_PLATFORM_CHARGE_NO_CONNECT',
+        },
+        description: `Booking (TEST MODE): ${appointment.services?.name || 'Service'} - ${appointment.customers.full_name}`,
+      });
+    } else {
+      throw new Error('Business has not connected Stripe');
+    }
 
     // Store payment record
     await supabase
