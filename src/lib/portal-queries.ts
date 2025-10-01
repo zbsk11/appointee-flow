@@ -83,11 +83,51 @@ export const getBusinessServiceCategories = async (businessId: string) => {
 export const getBusinessAddons = async (businessId: string) => {
   const { data } = await supabase
     .from('addons')
-    .select('*')
+    .select(`
+      *,
+      service_addons (
+        service_id,
+        services (
+          id,
+          name
+        )
+      )
+    `)
     .eq('business_id', businessId)
     .order('name');
 
   return data || [];
+};
+
+// Get addon service associations
+export const getAddonServices = async (addonId: string) => {
+  const { data } = await supabase
+    .from('service_addons')
+    .select('service_id')
+    .eq('addon_id', addonId);
+
+  return data?.map(s => s.service_id) || [];
+};
+
+// Update addon service associations
+export const updateAddonServices = async (addonId: string, serviceIds: string[]) => {
+  // First, delete existing associations
+  await supabase
+    .from('service_addons')
+    .delete()
+    .eq('addon_id', addonId);
+
+  // Then, insert new associations
+  if (serviceIds.length > 0) {
+    const { error } = await supabase
+      .from('service_addons')
+      .insert(serviceIds.map(serviceId => ({
+        addon_id: addonId,
+        service_id: serviceId
+      })));
+
+    if (error) throw error;
+  }
 };
 
 // Get business opening hours

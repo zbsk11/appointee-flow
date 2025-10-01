@@ -1,14 +1,17 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { ArrowLeft, DollarSign, Clock, FileText, Tag, Package } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 import { useForm } from "react-hook-form";
-import { getUserBusiness, getBusinessAddons, createAddon } from "@/lib/portal-queries";
+import { getUserBusiness, createAddon, getBusinessAddons, getBusinessServices, getAddonServices, updateAddonServices } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -23,39 +26,62 @@ interface AddonForm {
 export default function AddAddon() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const addonId = searchParams.get('id');
-  
+  const addonId = searchParams.get("id");
   const [business, setBusiness] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [applyToAll, setApplyToAll] = useState(false);
-
-  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<AddonForm>({
+  const [addons, setAddons] = useState<any[]>([]);
+  const [services, setServices] = useState<any[]>([]);
+  const [selectedServices, setSelectedServices] = useState<string[]>([]);
+  const [activeTab, setActiveTab] = useState("all");
+  
+  const { register, handleSubmit, formState: { errors }, setValue, watch } = useForm<AddonForm>({
     defaultValues: {
-      apply_to_all: false,
-      duration_min: 0
+      apply_to_all: false
     }
   });
 
+  const applyToAll = watch("apply_to_all");
+
   useEffect(() => {
     loadData();
-  }, [addonId]);
+  }, []);
 
   const loadData = async () => {
     try {
+      setLoading(true);
       const { business: businessData } = await getUserBusiness();
       setBusiness(businessData);
 
-      if (businessData && addonId) {
-        const addonsData = await getBusinessAddons(businessData.id);
-        const addon = addonsData.find((a: any) => a.id === addonId);
-        
-        if (addon) {
-          setValue('name', addon.name);
-          setValue('description', addon.description || '');
-          setValue('price', addon.price);
-          setValue('duration_min', addon.duration_min);
-          setValue('apply_to_all', addon.apply_to_all);
-          setApplyToAll(addon.apply_to_all);
+      if (businessData) {
+        const [addonsData, servicesData] = await Promise.all([
+          getBusinessAddons(businessData.id),
+          getBusinessServices(businessData.id)
+        ]);
+        setAddons(addonsData);
+        setServices(servicesData.filter(s => s.active));
+
+        if (addonId) {
+          // Fetch existing addon data
+          const { data: addon } = await supabase
+            .from('addons')
+            .select('*')
+            .eq('id', addonId)
+            .eq('business_id', businessData.id)
+            .single();
+
+          if (addon) {
+            setValue('name', addon.name);
+            setValue('description', addon.description || '');
+            setValue('price', addon.price);
+            setValue('duration_min', addon.duration_min || 0);
+            setValue('apply_to_all', addon.apply_to_all);
+
+            // Fetch associated services
+            if (!addon.apply_to_all) {
+              const serviceIds = await getAddonServices(addonId);
+              setSelectedServices(serviceIds);
+            }
+          }
         }
       }
     } catch (error) {
@@ -67,25 +93,63 @@ export default function AddAddon() {
   };
 
   const onSubmit = async (data: AddonForm) => {
+    if (!business) return;
+
+    // Validate service selection
+    if (!data.apply_to_all && selectedServices.length === 0) {
+      toast.error("Please select at least one service or enable 'Apply to all services'");
+      return;
+    }
+
     try {
+      let savedAddonId = addonId;
+
       if (addonId) {
+        // Update existing addon
         const { error } = await supabase
           .from('addons')
-          .update(data)
+          .update({
+            name: data.name,
+            description: data.description,
+            price: data.price,
+            duration_min: data.duration_min,
+            apply_to_all: data.apply_to_all
+          })
           .eq('id', addonId);
-        
+
         if (error) throw error;
-        toast.success("Add-on updated successfully");
       } else {
-        await createAddon(business.id, data);
-        toast.success("Add-on created successfully");
+        // Create new addon
+        const newAddon = await createAddon(business.id, data);
+        savedAddonId = newAddon.id;
       }
-      navigate('/portal/addons');
+
+      // Update service associations if not apply_to_all
+      if (!data.apply_to_all && savedAddonId) {
+        await updateAddonServices(savedAddonId, selectedServices);
+      } else if (data.apply_to_all && savedAddonId) {
+        // Clear service associations if apply_to_all is true
+        await updateAddonServices(savedAddonId, []);
+      }
+
+      toast.success(addonId ? "Add-on updated successfully" : "Add-on created successfully");
+      navigate("/portal/addons");
     } catch (error) {
-      console.error('Error saving add-on:', error);
+      console.error('Error saving addon:', error);
       toast.error("Failed to save add-on");
     }
   };
+
+  const toggleServiceSelection = (serviceId: string) => {
+    setSelectedServices(prev =>
+      prev.includes(serviceId)
+        ? prev.filter(id => id !== serviceId)
+        : [...prev, serviceId]
+    );
+  };
+
+  const applyToAllAddons = addons.filter(addon => addon.apply_to_all);
+  const serviceSpecificAddons = addons.filter(addon => !addon.apply_to_all);
 
   if (loading) {
     return (
@@ -101,117 +165,276 @@ export default function AddAddon() {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div className="flex items-center space-x-4">
+      <div className="space-y-4">
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
-          onClick={() => navigate('/portal/addons')}
+          onClick={() => navigate("/portal/addons")}
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
           Back to Add-ons
         </Button>
+
         <div>
-          <h1 className="text-3xl font-bold text-brand-primary">
-            {addonId ? 'Edit Add-on' : 'Add New Add-on'}
+          <h1 className="text-3xl font-bold">
+            {addonId ? "Edit Add-on" : "Add New Add-on"}
           </h1>
-          <p className="text-muted-foreground">
-            {addonId ? 'Update add-on details' : 'Create a new add-on for your services'}
+          <p className="text-muted-foreground mt-1">
+            {addonId ? "Update add-on details" : "Create a new add-on for your services"}
           </p>
         </div>
       </div>
 
-      {/* Form */}
-      <Card className="bg-card border-card-border shadow-sm max-w-3xl">
-        <CardContent className="p-6">
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            <div>
-              <Label htmlFor="name">Add-on Name *</Label>
-              <Input
-                id="name"
-                {...register("name", { required: "Add-on name is required" })}
-                placeholder="e.g., Hot Towel Treatment"
-                className="mt-1"
-              />
-              {errors.name && (
-                <p className="text-sm text-destructive mt-1">{errors.name.message}</p>
-              )}
-            </div>
+      {/* Two Column Layout */}
+      <div className="grid lg:grid-cols-3 gap-6">
+        {/* Left Column - Form */}
+        <div className="lg:col-span-2">
+          <Card className="bg-card border-card-border shadow-sm">
+            <CardContent className="p-6">
+              <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+                {/* Name */}
+                <div className="space-y-2">
+                  <Label htmlFor="name" className="flex items-center gap-2">
+                    <Package className="w-4 h-4" />
+                    Add-on Name *
+                  </Label>
+                  <Input
+                    id="name"
+                    {...register("name", { required: "Name is required" })}
+                    placeholder="e.g., Express Service, Gift Wrapping"
+                  />
+                  {errors.name && (
+                    <p className="text-sm text-destructive">{errors.name.message}</p>
+                  )}
+                </div>
 
-            <div>
-              <Label htmlFor="description">Description</Label>
-              <Textarea
-                id="description"
-                {...register("description")}
-                placeholder="Describe your add-on in detail..."
-                rows={4}
-                className="mt-1"
-              />
-            </div>
+                {/* Description */}
+                <div className="space-y-2">
+                  <Label htmlFor="description" className="flex items-center gap-2">
+                    <FileText className="w-4 h-4" />
+                    Description
+                  </Label>
+                  <Textarea
+                    id="description"
+                    {...register("description")}
+                    placeholder="Describe what this add-on includes"
+                    rows={3}
+                  />
+                </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="price">Price (£) *</Label>
-                <Input
-                  id="price"
-                  type="number"
-                  step="0.01"
-                  {...register("price", { required: "Price is required", min: 0 })}
-                  placeholder="5.00"
-                  className="mt-1"
-                />
-                {errors.price && (
-                  <p className="text-sm text-destructive mt-1">{errors.price.message}</p>
+                {/* Price */}
+                <div className="space-y-2">
+                  <Label htmlFor="price" className="flex items-center gap-2">
+                    <DollarSign className="w-4 h-4" />
+                    Price (£) *
+                  </Label>
+                  <Input
+                    id="price"
+                    type="number"
+                    step="0.01"
+                    {...register("price", {
+                      required: "Price is required",
+                      min: { value: 0, message: "Price must be positive" }
+                    })}
+                    placeholder="0.00"
+                  />
+                  {errors.price && (
+                    <p className="text-sm text-destructive">{errors.price.message}</p>
+                  )}
+                </div>
+
+                {/* Extra Time */}
+                <div className="space-y-2">
+                  <Label htmlFor="duration_min" className="flex items-center gap-2">
+                    <Clock className="w-4 h-4" />
+                    Extra Time (minutes)
+                  </Label>
+                  <Input
+                    id="duration_min"
+                    type="number"
+                    {...register("duration_min", {
+                      min: { value: 0, message: "Duration must be positive" }
+                    })}
+                    placeholder="0"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Additional time this add-on requires
+                  </p>
+                </div>
+
+                {/* Apply to All Services Switch */}
+                <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/50">
+                  <div className="space-y-0.5">
+                    <Label htmlFor="apply_to_all" className="flex items-center gap-2">
+                      <Tag className="w-4 h-4" />
+                      Apply to All Services
+                    </Label>
+                    <p className="text-sm text-muted-foreground">
+                      Make this add-on available for all services
+                    </p>
+                  </div>
+                  <Switch
+                    id="apply_to_all"
+                    checked={applyToAll}
+                    onCheckedChange={(checked) => {
+                      setValue("apply_to_all", checked);
+                      if (checked) {
+                        setSelectedServices([]);
+                      }
+                    }}
+                  />
+                </div>
+
+                {/* Service Selection (only show if not apply_to_all) */}
+                {!applyToAll && (
+                  <div className="space-y-3">
+                    <Label className="flex items-center gap-2">
+                      <Tag className="w-4 h-4" />
+                      Select Services *
+                    </Label>
+                    <div className="border rounded-lg p-4 space-y-2 max-h-64 overflow-y-auto">
+                      {services.length > 0 ? (
+                        services.map((service) => (
+                          <div key={service.id} className="flex items-center space-x-2 p-2 hover:bg-muted/50 rounded">
+                            <Checkbox
+                              id={`service-${service.id}`}
+                              checked={selectedServices.includes(service.id)}
+                              onCheckedChange={() => toggleServiceSelection(service.id)}
+                            />
+                            <label
+                              htmlFor={`service-${service.id}`}
+                              className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer flex-1"
+                            >
+                              {service.name}
+                              {service.service_categories && (
+                                <span className="text-xs text-muted-foreground ml-2">
+                                  ({service.service_categories.name})
+                                </span>
+                              )}
+                            </label>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-sm text-muted-foreground text-center py-4">
+                          No active services found. Create services first.
+                        </p>
+                      )}
+                    </div>
+                    {!applyToAll && selectedServices.length > 0 && (
+                      <div className="flex flex-wrap gap-2 pt-2">
+                        {selectedServices.map(serviceId => {
+                          const service = services.find(s => s.id === serviceId);
+                          return service ? (
+                            <Badge key={serviceId} variant="secondary">
+                              {service.name}
+                            </Badge>
+                          ) : null;
+                        })}
+                      </div>
+                    )}
+                  </div>
                 )}
-              </div>
 
-              <div>
-                <Label htmlFor="duration_min">Extra Time (minutes)</Label>
-                <Input
-                  id="duration_min"
-                  type="number"
-                  {...register("duration_min", { min: 0 })}
-                  placeholder="0"
-                  className="mt-1"
-                />
-                <p className="text-xs text-muted-foreground mt-1">
-                  Additional time this add-on requires
-                </p>
-              </div>
-            </div>
+                {/* Action Buttons */}
+                <div className="flex justify-end space-x-3 pt-4">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => navigate("/portal/addons")}
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit">
+                    {addonId ? "Update Add-on" : "Create Add-on"}
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
 
-            <div className="space-y-2">
-              <div className="flex items-center space-x-2">
-                <Switch
-                  checked={applyToAll}
-                  onCheckedChange={(checked) => {
-                    setApplyToAll(checked);
-                    setValue("apply_to_all", checked);
-                  }}
-                />
-                <Label htmlFor="apply_to_all" className="text-sm font-normal">
-                  Apply to all services by default
-                </Label>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                If enabled, this add-on will be available for all your services automatically
-              </p>
-            </div>
+        {/* Right Column - Existing Add-ons */}
+        <div className="lg:col-span-1">
+          <Card className="bg-card border-card-border shadow-sm sticky top-6">
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Package className="w-5 h-5" />
+                Existing Add-ons
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Tabs value={activeTab} onValueChange={setActiveTab}>
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="all" className="text-xs">All</TabsTrigger>
+                  <TabsTrigger value="apply-to-all" className="text-xs">Global</TabsTrigger>
+                  <TabsTrigger value="specific" className="text-xs">Specific</TabsTrigger>
+                </TabsList>
 
-            <div className="flex justify-end space-x-3 pt-4 border-t">
-              <Button 
-                type="button" 
-                variant="outline" 
-                onClick={() => navigate('/portal/addons')}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" className="bg-primary text-primary-foreground">
-                {addonId ? 'Update Add-on' : 'Save Add-on'}
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+                <TabsContent value="all" className="space-y-3 mt-4">
+                  <div className="space-y-2 max-h-[500px] overflow-y-auto">
+                    {addons.map((addon) => (
+                      <div key={addon.id} className="p-3 border rounded-lg space-y-1 hover:bg-muted/50 transition-colors">
+                        <div className="flex items-start justify-between">
+                          <h4 className="font-medium text-sm">{addon.name}</h4>
+                          <Badge variant={addon.apply_to_all ? "default" : "outline"} className="text-xs">
+                            {addon.apply_to_all ? "All" : addon.service_addons?.length || 0}
+                          </Badge>
+                        </div>
+                        <div className="flex items-center justify-between text-xs text-muted-foreground">
+                          <span>£{addon.price}</span>
+                          {addon.duration_min > 0 && <span>+{addon.duration_min}min</span>}
+                        </div>
+                      </div>
+                    ))}
+                    {addons.length === 0 && (
+                      <p className="text-sm text-muted-foreground text-center py-8">No add-ons yet</p>
+                    )}
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="apply-to-all" className="space-y-3 mt-4">
+                  <div className="space-y-2 max-h-[500px] overflow-y-auto">
+                    {applyToAllAddons.map((addon) => (
+                      <div key={addon.id} className="p-3 border rounded-lg space-y-1 hover:bg-muted/50 transition-colors">
+                        <h4 className="font-medium text-sm">{addon.name}</h4>
+                        <div className="flex items-center justify-between text-xs text-muted-foreground">
+                          <span>£{addon.price}</span>
+                          {addon.duration_min > 0 && <span>+{addon.duration_min}min</span>}
+                        </div>
+                      </div>
+                    ))}
+                    {applyToAllAddons.length === 0 && (
+                      <p className="text-sm text-muted-foreground text-center py-8">No global add-ons</p>
+                    )}
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="specific" className="space-y-3 mt-4">
+                  <div className="space-y-2 max-h-[500px] overflow-y-auto">
+                    {serviceSpecificAddons.map((addon) => (
+                      <div key={addon.id} className="p-3 border rounded-lg space-y-2 hover:bg-muted/50 transition-colors">
+                        <div className="flex items-start justify-between">
+                          <h4 className="font-medium text-sm">{addon.name}</h4>
+                          <Badge variant="outline" className="text-xs">
+                            {addon.service_addons?.length || 0}
+                          </Badge>
+                        </div>
+                        <div className="flex items-center justify-between text-xs text-muted-foreground">
+                          <span>£{addon.price}</span>
+                          {addon.duration_min > 0 && <span>+{addon.duration_min}min</span>}
+                        </div>
+                      </div>
+                    ))}
+                    {serviceSpecificAddons.length === 0 && (
+                      <p className="text-sm text-muted-foreground text-center py-8">No service-specific add-ons</p>
+                    )}
+                  </div>
+                </TabsContent>
+              </Tabs>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
     </div>
   );
 }
