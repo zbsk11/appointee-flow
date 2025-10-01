@@ -27,7 +27,7 @@ export default function Payments() {
   
   const [paymentSettings, setPaymentSettings] = useState({
     payment_method: 'pay_at_venue',
-    deposit_percent: 10
+    deposit_amount: 10
   });
 
   useEffect(() => {
@@ -43,7 +43,7 @@ export default function Payments() {
         // Load payment settings
         setPaymentSettings({
           payment_method: (businessData as any).payment_method || 'pay_at_venue',
-          deposit_percent: businessData.deposit_percent || 10
+          deposit_amount: (businessData as any).deposit_amount || 10
         });
 
         // Load Stripe account info
@@ -113,7 +113,7 @@ export default function Payments() {
     }
 
     // Validate deposit amount
-    if (paymentSettings.payment_method === 'deposit' && paymentSettings.deposit_percent < 10) {
+    if (paymentSettings.payment_method === 'deposit' && paymentSettings.deposit_amount < 10) {
       toast.error("Deposit amount must be at least £10");
       return;
     }
@@ -124,7 +124,7 @@ export default function Payments() {
         .from('businesses')
         .update({
           payment_method: paymentSettings.payment_method,
-          deposit_percent: paymentSettings.deposit_percent,
+          deposit_amount: paymentSettings.deposit_amount,
           deposit_required: paymentSettings.payment_method === 'deposit'
         })
         .eq('id', business.id);
@@ -512,21 +512,20 @@ export default function Payments() {
                 {paymentSettings.payment_method === 'deposit' && (
                   <div className="mt-4 flex items-center gap-3">
                     <div className="flex-1 max-w-xs">
-                      <Label htmlFor="deposit_percent" className="text-sm">Deposit Amount (%)</Label>
+                      <Label htmlFor="deposit_amount" className="text-sm">Deposit Amount (£)</Label>
                       <div className="flex items-center gap-2 mt-1">
-                        <Percent className="w-4 h-4 text-muted-foreground" />
+                        <DollarSign className="w-4 h-4 text-muted-foreground" />
                         <Input
-                          id="deposit_percent"
+                          id="deposit_amount"
                           type="number"
                           min="10"
-                          max="100"
-                          step="5"
-                          value={paymentSettings.deposit_percent}
-                          onChange={(e) => setPaymentSettings(prev => ({ ...prev, deposit_percent: parseInt(e.target.value) }))}
+                          step="1"
+                          value={paymentSettings.deposit_amount}
+                          onChange={(e) => setPaymentSettings(prev => ({ ...prev, deposit_amount: parseInt(e.target.value) }))}
                           className="flex-1"
                         />
                       </div>
-                      <p className="text-xs text-muted-foreground mt-1">Minimum 10% required (£10 minimum)</p>
+                      <p className="text-xs text-muted-foreground mt-1">Minimum £10 required</p>
                     </div>
                   </div>
                 )}

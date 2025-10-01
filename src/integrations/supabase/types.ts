@@ -364,7 +364,7 @@ export type Database = {
           city: string | null
           country: string | null
           created_at: string
-          deposit_percent: number | null
+          deposit_amount: number | null
           deposit_required: boolean
           description: string | null
           email: string | null
@@ -396,7 +396,7 @@ export type Database = {
           city?: string | null
           country?: string | null
           created_at?: string
-          deposit_percent?: number | null
+          deposit_amount?: number | null
           deposit_required?: boolean
           description?: string | null
           email?: string | null
@@ -428,7 +428,7 @@ export type Database = {
           city?: string | null
           country?: string | null
           created_at?: string
-          deposit_percent?: number | null
+          deposit_amount?: number | null
           deposit_required?: boolean
           description?: string | null
           email?: string | null

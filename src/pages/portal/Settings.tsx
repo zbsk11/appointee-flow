@@ -20,7 +20,7 @@ export default function Settings() {
     cancel_deadline_min: 1440,
     reschedule_deadline_min: 0,
     deposit_required: false,
-    deposit_percent: 0,
+    deposit_amount: 10,
     booking_slot_min: 15
   });
 
@@ -39,7 +39,7 @@ export default function Settings() {
           cancel_deadline_min: businessData.cancel_deadline_min || 1440,
           reschedule_deadline_min: businessData.reschedule_deadline_min || 0,
           deposit_required: businessData.deposit_required || false,
-          deposit_percent: businessData.deposit_percent || 0,
+          deposit_amount: (businessData as any).deposit_amount || 10,
           booking_slot_min: businessData.booking_slot_min || 15
         });
       }
@@ -208,18 +208,17 @@ export default function Settings() {
 
           {settings.deposit_required && (
             <div>
-              <Label htmlFor="deposit_percent">Deposit Percentage (%)</Label>
+              <Label htmlFor="deposit_amount">Deposit Amount (£)</Label>
               <Input
-                id="deposit_percent"
+                id="deposit_amount"
                 type="number"
-                value={settings.deposit_percent}
-                onChange={(e) => updateSetting("deposit_percent", parseFloat(e.target.value))}
-                min="0"
-                max="100"
-                step="5"
+                value={settings.deposit_amount}
+                onChange={(e) => updateSetting("deposit_amount", parseFloat(e.target.value))}
+                min="10"
+                step="1"
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Percentage of total price required as deposit
+                Fixed deposit amount in GBP (minimum £10)
               </p>
             </div>
           )}

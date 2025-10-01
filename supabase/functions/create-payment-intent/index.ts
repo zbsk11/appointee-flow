@@ -68,9 +68,9 @@ serve(async (req) => {
     let chargeAmount = totalAmount;
 
     if (business.payment_method === 'deposit') {
-      chargeAmount = Math.round(totalAmount * (business.deposit_percent / 100));
-      // Ensure minimum £10 deposit
-      chargeAmount = Math.max(chargeAmount, 1000);
+      // Use fixed deposit amount from business settings (convert from GBP to cents)
+      const depositAmountCents = Math.round((business.deposit_amount || 10) * 100);
+      chargeAmount = Math.max(depositAmountCents, 1000); // Ensure minimum £10
     }
 
     // Calculate 1% platform fee
