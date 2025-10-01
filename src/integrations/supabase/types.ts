@@ -375,6 +375,7 @@ export type Database = {
           logo_path: string | null
           logo_url: string | null
           name: string
+          payment_method: string | null
           phone: string | null
           postcode: string | null
           recommended_rank: number | null
@@ -406,6 +407,7 @@ export type Database = {
           logo_path?: string | null
           logo_url?: string | null
           name: string
+          payment_method?: string | null
           phone?: string | null
           postcode?: string | null
           recommended_rank?: number | null
@@ -437,6 +439,7 @@ export type Database = {
           logo_path?: string | null
           logo_url?: string | null
           name?: string
+          payment_method?: string | null
           phone?: string | null
           postcode?: string | null
           recommended_rank?: number | null

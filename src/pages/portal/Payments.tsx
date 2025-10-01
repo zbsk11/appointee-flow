@@ -1,20 +1,30 @@
 import { useState, useEffect } from "react";
-import { CreditCard, TrendingUp, Calendar, Filter, Download } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CreditCard, TrendingUp, Calendar, Download, CheckCircle2, XCircle, AlertCircle, DollarSign, Percent, Save } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { getUserBusiness } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export default function Payments() {
   const [business, setBusiness] = useState<any>(null);
+  const [stripeAccount, setStripeAccount] = useState<any>(null);
   const [payments, setPayments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [statusFilter, setStatusFilter] = useState("all");
   const [periodFilter, setPeriodFilter] = useState("all");
+  
+  const [paymentSettings, setPaymentSettings] = useState({
+    payment_method: 'pay_at_venue',
+    deposit_percent: 10
+  });
 
   useEffect(() => {
     loadData();
@@ -26,6 +36,22 @@ export default function Payments() {
       setBusiness(businessData);
 
       if (businessData) {
+        // Load payment settings
+        setPaymentSettings({
+          payment_method: (businessData as any).payment_method || 'pay_at_venue',
+          deposit_percent: businessData.deposit_percent || 10
+        });
+
+        // Load Stripe account info
+        const { data: stripeData } = await supabase
+          .from('business_stripe')
+          .select('*')
+          .eq('business_id', businessData.id)
+          .maybeSingle();
+        
+        setStripeAccount(stripeData);
+
+        // Load payments
         const { data: paymentsData } = await supabase
           .from('payments')
           .select(`
@@ -53,6 +79,49 @@ export default function Payments() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSaveSettings = async () => {
+    if (!business) return;
+
+    // Validate Stripe requirement
+    if (paymentSettings.payment_method !== 'pay_at_venue' && !stripeAccount?.stripe_account_id) {
+      toast.error("Please connect your Stripe account first");
+      return;
+    }
+
+    // Validate deposit amount
+    if (paymentSettings.payment_method === 'deposit' && paymentSettings.deposit_percent < 10) {
+      toast.error("Deposit amount must be at least £10");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const { error } = await supabase
+        .from('businesses')
+        .update({
+          payment_method: paymentSettings.payment_method,
+          deposit_percent: paymentSettings.deposit_percent,
+          deposit_required: paymentSettings.payment_method === 'deposit'
+        })
+        .eq('id', business.id);
+
+      if (error) throw error;
+      
+      toast.success("Payment settings saved successfully");
+      await loadData();
+    } catch (error) {
+      console.error('Error saving settings:', error);
+      toast.error("Failed to save settings");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleConnectStripe = () => {
+    toast.info("Stripe Connect integration coming soon");
+    // TODO: Implement Stripe Connect OAuth flow
   };
 
   const filteredPayments = payments.filter(payment => {
@@ -134,117 +203,265 @@ export default function Payments() {
   }
 
   const stats = getStats();
+  const isStripeConnected = !!stripeAccount?.stripe_account_id;
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="w-full max-w-[1400px] mx-auto p-6 space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-brand-primary">Payments</h1>
-          <p className="text-muted-foreground">Track your revenue and transaction history</p>
+          <h1 className="text-3xl font-bold text-brand-primary">Payments & Billing</h1>
+          <p className="text-muted-foreground">Manage payment methods and track transactions</p>
         </div>
-        <Button variant="outline">
-          <Download className="w-4 h-4 mr-2" />
-          Export
-        </Button>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="bg-card border-card-border shadow-sm">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-2xl font-bold text-green-600">
-                  £{stats.totalRevenue.toFixed(2)}
-                </div>
-                <div className="text-sm text-muted-foreground">Total Revenue</div>
+      {/* Stripe Connection Status */}
+      <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/20 dark:to-indigo-950/20 border-blue-200 dark:border-blue-800">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className={`p-2 rounded-lg ${isStripeConnected ? 'bg-green-100 dark:bg-green-900/30' : 'bg-orange-100 dark:bg-orange-900/30'}`}>
+                <CreditCard className={`w-6 h-6 ${isStripeConnected ? 'text-green-600 dark:text-green-400' : 'text-orange-600 dark:text-orange-400'}`} />
               </div>
-              <TrendingUp className="w-8 h-8 text-green-600" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card border-card-border shadow-sm">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
               <div>
-                <div className="text-2xl font-bold text-blue-600">
-                  £{stats.netAmount.toFixed(2)}
-                </div>
-                <div className="text-sm text-muted-foreground">Net Amount</div>
+                <CardTitle className="flex items-center gap-2">
+                  Stripe Connection
+                  {isStripeConnected ? (
+                    <Badge className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 border-green-300">
+                      <CheckCircle2 className="w-3 h-3 mr-1" />
+                      Connected
+                    </Badge>
+                  ) : (
+                    <Badge className="bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300 border-orange-300">
+                      <XCircle className="w-3 h-3 mr-1" />
+                      Not Connected
+                    </Badge>
+                  )}
+                </CardTitle>
+                <CardDescription>
+                  {isStripeConnected 
+                    ? "Your Stripe account is connected and ready to accept payments"
+                    : "Connect your Stripe account to accept online payments and deposits"
+                  }
+                </CardDescription>
               </div>
-              <CreditCard className="w-8 h-8 text-blue-600" />
             </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card border-card-border shadow-sm">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-2xl font-bold text-orange-600">
-                  £{stats.totalFees.toFixed(2)}
-                </div>
-                <div className="text-sm text-muted-foreground">Platform Fees</div>
-              </div>
-              <Filter className="w-8 h-8 text-orange-600" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card border-card-border shadow-sm">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-2xl font-bold text-purple-600">
-                  {stats.transactionCount}
-                </div>
-                <div className="text-sm text-muted-foreground">Transactions</div>
-              </div>
-              <Calendar className="w-8 h-8 text-purple-600" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Filters */}
-      <Card className="bg-card border-card-border shadow-sm">
-        <CardContent className="p-4">
-          <div className="flex flex-col md:flex-row gap-4">
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full md:w-48">
-                <SelectValue placeholder="Filter by status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Statuses</SelectItem>
-                <SelectItem value="succeeded">Succeeded</SelectItem>
-                <SelectItem value="pending">Pending</SelectItem>
-                <SelectItem value="failed">Failed</SelectItem>
-                <SelectItem value="refunded">Refunded</SelectItem>
-              </SelectContent>
-            </Select>
-
-            <Select value={periodFilter} onValueChange={setPeriodFilter}>
-              <SelectTrigger className="w-full md:w-48">
-                <SelectValue placeholder="Filter by period" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Time</SelectItem>
-                <SelectItem value="today">Today</SelectItem>
-                <SelectItem value="week">This Week</SelectItem>
-                <SelectItem value="month">This Month</SelectItem>
-              </SelectContent>
-            </Select>
+            {!isStripeConnected && (
+              <Button onClick={handleConnectStripe} className="bg-primary hover:bg-primary/90">
+                Connect Stripe
+              </Button>
+            )}
           </div>
+        </CardHeader>
+        {isStripeConnected && (
+          <CardContent>
+            <div className="flex items-start gap-2 p-3 bg-blue-50 dark:bg-blue-950/50 rounded-lg border border-blue-200 dark:border-blue-800">
+              <AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5" />
+              <div className="text-sm text-blue-700 dark:text-blue-300">
+                <strong>Platform Fee:</strong> Reservet charges 1% on every online transaction. Payment processing fees also apply per Stripe's standard rates.
+              </div>
+            </div>
+          </CardContent>
+        )}
+      </Card>
+
+      {/* Payment Method Configuration */}
+      <Card className="bg-card border-card-border shadow-sm">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Payment Method Configuration</CardTitle>
+              <CardDescription>Choose how you want customers to pay for bookings</CardDescription>
+            </div>
+            <Button 
+              onClick={handleSaveSettings} 
+              disabled={saving}
+              className="bg-primary hover:bg-primary/90"
+            >
+              <Save className="w-4 h-4 mr-2" />
+              {saving ? "Saving..." : "Save Settings"}
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <RadioGroup 
+            value={paymentSettings.payment_method} 
+            onValueChange={(value) => setPaymentSettings(prev => ({ ...prev, payment_method: value }))}
+          >
+            {/* Pay at Venue */}
+            <div className="flex items-start space-x-3 p-4 rounded-lg border-2 hover:bg-accent/50 transition-colors">
+              <RadioGroupItem value="pay_at_venue" id="pay_at_venue" className="mt-1" />
+              <div className="flex-1">
+                <Label htmlFor="pay_at_venue" className="text-base font-semibold cursor-pointer">
+                  Pay at Venue (Default)
+                </Label>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Customers pay when they arrive. No online payment required. No Stripe connection needed.
+                </p>
+              </div>
+            </div>
+
+            {/* Deposit */}
+            <div className={`flex items-start space-x-3 p-4 rounded-lg border-2 hover:bg-accent/50 transition-colors ${!isStripeConnected && 'opacity-50'}`}>
+              <RadioGroupItem value="deposit" id="deposit" disabled={!isStripeConnected} className="mt-1" />
+              <div className="flex-1">
+                <Label htmlFor="deposit" className="text-base font-semibold cursor-pointer flex items-center gap-2">
+                  Deposit Required
+                  {!isStripeConnected && <Badge variant="outline" className="text-xs">Requires Stripe</Badge>}
+                </Label>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Customers pay a deposit online to secure their booking. Remaining balance paid at venue.
+                </p>
+                {paymentSettings.payment_method === 'deposit' && (
+                  <div className="mt-4 flex items-center gap-3">
+                    <div className="flex-1 max-w-xs">
+                      <Label htmlFor="deposit_percent" className="text-sm">Deposit Amount (%)</Label>
+                      <div className="flex items-center gap-2 mt-1">
+                        <Percent className="w-4 h-4 text-muted-foreground" />
+                        <Input
+                          id="deposit_percent"
+                          type="number"
+                          min="10"
+                          max="100"
+                          step="5"
+                          value={paymentSettings.deposit_percent}
+                          onChange={(e) => setPaymentSettings(prev => ({ ...prev, deposit_percent: parseInt(e.target.value) }))}
+                          className="flex-1"
+                        />
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-1">Minimum 10% required (£10 minimum)</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Full Payment */}
+            <div className={`flex items-start space-x-3 p-4 rounded-lg border-2 hover:bg-accent/50 transition-colors ${!isStripeConnected && 'opacity-50'}`}>
+              <RadioGroupItem value="full_payment" id="full_payment" disabled={!isStripeConnected} className="mt-1" />
+              <div className="flex-1">
+                <Label htmlFor="full_payment" className="text-base font-semibold cursor-pointer flex items-center gap-2">
+                  Full Payment Online
+                  {!isStripeConnected && <Badge variant="outline" className="text-xs">Requires Stripe</Badge>}
+                </Label>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Customers pay the full amount online when booking. No payment needed at venue.
+                </p>
+              </div>
+            </div>
+          </RadioGroup>
         </CardContent>
       </Card>
 
-      {/* Payments Table */}
+      {/* Transaction Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <Card className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/20 dark:to-teal-950/20 border-emerald-200 dark:border-emerald-800">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">
+                  £{stats.totalRevenue.toFixed(2)}
+                </div>
+                <div className="text-sm text-emerald-600 dark:text-emerald-400">Total Revenue</div>
+              </div>
+              <div className="p-2 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg">
+                <TrendingUp className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/20 dark:to-indigo-950/20 border-blue-200 dark:border-blue-800">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-2xl font-bold text-blue-700 dark:text-blue-300">
+                  £{stats.netAmount.toFixed(2)}
+                </div>
+                <div className="text-sm text-blue-600 dark:text-blue-400">Net Amount</div>
+              </div>
+              <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+                <DollarSign className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/20 dark:to-amber-950/20 border-orange-200 dark:border-orange-800">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-2xl font-bold text-orange-700 dark:text-orange-300">
+                  £{stats.totalFees.toFixed(2)}
+                </div>
+                <div className="text-sm text-orange-600 dark:text-orange-400">Platform Fees (1%)</div>
+              </div>
+              <div className="p-2 bg-orange-100 dark:bg-orange-900/30 rounded-lg">
+                <Percent className="w-6 h-6 text-orange-600 dark:text-orange-400" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-violet-50 to-purple-50 dark:from-violet-950/20 dark:to-purple-950/20 border-violet-200 dark:border-violet-800">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-2xl font-bold text-violet-700 dark:text-violet-300">
+                  {stats.transactionCount}
+                </div>
+                <div className="text-sm text-violet-600 dark:text-violet-400">Transactions</div>
+              </div>
+              <div className="p-2 bg-violet-100 dark:bg-violet-900/30 rounded-lg">
+                <Calendar className="w-6 h-6 text-violet-600 dark:text-violet-400" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Transaction History */}
       <Card className="bg-card border-card-border shadow-sm">
         <CardHeader>
-          <CardTitle>Transaction History ({filteredPayments.length})</CardTitle>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Transaction History</CardTitle>
+              <CardDescription>View and manage all payment transactions</CardDescription>
+            </div>
+            <div className="flex gap-2">
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-40">
+                  <SelectValue placeholder="Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Statuses</SelectItem>
+                  <SelectItem value="succeeded">Succeeded</SelectItem>
+                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="failed">Failed</SelectItem>
+                  <SelectItem value="refunded">Refunded</SelectItem>
+                </SelectContent>
+              </Select>
+
+              <Select value={periodFilter} onValueChange={setPeriodFilter}>
+                <SelectTrigger className="w-40">
+                  <SelectValue placeholder="Period" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Time</SelectItem>
+                  <SelectItem value="today">Today</SelectItem>
+                  <SelectItem value="week">This Week</SelectItem>
+                  <SelectItem value="month">This Month</SelectItem>
+                </SelectContent>
+              </Select>
+
+              <Button variant="outline">
+                <Download className="w-4 h-4 mr-2" />
+                Export
+              </Button>
+            </div>
+          </div>
         </CardHeader>
+
         <CardContent>
           {filteredPayments.length > 0 ? (
             <Table>
