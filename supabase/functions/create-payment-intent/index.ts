@@ -38,7 +38,7 @@ serve(async (req) => {
           id,
           name,
           payment_method,
-          deposit_percent,
+          deposit_amount,
           business_stripe (stripe_account_id)
         ),
         customers!inner (
