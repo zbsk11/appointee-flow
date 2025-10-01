@@ -93,7 +93,7 @@ export default function AddService() {
     }
   };
 
-  const onCreateCategory = async (data: CategoryForm) => {
+  const onCreateCategory = handleCategorySubmit(async (data: CategoryForm) => {
     try {
       const { data: newCategory, error } = await supabase
         .from('service_categories')
@@ -105,6 +105,10 @@ export default function AddService() {
         .single();
 
       if (error) throw error;
+      
+      if (!newCategory) {
+        throw new Error("Failed to create category");
+      }
 
       toast.success("Category created successfully");
       setCategories([...categories, newCategory]);
@@ -116,7 +120,7 @@ export default function AddService() {
       console.error('Error creating category:', error);
       toast.error("Failed to create category");
     }
-  };
+  });
 
   if (loading) {
     return (
@@ -242,7 +246,7 @@ export default function AddService() {
                     <DialogHeader>
                       <DialogTitle>Create New Category</DialogTitle>
                     </DialogHeader>
-                    <form onSubmit={handleCategorySubmit(onCreateCategory)} className="space-y-4">
+                    <div className="space-y-4">
                       <div>
                         <Label htmlFor="category_name">Category Name</Label>
                         <Input
@@ -250,6 +254,12 @@ export default function AddService() {
                           {...registerCategory("name", { required: "Category name is required" })}
                           placeholder="e.g., Hair Services"
                           className="mt-1"
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              onCreateCategory();
+                            }
+                          }}
                         />
                         {categoryErrors.name && (
                           <p className="text-sm text-destructive mt-1">{categoryErrors.name.message}</p>
@@ -259,11 +269,11 @@ export default function AddService() {
                         <Button type="button" variant="outline" onClick={() => setCategoryDialogOpen(false)}>
                           Cancel
                         </Button>
-                        <Button type="submit">
+                        <Button type="button" onClick={onCreateCategory}>
                           Create Category
                         </Button>
                       </div>
-                    </form>
+                    </div>
                   </DialogContent>
                 </Dialog>
               </div>
