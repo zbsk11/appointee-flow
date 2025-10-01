@@ -127,18 +127,16 @@ export const BookingCustomer = ({
         .maybeSingle();
 
       if (insertError) {
-        // If unique violation, fetch existing customer id
-        // PostgREST returns code '23505' for unique constraint violations
-        if ((insertError as any).code === '23505') {
-          const { data: existing, error: selectError } = await supabase
-            .from('customers')
-            .select('id')
-            .eq('email', bookingData.customerDetails.email)
-            .maybeSingle();
-          if (selectError || !existing) throw selectError || new Error('Customer lookup failed');
+        // On conflict or any insert error, try to find existing by email (upsert would fail RLS for anon)
+        const { data: existing, error: selectError } = await supabase
+          .from('customers')
+          .select('id')
+          .eq('email', bookingData.customerDetails.email)
+          .maybeSingle();
+        if (existing?.id) {
           customerId = existing.id;
         } else {
-          throw insertError;
+          throw selectError || insertError;
         }
       } else if (inserted) {
         customerId = inserted.id;
@@ -157,7 +155,7 @@ export const BookingCustomer = ({
           start_at: bookingData.selectedDateTime,
           end_at: new Date(
             new Date(bookingData.selectedDateTime).getTime() +
-            bookingData.selectedServices[0].duration_min * 60000
+            totalDuration * 60000
           ).toISOString(),
           total_price: totalPrice,
           status: 'pending',
