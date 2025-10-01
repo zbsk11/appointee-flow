@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useForm } from "react-hook-form";
 import { getUserBusiness, getBusinessServices, getBusinessServiceCategories, createService, updateService } from "@/lib/portal-queries";
@@ -93,12 +93,17 @@ export default function AddService() {
     }
   };
 
-  const onCreateCategory = handleCategorySubmit(async (data: CategoryForm) => {
+  const onCreateCategory = async (categoryName: string) => {
+    if (!categoryName.trim()) {
+      toast.error("Category name is required");
+      return;
+    }
+
     try {
       const { data: newCategory, error } = await supabase
         .from('service_categories')
         .insert([{
-          name: data.name,
+          name: categoryName.trim(),
           business_id: business.id
         }])
         .select()
@@ -120,7 +125,7 @@ export default function AddService() {
       console.error('Error creating category:', error);
       toast.error("Failed to create category");
     }
-  });
+  };
 
   if (loading) {
     return (
@@ -215,31 +220,13 @@ export default function AddService() {
             </div>
 
             <div>
-              <Label htmlFor="category_id">Category</Label>
-              <div className="flex gap-2 mt-1">
-                <Select 
-                  value={selectedCategoryId} 
-                  onValueChange={(value) => {
-                    setSelectedCategoryId(value);
-                    setValue("category_id", value);
-                  }}
-                >
-                  <SelectTrigger className="flex-1">
-                    <SelectValue placeholder="Select a category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((category) => (
-                      <SelectItem key={category.id} value={category.id}>
-                        {category.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                
+              <div className="flex items-center justify-between mb-2">
+                <Label>Category</Label>
                 <Dialog open={categoryDialogOpen} onOpenChange={setCategoryDialogOpen}>
                   <DialogTrigger asChild>
-                    <Button type="button" variant="outline" size="icon">
-                      <Plus className="w-4 h-4" />
+                    <Button type="button" variant="outline" size="sm">
+                      <Plus className="w-4 h-4 mr-2" />
+                      New Category
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="max-w-md">
@@ -257,7 +244,8 @@ export default function AddService() {
                           onKeyDown={(e) => {
                             if (e.key === 'Enter') {
                               e.preventDefault();
-                              onCreateCategory();
+                              const value = (e.target as HTMLInputElement).value;
+                              onCreateCategory(value);
                             }
                           }}
                         />
@@ -266,10 +254,18 @@ export default function AddService() {
                         )}
                       </div>
                       <div className="flex justify-end space-x-2">
-                        <Button type="button" variant="outline" onClick={() => setCategoryDialogOpen(false)}>
+                        <Button type="button" variant="outline" onClick={() => {
+                          setCategoryDialogOpen(false);
+                          resetCategory();
+                        }}>
                           Cancel
                         </Button>
-                        <Button type="button" onClick={onCreateCategory}>
+                        <Button type="button" onClick={() => {
+                          const input = document.getElementById('category_name') as HTMLInputElement;
+                          if (input?.value) {
+                            onCreateCategory(input.value);
+                          }
+                        }}>
                           Create Category
                         </Button>
                       </div>
@@ -277,6 +273,29 @@ export default function AddService() {
                   </DialogContent>
                 </Dialog>
               </div>
+              
+              {categories.length === 0 ? (
+                <div className="p-4 border border-dashed border-muted-foreground/30 rounded-lg text-center text-sm text-muted-foreground">
+                  No categories yet. Click "New Category" to create one.
+                </div>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {categories.map((category) => (
+                    <Button
+                      key={category.id}
+                      type="button"
+                      variant={selectedCategoryId === category.id ? "default" : "outline"}
+                      onClick={() => {
+                        setSelectedCategoryId(category.id);
+                        setValue("category_id", category.id);
+                      }}
+                      className="h-auto py-2"
+                    >
+                      {category.name}
+                    </Button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="flex justify-end space-x-3 pt-4 border-t">
