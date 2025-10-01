@@ -94,36 +94,33 @@ export const BookingCustomer = ({
 
   const createAppointment = async () => {
     try {
-      // Calculate total price
-      const totalPrice = bookingData.selectedServices.reduce(
+      // Calculate total price including add-ons
+      const servicesTotal = bookingData.selectedServices.reduce(
         (sum: number, service: any) => sum + Number(service.price),
         0
       );
+      const addonsTotal = (bookingData.selectedAddons || []).reduce(
+        (sum: number, addon: any) => sum + Number(addon.price),
+        0
+      );
+      const totalPrice = servicesTotal + addonsTotal;
 
-      // Get or create customer
-      let customerId: string;
-      const { data: existingCustomer } = await supabase
+      // Upsert customer (insert or update if email exists)
+      const { data: customer, error: customerError } = await supabase
         .from('customers')
+        .upsert({
+          email: bookingData.customerDetails.email,
+          full_name: bookingData.customerDetails.name,
+          phone: bookingData.customerDetails.phone,
+        }, {
+          onConflict: 'email',
+          ignoreDuplicates: false
+        })
         .select('id')
-        .eq('email', bookingData.customerDetails.email)
-        .maybeSingle();
+        .single();
 
-      if (existingCustomer) {
-        customerId = existingCustomer.id;
-      } else {
-        const { data: newCustomer, error: customerError } = await supabase
-          .from('customers')
-          .insert({
-            full_name: bookingData.customerDetails.name,
-            email: bookingData.customerDetails.email,
-            phone: bookingData.customerDetails.phone,
-          })
-          .select('id')
-          .single();
-
-        if (customerError) throw customerError;
-        customerId = newCustomer.id;
-      }
+      if (customerError) throw customerError;
+      const customerId = customer.id;
 
       // Create appointment
       const { data: appointment, error: appointmentError } = await supabase
@@ -152,15 +149,15 @@ export const BookingCustomer = ({
       // Check if payment is required
       const paymentMethod = (business as any).payment_method || 'pay_at_venue';
       
-      if (paymentMethod === 'pay_at_venue') {
+      if (paymentMethod === 'pay_at_venue' || !paymentRequired) {
         // No payment required, send confirmation immediately
         await sendConfirmationEmail(appointment.id);
         setBookingStep('complete');
         toast.success('Booking confirmed!');
-        setTimeout(() => onBookingComplete(), 2000);
       } else {
-        // Payment required
+        // Payment required - set step to payment
         setBookingStep('payment');
+        toast.info('Please complete payment to confirm your booking');
       }
       
     } catch (error: any) {
@@ -171,10 +168,15 @@ export const BookingCustomer = ({
 
   const sendConfirmationEmail = async (apptId: string) => {
     try {
-      const totalPrice = bookingData.selectedServices.reduce(
+      const servicesTotal = bookingData.selectedServices.reduce(
         (sum: number, service: any) => sum + Number(service.price),
         0
       );
+      const addonsTotal = (bookingData.selectedAddons || []).reduce(
+        (sum: number, addon: any) => sum + Number(addon.price),
+        0
+      );
+      const totalPrice = servicesTotal + addonsTotal;
 
       await supabase.functions.invoke('send-booking-confirmation', {
         body: {
@@ -194,10 +196,11 @@ export const BookingCustomer = ({
   };
 
   const handlePaymentSuccess = async () => {
-    await sendConfirmationEmail(appointmentId!);
+    if (appointmentId) {
+      await sendConfirmationEmail(appointmentId);
+    }
     setBookingStep('complete');
     toast.success('Payment successful! Booking confirmed.');
-    setTimeout(() => onBookingComplete(), 2000);
   };
 
   const isFormComplete = 
@@ -277,8 +280,8 @@ export const BookingCustomer = ({
 
       
       {/* Email Verification */}
-      {isFormComplete && !bookingData.emailVerified && bookingStep === 'details' && (
-        <div className="glass-card p-6 space-y-4 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/20 dark:to-indigo-950/20 border-blue-200">
+      {isFormComplete && !bookingData.emailVerified && (bookingStep === 'details' || bookingStep === 'verify') && (
+        <div className="bg-card border border-border rounded-xl p-6 space-y-4">
           <div className="flex items-start gap-2">
             <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5" />
             <div>
@@ -324,15 +327,18 @@ export const BookingCustomer = ({
                 <Button
                   onClick={verifyCode}
                   disabled={verificationCode.length !== 6 || verifying}
-                  className="w-full bg-primary hover:bg-primary/90"
+                  className="w-full"
                 >
                   {verifying ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Verifying...
+                      Verifying & Creating Booking...
                     </>
                   ) : (
-                    'Verify & Continue'
+                    <>
+                      <Check className="w-4 h-4 mr-2" />
+                      Verify & Continue
+                    </>
                   )}
                 </Button>
                 
@@ -349,30 +355,19 @@ export const BookingCustomer = ({
           </div>
         )}
 
-        {/* Payment Section */}
-        {bookingData.emailVerified && paymentRequired && bookingStep === 'payment' && appointmentId && (
-          <BookingPayment
-            business={business}
-            bookingData={bookingData}
-            appointmentId={appointmentId}
-            onPaymentSuccess={handlePaymentSuccess}
-          />
-        )}
-
-        {/* Verification Success - only show if payment not required */}
-        {bookingData.emailVerified && !paymentRequired && bookingStep !== 'payment' && (
-          <div className="glass-card p-6 border-primary/20 bg-primary/5">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-                <Check className="h-4 w-4 text-primary-foreground" />
-              </div>
-              <div>
-                <p className="font-medium text-primary">Email Verified</p>
-                <p className="text-sm text-muted-foreground">
-                  You can now complete your booking
-                </p>
-              </div>
+        {/* Payment Section - shows after email verification when payment is required */}
+        {bookingStep === 'payment' && appointmentId && (
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground bg-card border border-border rounded-lg p-3">
+              <CheckCircle2 className="w-4 h-4 text-green-600" />
+              <span>Email verified successfully</span>
             </div>
+            <BookingPayment
+              business={business}
+              bookingData={bookingData}
+              appointmentId={appointmentId}
+              onPaymentSuccess={handlePaymentSuccess}
+            />
           </div>
         )}
 
