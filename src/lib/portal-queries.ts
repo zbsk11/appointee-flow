@@ -30,7 +30,7 @@ export const getUserBusiness = async () => {
         cancel_deadline_min,
         reschedule_deadline_min,
         deposit_required,
-        deposit_percent,
+        deposit_amount,
         booking_slot_min
       )
     `)

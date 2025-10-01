@@ -210,12 +210,12 @@ export const BookingDateTime = ({
 
   return (
     <div>
-      <h2 className="text-2xl font-bold mb-6">Select time</h2>
+      <h2 className="text-2xl font-bold text-foreground mb-6">Select time</h2>
       
 
       {/* Date Selection */}
       <div className="mb-6">
-        <div className="glass-card p-4">
+        <div className="bg-card border border-border rounded-xl p-4">
           {/* Month Navigation */}
           <div className="flex items-center justify-between mb-6">
             <button
@@ -280,27 +280,24 @@ export const BookingDateTime = ({
             </div>
           </div>
         ) : (
-          <div className="glass-card p-4">
-            <div className="space-y-2">
-              {timeSlots.map((slot) => (
+          <div className="bg-card border border-border rounded-xl p-4">
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2">
+              {timeSlots.filter(slot => slot.available).map((slot) => (
                 <button
                   key={slot.time}
-                  onClick={() => slot.available && handleTimeSelect(slot.time)}
-                  disabled={!slot.available}
-                  className={`w-full p-3 rounded-lg text-left transition-all ${
+                  onClick={() => handleTimeSelect(slot.time)}
+                  className={`p-3 rounded-lg text-sm font-medium transition-all ${
                     selectedDateTime && format(selectedDateTime, 'HH:mm') === slot.time
-                      ? 'bg-primary text-primary-foreground'
-                      : slot.available
-                        ? 'hover:bg-white/20 border border-white/20 glass-card'
-                        : 'opacity-50 cursor-not-allowed bg-white/10'
+                      ? 'bg-primary text-primary-foreground shadow-md'
+                      : 'bg-muted hover:bg-muted/80 text-foreground border border-border hover:border-primary/50'
                   }`}
                 >
                   {slot.time}
                 </button>
               ))}
               
-              {timeSlots.length === 0 && (
-                <p className="text-center text-muted-foreground py-8">
+              {timeSlots.filter(slot => slot.available).length === 0 && (
+                <p className="col-span-full text-center text-muted-foreground py-8">
                   No available time slots for this date.
                 </p>
               )}

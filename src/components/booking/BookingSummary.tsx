@@ -18,32 +18,23 @@ export const BookingSummary = ({ business, bookingData, onNext, canProceed, curr
 
   return (
     <div className="sticky top-[72px] h-fit">
-      <div className="bg-card/60 backdrop-blur-lg border border-white/20 rounded-xl overflow-hidden shadow-lg">
-        {/* Business Image */}
-        <div className="aspect-video bg-muted">
-          <img 
-            src={businessPlaceholder} 
-            alt="Business" 
-            className="w-full h-full object-cover"
-          />
-        </div>
+      <div className="bg-card border border-border rounded-xl overflow-hidden shadow-lg">
+        {/* Business Header */}
+        {business && (
+          <div className="border-b border-border p-6 bg-muted/50">
+            <h3 className="text-xl font-bold text-foreground mb-2">{business.name}</h3>
+            <p className="text-sm text-muted-foreground">
+              {business.line1 && `${business.line1}, `}
+              {business.city && `${business.city}, `}
+              {business.postcode}
+            </p>
+          </div>
+        )}
         
         <div className="p-6">
-          <h3 className="text-xl font-bold mb-4">Booking Summary</h3>
-          
-          {/* Business Info */}
-          {business && (
-            <div className="mb-6">
-              <h4 className="font-semibold mb-2">{business.name}</h4>
-              <p className="text-sm text-muted-foreground">
-                {business.line1 && `${business.line1}, `}
-                {business.city && `${business.city}, `}
-                {business.postcode}
-              </p>
-            </div>
-          )}
+          <h4 className="text-lg font-semibold text-foreground mb-4">Booking Summary</h4>
           {/* Services List */}
-          <div className="border-t border-border pt-4">
+          <div className="space-y-4">
             {bookingData.selectedServices.length > 0 ? (
               <>
                 {bookingData.selectedServices.map(service => (

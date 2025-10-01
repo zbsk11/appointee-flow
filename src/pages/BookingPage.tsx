@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { BookingServices } from '@/components/booking/BookingServices';
+import { BookingAddons } from '@/components/booking/BookingAddons';
 import { BookingDateTime } from '@/components/booking/BookingDateTime';
 import { BookingCustomer } from '@/components/booking/BookingCustomer';
 import { BookingProgress } from '@/components/booking/BookingProgress';
@@ -16,6 +17,11 @@ export interface BookingData {
     name: string;
     price: number;
     duration_min: number;
+  }>;
+  selectedAddons: Array<{
+    id: string;
+    name: string;
+    price: number;
   }>;
   selectedDateTime: Date | null;
   customerDetails: {
@@ -39,6 +45,7 @@ const BookingPage = () => {
   const [bookingData, setBookingData] = useState<BookingData>({
     businessId: businessId || '',
     selectedServices: [],
+    selectedAddons: [],
     selectedDateTime: null,
     customerDetails: {
       name: '',
@@ -50,8 +57,9 @@ const BookingPage = () => {
 
   const steps = [
     { id: 1, title: 'Services', subtitle: 'Choose your services' },
-    { id: 2, title: 'Time', subtitle: 'Pick date & time' },
-    { id: 3, title: 'Confirm', subtitle: 'Your details' },
+    { id: 2, title: 'Add-ons', subtitle: 'Optional extras' },
+    { id: 3, title: 'Time', subtitle: 'Pick date & time' },
+    { id: 4, title: 'Confirm', subtitle: 'Your details' },
   ];
 
   useEffect(() => {
@@ -118,8 +126,10 @@ const BookingPage = () => {
       case 1:
         return bookingData.selectedServices.length > 0;
       case 2:
-        return bookingData.selectedDateTime !== null;
+        return true; // Add-ons are optional
       case 3:
+        return bookingData.selectedDateTime !== null;
+      case 4:
         return bookingData.emailVerified;
       default:
         return false;
@@ -161,7 +171,7 @@ const BookingPage = () => {
             
             {/* Breadcrumb Navigation - moved to right */}
             <div className="text-sm text-muted-foreground">
-              Services &gt; Time &gt; Confirm
+              Services &gt; Add-ons &gt; Time &gt; Confirm
             </div>
           </div>
           
@@ -187,6 +197,13 @@ const BookingPage = () => {
               />
             )}
             {currentStep === 2 && (
+              <BookingAddons
+                business={business}
+                selectedAddons={bookingData.selectedAddons}
+                onAddonsChange={(addons) => updateBookingData({ selectedAddons: addons })}
+              />
+            )}
+            {currentStep === 3 && (
               <BookingDateTime
                 business={business}
                 selectedServices={bookingData.selectedServices}
@@ -194,7 +211,7 @@ const BookingPage = () => {
                 onDateTimeChange={(dateTime) => updateBookingData({ selectedDateTime: dateTime })}
               />
             )}
-            {currentStep === 3 && (
+            {currentStep === 4 && (
               <BookingCustomer
                 business={business}
                 bookingData={bookingData}

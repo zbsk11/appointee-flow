@@ -360,7 +360,7 @@ export const BookingCustomer = ({
         )}
 
         {/* Verification Success - only show if payment not required */}
-        {bookingData.emailVerified && !paymentRequired && bookingStep !== 'complete' && (
+        {bookingData.emailVerified && !paymentRequired && bookingStep !== 'payment' && (
           <div className="glass-card p-6 border-primary/20 bg-primary/5">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Check, Plus } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { LiquidGlassButton } from '@/components/ui/liquid-glass-button';
+import { Button } from '@/components/ui/button';
 
 interface Service {
   id: string;
@@ -186,29 +186,33 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
     <div className="space-y-6">
       {/* Page Title */}
       <div>
-        <h1 className="text-3xl font-bold">Services</h1>
+        <h1 className="text-3xl font-bold text-foreground">Services</h1>
       </div>
 
       {/* Category Tab Navigation */}
       {categories.length > 0 && (
-        <div className="sticky top-[72px] z-40 -mx-4 px-4 py-4 pb-6">
+        <div className="sticky top-[72px] z-40 -mx-4 px-4 py-4 pb-6 bg-background/80 backdrop-blur-md">
           <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2">
             {categories.map(category => (
-              <LiquidGlassButton
+              <Button
                 key={category.id}
-                variant={activeCategory === category.id ? 'active' : 'default'}
+                variant={activeCategory === category.id ? 'default' : 'outline'}
+                size="sm"
                 onClick={() => scrollToCategory(category.id)}
+                className="whitespace-nowrap"
               >
                 {category.name}
-              </LiquidGlassButton>
+              </Button>
             ))}
             {uncategorizedServices.length > 0 && (
-              <LiquidGlassButton
-                variant={activeCategory === 'uncategorized' ? 'active' : 'default'}
+              <Button
+                variant={activeCategory === 'uncategorized' ? 'default' : 'outline'}
+                size="sm"
                 onClick={() => scrollToCategory('uncategorized')}
+                className="whitespace-nowrap"
               >
                 Other Services
-              </LiquidGlassButton>
+              </Button>
             )}
           </div>
         </div>
@@ -232,7 +236,7 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
               <div id={`category-${category.id}`} className="space-y-6">
                 {/* Category Header */}
                 <div className="space-y-2">
-                  <h2 className="text-2xl font-bold text-white">{category.name}</h2>
+                  <h2 className="text-2xl font-bold text-foreground">{category.name}</h2>
                   <div className="w-12 h-0.5 bg-gradient-to-r from-primary/60 to-transparent rounded-full" />
                 </div>
                 
@@ -245,17 +249,17 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
                       <div
                         key={service.id}
                         onClick={() => handleServiceToggle(service)}
-                        className={`glass-card p-4 border rounded-xl cursor-pointer transition-all hover:border-primary/30 hover:bg-white/30 ${
-                          isSelected ? 'border-primary bg-primary/10' : 'border-white/20'
+                        className={`bg-card p-4 border rounded-xl cursor-pointer transition-all hover:border-primary/50 hover:shadow-md ${
+                          isSelected ? 'border-primary shadow-md' : 'border-border'
                         }`}
                       >
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
-                            <h3 className="font-semibold text-lg mb-1">{service.name}</h3>
+                            <h3 className="font-semibold text-lg text-foreground mb-1">{service.name}</h3>
                             <p className="text-sm text-muted-foreground mb-2">
                               {service.duration_min} mins
                             </p>
-                            <p className="text-lg font-semibold">£{service.price}</p>
+                            <p className="text-lg font-semibold text-foreground">£{service.price}</p>
                             {service.description && (
                               <p className="text-sm text-muted-foreground mt-2">
                                 {service.description}
@@ -296,7 +300,7 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
             <div id="category-uncategorized" className="space-y-6">
               {/* Category Header */}
               <div className="space-y-2">
-                <h2 className="text-2xl font-bold text-white">Other Services</h2>
+                <h2 className="text-2xl font-bold text-foreground">Other Services</h2>
                 <div className="w-12 h-0.5 bg-gradient-to-r from-primary/60 to-transparent rounded-full" />
               </div>
               
@@ -309,17 +313,17 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
                     <div
                       key={service.id}
                       onClick={() => handleServiceToggle(service)}
-                      className={`glass-card p-4 border rounded-xl cursor-pointer transition-all hover:border-primary/30 hover:bg-white/30 ${
-                        isSelected ? 'border-primary bg-primary/10' : 'border-white/20'
+                      className={`bg-card p-4 border rounded-xl cursor-pointer transition-all hover:border-primary/50 hover:shadow-md ${
+                        isSelected ? 'border-primary shadow-md' : 'border-border'
                       }`}
                     >
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
-                          <h3 className="font-semibold text-lg mb-1">{service.name}</h3>
+                          <h3 className="font-semibold text-lg text-foreground mb-1">{service.name}</h3>
                           <p className="text-sm text-muted-foreground mb-2">
                             {service.duration_min} mins
                           </p>
-                          <p className="text-lg font-semibold">£{service.price}</p>
+                          <p className="text-lg font-semibold text-foreground">£{service.price}</p>
                           {service.description && (
                             <p className="text-sm text-muted-foreground mt-2">
                               {service.description}
