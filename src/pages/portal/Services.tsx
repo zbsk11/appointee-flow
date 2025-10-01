@@ -1,20 +1,33 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Search, Edit } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Plus, Search, Edit, Trash2, Tag, Link2 } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { getUserBusiness, getBusinessServices, updateService } from "@/lib/portal-queries";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { getUserBusiness, getBusinessServices, getBusinessServiceCategories, updateService, deleteService, deleteCategory } from "@/lib/portal-queries";
 import { toast } from "sonner";
 
 export default function Services() {
   const navigate = useNavigate();
   const [business, setBusiness] = useState<any>(null);
   const [services, setServices] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState<{ type: 'service' | 'category', id: string, name: string } | null>(null);
 
   useEffect(() => {
     loadData();
@@ -26,8 +39,12 @@ export default function Services() {
       setBusiness(businessData);
 
       if (businessData) {
-        const servicesData = await getBusinessServices(businessData.id);
+        const [servicesData, categoriesData] = await Promise.all([
+          getBusinessServices(businessData.id),
+          getBusinessServiceCategories(businessData.id)
+        ]);
         setServices(servicesData);
+        setCategories(categoriesData);
       }
     } catch (error) {
       console.error('Error loading services:', error);
@@ -51,6 +68,53 @@ export default function Services() {
       console.error('Error updating service:', error);
       toast.error("Failed to update service");
     }
+  };
+
+  const handleDetachCategory = async (serviceId: string) => {
+    try {
+      await updateService(serviceId, { category_id: null as any });
+      toast.success("Service detached from category");
+      loadData();
+    } catch (error) {
+      console.error('Error detaching service:', error);
+      toast.error("Failed to detach service");
+    }
+  };
+
+  const handleDeleteClick = (type: 'service' | 'category', id: string, name: string) => {
+    setItemToDelete({ type, id, name });
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!itemToDelete) return;
+
+    try {
+      if (itemToDelete.type === 'service') {
+        await deleteService(itemToDelete.id);
+        toast.success("Service deleted successfully");
+      } else {
+        const servicesInCategory = services.filter(s => s.service_categories?.id === itemToDelete.id);
+        if (servicesInCategory.length > 0) {
+          toast.error("Cannot delete category with services attached");
+          setDeleteDialogOpen(false);
+          return;
+        }
+        await deleteCategory(itemToDelete.id);
+        toast.success("Category deleted successfully");
+      }
+      loadData();
+    } catch (error) {
+      console.error('Error deleting:', error);
+      toast.error(`Failed to delete ${itemToDelete.type}`);
+    } finally {
+      setDeleteDialogOpen(false);
+      setItemToDelete(null);
+    }
+  };
+
+  const getCategoryServiceCount = (categoryId: string) => {
+    return services.filter(s => s.service_categories?.id === categoryId).length;
   };
 
   if (loading) {
@@ -84,6 +148,48 @@ export default function Services() {
           Add Service
         </Button>
       </div>
+
+      {/* Categories Section */}
+      {categories.length > 0 && (
+        <Card className="bg-card border-card-border shadow-sm">
+          <CardHeader>
+            <CardTitle className="flex items-center text-lg">
+              <Tag className="w-5 h-5 mr-2" />
+              Service Categories
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {categories.map((category) => {
+                const serviceCount = getCategoryServiceCount(category.id);
+                return (
+                  <div
+                    key={category.id}
+                    className="flex items-center justify-between p-3 border border-border rounded-lg bg-background"
+                  >
+                    <div className="flex items-center space-x-2">
+                      <Tag className="w-4 h-4 text-muted-foreground" />
+                      <span className="font-medium">{category.name}</span>
+                      <Badge variant="secondary" className="ml-2">
+                        {serviceCount}
+                      </Badge>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleDeleteClick('category', category.id, category.name)}
+                      disabled={serviceCount > 0}
+                      className="h-8 w-8 p-0"
+                    >
+                      <Trash2 className="w-4 h-4 text-destructive" />
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Search */}
       <Card className="bg-card border-card-border shadow-sm">
@@ -145,6 +251,16 @@ export default function Services() {
                   </div>
 
                   <div className="flex items-center space-x-2">
+                    {service.service_categories && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDetachCategory(service.id)}
+                        title="Detach from category"
+                      >
+                        <Link2 className="w-4 h-4" />
+                      </Button>
+                    )}
                     <Switch
                       checked={service.active}
                       onCheckedChange={() => toggleServiceStatus(service)}
@@ -155,6 +271,14 @@ export default function Services() {
                       onClick={() => navigate(`/portal/services/add?id=${service.id}`)}
                     >
                       <Edit className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleDeleteClick('service', service.id, service.name)}
+                      className="text-destructive hover:text-destructive"
+                    >
+                      <Trash2 className="w-4 h-4" />
                     </Button>
                   </div>
                 </div>
@@ -183,6 +307,27 @@ export default function Services() {
           </CardContent>
         </Card>
       )}
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {itemToDelete?.type === 'category' 
+                ? `This will permanently delete the category "${itemToDelete.name}". This action cannot be undone.`
+                : `This will permanently delete the service "${itemToDelete?.name}". This action cannot be undone.`
+              }
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteConfirm} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

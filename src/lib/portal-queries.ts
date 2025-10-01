@@ -293,3 +293,23 @@ export const updateOpeningHours = async (businessId: string, hours: {
     return data;
   }
 };
+
+// Delete service
+export const deleteService = async (serviceId: string) => {
+  const { error } = await supabase
+    .from('services')
+    .delete()
+    .eq('id', serviceId);
+
+  if (error) throw error;
+};
+
+// Delete category
+export const deleteCategory = async (categoryId: string) => {
+  const { error } = await supabase
+    .from('service_categories')
+    .delete()
+    .eq('id', categoryId);
+
+  if (error) throw error;
+};
