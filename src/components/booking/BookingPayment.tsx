@@ -20,11 +20,13 @@ const PaymentForm = ({ appointmentId, onPaymentSuccess }: { appointmentId: strin
   const stripe = useStripe();
   const elements = useElements();
   const [processing, setProcessing] = useState(false);
+  const [paymentElementReady, setPaymentElementReady] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!stripe || !elements) {
+    if (!stripe || !elements || !paymentElementReady) {
+      toast.error('Please wait for payment form to load');
       return;
     }
 
@@ -55,14 +57,24 @@ const PaymentForm = ({ appointmentId, onPaymentSuccess }: { appointmentId: strin
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <PaymentElement />
+      <PaymentElement 
+        onReady={() => setPaymentElementReady(true)}
+        options={{
+          layout: 'tabs'
+        }}
+      />
       
       <Button 
         type="submit" 
-        disabled={!stripe || processing}
+        disabled={!stripe || !paymentElementReady || processing}
         className="w-full h-12 text-base"
       >
-        {processing ? (
+        {!paymentElementReady ? (
+          <>
+            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+            Loading payment form...
+          </>
+        ) : processing ? (
           <>
             <Loader2 className="w-4 h-4 mr-2 animate-spin" />
             Processing...
