@@ -1,10 +1,22 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Coffee, Plus, Calendar, Clock, Trash2, Edit } from "lucide-react";
+import { Coffee, Plus, Calendar, Clock, Trash2, Edit, AlertCircle } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { format } from "date-fns";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { format, differenceInDays, isPast, isFuture, isWithinInterval } from "date-fns";
 import { getUserBusiness } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -50,50 +62,61 @@ export default function Breaks() {
 
       if (error) throw error;
 
-      toast.success("Time off period deleted");
+      toast.success("Deleted successfully");
       loadData();
     } catch (error) {
       console.error('Error deleting time off:', error);
-      toast.error("Failed to delete time off period");
+      toast.error("Failed to delete");
     }
   };
 
   const isUpcoming = (startsAt: string) => {
-    return new Date(startsAt) > new Date();
+    return isFuture(new Date(startsAt));
   };
 
   const isActive = (startsAt: string, endsAt: string) => {
     const now = new Date();
-    return new Date(startsAt) <= now && new Date(endsAt) >= now;
+    return isWithinInterval(now, { start: new Date(startsAt), end: new Date(endsAt) });
   };
 
-  const getStatusBadge = (timeOffPeriod: any) => {
-    if (isActive(timeOffPeriod.starts_at, timeOffPeriod.ends_at)) {
-      return <Badge className="bg-orange-100 text-orange-800 border-orange-200">Active</Badge>;
-    } else if (isUpcoming(timeOffPeriod.starts_at)) {
-      return <Badge>Upcoming</Badge>;
+  const getDaysRemaining = (endsAt: string) => {
+    const now = new Date();
+    const end = new Date(endsAt);
+    return differenceInDays(end, now) + 1; // +1 to include today
+  };
+
+  const getStatusInfo = (timeOffPeriod: any) => {
+    const active = isActive(timeOffPeriod.starts_at, timeOffPeriod.ends_at);
+    const upcoming = isUpcoming(timeOffPeriod.starts_at);
+    const past = isPast(new Date(timeOffPeriod.ends_at));
+
+    if (active) {
+      const daysLeft = getDaysRemaining(timeOffPeriod.ends_at);
+      return {
+        status: 'active',
+        badge: <Badge className="bg-orange-500 text-white hover:bg-orange-600">Active</Badge>,
+        daysLeft,
+        canDelete: false
+      };
+    } else if (upcoming) {
+      return {
+        status: 'upcoming',
+        badge: <Badge className="bg-blue-500 text-white hover:bg-blue-600">Upcoming</Badge>,
+        daysLeft: null,
+        canDelete: true
+      };
     } else {
-      return <Badge variant="secondary">Past</Badge>;
+      return {
+        status: 'past',
+        badge: <Badge variant="secondary">Past</Badge>,
+        daysLeft: null,
+        canDelete: false
+      };
     }
   };
 
   const getTypeLabel = (type: string) => {
     return type === 'break' ? 'Break' : 'Holiday';
-  };
-
-  const getRecurrenceLabel = (pattern: string, day: number) => {
-    if (!pattern || pattern === 'none') return null;
-    
-    const dayLabels = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    
-    if (pattern === 'weekly') {
-      return `Every ${dayLabels[day]}`;
-    } else if (pattern === 'biweekly') {
-      return `Every other ${dayLabels[day]}`;
-    } else if (pattern === 'monthly') {
-      return `Day ${day} of every month`;
-    }
-    return null;
   };
 
   if (loading) {
@@ -111,161 +134,290 @@ export default function Breaks() {
     );
   }
 
-  const upcomingTimeOff = timeOff.filter(t => isUpcoming(t.starts_at));
   const activeTimeOff = timeOff.filter(t => isActive(t.starts_at, t.ends_at));
+  const upcomingTimeOff = timeOff.filter(t => isUpcoming(t.starts_at) && !isActive(t.starts_at, t.ends_at));
+  const pastTimeOff = timeOff.filter(t => isPast(new Date(t.ends_at)) && !isActive(t.starts_at, t.ends_at));
 
-  return (
-    <div className="p-6 space-y-4 max-w-5xl">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-brand-primary">Holidays & Days Off</h1>
-          <p className="text-sm text-muted-foreground">Manage holidays, vacations, and one-off breaks</p>
-        </div>
-        <Button 
-          className="bg-primary text-primary-foreground"
-          onClick={() => navigate('/portal/breaks/add')}
-          size="sm"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          Add Holiday
-        </Button>
-      </div>
-
-      {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <Card className="bg-card border-card-border shadow-sm">
-          <CardContent className="p-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-2xl font-bold text-orange-600">
-                  {activeTimeOff.length}
-                </div>
-                <div className="text-sm text-muted-foreground">Currently Off</div>
+  const renderTimeOffCard = (period: any) => {
+    const statusInfo = getStatusInfo(period);
+    const duration = differenceInDays(new Date(period.ends_at), new Date(period.starts_at));
+    
+    return (
+      <Card key={period.id} className="bg-card border-border hover:shadow-md transition-shadow">
+        <CardContent className="p-4">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 mb-2 flex-wrap">
+                <h3 className="text-base font-semibold text-foreground truncate">
+                  {period.reason || (period.type === 'break' ? 'Break' : 'Holiday')}
+                </h3>
+                {statusInfo.badge}
+                <Badge variant="outline" className="text-xs">
+                  {getTypeLabel(period.type)}
+                </Badge>
+                {duration > 0 && (
+                  <Badge variant="outline" className="text-xs">
+                    {duration + 1} day{duration !== 0 ? 's' : ''}
+                  </Badge>
+                )}
               </div>
-              <Coffee className="w-8 h-8 text-orange-600" />
-            </div>
-          </CardContent>
-        </Card>
 
-        <Card className="bg-card border-card-border shadow-sm">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-2xl font-bold text-blue-600">
-                  {upcomingTimeOff.length}
+              {/* Date Info */}
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Calendar className="w-3.5 h-3.5 flex-shrink-0" />
+                  {duration > 0 ? (
+                    <span>
+                      {format(new Date(period.starts_at), "MMM d")} - {format(new Date(period.ends_at), "MMM d, yyyy")}
+                    </span>
+                  ) : (
+                    <span>{format(new Date(period.starts_at), "PPP")}</span>
+                  )}
                 </div>
-                <div className="text-sm text-muted-foreground">Upcoming</div>
-              </div>
-              <Calendar className="w-8 h-8 text-blue-600" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Time Off Periods */}
-      {timeOff.length > 0 ? (
-        <div className="space-y-3">
-          {timeOff.map((period) => (
-            <Card key={period.id} className="bg-card border-card-border shadow-sm">
-              <CardContent className="p-4">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center space-x-2 mb-2 flex-wrap gap-2">
-                      <h3 className="text-base font-semibold text-card-foreground">
-                        {period.reason || 'Time Off'}
-                      </h3>
-                      {getStatusBadge(period)}
-                      <Badge variant="outline" className="text-xs">
-                        {getTypeLabel(period.type)}
-                      </Badge>
-                    </div>
-                    
-                    {period.starts_at && period.ends_at && (
-                      <div className="flex items-center space-x-4 text-sm text-muted-foreground">
-                        <div className="flex items-center space-x-1">
-                          <Calendar className="w-3 h-3" />
-                          <span className="text-xs">
-                            {format(new Date(period.starts_at), "PPP")}
-                            {period.type === 'day_off' && ` - ${format(new Date(period.ends_at), "PPP")}`}
-                          </span>
-                        </div>
-                        {period.type === 'break' && (
-                          <div className="flex items-center space-x-1">
-                            <Clock className="w-3 h-3" />
-                            <span className="text-xs">
-                              {format(new Date(period.starts_at), "HH:mm")} - {format(new Date(period.ends_at), "HH:mm")}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    )}
+                
+                {period.type === 'break' && (
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Clock className="w-3.5 h-3.5 flex-shrink-0" />
+                    <span>
+                      {format(new Date(period.starts_at), "HH:mm")} - {format(new Date(period.ends_at), "HH:mm")}
+                    </span>
                   </div>
+                )}
 
-                  <div className="flex items-center space-x-1">
+                {/* Days Remaining for Active */}
+                {statusInfo.status === 'active' && statusInfo.daysLeft !== null && (
+                  <div className="flex items-center gap-2 mt-2 p-2 bg-orange-50 dark:bg-orange-950/20 rounded-md border border-orange-200 dark:border-orange-900">
+                    <AlertCircle className="w-4 h-4 text-orange-600 dark:text-orange-400 flex-shrink-0" />
+                    <span className="text-sm font-medium text-orange-700 dark:text-orange-300">
+                      {statusInfo.daysLeft === 1 ? 'Back tomorrow' : `${statusInfo.daysLeft} days remaining`}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="flex items-center gap-1 flex-shrink-0">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate(`/portal/breaks/add?id=${period.id}`)}
+                className="h-8 w-8 p-0"
+              >
+                <Edit className="w-4 h-4" />
+              </Button>
+              {statusInfo.canDelete && (
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => navigate(`/portal/breaks/add?id=${period.id}`)}
+                      className="h-8 w-8 p-0 text-destructive hover:text-destructive"
                     >
-                      <Edit className="w-4 h-4" />
+                      <Trash2 className="w-4 h-4" />
                     </Button>
-                    {isUpcoming(period.starts_at) && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => deleteTimeOff(period.id)}
-                      >
-                        <Trash2 className="w-4 h-4 text-destructive" />
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      ) : (
-        <Card className="bg-card border-card-border shadow-sm">
-          <CardContent className="p-12 text-center">
-            <div className="w-16 h-16 mx-auto mb-4 bg-muted rounded-full flex items-center justify-center">
-              <Coffee className="w-8 h-8 text-muted-foreground" />
-            </div>
-            <h3 className="text-lg font-medium text-card-foreground mb-2">
-              No time off scheduled
-            </h3>
-            <p className="text-muted-foreground mb-4">
-              Schedule breaks, vacations, and personal days to manage your availability.
-            </p>
-            <Button onClick={() => navigate('/portal/breaks/add')}>
-              <Plus className="w-4 h-4 mr-2" />
-              Add Your First Time Off
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Info Card */}
-      <Card className="bg-primary/5 border-primary/20">
-        <CardContent className="p-3">
-          <div className="flex items-start space-x-2">
-            <Clock className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
-            <div>
-              <h4 className="text-sm font-medium text-card-foreground mb-1">💡 Need recurring breaks?</h4>
-              <p className="text-xs text-muted-foreground">
-                For regular breaks (like lunch breaks) or recurring days off, set them up in the{" "}
-                <button 
-                  onClick={() => navigate('/portal/timings')}
-                  className="text-primary hover:underline font-medium"
-                >
-                  Opening Hours
-                </button>
-                {" "}page by adding multiple time slots per day.
-              </p>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Delete Time Off</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Are you sure you want to delete "{period.reason || 'this time off'}"? This action cannot be undone.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={() => deleteTimeOff(period.id)}>
+                        Delete
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              )}
             </div>
           </div>
         </CardContent>
       </Card>
+    );
+  };
+
+  return (
+    <div className="p-6 w-full">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">Holidays & Days Off</h1>
+            <p className="text-muted-foreground mt-1">Manage holidays, vacations, and one-off breaks</p>
+          </div>
+          <Button 
+            onClick={() => navigate('/portal/breaks/add')}
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Add Holiday
+          </Button>
+        </div>
+
+        {/* Quick Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Card className="bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-950/20 dark:to-orange-900/20 border-orange-200 dark:border-orange-900">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-3xl font-bold text-orange-700 dark:text-orange-300">
+                    {activeTimeOff.length}
+                  </div>
+                  <div className="text-sm font-medium text-orange-600 dark:text-orange-400">Currently Off</div>
+                </div>
+                <div className="w-12 h-12 rounded-full bg-orange-200 dark:bg-orange-800 flex items-center justify-center">
+                  <Coffee className="w-6 h-6 text-orange-700 dark:text-orange-300" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950/20 dark:to-blue-900/20 border-blue-200 dark:border-blue-900">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-3xl font-bold text-blue-700 dark:text-blue-300">
+                    {upcomingTimeOff.length}
+                  </div>
+                  <div className="text-sm font-medium text-blue-600 dark:text-blue-400">Upcoming</div>
+                </div>
+                <div className="w-12 h-12 rounded-full bg-blue-200 dark:bg-blue-800 flex items-center justify-center">
+                  <Calendar className="w-6 h-6 text-blue-700 dark:text-blue-300" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900/20 dark:to-slate-800/20 border-slate-200 dark:border-slate-800">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-3xl font-bold text-slate-700 dark:text-slate-300">
+                    {pastTimeOff.length}
+                  </div>
+                  <div className="text-sm font-medium text-slate-600 dark:text-slate-400">Past</div>
+                </div>
+                <div className="w-12 h-12 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center">
+                  <Clock className="w-6 h-6 text-slate-700 dark:text-slate-300" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Tabs for Filtering */}
+        <Tabs defaultValue="all" className="w-full">
+          <TabsList className="grid w-full max-w-2xl grid-cols-4">
+            <TabsTrigger value="all">
+              All ({timeOff.length})
+            </TabsTrigger>
+            <TabsTrigger value="active">
+              Active ({activeTimeOff.length})
+            </TabsTrigger>
+            <TabsTrigger value="upcoming">
+              Upcoming ({upcomingTimeOff.length})
+            </TabsTrigger>
+            <TabsTrigger value="past">
+              Past ({pastTimeOff.length})
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="all" className="mt-6">
+            {timeOff.length > 0 ? (
+              <div className="grid gap-4">
+                {timeOff.map(renderTimeOffCard)}
+              </div>
+            ) : (
+              <Card className="border-dashed">
+                <CardContent className="p-12 text-center">
+                  <div className="w-16 h-16 mx-auto mb-4 bg-muted rounded-full flex items-center justify-center">
+                    <Coffee className="w-8 h-8 text-muted-foreground" />
+                  </div>
+                  <h3 className="text-lg font-medium mb-2">
+                    No time off scheduled
+                  </h3>
+                  <p className="text-muted-foreground mb-4 max-w-md mx-auto">
+                    Schedule holidays, vacations, and personal days to manage your availability.
+                  </p>
+                  <Button onClick={() => navigate('/portal/breaks/add')}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add Your First Holiday
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+
+          <TabsContent value="active" className="mt-6">
+            {activeTimeOff.length > 0 ? (
+              <div className="grid gap-4">
+                {activeTimeOff.map(renderTimeOffCard)}
+              </div>
+            ) : (
+              <Card className="border-dashed">
+                <CardContent className="p-12 text-center">
+                  <p className="text-muted-foreground">No active time off periods</p>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+
+          <TabsContent value="upcoming" className="mt-6">
+            {upcomingTimeOff.length > 0 ? (
+              <div className="grid gap-4">
+                {upcomingTimeOff.map(renderTimeOffCard)}
+              </div>
+            ) : (
+              <Card className="border-dashed">
+                <CardContent className="p-12 text-center">
+                  <p className="text-muted-foreground">No upcoming time off periods</p>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+
+          <TabsContent value="past" className="mt-6">
+            {pastTimeOff.length > 0 ? (
+              <div className="grid gap-4">
+                {pastTimeOff.map(renderTimeOffCard)}
+              </div>
+            ) : (
+              <Card className="border-dashed">
+                <CardContent className="p-12 text-center">
+                  <p className="text-muted-foreground">No past time off periods</p>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+        </Tabs>
+
+        {/* Info Card */}
+        <Card className="bg-primary/5 border-primary/20">
+          <CardContent className="p-4">
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <Clock className="w-4 h-4 text-primary" />
+              </div>
+              <div>
+                <h4 className="text-sm font-semibold mb-1">💡 Need recurring breaks?</h4>
+                <p className="text-sm text-muted-foreground">
+                  For regular breaks (like lunch breaks) or recurring days off, set them up in the{" "}
+                  <button 
+                    onClick={() => navigate('/portal/timings')}
+                    className="text-primary hover:underline font-medium"
+                  >
+                    Opening Hours
+                  </button>
+                  {" "}page by adding multiple time slots per day.
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
