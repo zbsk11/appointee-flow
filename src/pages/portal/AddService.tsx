@@ -99,31 +99,35 @@ export default function AddService() {
       return;
     }
 
+    if (!business?.id) {
+      toast.error("Business not loaded yet. Please wait a moment and try again.");
+      return;
+    }
+
     try {
       const { data: newCategory, error } = await supabase
         .from('service_categories')
-        .insert([{
-          name: categoryName.trim(),
-          business_id: business.id
-        }])
+        .insert([
+          {
+            name: categoryName.trim(),
+            business_id: business.id,
+          },
+        ])
         .select()
         .single();
 
       if (error) throw error;
-      
-      if (!newCategory) {
-        throw new Error("Failed to create category");
-      }
+      if (!newCategory) throw new Error('Failed to create category');
 
-      toast.success("Category created successfully");
-      setCategories([...categories, newCategory]);
+      toast.success('Category created successfully');
+      setCategories((prev) => [...prev, newCategory]);
       setSelectedCategoryId(newCategory.id);
       setValue('category_id', newCategory.id);
       setCategoryDialogOpen(false);
       resetCategory();
     } catch (error) {
       console.error('Error creating category:', error);
-      toast.error("Failed to create category");
+      toast.error('Failed to create category');
     }
   };
 
@@ -224,7 +228,7 @@ export default function AddService() {
                 <Label>Category</Label>
                 <Dialog open={categoryDialogOpen} onOpenChange={setCategoryDialogOpen}>
                   <DialogTrigger asChild>
-                    <Button type="button" variant="outline" size="sm">
+                    <Button type="button" variant="outline" size="sm" disabled={loading || !business?.id}>
                       <Plus className="w-4 h-4 mr-2" />
                       New Category
                     </Button>
