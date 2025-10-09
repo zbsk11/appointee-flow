@@ -284,23 +284,31 @@ export const BookingDateTime = ({
         ) : (
           <div className="bg-card border border-border rounded-xl p-4">
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2">
-              {timeSlots.filter(slot => slot.available).map((slot) => (
+              {timeSlots.map((slot) => (
                 <button
                   key={slot.time}
-                  onClick={() => handleTimeSelect(slot.time)}
-                  className={`p-3 rounded-lg text-sm font-medium transition-all ${
+                  onClick={() => slot.available && handleTimeSelect(slot.time)}
+                  disabled={!slot.available}
+                  className={`p-3 rounded-lg text-sm font-medium transition-all relative ${
                     selectedDateTime && format(selectedDateTime, 'HH:mm') === slot.time
                       ? 'bg-primary text-primary-foreground shadow-md'
-                      : 'bg-muted hover:bg-muted/80 text-foreground border border-border hover:border-primary/50'
+                      : slot.available
+                        ? 'bg-muted hover:bg-muted/80 text-foreground border border-border hover:border-primary/50'
+                        : 'bg-muted/30 text-muted-foreground/40 border border-border/30 cursor-not-allowed line-through'
                   }`}
                 >
                   {slot.time}
+                  {!slot.available && (
+                    <span className="absolute inset-0 flex items-center justify-center text-[10px] font-normal opacity-60">
+                      Booked
+                    </span>
+                  )}
                 </button>
               ))}
               
-              {timeSlots.filter(slot => slot.available).length === 0 && (
+              {timeSlots.length === 0 && (
                 <p className="col-span-full text-center text-muted-foreground py-8">
-                  No available time slots for this date.
+                  No time slots available for this date.
                 </p>
               )}
             </div>
