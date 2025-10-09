@@ -137,6 +137,28 @@ const BookingPage = () => {
     }
   };
 
+  const isStepAccessible = (stepId: number) => {
+    if (stepId === 1) return true;
+    if (stepId === 2) return bookingData.selectedServices.length > 0;
+    if (stepId === 3) return bookingData.selectedServices.length > 0;
+    if (stepId === 4) return bookingData.selectedServices.length > 0 && bookingData.selectedDateTime !== null;
+    return false;
+  };
+
+  const isStepComplete = (stepId: number) => {
+    if (stepId === 1) return bookingData.selectedServices.length > 0;
+    if (stepId === 2) return true; // Add-ons are optional, always complete
+    if (stepId === 3) return bookingData.selectedDateTime !== null;
+    if (stepId === 4) return bookingData.emailVerified;
+    return false;
+  };
+
+  const handleStepClick = (stepId: number) => {
+    if (isStepAccessible(stepId) && stepId <= currentStep) {
+      setCurrentStep(stepId);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen page-gradient flex items-center justify-center">
@@ -159,7 +181,7 @@ const BookingPage = () => {
       </div>
 
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
+      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border/50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between h-14">
             <button
@@ -170,59 +192,108 @@ const BookingPage = () => {
               <span>Back</span>
             </button>
             
-            {/* Breadcrumb Navigation - moved to right */}
-            <div className="text-sm text-muted-foreground">
-              Services &gt; Add-ons &gt; Time &gt; Confirm
+            {/* Interactive Step Navigation */}
+            <div className="flex items-center gap-2 sm:gap-4">
+              {steps.map((step, index) => {
+                const isActive = currentStep === step.id;
+                const isComplete = isStepComplete(step.id);
+                const isAccessible = isStepAccessible(step.id);
+                const canClick = isAccessible && step.id <= currentStep;
+
+                return (
+                  <div key={step.id} className="flex items-center">
+                    {index > 0 && (
+                      <div className={`hidden sm:block w-8 h-0.5 mx-2 transition-all duration-300 ${
+                        isComplete ? 'bg-primary' : 'bg-muted'
+                      }`} />
+                    )}
+                    <button
+                      onClick={() => handleStepClick(step.id)}
+                      disabled={!canClick}
+                      className={`group flex items-center gap-2 transition-all duration-300 ${
+                        canClick ? 'cursor-pointer' : 'cursor-not-allowed'
+                      }`}
+                    >
+                      <div className={`relative flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium transition-all duration-300 ${
+                        isActive 
+                          ? 'bg-primary text-primary-foreground scale-110 shadow-lg shadow-primary/50' 
+                          : isComplete
+                            ? 'bg-primary/20 text-primary'
+                            : isAccessible
+                              ? 'bg-muted text-muted-foreground group-hover:bg-muted-foreground/10'
+                              : 'bg-muted/50 text-muted-foreground/50'
+                      }`}>
+                        {step.id}
+                        {isActive && (
+                          <div className="absolute inset-0 rounded-full bg-primary animate-ping opacity-75" />
+                        )}
+                      </div>
+                      <span className={`hidden md:block text-sm font-medium transition-colors duration-300 ${
+                        isActive 
+                          ? 'text-foreground' 
+                          : isAccessible
+                            ? 'text-muted-foreground group-hover:text-foreground'
+                            : 'text-muted-foreground/50'
+                      }`}>
+                        {step.title}
+                      </span>
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           </div>
           
-          {/* Progress Bar */}
-          <div className="w-full bg-muted h-1">
+          {/* Animated Progress Bar */}
+          <div className="w-full bg-muted/50 h-1 rounded-full overflow-hidden">
             <div 
-              className="bg-primary h-1 transition-all duration-500 ease-out"
+              className="bg-gradient-to-r from-primary via-primary to-primary/80 h-full rounded-full transition-all duration-700 ease-out relative"
               style={{ width: `${(currentStep / steps.length) * 100}%` }}
-            />
+            >
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shimmer" />
+            </div>
           </div>
         </div>
       </header>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-          {/* Main Content */}
+          {/* Main Content with animation */}
           <div className="lg:col-span-3">
-            {currentStep === 1 && (
-              <BookingServices
-                business={business}
-                selectedServices={bookingData.selectedServices}
-                onServicesChange={(services) => updateBookingData({ selectedServices: services })}
-              />
-            )}
-            {currentStep === 2 && (
-              <BookingAddons
-                business={business}
-                selectedServices={bookingData.selectedServices}
-                selectedAddons={bookingData.selectedAddons}
-                onAddonsChange={(addons) => updateBookingData({ selectedAddons: addons })}
-              />
-            )}
-            {currentStep === 3 && (
-              <BookingDateTime
-                business={business}
-                selectedServices={bookingData.selectedServices}
-                selectedDateTime={bookingData.selectedDateTime}
-                onDateTimeChange={(dateTime) => updateBookingData({ selectedDateTime: dateTime })}
-              />
-            )}
-            {currentStep === 4 && (
-              <BookingCustomer
-                business={business}
-                bookingData={bookingData}
-                onUpdateCustomer={(customer) => updateBookingData({ customerDetails: customer })}
-                onEmailVerified={() => updateBookingData({ emailVerified: true })}
-                onBookingComplete={() => navigate(`/business/${businessId}`)}
-              />
-            )}
-
+            <div key={currentStep} className="animate-fade-in">
+              {currentStep === 1 && (
+                <BookingServices
+                  business={business}
+                  selectedServices={bookingData.selectedServices}
+                  onServicesChange={(services) => updateBookingData({ selectedServices: services })}
+                />
+              )}
+              {currentStep === 2 && (
+                <BookingAddons
+                  business={business}
+                  selectedServices={bookingData.selectedServices}
+                  selectedAddons={bookingData.selectedAddons}
+                  onAddonsChange={(addons) => updateBookingData({ selectedAddons: addons })}
+                />
+              )}
+              {currentStep === 3 && (
+                <BookingDateTime
+                  business={business}
+                  selectedServices={bookingData.selectedServices}
+                  selectedDateTime={bookingData.selectedDateTime}
+                  onDateTimeChange={(dateTime) => updateBookingData({ selectedDateTime: dateTime })}
+                />
+              )}
+              {currentStep === 4 && (
+                <BookingCustomer
+                  business={business}
+                  bookingData={bookingData}
+                  onUpdateCustomer={(customer) => updateBookingData({ customerDetails: customer })}
+                  onEmailVerified={() => updateBookingData({ emailVerified: true })}
+                  onBookingComplete={() => navigate(`/business/${businessId}`)}
+                />
+              )}
+            </div>
           </div>
 
           {/* Booking Summary */}
