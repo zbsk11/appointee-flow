@@ -185,16 +185,19 @@ const BookingPage = () => {
       <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border/50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between h-14">
-            <button
-              onClick={handleBack}
-              className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <ArrowLeft className="h-5 w-5" />
-              <span>Back</span>
-            </button>
+            {!bookingComplete && (
+              <button
+                onClick={handleBack}
+                className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <ArrowLeft className="h-5 w-5" />
+                <span>Back</span>
+              </button>
+            )}
             
             {/* Interactive Step Navigation */}
-            <div className="flex items-center gap-2 sm:gap-4">
+            {!bookingComplete && (
+              <div className="flex items-center gap-2 sm:gap-4 bg-muted/30 px-4 py-2 rounded-full">{/* ... keep existing code */}
               {steps.map((step, index) => {
                 const isActive = currentStep === step.id;
                 const isComplete = isStepComplete(step.id);
@@ -217,7 +220,7 @@ const BookingPage = () => {
                     >
                       <div className={`relative flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium transition-all duration-300 ${
                         isActive 
-                          ? 'bg-primary text-primary-foreground scale-110 shadow-lg shadow-primary/50' 
+                          ? 'bg-primary text-primary-foreground scale-110' 
                           : isComplete
                             ? 'bg-primary/20 text-primary'
                             : isAccessible
@@ -239,18 +242,21 @@ const BookingPage = () => {
                   </div>
                 );
               })}
-            </div>
+              </div>
+            )}
           </div>
           
           {/* Animated Progress Bar */}
-          <div className="w-full bg-muted/50 h-1 rounded-full overflow-hidden">
-            <div 
-              className="bg-gradient-to-r from-primary via-primary to-primary/80 h-full rounded-full transition-all duration-700 ease-out relative"
-              style={{ width: `${(currentStep / steps.length) * 100}%` }}
-            >
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shimmer" />
+          {!bookingComplete && (
+            <div className="w-full bg-muted/50 h-1 rounded-full overflow-hidden">
+              <div 
+                className="bg-gradient-to-r from-primary via-primary to-primary/80 h-full rounded-full transition-all duration-700 ease-out relative"
+                style={{ width: `${(currentStep / steps.length) * 100}%` }}
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shimmer" />
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </header>
 
