@@ -20,101 +20,120 @@ export const BookingSummary = ({ business, bookingData, onNext, canProceed, curr
   const addonsDuration = (bookingData.selectedAddons || []).reduce((sum, addon) => sum + Number(addon.duration_min || 0), 0);
   const totalDuration = servicesDuration + addonsDuration;
 
+  const isComplete = currentStep >= 4;
+
   return (
     <div className="sticky top-[72px] h-fit">
-      <div className="bg-card border border-border rounded-xl overflow-hidden shadow-lg">
-        {/* Business Header */}
-        {business && (
-          <div className="border-b border-border p-6 bg-muted/50">
-            <h3 className="text-xl font-bold text-foreground mb-2">{business.name}</h3>
-            <p className="text-sm text-muted-foreground">
-              {business.line1 && `${business.line1}, `}
-              {business.city && `${business.city}, `}
-              {business.postcode}
+      <div className={`bg-card border border-border rounded-xl overflow-hidden shadow-lg transition-all duration-500 ${isComplete ? 'animate-scale-in' : ''}`}>
+        {isComplete ? (
+          <div className="p-8 text-center animate-fade-in">
+            <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-4 animate-scale-in">
+              <Star className="w-8 h-8 text-green-600 dark:text-green-400" />
+            </div>
+            <h3 className="text-xl font-bold text-foreground mb-2">Thank You!</h3>
+            <p className="text-sm text-muted-foreground mb-4">
+              Your booking with <span className="font-semibold">{business?.name}</span> has been confirmed.
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Thank you for choosing Reservet for your booking needs.
             </p>
           </div>
-        )}
-        
-        <div className="p-6">
-          <h4 className="text-lg font-semibold text-foreground mb-4">Booking Summary</h4>
-          {/* Services List */}
-          <div className="space-y-4">
-            {bookingData.selectedServices.length > 0 ? (
-              <>
-                {bookingData.selectedServices.map(service => (
-                  <div key={service.id} className="flex justify-between items-start mb-3">
-                    <div className="flex-1">
-                      <p className="font-medium">{service.name}</p>
-                      <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                        <Clock className="w-3 h-3" />
-                        <span>{service.duration_min} mins</span>
-                      </div>
-                    </div>
-                    <span className="font-semibold ml-4">£{service.price}</span>
-                  </div>
-                ))}
-                {/* Add-ons List */}
-                {bookingData.selectedAddons && bookingData.selectedAddons.length > 0 && (
-                  <div className="mt-4">
-                    <p className="text-sm font-semibold text-foreground mb-2">Add-ons</p>
-                    {bookingData.selectedAddons.map(addon => (
-                      <div key={addon.id} className="flex justify-between items-start mb-2 pl-4">
+        ) : (
+          <>
+            {/* Business Header */}
+            {business && (
+              <div className="border-b border-border p-6 bg-muted/50">
+                <h3 className="text-xl font-bold text-foreground mb-2">{business.name}</h3>
+                <p className="text-sm text-muted-foreground">
+                  {business.line1 && `${business.line1}, `}
+                  {business.city && `${business.city}, `}
+                  {business.postcode}
+                </p>
+              </div>
+            )}
+            
+            <div className="p-6">
+              <h4 className="text-lg font-semibold text-foreground mb-4">Booking Summary</h4>
+              {/* Services List */}
+              <div className="space-y-4">
+                {bookingData.selectedServices.length > 0 ? (
+                  <>
+                    {bookingData.selectedServices.map(service => (
+                      <div key={service.id} className="flex justify-between items-start mb-3">
                         <div className="flex-1">
-                          <p className="text-sm">{addon.name}</p>
-                          {addon.duration_min ? (
-                            <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                              <Clock className="w-3 h-3" />
-                              <span>{addon.duration_min} mins</span>
-                            </div>
-                          ) : null}
+                          <p className="font-medium">{service.name}</p>
+                          <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                            <Clock className="w-3 h-3" />
+                            <span>{service.duration_min} mins</span>
+                          </div>
                         </div>
-                        <span className="text-sm font-medium ml-4">£{addon.price}</span>
+                        <span className="font-semibold ml-4">£{service.price}</span>
                       </div>
                     ))}
-                  </div>
+                    {/* Add-ons List */}
+                    {bookingData.selectedAddons && bookingData.selectedAddons.length > 0 && (
+                      <div className="mt-4">
+                        <p className="text-sm font-semibold text-foreground mb-2">Add-ons</p>
+                        {bookingData.selectedAddons.map(addon => (
+                          <div key={addon.id} className="flex justify-between items-start mb-2 pl-4">
+                            <div className="flex-1">
+                              <p className="text-sm">{addon.name}</p>
+                              {addon.duration_min ? (
+                                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                  <Clock className="w-3 h-3" />
+                                  <span>{addon.duration_min} mins</span>
+                                </div>
+                              ) : null}
+                            </div>
+                            <span className="text-sm font-medium ml-4">£{addon.price}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="border-t border-border pt-4 mt-4">
+                      <div className="flex justify-between items-center text-lg font-bold">
+                        <span>Total</span>
+                        <span>£{totalPrice}</span>
+                      </div>
+                      <div className="flex items-center gap-1 text-sm text-muted-foreground mt-1">
+                        <Clock className="w-3 h-3" />
+                        <span>{totalDuration} mins total</span>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-muted-foreground text-center py-4">
+                    No services selected
+                  </p>
                 )}
+              </div>
 
-                <div className="border-t border-border pt-4 mt-4">
-                  <div className="flex justify-between items-center text-lg font-bold">
-                    <span>Total</span>
-                    <span>£{totalPrice}</span>
-                  </div>
-                  <div className="flex items-center gap-1 text-sm text-muted-foreground mt-1">
-                    <Clock className="w-3 h-3" />
-                    <span>{totalDuration} mins total</span>
-                  </div>
+              {/* Selected Date/Time */}
+              {bookingData.selectedDateTime && (
+                <div className="mt-6 p-4 bg-primary/10 backdrop-blur-sm rounded-lg border border-white/20">
+                  <p className="font-medium">Selected Time</p>
+                  <p className="text-sm text-muted-foreground">
+                    {format(bookingData.selectedDateTime, 'EEEE, MMMM d, yyyy')}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {format(bookingData.selectedDateTime, 'h:mm a')}
+                  </p>
                 </div>
-              </>
-            ) : (
-              <p className="text-muted-foreground text-center py-4">
-                No services selected
-              </p>
-            )}
-          </div>
+              )}
 
-          {/* Selected Date/Time */}
-          {bookingData.selectedDateTime && (
-            <div className="mt-6 p-4 bg-primary/10 backdrop-blur-sm rounded-lg border border-white/20">
-              <p className="font-medium">Selected Time</p>
-              <p className="text-sm text-muted-foreground">
-                {format(bookingData.selectedDateTime, 'EEEE, MMMM d, yyyy')}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                {format(bookingData.selectedDateTime, 'h:mm a')}
-              </p>
+              {currentStep < 4 && (
+                <button 
+                  onClick={onNext}
+                  disabled={!canProceed}
+                  className="w-full bg-foreground text-background py-3 rounded-lg font-medium hover:bg-foreground/90 transition-colors mt-6 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Continue
+                </button>
+              )}
             </div>
-          )}
-
-          {currentStep < 4 && (
-            <button 
-              onClick={onNext}
-              disabled={!canProceed}
-              className="w-full bg-foreground text-background py-3 rounded-lg font-medium hover:bg-foreground/90 transition-colors mt-6 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Continue
-            </button>
-          )}
-        </div>
+          </>
+        )}
       </div>
     </div>
   );
