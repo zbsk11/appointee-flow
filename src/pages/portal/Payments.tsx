@@ -29,6 +29,7 @@ export default function Payments() {
     payment_method: 'pay_at_venue',
     deposit_amount: 10
   });
+  const [stripePublishableKey, setStripePublishableKey] = useState('');
 
   useEffect(() => {
     loadData();
@@ -54,6 +55,7 @@ export default function Payments() {
           .maybeSingle();
         
         setStripeAccount(stripeData);
+        setStripePublishableKey(stripeData?.stripe_publishable_key || '');
 
         // Load Stripe account status if connected
         if (stripeData?.stripe_account_id) {
@@ -103,12 +105,45 @@ export default function Payments() {
     }
   };
 
+  const handleSaveStripeKey = async () => {
+    if (!business || !stripeAccount) return;
+
+    if (!stripePublishableKey.startsWith('pk_')) {
+      toast.error("Invalid Stripe publishable key. It should start with 'pk_'");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const { error } = await supabase
+        .from('business_stripe')
+        .update({ stripe_publishable_key: stripePublishableKey })
+        .eq('business_id', business.id);
+
+      if (error) throw error;
+      
+      toast.success("Stripe publishable key saved successfully");
+      await loadData();
+    } catch (error) {
+      console.error('Error saving Stripe key:', error);
+      toast.error("Failed to save Stripe key");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleSaveSettings = async () => {
     if (!business) return;
 
     // Validate Stripe requirement
     if (paymentSettings.payment_method !== 'pay_at_venue' && !stripeAccount?.stripe_account_id) {
       toast.error("Please connect your Stripe account first");
+      return;
+    }
+
+    // Validate publishable key requirement for online payments
+    if (paymentSettings.payment_method !== 'pay_at_venue' && !stripeAccount?.stripe_publishable_key) {
+      toast.error("Please add your Stripe publishable key in the Stripe Account section above");
       return;
     }
 
@@ -442,6 +477,41 @@ export default function Payments() {
               </div>
             )}
 
+            {/* Stripe Publishable Key Input */}
+            <div className="space-y-3">
+              <div className="flex items-start gap-2 p-3 bg-blue-50 dark:bg-blue-950/50 rounded-lg border border-blue-200 dark:border-blue-800">
+                <AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5" />
+                <div className="text-sm text-blue-700 dark:text-blue-300">
+                  <strong>Important:</strong> Add your Stripe publishable key below so customers can complete payments on your booking pages.
+                  You can find this in your <a href="https://dashboard.stripe.com/apikeys" target="_blank" rel="noopener noreferrer" className="underline font-medium">Stripe Dashboard</a> under Developers → API keys.
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="stripe-key">Stripe Publishable Key</Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="stripe-key"
+                    type="text"
+                    value={stripePublishableKey}
+                    onChange={(e) => setStripePublishableKey(e.target.value)}
+                    placeholder="pk_live_..."
+                    className="font-mono text-sm"
+                  />
+                  <Button 
+                    onClick={handleSaveStripeKey}
+                    disabled={saving || !stripePublishableKey || stripePublishableKey === stripeAccount?.stripe_publishable_key}
+                  >
+                    <Save className="w-4 h-4 mr-2" />
+                    {saving ? "Saving..." : "Save Key"}
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Your publishable key starts with pk_live_ (live) or pk_test_ (test mode)
+                </p>
+              </div>
+            </div>
+
             {/* Requirements Warning */}
             {stripeAccountStatus?.account?.requirements?.currently_due?.length > 0 && (
               <div className="flex items-start gap-2 p-3 bg-orange-50 dark:bg-orange-950/50 rounded-lg border border-orange-200 dark:border-orange-800">
@@ -449,7 +519,7 @@ export default function Payments() {
                 <div className="text-sm text-orange-700 dark:text-orange-300">
                   <strong>Action Required:</strong> Complete your account setup to enable payments. 
                   <Button 
-                    variant="link" 
+                    variant="link"
                     className="p-0 h-auto ml-1 text-orange-700 underline"
                     onClick={() => handleStartOnboarding(stripeAccount.stripe_account_id)}
                   >

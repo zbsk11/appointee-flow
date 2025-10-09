@@ -352,18 +352,21 @@ export type Database = {
           created_at: string
           default_currency: string | null
           stripe_account_id: string | null
+          stripe_publishable_key: string | null
         }
         Insert: {
           business_id: string
           created_at?: string
           default_currency?: string | null
           stripe_account_id?: string | null
+          stripe_publishable_key?: string | null
         }
         Update: {
           business_id?: string
           created_at?: string
           default_currency?: string | null
           stripe_account_id?: string | null
+          stripe_publishable_key?: string | null
         }
         Relationships: [
           {

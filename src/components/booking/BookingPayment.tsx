@@ -1,13 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { loadStripe } from '@stripe/stripe-js';
+import { loadStripe, Stripe } from '@stripe/stripe-js';
 import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { CreditCard, Loader2, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY);
 
 interface BookingPaymentProps {
   business: any;
@@ -121,6 +119,7 @@ export const BookingPayment = ({ business, bookingData, appointmentId, onPayment
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [paymentAmount, setPaymentAmount] = useState(0);
+  const [stripePromise, setStripePromise] = useState<Promise<Stripe | null> | null>(null);
 
   useEffect(() => {
     if (appointmentId) {
@@ -138,9 +137,18 @@ export const BookingPayment = ({ business, bookingData, appointmentId, onPayment
 
       setClientSecret(data.clientSecret);
       setPaymentAmount(data.amount / 100); // Convert from cents
+
+      // Use the correct publishable key based on whether business has connected Stripe
+      const publishableKey = data.publishableKey || import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
+      
+      if (!publishableKey) {
+        throw new Error('No Stripe publishable key available. Please connect your Stripe account.');
+      }
+
+      setStripePromise(loadStripe(publishableKey));
     } catch (error: any) {
       console.error('Error creating payment intent:', error);
-      toast.error('Failed to initialize payment');
+      toast.error(error.message || 'Failed to initialize payment');
     } finally {
       setLoading(false);
     }
@@ -158,7 +166,7 @@ export const BookingPayment = ({ business, bookingData, appointmentId, onPayment
     );
   }
 
-  if (!clientSecret) {
+  if (!clientSecret || !stripePromise) {
     return (
       <Card className="bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-800">
         <CardContent className="p-6">
