@@ -178,8 +178,8 @@ const handler = async (req: Request): Promise<Response> => {
 
     // 6. DETERMINE IF PAYMENT IS REQUIRED
     const requiresPayment =
-      business.payment_method === "pay_with_card" ||
-      (business.deposit_required && business.payment_method === "deposit");
+      business.payment_method === "full_payment" ||
+      business.payment_method === "deposit";
 
     console.log("Appointment created successfully. Requires payment:", requiresPayment);
 
