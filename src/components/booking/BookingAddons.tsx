@@ -12,6 +12,12 @@ interface Addon {
 
 interface BookingAddonsProps {
   business: any;
+  selectedServices: Array<{
+    id: string;
+    name: string;
+    price: number;
+    duration_min: number;
+  }>;
   selectedAddons: Array<{
     id: string;
     name: string;
@@ -26,24 +32,45 @@ interface BookingAddonsProps {
   }>) => void;
 }
 
-export const BookingAddons = ({ business, selectedAddons, onAddonsChange }: BookingAddonsProps) => {
+export const BookingAddons = ({ business, selectedServices, selectedAddons, onAddonsChange }: BookingAddonsProps) => {
   const [addons, setAddons] = useState<Addon[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchAddons = async () => {
-      if (!business?.id) return;
+      if (!business?.id || selectedServices.length === 0) return;
 
       try {
-        const { data, error } = await supabase
+        // Get service IDs
+        const serviceIds = selectedServices.map(s => s.id);
+
+        // Fetch all active addons for this business
+        const { data: allAddons, error: addonsError } = await supabase
           .from('addons')
           .select('*')
           .eq('business_id', business.id)
           .eq('active', true)
           .order('name', { ascending: true });
 
-        if (error) throw error;
-        setAddons(data || []);
+        if (addonsError) throw addonsError;
+
+        // Fetch service-addon relationships for selected services
+        const { data: serviceAddons, error: serviceAddonsError } = await supabase
+          .from('service_addons')
+          .select('addon_id')
+          .in('service_id', serviceIds);
+
+        if (serviceAddonsError) throw serviceAddonsError;
+
+        // Get addon IDs that are linked to the selected services
+        const linkedAddonIds = new Set(serviceAddons?.map(sa => sa.addon_id) || []);
+
+        // Filter addons: either apply_to_all OR linked to selected service
+        const filteredAddons = (allAddons || []).filter(addon => 
+          addon.apply_to_all || linkedAddonIds.has(addon.id)
+        );
+
+        setAddons(filteredAddons);
       } catch (error) {
         console.error('Error fetching addons:', error);
       } finally {
@@ -52,7 +79,7 @@ export const BookingAddons = ({ business, selectedAddons, onAddonsChange }: Book
     };
 
     fetchAddons();
-  }, [business?.id]);
+  }, [business?.id, selectedServices]);
 
   const handleAddonToggle = (addon: Addon) => {
     const isSelected = selectedAddons.some(a => a.id === addon.id);

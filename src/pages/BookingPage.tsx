@@ -200,6 +200,7 @@ const BookingPage = () => {
             {currentStep === 2 && (
               <BookingAddons
                 business={business}
+                selectedServices={bookingData.selectedServices}
                 selectedAddons={bookingData.selectedAddons}
                 onAddonsChange={(addons) => updateBookingData({ selectedAddons: addons })}
               />
