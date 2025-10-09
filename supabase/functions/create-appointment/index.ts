@@ -147,6 +147,18 @@ const handler = async (req: Request): Promise<Response> => {
 
     if (appointmentError || !appointment) {
       console.error("Failed to create appointment:", appointmentError);
+      
+      // Handle duplicate appointment error
+      if (appointmentError?.code === '23505') {
+        return new Response(
+          JSON.stringify({ 
+            error: "This time slot is no longer available. Please select a different time.",
+            code: "SLOT_UNAVAILABLE"
+          }),
+          { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      
       return new Response(
         JSON.stringify({ error: "Failed to create appointment" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }

@@ -138,6 +138,13 @@ export const BookingCustomer = ({
       });
 
       if (error || !data?.success) {
+        // Handle slot unavailable error specially
+        if (data?.code === 'SLOT_UNAVAILABLE') {
+          toast.error(data.error || 'This time slot is no longer available');
+          // Go back to date/time selection
+          window.location.reload();
+          return;
+        }
         throw new Error(data?.error || error?.message || 'Failed to create appointment');
       }
 
