@@ -225,9 +225,6 @@ const BookingPage = () => {
                               : 'bg-muted/50 text-muted-foreground/50'
                       }`}>
                         {step.id}
-                        {isActive && (
-                          <div className="absolute inset-0 rounded-full bg-primary animate-ping opacity-75" />
-                        )}
                       </div>
                       <span className={`hidden md:block text-sm font-medium transition-colors duration-300 ${
                         isActive 
