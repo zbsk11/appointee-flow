@@ -82,9 +82,11 @@ export const BookingDateTime = ({
 
       const slots: TimeSlot[] = [];
       const now = new Date();
+      const isToday = format(date, 'yyyy-MM-dd') === format(now, 'yyyy-MM-dd');
       const minBookingTime = addMinutes(now, bookingNotice);
 
       console.log('Total duration:', totalDuration, 'minutes');
+      console.log('Is today:', isToday, 'Booking notice:', bookingNotice, 'minutes');
 
       if (openingHours && openingHours.length > 0) {
         for (const hours of openingHours) {
@@ -108,10 +110,10 @@ export const BookingDateTime = ({
               const timeString = format(currentTime, 'HH:mm');
               let available = true;
               
-              // Check if slot is in the past or within booking notice
-              if (isBefore(currentTime, minBookingTime)) {
+              // Check if slot is in the past or within booking notice (only for today)
+              if (isToday && isBefore(currentTime, minBookingTime)) {
                 available = false;
-                console.log('Slot', timeString, 'is too soon - booking notice');
+                console.log('Slot', timeString, 'is too soon - booking notice requires', bookingNotice, 'minutes from now');
               }
               
               // Check against time-off periods
