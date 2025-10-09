@@ -71,14 +71,16 @@ export const BookingDateTime = ({
         .lte('starts_at', date.toISOString())
         .gte('ends_at', date.toISOString());
 
-      // Get existing appointments
+      // Get existing appointments (both confirmed and pending block slots)
       const { data: appointments } = await supabase
         .from('appointments')
-        .select('start_at, end_at')
+        .select('start_at, end_at, status')
         .eq('business_id', business.id)
         .gte('start_at', startOfDay(date).toISOString())
         .lt('start_at', startOfDay(addDays(date, 1)).toISOString())
         .in('status', ['confirmed', 'pending']);
+
+      console.log('Existing appointments (pending + confirmed):', appointments);
 
       const slots: TimeSlot[] = [];
       const now = new Date();
@@ -122,8 +124,8 @@ export const BookingDateTime = ({
                 console.log('Slot', timeString, 'blocked by time-off');
               }
               
-              // Check against existing appointments
-              if (appointments) {
+              // Check against existing appointments (both pending and confirmed)
+              if (appointments && appointments.length > 0) {
                 for (const appointment of appointments) {
                   const appointmentStart = new Date(appointment.start_at);
                   const appointmentEnd = new Date(appointment.end_at);
@@ -133,7 +135,7 @@ export const BookingDateTime = ({
                     (currentTime < appointmentEnd && slotEndTime > appointmentStart)
                   ) {
                     available = false;
-                    console.log('Slot', timeString, 'conflicts with appointment');
+                    console.log('Slot', timeString, 'conflicts with', appointment.status, 'appointment');
                     break;
                   }
                 }
