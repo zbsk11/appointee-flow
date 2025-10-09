@@ -105,13 +105,15 @@ export const BookingSummary = ({ business, bookingData, onNext, canProceed, curr
             </div>
           )}
 
-          <button 
-            onClick={onNext}
-            disabled={!canProceed}
-            className="w-full bg-foreground text-background py-3 rounded-lg font-medium hover:bg-foreground/90 transition-colors mt-6 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Continue
-          </button>
+          {currentStep < 4 && (
+            <button 
+              onClick={onNext}
+              disabled={!canProceed}
+              className="w-full bg-foreground text-background py-3 rounded-lg font-medium hover:bg-foreground/90 transition-colors mt-6 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Continue
+            </button>
+          )}
         </div>
       </div>
     </div>
