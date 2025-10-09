@@ -10,9 +10,10 @@ interface BookingSummaryProps {
   onNext: () => void;
   canProceed: boolean;
   currentStep: number;
+  bookingComplete: boolean;
 }
 
-export const BookingSummary = ({ business, bookingData, onNext, canProceed, currentStep }: BookingSummaryProps) => {
+export const BookingSummary = ({ business, bookingData, onNext, canProceed, currentStep, bookingComplete }: BookingSummaryProps) => {
   const servicesTotal = bookingData.selectedServices.reduce((sum, service) => sum + Number(service.price), 0);
   const addonsTotal = (bookingData.selectedAddons || []).reduce((sum, addon) => sum + Number(addon.price || 0), 0);
   const totalPrice = servicesTotal + addonsTotal;
@@ -20,12 +21,10 @@ export const BookingSummary = ({ business, bookingData, onNext, canProceed, curr
   const addonsDuration = (bookingData.selectedAddons || []).reduce((sum, addon) => sum + Number(addon.duration_min || 0), 0);
   const totalDuration = servicesDuration + addonsDuration;
 
-  const isComplete = currentStep >= 4;
-
   return (
     <div className="sticky top-[72px] h-fit">
-      <div className={`bg-card border border-border rounded-xl overflow-hidden shadow-lg transition-all duration-500 ${isComplete ? 'animate-scale-in' : ''}`}>
-        {isComplete ? (
+      <div className={`bg-card border border-border rounded-xl overflow-hidden shadow-lg transition-all duration-500 ${bookingComplete ? 'animate-scale-in' : ''}`}>
+        {bookingComplete ? (
           <div className="p-8 text-center animate-fade-in">
             <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-4 animate-scale-in">
               <Star className="w-8 h-8 text-green-600 dark:text-green-400" />

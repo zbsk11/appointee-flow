@@ -148,6 +148,7 @@ export const BookingCustomer = ({
         // No payment required, send confirmation immediately
         await sendConfirmationEmail(data.appointmentId);
         setBookingStep('complete');
+        onBookingComplete();
         toast.success('Booking confirmed!');
       } else {
         // Payment required - set step to payment
@@ -195,6 +196,7 @@ export const BookingCustomer = ({
       await sendConfirmationEmail(appointmentId);
     }
     setBookingStep('complete');
+    onBookingComplete();
     toast.success('Payment successful! Booking confirmed.');
   };
 

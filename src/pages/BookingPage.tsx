@@ -40,6 +40,7 @@ const BookingPage = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [business, setBusiness] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [bookingComplete, setBookingComplete] = useState(false);
   
   console.log('BookingPage mounted with businessId:', businessId);
   
@@ -290,7 +291,9 @@ const BookingPage = () => {
                   bookingData={bookingData}
                   onUpdateCustomer={(customer) => updateBookingData({ customerDetails: customer })}
                   onEmailVerified={() => updateBookingData({ emailVerified: true })}
-                  onBookingComplete={() => navigate(`/business/${businessId}`)}
+                  onBookingComplete={() => {
+                    setBookingComplete(true);
+                  }}
                 />
               )}
             </div>
@@ -304,6 +307,7 @@ const BookingPage = () => {
               onNext={handleNext}
               canProceed={canProceed()}
               currentStep={currentStep}
+              bookingComplete={bookingComplete}
             />
           </div>
         </div>
