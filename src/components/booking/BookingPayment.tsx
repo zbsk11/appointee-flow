@@ -7,8 +7,7 @@ import { CreditCard, Loader2, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
-// TODO: Replace with your actual Stripe publishable key from https://dashboard.stripe.com/test/apikeys
-const stripePromise = loadStripe('YOUR_STRIPE_PUBLISHABLE_KEY_HERE');
+const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY);
 
 interface BookingPaymentProps {
   business: any;
