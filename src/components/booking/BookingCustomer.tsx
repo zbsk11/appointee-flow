@@ -114,66 +114,38 @@ export const BookingCustomer = ({
       );
       const totalDuration = servicesDuration + addonsDuration;
 
-      // Try to insert customer first
-      let customerId: string | null = null;
-      const { data: inserted, error: insertError } = await supabase
-        .from('customers')
-        .insert({
+      // Call secure edge function to create appointment
+      const { data, error } = await supabase.functions.invoke('create-appointment', {
+        body: {
           email: bookingData.customerDetails.email,
-          full_name: bookingData.customerDetails.name,
+          fullName: bookingData.customerDetails.name,
           phone: bookingData.customerDetails.phone,
-        })
-        .select('id')
-        .maybeSingle();
-
-      if (insertError) {
-        // On conflict or any insert error, try to find existing by email (upsert would fail RLS for anon)
-        const { data: existing, error: selectError } = await supabase
-          .from('customers')
-          .select('id')
-          .eq('email', bookingData.customerDetails.email)
-          .maybeSingle();
-        if (existing?.id) {
-          customerId = existing.id;
-        } else {
-          throw selectError || insertError;
-        }
-      } else if (inserted) {
-        customerId = inserted.id;
-      }
-
-      if (!customerId) throw new Error('Unable to resolve customer id');
-
-      // Create appointment
-      const { data: appointment, error: appointmentError } = await supabase
-        .from('appointments')
-        .insert([{
-          business_id: bookingData.businessId,
-          customer_id: customerId,
-          service_id: bookingData.selectedServices[0].id,
-          staff_id: bookingData.businessId, // TODO: Add staff selection
-          start_at: bookingData.selectedDateTime,
-          end_at: new Date(
+          businessId: bookingData.businessId,
+          serviceId: bookingData.selectedServices[0].id,
+          staffId: bookingData.businessId, // TODO: Add staff selection
+          startAt: bookingData.selectedDateTime,
+          endAt: new Date(
             new Date(bookingData.selectedDateTime).getTime() +
             totalDuration * 60000
           ).toISOString(),
-          total_price: totalPrice,
-          status: 'pending',
-          source: 'online',
-        }])
-        .select('id')
-        .single();
+          selectedAddons: bookingData.selectedAddons || [],
+          totalPrice,
+          notesCustomer: bookingData.customerDetails.notes,
+          marketingOptIn: false,
+          verificationCode,
+        }
+      });
 
-      if (appointmentError) throw appointmentError;
+      if (error || !data?.success) {
+        throw new Error(data?.error || error?.message || 'Failed to create appointment');
+      }
 
-      setAppointmentId(appointment.id);
+      setAppointmentId(data.appointmentId);
 
-      // Check if payment is required
-      const paymentMethod = (business as any).payment_method || 'pay_at_venue';
-      
-      if (paymentMethod === 'pay_at_venue' || !paymentRequired) {
+      // Check if payment is required based on backend response
+      if (!data.requiresPayment) {
         // No payment required, send confirmation immediately
-        await sendConfirmationEmail(appointment.id);
+        await sendConfirmationEmail(data.appointmentId);
         setBookingStep('complete');
         toast.success('Booking confirmed!');
       } else {
@@ -184,7 +156,7 @@ export const BookingCustomer = ({
       
     } catch (error: any) {
       console.error('Error creating appointment:', error);
-      toast.error('Failed to create booking');
+      toast.error(error.message || 'Failed to create booking');
     }
   };
 
