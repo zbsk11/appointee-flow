@@ -6,6 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,7 +20,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { getUserBusiness, getBusinessServices, getBusinessServiceCategories, updateService, deleteService, deleteCategory } from "@/lib/portal-queries";
+import { getUserBusiness, getBusinessServices, getBusinessServiceCategories, updateService, deleteService, deleteCategory, createCategory } from "@/lib/portal-queries";
 import { toast } from "sonner";
 
 export default function Services() {
@@ -28,6 +32,11 @@ export default function Services() {
   const [loading, setLoading] = useState(true);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [itemToDelete, setItemToDelete] = useState<{ type: 'service' | 'category', id: string, name: string } | null>(null);
+  const [createCategoryOpen, setCreateCategoryOpen] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [selectedServices, setSelectedServices] = useState<string[]>([]);
+  const [activeTab, setActiveTab] = useState("all");
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -116,6 +125,57 @@ export default function Services() {
   const getCategoryServiceCount = (categoryId: string) => {
     return services.filter(s => s.service_categories?.id === categoryId).length;
   };
+
+  const handleCreateCategory = () => {
+    setNewCategoryName("");
+    setSelectedServices([]);
+    setActiveTab("all");
+    setCreateCategoryOpen(true);
+  };
+
+  const handleSubmitCategory = async () => {
+    if (!newCategoryName.trim()) {
+      toast.error("Please enter a category name");
+      return;
+    }
+    if (selectedServices.length === 0) {
+      toast.error("Please select at least one service");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const newCategory = await createCategory(business.id, newCategoryName);
+      
+      // Update all selected services to have this category
+      await Promise.all(
+        selectedServices.map(serviceId => 
+          updateService(serviceId, { category_id: newCategory.id })
+        )
+      );
+
+      toast.success("Category created successfully");
+      setCreateCategoryOpen(false);
+      loadData();
+    } catch (error) {
+      console.error('Error creating category:', error);
+      toast.error("Failed to create category");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const toggleServiceSelection = (serviceId: string) => {
+    setSelectedServices(prev => 
+      prev.includes(serviceId) 
+        ? prev.filter(id => id !== serviceId)
+        : [...prev, serviceId]
+    );
+  };
+
+  const filteredServicesByTab = activeTab === "all" 
+    ? services 
+    : services.filter(s => s.service_categories?.id === activeTab);
 
   const activeServices = services.filter(s => s.active);
   const totalRevenue = services.reduce((acc, s) => acc + Number(s.price), 0);
@@ -211,14 +271,20 @@ export default function Services() {
         </div>
 
         {/* Categories Section */}
-        {categories.length > 0 && (
-          <Card className="border-border">
-            <CardHeader className="bg-gradient-to-r from-blue-50/50 to-transparent dark:from-blue-950/20 dark:to-transparent">
+        <Card className="border-border">
+          <CardHeader className="bg-gradient-to-r from-blue-50/50 to-transparent dark:from-blue-950/20 dark:to-transparent">
+            <div className="flex items-center justify-between">
               <CardTitle className="flex items-center text-lg">
                 <Tag className="w-5 h-5 mr-2 text-blue-600 dark:text-blue-400" />
                 Service Categories
               </CardTitle>
-            </CardHeader>
+              <Button onClick={handleCreateCategory} size="sm">
+                <Plus className="w-4 h-4 mr-2" />
+                Add Category
+              </Button>
+            </div>
+          </CardHeader>
+          {categories.length > 0 && (
             <CardContent className="p-6">
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {categories.map((category) => {
@@ -251,8 +317,8 @@ export default function Services() {
                 })}
               </div>
             </CardContent>
-          </Card>
-        )}
+          )}
+        </Card>
 
         {/* Search */}
         <Card className="border-border">
@@ -395,6 +461,104 @@ export default function Services() {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+
+        {/* Create Category Dialog */}
+        <Dialog open={createCategoryOpen} onOpenChange={setCreateCategoryOpen}>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Create New Category</DialogTitle>
+              <DialogDescription>
+                Name your category and select at least one service to add to it
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="categoryName">Category Name</Label>
+                <Input
+                  id="categoryName"
+                  placeholder="Enter category name..."
+                  value={newCategoryName}
+                  onChange={(e) => setNewCategoryName(e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label>Select Services</Label>
+                <p className="text-sm text-muted-foreground">
+                  Choose services to add to this category (minimum 1 required)
+                </p>
+
+                <Tabs value={activeTab} onValueChange={setActiveTab}>
+                  <TabsList className="w-full justify-start overflow-x-auto">
+                    <TabsTrigger value="all">All Services</TabsTrigger>
+                    {categories.map((category) => (
+                      <TabsTrigger key={category.id} value={category.id}>
+                        {category.name}
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
+
+                  <TabsContent value={activeTab} className="space-y-2 mt-4">
+                    {filteredServicesByTab.length > 0 ? (
+                      <div className="space-y-2 max-h-[300px] overflow-y-auto pr-2">
+                        {filteredServicesByTab.map((service) => (
+                          <div
+                            key={service.id}
+                            className="flex items-start space-x-3 p-3 border rounded-lg hover:bg-accent/50 transition-colors"
+                          >
+                            <Checkbox
+                              checked={selectedServices.includes(service.id)}
+                              onCheckedChange={() => toggleServiceSelection(service.id)}
+                              id={`service-${service.id}`}
+                            />
+                            <div className="flex-1 min-w-0">
+                              <label
+                                htmlFor={`service-${service.id}`}
+                                className="font-medium cursor-pointer"
+                              >
+                                {service.name}
+                              </label>
+                              <div className="flex items-center gap-2 mt-1">
+                                <span className="text-sm text-muted-foreground">
+                                  £{service.price} • {service.duration_min} min
+                                </span>
+                                {service.service_categories && (
+                                  <Badge variant="outline" className="text-xs">
+                                    Current: {service.service_categories.name}
+                                  </Badge>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-center py-8 text-muted-foreground">
+                        No services in this category
+                      </div>
+                    )}
+                  </TabsContent>
+                </Tabs>
+
+                {selectedServices.length > 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    {selectedServices.length} service{selectedServices.length !== 1 ? 's' : ''} selected
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setCreateCategoryOpen(false)} disabled={submitting}>
+                Cancel
+              </Button>
+              <Button onClick={handleSubmitCategory} disabled={submitting || !newCategoryName.trim() || selectedServices.length === 0}>
+                {submitting ? "Creating..." : "Create Category"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

@@ -351,6 +351,21 @@ export const deleteService = async (serviceId: string) => {
   if (error) throw error;
 };
 
+// Create category
+export const createCategory = async (businessId: string, categoryName: string) => {
+  const { data, error } = await supabase
+    .from('service_categories')
+    .insert([{
+      name: categoryName,
+      business_id: businessId
+    }])
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+};
+
 // Delete category
 export const deleteCategory = async (categoryId: string) => {
   const { error } = await supabase
