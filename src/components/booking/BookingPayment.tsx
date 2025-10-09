@@ -21,6 +21,7 @@ const PaymentForm = ({ appointmentId, onPaymentSuccess }: { appointmentId: strin
   const elements = useElements();
   const [processing, setProcessing] = useState(false);
   const [paymentElementReady, setPaymentElementReady] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,6 +32,7 @@ const PaymentForm = ({ appointmentId, onPaymentSuccess }: { appointmentId: strin
     }
 
     setProcessing(true);
+    setError(null);
 
     try {
       const { error } = await stripe.confirmPayment({
@@ -42,6 +44,7 @@ const PaymentForm = ({ appointmentId, onPaymentSuccess }: { appointmentId: strin
       });
 
       if (error) {
+        setError(error.message || 'Payment failed');
         toast.error(error.message || 'Payment failed');
         setProcessing(false);
       } else {
@@ -50,6 +53,7 @@ const PaymentForm = ({ appointmentId, onPaymentSuccess }: { appointmentId: strin
       }
     } catch (err: any) {
       console.error('Payment error:', err);
+      setError('Payment failed. Please try again.');
       toast.error('Payment failed. Please try again.');
       setProcessing(false);
     }
@@ -58,11 +62,29 @@ const PaymentForm = ({ appointmentId, onPaymentSuccess }: { appointmentId: strin
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <PaymentElement 
-        onReady={() => setPaymentElementReady(true)}
+        onReady={() => {
+          setPaymentElementReady(true);
+          setError(null);
+        }}
+        onLoadError={(event) => {
+          console.error('Payment Element load error:', event);
+          setError('Failed to load payment form. Please refresh the page.');
+          toast.error('Failed to load payment form');
+        }}
         options={{
-          layout: 'tabs'
+          layout: 'tabs',
+          wallets: {
+            applePay: 'auto',
+            googlePay: 'auto'
+          }
         }}
       />
+      
+      {error && (
+        <div className="p-3 bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800 rounded-lg text-sm text-red-600 dark:text-red-400">
+          {error}
+        </div>
+      )}
       
       <Button 
         type="submit" 
