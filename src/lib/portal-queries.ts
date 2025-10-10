@@ -682,23 +682,27 @@ export const uploadShopLogo = async (shopId: string, file: File) => {
 
 // Search businesses for shop invites (excluding those already in shops)
 export const searchBusinessesForShop = async (searchTerm: string, currentBusinessId: string) => {
-  // First get all businesses that are already members of any shop
-  const { data: existingMembers } = await supabase
-    .from('shop_members')
-    .select('business_id')
-    .in('status', ['pending', 'approved']);
-  
-  const excludeIds = [
-    currentBusinessId,
-    ...(existingMembers?.map(m => m.business_id) || [])
-  ];
+  // Get all businesses already in any shop from a public view
+  const { data: roster } = await supabase
+    .from('v_shop_roster')
+    .select('provider_id, status');
 
-  const { data, error } = await supabase
+  const globallyExcluded = (roster || [])
+    .filter((r: any) => ['pending', 'approved'].includes(r.status))
+    .map((r: any) => r.provider_id);
+
+  const excludeIds = [currentBusinessId, ...globallyExcluded].filter(Boolean);
+
+  let query = supabase
     .from('businesses')
     .select('id, name, email, logo_url, category, subscription_plan')
-    .ilike('name', `%${searchTerm}%`)
-    .not('id', 'in', `(${excludeIds.join(',')})`)
-    .limit(20);
+    .ilike('name', `%${searchTerm}%`);
+
+  if (excludeIds.length > 0) {
+    query = query.not('id', 'in', `(${excludeIds.join(',')})`);
+  }
+
+  const { data, error } = await query.limit(20);
 
   if (error) throw error;
   return data || [];
@@ -719,15 +723,32 @@ export const getBusinessCategories = async () => {
 
 // Send shop join request
 export const sendShopInvite = async (shopId: string, businessId: string) => {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('shop_members')
     .insert({
       shop_id: shopId,
       business_id: businessId,
       status: 'pending'
-    } as any);
+    } as any)
+    .select('*')
+    .single();
 
   if (error) throw error;
+  return data;
+};
+
+// Get list of business IDs that are already in any shop (pending or approved)
+export const getBusinessesAlreadyInShops = async (): Promise<string[]> => {
+  const { data, error } = await supabase
+    .from('v_shop_roster')
+    .select('provider_id, status');
+
+  if (error) throw error;
+
+  return (data || [])
+    .filter((r: any) => ['pending', 'approved'].includes(r.status))
+    .map((r: any) => r.provider_id)
+    .filter(Boolean);
 };
 
 // Get pending shop invites for current business

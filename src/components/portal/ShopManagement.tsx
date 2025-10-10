@@ -18,7 +18,8 @@ import {
   sendShopInvite,
   getPendingShopInvites,
   respondToShopInvite,
-  getBusinessCategories
+  getBusinessCategories,
+  getBusinessesAlreadyInShops
 } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -41,6 +42,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
   const logoInputRef = useRef<HTMLInputElement>(null);
   const [activeTab, setActiveTab] = useState("members");
   const [categories, setCategories] = useState<string[]>([]);
+  const [excludedBusinessIds, setExcludedBusinessIds] = useState<string[]>([]);
 
   const [shopForm, setShopForm] = useState({
     name: "",
@@ -57,6 +59,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
   useEffect(() => {
     loadShopData();
     loadCategories();
+    loadExcludedBusinesses();
   }, [business]);
 
   const loadCategories = async () => {
@@ -68,6 +71,14 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
     }
   };
 
+  const loadExcludedBusinesses = async () => {
+    try {
+      const ids = await getBusinessesAlreadyInShops();
+      setExcludedBusinessIds(ids);
+    } catch (error) {
+      console.error('Error loading excluded businesses:', error);
+    }
+  };
   const loadShopData = async () => {
     if (!business?.id) return;
     
@@ -159,23 +170,36 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
     const matchesSearch = searchTerm === "" || 
       result.name?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = categoryFilter === "all" || result.category === categoryFilter;
-    return matchesSearch && matchesCategory;
+    const blockedSet = new Set(excludedBusinessIds);
+    const notAlreadyInAnyShop = !blockedSet.has(result.id);
+    const notAlreadyInThisShop = !(shop?.shop_members?.some((m: any) => m.business_id === result.id && (m.status === 'pending' || m.status === 'approved')));
+    return matchesSearch && matchesCategory && notAlreadyInAnyShop && notAlreadyInThisShop;
   });
 
   const handleSendInvite = async (businessId: string, businessName: string) => {
     if (!shop) return;
-    
     try {
-      await sendShopInvite(shop.id, businessId);
+      const inserted = await sendShopInvite(shop.id, businessId);
       toast.success(`Invite sent to ${businessName}`);
-      // Remove from search results
-      setSearchResults(searchResults.filter(b => b.id !== businessId));
-      // Reload shop data to update pending list
-      await loadShopData();
+      // Remove from invite list
+      setSearchResults(prev => prev.filter(b => b.id !== businessId));
+      // Append to local pending list without full reload
+      const biz = searchResults.find(b => b.id === businessId);
+      setShop(prev => prev ? {
+        ...prev,
+        shop_members: [
+          ...(prev.shop_members || []),
+          { ...inserted, businesses: biz }
+        ]
+      } : prev);
+      // Switch to Pending tab for a smooth flow
+      setActiveTab('pending');
     } catch (error: any) {
       console.error('Error sending invite:', error);
       if (error.message?.includes('duplicate') || error.message?.includes('unique')) {
-        toast.error("This business is already invited or part of a shop");
+        toast.error("This business is already in a shop");
+        // Also hide it from the invite list right away
+        setSearchResults(prev => prev.filter(b => b.id !== businessId));
       } else {
         toast.error("Failed to send invite");
       }
