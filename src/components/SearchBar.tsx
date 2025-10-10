@@ -56,7 +56,7 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
 
   return (
     <div className="w-full">
-      <div className="rounded-2xl p-3 bg-white border border-white">
+      <div className="rounded-2xl p-3 bg-white border border-gray-200">
         <div className="flex flex-col lg:flex-row gap-3">
           {/* Category Filter */}
           <div className="flex-1">

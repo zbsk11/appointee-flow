@@ -150,13 +150,10 @@ export function ReservetLanding() {
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-24 pb-12 md:pt-32 md:pb-20 min-h-[70vh] md:min-h-[85vh] flex items-center px-4 md:px-8">
         <div className="max-w-7xl mx-auto w-full">
-          <div className="text-center mb-12 md:mb-20">
+          <div className="text-left md:text-center mb-12 md:mb-20">
             <h1 className="text-3xl md:text-6xl lg:text-7xl font-light text-brand-primary mb-6 md:mb-12 tracking-tight px-2">
               don't just book it <span className="font-bold">Reservet.</span>
             </h1>
-            <p className="text-base md:text-xl text-muted-foreground max-w-2xl mx-auto font-light px-4">
-              If you can describe it, you can book it.
-            </p>
           </div>
           
           <div className="max-w-5xl mx-auto">
@@ -398,96 +395,6 @@ export function ReservetLanding() {
           </div>
         )}
         </div>
-
-
-        {/* Business Portal Promo */}
-        <section className="py-12 md:py-16 px-4 md:px-8 bg-gradient-to-br from-muted/30 to-muted/10">
-          <div className="max-w-7xl mx-auto">
-            <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
-              <div>
-                <h2 className="text-2xl md:text-4xl font-bold text-brand-primary mb-3 md:mb-4">
-                  Reservet for Business
-                </h2>
-                <p className="text-sm md:text-base text-muted-foreground mb-5 md:mb-6 leading-relaxed">
-                  Supercharge your business with the world's leading booking platform for salons and spas.
-                </p>
-                <div className="space-y-2.5 md:space-y-3 mb-5 md:mb-6">
-                  <div className="flex items-start gap-2.5 md:gap-3">
-                    <div className="w-4 h-4 md:w-5 md:h-5 rounded-full bg-verified-badge flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <svg className="w-2.5 h-2.5 md:w-3 md:h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                      </svg>
-                    </div>
-                    <div>
-                      <div className="text-xs md:text-sm font-medium text-brand-primary">Free to get started</div>
-                      <div className="text-xs md:text-sm text-muted-foreground">No setup fees or monthly charges</div>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-2.5 md:gap-3">
-                    <div className="w-4 h-4 md:w-5 md:h-5 rounded-full bg-verified-badge flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <svg className="w-2.5 h-2.5 md:w-3 md:h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                      </svg>
-                    </div>
-                    <div>
-                      <div className="text-xs md:text-sm font-medium text-brand-primary">24/7 online booking</div>
-                      <div className="text-xs md:text-sm text-muted-foreground">Never miss a booking opportunity</div>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-2.5 md:gap-3">
-                    <div className="w-4 h-4 md:w-5 md:h-5 rounded-full bg-verified-badge flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <svg className="w-2.5 h-2.5 md:w-3 md:h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                      </svg>
-                    </div>
-                    <div>
-                      <div className="text-xs md:text-sm font-medium text-brand-primary">Advanced calendar management</div>
-                      <div className="text-xs md:text-sm text-muted-foreground">Powerful scheduling tools</div>
-                    </div>
-                  </div>
-                </div>
-                <Button 
-                  size="default"
-                  className="bg-search-button text-search-button-foreground hover:bg-search-button/90 px-5 md:px-6 text-sm md:text-base rounded-full w-full md:w-auto"
-                  asChild
-                >
-                  <Link to="/business-signin">Get started for free</Link>
-                </Button>
-              </div>
-              <div className="relative mt-8 md:mt-0">
-                <div className="bg-white rounded-xl md:rounded-2xl border border-border p-4 md:p-8 relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-48 h-48 md:w-64 md:h-64 bg-gradient-to-br from-blue-100 to-purple-100 rounded-full blur-3xl opacity-30 -mr-24 md:-mr-32 -mt-24 md:-mt-32" />
-                  <div className="relative space-y-3 md:space-y-6">
-                    <div className="flex items-center gap-3 md:gap-4 p-3 md:p-4 bg-muted/30 rounded-lg md:rounded-xl">
-                      <div className="w-10 h-10 md:w-12 md:h-12 bg-verified-badge rounded-full flex items-center justify-center text-white font-bold text-lg md:text-xl">
-                        ✓
-                      </div>
-                      <div>
-                        <div className="text-sm md:text-base font-semibold text-brand-primary">New booking confirmed</div>
-                        <div className="text-xs md:text-sm text-muted-foreground">Sarah booked a haircut at 2:00 PM</div>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3 md:gap-4">
-                      <div className="p-3 md:p-4 bg-blue-50 rounded-lg md:rounded-xl">
-                        <div className="text-2xl md:text-3xl font-bold text-brand-primary mb-0.5 md:mb-1">847</div>
-                        <div className="text-xs md:text-sm text-muted-foreground">Bookings</div>
-                      </div>
-                      <div className="p-3 md:p-4 bg-purple-50 rounded-lg md:rounded-xl">
-                        <div className="text-2xl md:text-3xl font-bold text-brand-primary mb-0.5 md:mb-1">4.9</div>
-                        <div className="text-xs md:text-sm text-muted-foreground">Rating</div>
-                      </div>
-                    </div>
-                    <div className="p-3 md:p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg md:rounded-xl">
-                      <div className="text-xs md:text-sm text-muted-foreground mb-1 md:mb-2">Monthly revenue</div>
-                      <div className="text-2xl md:text-3xl font-bold text-brand-primary">£12,450</div>
-                      <div className="text-xs md:text-sm text-verified-badge mt-0.5 md:mt-1">↗ +18% from last month</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
       </main>
 
       {/* Footer */}
