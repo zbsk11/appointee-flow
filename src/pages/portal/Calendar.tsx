@@ -12,7 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import QuickBookingDialog from "@/components/portal/QuickBookingDialog";
 import { toast } from "sonner";
-import { getBusinessAppointments, approveAppointment, rescheduleAppointment, getUserBusiness } from "@/lib/portal-queries";
+import { getBusinessAppointments, approveAppointment, rescheduleAppointment, getUserBusiness, getBusinessOpeningHours } from "@/lib/portal-queries";
 
 type ViewType = "day" | "week" | "month";
 
@@ -52,7 +52,30 @@ export default function Calendar() {
   const [loading, setLoading] = useState(true);
   const [showReschedule, setShowReschedule] = useState(false);
   const [rescheduleTime, setRescheduleTime] = useState("");
+  const [openingHours, setOpeningHours] = useState<Array<{ weekday: number; start_time: string; end_time: string }>>([]);
 
+  // Helpers for week overlay lines
+  const slotHeight = 64; // px per 30-min slot in week view
+  const parseHM = (t: string) => {
+    const [h, m] = t.split(":").map(Number);
+    return h * 60 + m;
+  };
+  const minutesFromGridStart = (t: string) => {
+    const startMinutes = parseHM(timeSlots[0]);
+    return parseHM(t) - startMinutes;
+  };
+  const weekdayDbFromDate = (date: Date) => {
+    // Convert JS Sunday(0)..Saturday(6) to DB Monday(1)..Sunday(7)
+    return ((date.getDay() + 6) % 7) + 1;
+  };
+  const getOpenCloseForDate = (date: Date) => {
+    const w = weekdayDbFromDate(date);
+    const dayHours = openingHours.filter(h => h.weekday === w);
+    if (dayHours.length === 0) return null;
+    const open = dayHours.reduce((min, h) => (h.start_time < min ? h.start_time : min), dayHours[0].start_time);
+    const close = dayHours.reduce((max, h) => (h.end_time > max ? h.end_time : max), dayHours[0].end_time);
+    return { open, close };
+  };
   useEffect(() => {
     loadAppointments();
   }, []);
@@ -61,8 +84,12 @@ export default function Calendar() {
     try {
       const { business } = await getUserBusiness();
       setBusinessId(business.id);
-      const data = await getBusinessAppointments(business.id, 100);
+      const [data, hours] = await Promise.all([
+        getBusinessAppointments(business.id, 100),
+        getBusinessOpeningHours(business.id)
+      ]);
       setAppointments(data as Appointment[]);
+      setOpeningHours(hours as Array<{ weekday: number; start_time: string; end_time: string }>);
     } catch (error) {
       console.error("Error loading appointments:", error);
       toast.error("Failed to load appointments");
@@ -272,11 +299,11 @@ export default function Calendar() {
           <div className="w-16"></div>
           {weekDays.map((day) => (
             <div key={day.toISOString()} className="text-center px-2">
-              <div className="text-xs text-muted-foreground mb-1">
+              <div className="text-sm text-muted-foreground mb-1">
                 {format(day, "EEE")}
               </div>
               <div className={cn(
-                "text-lg font-semibold",
+                "text-xl font-semibold",
                 isToday(day) && "text-primary"
               )}>
                 {format(day, "d")}
@@ -296,39 +323,61 @@ export default function Calendar() {
                 const bookings = getBookingsForTimeSlot(day, time);
                 const hasBooking = bookings.length > 0;
                 const booking = bookings[0];
-                
-                // Check if this slot is the start of the booking
+
                 const isBookingStart = hasBooking && format(parseISO(booking.start_at), "HH:mm") === time;
                 const durationSlots = hasBooking ? getDurationInSlots(booking) : 1;
-                
+
+                const oc = getOpenCloseForDate(day);
+                const isOpenLine = oc && time === oc.open;
+                const isCloseLine = oc && time === oc.close;
+
                 return (
                   <div
                     key={`${day.toISOString()}-${time}`}
-                    className="relative"
+                    className="relative overflow-visible"
                     style={{ minHeight: '64px' }}
                   >
+                    {isOpenLine && (
+                      <div className="absolute left-0 right-0 top-0 border-t-2 border-primary/40 pointer-events-none" />
+                    )}
+                    {isCloseLine && (
+                      <div className="absolute left-0 right-0 top-0 border-t-2 border-destructive/30 pointer-events-none" />
+                    )}
+
                     {isBookingStart ? (
                       <div
                         className={cn(
-                          "absolute inset-0 rounded-xl cursor-pointer transition-all flex flex-col items-start justify-center p-2 text-[10px] font-medium group",
-                          getStatusColor(booking), 
-                          getStatusBorderStyle(booking), 
-                          "shadow-sm hover:shadow-lg hover:scale-[1.02] z-10"
+                          "absolute inset-0 rounded-xl cursor-pointer transition-all flex flex-col items-start justify-center p-3 text-xs font-medium group bg-clip-padding",
+                          getStatusColor(booking),
+                          getStatusBorderStyle(booking),
+                          "shadow-sm hover:shadow-lg hover:ring-2 hover:ring-primary/20 relative z-10 group-hover:z-[500]"
                         )}
-                        style={{ 
+                        style={{
                           height: `${durationSlots * 64}px`,
                           zIndex: 10
                         }}
                         onClick={() => handleTimeSlotClick(day, time)}
                       >
-                        <div className="font-bold truncate w-full leading-tight mb-0.5">{booking.services.name}</div>
-                        <div className="truncate w-full opacity-80 text-[9px]">{booking.customers.full_name}</div>
-                        <div className="text-[8px] opacity-70 mt-0.5">
-                          {format(parseISO(booking.start_at), "HH:mm")} ({booking.services.duration_min}min)
+                        <div className="w-full">
+                          <div className="text-sm font-semibold leading-snug truncate">
+                            {booking.services.name}
+                          </div>
+                          <div className="text-xs opacity-90 truncate">
+                            {booking.customers.full_name}
+                          </div>
+                          <div className="text-xs opacity-75 mt-0.5">
+                            {format(parseISO(booking.start_at), "HH:mm")} - {format(parseISO(booking.end_at), "HH:mm")} ({booking.services.duration_min}min)
+                          </div>
+                          <div className="mt-1 flex items-center justify-between text-xs">
+                            <span className="font-semibold">£{booking.total_price}</span>
+                            <span className="px-1.5 py-0.5 rounded border bg-background/40 text-[10px]">
+                              {getStatusLabel(booking)}
+                            </span>
+                          </div>
                         </div>
                         {/* Hover tooltip */}
-                        <div className="absolute left-0 top-full mt-2 hidden group-hover:block z-[100] bg-popover text-popover-foreground border rounded-lg shadow-xl p-2 min-w-[150px]">
-                          <div className="text-[10px] space-y-0.5">
+                        <div className="absolute left-0 top-full mt-2 hidden group-hover:block z-[999] bg-popover text-popover-foreground border rounded-lg shadow-xl p-2 min-w-[180px]">
+                          <div className="text-[11px] space-y-0.5">
                             <div className="font-bold">{booking.services.name}</div>
                             <div>{booking.customers.full_name}</div>
                             <div className="text-muted-foreground">{booking.customers.email}</div>
