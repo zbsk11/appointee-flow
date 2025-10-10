@@ -401,55 +401,55 @@ export function ReservetLanding() {
 
 
         {/* Business Portal Promo */}
-        <section className="py-24 px-4 md:px-8 bg-gradient-to-br from-muted/30 to-muted/10">
+        <section className="py-16 px-4 md:px-8 bg-gradient-to-br from-muted/30 to-muted/10">
           <div className="max-w-7xl mx-auto">
-            <div className="grid md:grid-cols-2 gap-16 items-center">
+            <div className="grid md:grid-cols-2 gap-12 items-center">
               <div>
-                <h2 className="text-4xl md:text-5xl font-bold text-brand-primary mb-6">
+                <h2 className="text-3xl md:text-4xl font-bold text-brand-primary mb-4">
                   Reservet for Business
                 </h2>
-                <p className="text-xl text-muted-foreground mb-8 leading-relaxed">
+                <p className="text-base text-muted-foreground mb-6 leading-relaxed">
                   Supercharge your business with the world's leading booking platform for salons and spas. 
                   Independently voted no. 1 by industry professionals.
                 </p>
-                <div className="space-y-4 mb-8">
+                <div className="space-y-3 mb-6">
                   <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-verified-badge flex items-center justify-center flex-shrink-0 mt-1">
-                      <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <div className="w-5 h-5 rounded-full bg-verified-badge flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
                     </div>
                     <div>
-                      <div className="font-medium text-brand-primary">Free to get started</div>
-                      <div className="text-muted-foreground">No setup fees or monthly charges</div>
+                      <div className="text-sm font-medium text-brand-primary">Free to get started</div>
+                      <div className="text-sm text-muted-foreground">No setup fees or monthly charges</div>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-verified-badge flex items-center justify-center flex-shrink-0 mt-1">
-                      <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <div className="w-5 h-5 rounded-full bg-verified-badge flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
                     </div>
                     <div>
-                      <div className="font-medium text-brand-primary">24/7 online booking</div>
-                      <div className="text-muted-foreground">Never miss a booking opportunity</div>
+                      <div className="text-sm font-medium text-brand-primary">24/7 online booking</div>
+                      <div className="text-sm text-muted-foreground">Never miss a booking opportunity</div>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-verified-badge flex items-center justify-center flex-shrink-0 mt-1">
-                      <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <div className="w-5 h-5 rounded-full bg-verified-badge flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
                     </div>
                     <div>
-                      <div className="font-medium text-brand-primary">Advanced calendar management</div>
-                      <div className="text-muted-foreground">Powerful scheduling tools built for professionals</div>
+                      <div className="text-sm font-medium text-brand-primary">Advanced calendar management</div>
+                      <div className="text-sm text-muted-foreground">Powerful scheduling tools built for professionals</div>
                     </div>
                   </div>
                 </div>
                 <Button 
-                  size="lg" 
-                  className="bg-search-button text-search-button-foreground hover:bg-search-button/90 text-lg px-8 py-6 rounded-full"
+                  size="default"
+                  className="bg-search-button text-search-button-foreground hover:bg-search-button/90 px-6 rounded-full"
                   asChild
                 >
                   <Link to="/business-signin">Get started for free</Link>
