@@ -137,7 +137,15 @@ serve(async (req) => {
     }
 
     // Store payment record
-    await supabase
+    console.log('Creating payment record:', {
+      business_id: business.id,
+      appointment_id: appointmentId,
+      amount: chargeAmount / 100,
+      platform_fee: platformFeeAmount / 100,
+      payment_intent: paymentIntent.id
+    });
+
+    const { data: paymentRecord, error: paymentError } = await supabase
       .from('payments')
       .insert({
         business_id: business.id,
@@ -149,7 +157,16 @@ serve(async (req) => {
         currency: 'GBP',
         status: 'pending',
         stripe_payment_intent: paymentIntent.id,
-      });
+      })
+      .select()
+      .single();
+
+    if (paymentError) {
+      console.error('Failed to create payment record:', paymentError);
+      throw new Error('Failed to create payment record');
+    }
+
+    console.log('Payment record created successfully:', paymentRecord.id);
 
     // Return client secret and platform publishable key
     // The payment is automatically routed to the connected account via stripeAccount parameter

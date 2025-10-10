@@ -13,10 +13,13 @@ serve(async (req) => {
   }
 
   try {
+    console.log('=== STRIPE WEBHOOK CALLED ===');
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const stripeSecretKey = Deno.env.get('STRIPE_SECRET_KEY')!;
     const webhookSecret = Deno.env.get('STRIPE_WEBHOOK_SECRET');
+
+    console.log('Webhook secret configured:', !!webhookSecret);
 
     const supabase = createClient(supabaseUrl, supabaseKey);
     const stripe = new Stripe(stripeSecretKey, {
@@ -27,12 +30,15 @@ serve(async (req) => {
     const signature = req.headers.get('stripe-signature');
     const body = await req.text();
 
+    console.log('Signature present:', !!signature);
+
     let event: Stripe.Event;
 
     if (webhookSecret && signature) {
       // Verify webhook signature
       try {
         event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
+        console.log('Webhook signature verified successfully');
       } catch (err) {
         console.error('Webhook signature verification failed:', err.message);
         return new Response(
@@ -41,10 +47,13 @@ serve(async (req) => {
         );
       }
     } else {
+      console.log('WARNING: Processing webhook without signature verification (test mode)');
       event = JSON.parse(body);
     }
 
-    console.log('Received webhook event:', event.type);
+    console.log('=== WEBHOOK EVENT ===');
+    console.log('Event type:', event.type);
+    console.log('Event ID:', event.id);
 
     // Handle different event types
     switch (event.type) {
