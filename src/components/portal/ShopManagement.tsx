@@ -17,7 +17,8 @@ import {
   searchBusinessesForShop, 
   sendShopInvite,
   getPendingShopInvites,
-  respondToShopInvite
+  respondToShopInvite,
+  getBusinessCategories
 } from "@/lib/portal-queries";
 import { toast } from "sonner";
 
@@ -38,6 +39,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const [activeTab, setActiveTab] = useState("members");
+  const [categories, setCategories] = useState<string[]>([]);
 
   const [shopForm, setShopForm] = useState({
     name: "",
@@ -53,7 +55,17 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
 
   useEffect(() => {
     loadShopData();
+    loadCategories();
   }, [business]);
+
+  const loadCategories = async () => {
+    try {
+      const cats = await getBusinessCategories();
+      setCategories(cats);
+    } catch (error) {
+      console.error('Error loading categories:', error);
+    }
+  };
 
   const loadShopData = async () => {
     if (!business?.id) return;
@@ -368,8 +380,6 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
   }
 
   // Has shop - show management interface
-  const categories = ["all", "barber", "nails", "beauty", "spa", "hair", "massage", "tattoo", "piercing"];
-  
   const pendingOutgoing = shop?.shop_members?.filter((m: any) => m.status === 'pending') || [];
   
   return (
@@ -502,9 +512,9 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Categories</SelectItem>
-                  {categories.filter(c => c !== "all").map((cat) => (
+                  {categories.map((cat) => (
                     <SelectItem key={cat} value={cat}>
-                      {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                      {cat}
                     </SelectItem>
                   ))}
                 </SelectContent>

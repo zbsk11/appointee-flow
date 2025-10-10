@@ -675,13 +675,26 @@ export const uploadShopLogo = async (shopId: string, file: File) => {
 export const searchBusinessesForShop = async (searchTerm: string, currentBusinessId: string) => {
   const { data, error } = await supabase
     .from('businesses')
-    .select('id, name, email, logo_url, subscription_plan')
+    .select('id, name, email, logo_url, category, subscription_plan')
     .ilike('name', `%${searchTerm}%`)
     .neq('id', currentBusinessId)
-    .limit(10);
+    .limit(20);
 
   if (error) throw error;
   return data || [];
+};
+
+// Get unique business categories for filtering
+export const getBusinessCategories = async () => {
+  const { data, error } = await supabase
+    .from('businesses')
+    .select('category')
+    .not('category', 'is', null);
+
+  if (error) throw error;
+  
+  const uniqueCategories = [...new Set(data?.map(b => b.category).filter(Boolean))];
+  return uniqueCategories.sort();
 };
 
 // Send shop join request
