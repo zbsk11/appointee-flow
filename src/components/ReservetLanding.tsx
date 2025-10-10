@@ -144,7 +144,7 @@ export function ReservetLanding() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen lg:bg-background" style={{ background: 'linear-gradient(rgb(220, 238, 255) 0%, white 15%)' }}>
       <Navigation />
       
       {/* Hero Section */}
