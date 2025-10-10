@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Store, Crown, Camera, Search, Send, Check, X, Users, AlertCircle } from "lucide-react";
+import { Store, Crown, Camera, Search, Send, Check, X, Users, AlertCircle, Filter } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { 
   getUserShop, 
   createShop, 
@@ -28,13 +30,14 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
   const [shop, setShop] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
-  const [showInviteDialog, setShowInviteDialog] = useState(false);
   const [pendingInvites, setPendingInvites] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [searching, setSearching] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const logoInputRef = useRef<HTMLInputElement>(null);
+  const [activeTab, setActiveTab] = useState("members");
 
   const [shopForm, setShopForm] = useState({
     name: "",
@@ -119,11 +122,9 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
   };
 
   const handleSearch = async () => {
-    if (searchTerm.trim().length < 2) return;
-    
     setSearching(true);
     try {
-      const results = await searchBusinessesForShop(searchTerm, business.id);
+      const results = await searchBusinessesForShop(searchTerm || "", business.id);
       setSearchResults(results);
     } catch (error) {
       console.error('Error searching businesses:', error);
@@ -132,6 +133,19 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
       setSearching(false);
     }
   };
+
+  useEffect(() => {
+    if (shop) {
+      handleSearch();
+    }
+  }, [shop]);
+
+  const filteredResults = searchResults.filter(result => {
+    const matchesSearch = searchTerm === "" || 
+      result.name?.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = categoryFilter === "all" || result.category === categoryFilter;
+    return matchesSearch && matchesCategory;
+  });
 
   const handleSendInvite = async (businessId: string, businessName: string) => {
     if (!shop) return;
@@ -354,6 +368,10 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
   }
 
   // Has shop - show management interface
+  const categories = ["all", "barber", "nails", "beauty", "spa", "hair", "massage", "tattoo", "piercing"];
+  
+  const pendingOutgoing = shop?.shop_members?.filter((m: any) => m.status === 'pending') || [];
+  
   return (
     <Card className="bg-card border-card-border shadow-sm">
       <CardHeader>
@@ -415,109 +433,167 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
           </div>
         </div>
 
-        {/* Members Section */}
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <h4 className="font-semibold flex items-center">
+        {/* Tabs Section */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="members">
               <Users className="w-4 h-4 mr-2" />
-              Shop Members ({shop.shop_members?.filter((m: any) => m.status === 'approved').length || 0})
-            </h4>
-            <Dialog open={showInviteDialog} onOpenChange={setShowInviteDialog}>
-              <DialogTrigger asChild>
-                <Button size="sm">
-                  <Send className="w-4 h-4 mr-2" />
-                  Invite Business
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Invite Premium Business</DialogTitle>
-                  <DialogDescription>
-                    Search for businesses to invite to your shop
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4">
-                  <div className="flex space-x-2">
-                    <Input
-                      placeholder="Search business name..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-                    />
-                    <Button onClick={handleSearch} disabled={searching}>
-                      <Search className="w-4 h-4" />
+              Members ({shop.shop_members?.filter((m: any) => m.status === 'approved').length || 0})
+            </TabsTrigger>
+            <TabsTrigger value="invite">
+              <Send className="w-4 h-4 mr-2" />
+              Invite
+            </TabsTrigger>
+            <TabsTrigger value="pending">
+              <AlertCircle className="w-4 h-4 mr-2" />
+              Pending ({pendingOutgoing.length})
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Members Tab */}
+          <TabsContent value="members" className="space-y-4 mt-4">
+            <div className="space-y-2">
+              {shop.shop_members?.filter((m: any) => m.status === 'approved').map((member: any) => (
+                <div key={member.id} className="flex items-center justify-between p-4 border border-border rounded-lg hover:bg-accent/50 transition-colors">
+                  <div className="flex items-center space-x-3">
+                    <Avatar className="w-12 h-12">
+                      <AvatarImage src={member.businesses?.logo_url} />
+                      <AvatarFallback className="bg-primary/10 text-primary">
+                        {member.businesses?.name?.charAt(0)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <p className="font-medium">{member.businesses?.name}</p>
+                      <p className="text-xs text-muted-foreground">{member.businesses?.email}</p>
+                      {member.businesses?.category && (
+                        <Badge variant="outline" className="mt-1 text-xs">
+                          {member.businesses.category}
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                  <Badge variant="secondary" className="bg-green-500/10 text-green-600">Active</Badge>
+                </div>
+              ))}
+              {shop.shop_members?.filter((m: any) => m.status === 'approved').length === 0 && (
+                <div className="text-center py-8 text-muted-foreground">
+                  <Users className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                  <p>No active members yet</p>
+                </div>
+              )}
+            </div>
+          </TabsContent>
+
+          {/* Invite Tab */}
+          <TabsContent value="invite" className="space-y-4 mt-4">
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex-1">
+                <Input
+                  placeholder="Search by business name..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full"
+                />
+              </div>
+              <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                <SelectTrigger className="w-full sm:w-[180px]">
+                  <Filter className="w-4 h-4 mr-2" />
+                  <SelectValue placeholder="Category" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Categories</SelectItem>
+                  {categories.filter(c => c !== "all").map((cat) => (
+                    <SelectItem key={cat} value={cat}>
+                      {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {searching ? (
+              <div className="text-center py-12">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+                <p className="text-sm text-muted-foreground mt-2">Searching...</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {filteredResults.map((result) => (
+                  <div key={result.id} className="flex items-start justify-between p-4 border border-border rounded-lg hover:border-primary/50 transition-colors">
+                    <div className="flex items-start space-x-3 flex-1">
+                      <Avatar className="w-12 h-12">
+                        <AvatarImage src={result.logo_url} />
+                        <AvatarFallback className="bg-primary/10 text-primary">
+                          {result.name?.charAt(0)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium truncate">{result.name}</p>
+                        <p className="text-xs text-muted-foreground truncate">{result.email}</p>
+                        {result.category && (
+                          <Badge variant="outline" className="mt-1 text-xs">
+                            {result.category}
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                    <Button 
+                      size="sm"
+                      onClick={() => handleSendInvite(result.id, result.name)}
+                      className="ml-2"
+                    >
+                      <Send className="w-3 h-3 mr-1" />
+                      Invite
                     </Button>
                   </div>
-                  
-                  <div className="max-h-96 overflow-y-auto space-y-2">
-                    {searchResults.map((result) => (
-                      <div key={result.id} className="flex items-center justify-between p-3 border border-border rounded-lg">
-                        <div className="flex items-center space-x-3">
-                          <Avatar>
-                            <AvatarImage src={result.logo_url} />
-                            <AvatarFallback>{result.name?.charAt(0)}</AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <p className="font-medium">{result.name}</p>
-                            <p className="text-xs text-muted-foreground">{result.email}</p>
-                          </div>
-                        </div>
-                        <Button 
-                          size="sm"
-                          onClick={() => handleSendInvite(result.id, result.name)}
-                        >
-                          <Send className="w-3 h-3 mr-1" />
-                          Invite
-                        </Button>
-                      </div>
-                    ))}
-                    {searchResults.length === 0 && searchTerm && !searching && (
-                      <p className="text-center text-muted-foreground py-8">
-                        No businesses found
-                      </p>
-                    )}
+                ))}
+                {filteredResults.length === 0 && (
+                  <div className="col-span-full text-center py-12 text-muted-foreground">
+                    <Search className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                    <p>No businesses found</p>
+                    <p className="text-xs mt-1">Try adjusting your filters</p>
                   </div>
-                </div>
-              </DialogContent>
-            </Dialog>
-          </div>
+                )}
+              </div>
+            )}
+          </TabsContent>
 
-          <div className="space-y-2">
-            {shop.shop_members?.filter((m: any) => m.status === 'approved').map((member: any) => (
-              <div key={member.id} className="flex items-center justify-between p-3 border border-border rounded-lg">
-                <div className="flex items-center space-x-3">
-                  <Avatar>
-                    <AvatarImage src={member.businesses?.logo_url} />
-                    <AvatarFallback>{member.businesses?.name?.charAt(0)}</AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <p className="font-medium">{member.businesses?.name}</p>
-                    <p className="text-xs text-muted-foreground">{member.businesses?.email}</p>
+          {/* Pending Requests Tab */}
+          <TabsContent value="pending" className="space-y-4 mt-4">
+            <div className="space-y-2">
+              {pendingOutgoing.map((member: any) => (
+                <div key={member.id} className="flex items-center justify-between p-4 border border-yellow-500/20 bg-yellow-500/5 rounded-lg">
+                  <div className="flex items-center space-x-3">
+                    <Avatar className="w-12 h-12">
+                      <AvatarImage src={member.businesses?.logo_url} />
+                      <AvatarFallback className="bg-primary/10 text-primary">
+                        {member.businesses?.name?.charAt(0)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <p className="font-medium">{member.businesses?.name}</p>
+                      <p className="text-xs text-muted-foreground">{member.businesses?.email}</p>
+                      {member.businesses?.category && (
+                        <Badge variant="outline" className="mt-1 text-xs">
+                          {member.businesses.category}
+                        </Badge>
+                      )}
+                    </div>
                   </div>
+                  <Badge variant="outline" className="bg-yellow-500/10 text-yellow-600 border-yellow-500/20">
+                    Awaiting Response
+                  </Badge>
                 </div>
-                <Badge variant="secondary">Active</Badge>
-              </div>
-            ))}
-            
-            {shop.shop_members?.filter((m: any) => m.status === 'pending').map((member: any) => (
-              <div key={member.id} className="flex items-center justify-between p-3 border border-yellow-500/20 bg-yellow-500/5 rounded-lg">
-                <div className="flex items-center space-x-3">
-                  <Avatar>
-                    <AvatarImage src={member.businesses?.logo_url} />
-                    <AvatarFallback>{member.businesses?.name?.charAt(0)}</AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <p className="font-medium">{member.businesses?.name}</p>
-                    <p className="text-xs text-muted-foreground">{member.businesses?.email}</p>
-                  </div>
+              ))}
+              {pendingOutgoing.length === 0 && (
+                <div className="text-center py-8 text-muted-foreground">
+                  <AlertCircle className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                  <p>No pending requests</p>
                 </div>
-                <Badge variant="outline" className="bg-yellow-500/10 text-yellow-600 border-yellow-500/20">
-                  Pending
-                </Badge>
-              </div>
-            ))}
-          </div>
-        </div>
+              )}
+            </div>
+          </TabsContent>
+        </Tabs>
       </CardContent>
     </Card>
   );
