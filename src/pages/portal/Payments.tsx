@@ -37,6 +37,63 @@ export default function Payments() {
     loadData();
   }, []);
 
+  useEffect(() => {
+    if (!business) return;
+
+    // Set up real-time subscription for payments
+    const channel = supabase
+      .channel('payments-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'payments',
+          filter: `business_id=eq.${business.id}`
+        },
+        () => {
+          // Reload payments when any change occurs
+          loadPayments(business.id);
+          // Reload Stripe balance
+          if (stripeAccount?.stripe_account_id) {
+            loadStripeAccountStatus(stripeAccount.stripe_account_id);
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [business, stripeAccount]);
+
+  const loadPayments = async (businessId: string) => {
+    try {
+      const { data: paymentsData } = await supabase
+        .from('payments')
+        .select(`
+          *,
+          appointments (
+            id,
+            start_at,
+            customers (
+              full_name,
+              email
+            ),
+            services (
+              name
+            )
+          )
+        `)
+        .eq('business_id', businessId)
+        .order('created_at', { ascending: false });
+
+      setPayments(paymentsData || []);
+    } catch (error) {
+      console.error('Error loading payments:', error);
+    }
+  };
+
   const loadData = async () => {
     try {
       const { business: businessData } = await getUserBusiness();
@@ -64,26 +121,7 @@ export default function Payments() {
         }
 
         // Load payments
-        const { data: paymentsData } = await supabase
-          .from('payments')
-          .select(`
-            *,
-            appointments (
-              id,
-              start_at,
-              customers (
-                full_name,
-                email
-              ),
-              services (
-                name
-              )
-            )
-          `)
-          .eq('business_id', businessData.id)
-          .order('created_at', { ascending: false });
-
-        setPayments(paymentsData || []);
+        await loadPayments(businessData.id);
       }
     } catch (error) {
       console.error('Error loading payments:', error);
@@ -277,10 +315,13 @@ export default function Payments() {
   });
 
   const getStats = () => {
-    const totalRevenue = filteredPayments.reduce((sum, p) => sum + (p.amount || 0), 0);
-    const totalFees = filteredPayments.reduce((sum, p) => sum + (p.platform_fee_amount || 0), 0);
-    const netAmount = filteredPayments.reduce((sum, p) => sum + (p.net_amount_to_business || 0), 0);
-    const transactionCount = filteredPayments.length;
+    // Only include succeeded payments in revenue calculations
+    const succeededPayments = filteredPayments.filter(p => p.status === 'succeeded' && p.kind === 'payment');
+    
+    const totalRevenue = succeededPayments.reduce((sum, p) => sum + (p.amount || 0), 0);
+    const totalFees = succeededPayments.reduce((sum, p) => sum + (p.platform_fee_amount || 0), 0);
+    const netAmount = succeededPayments.reduce((sum, p) => sum + (p.net_amount_to_business || 0), 0);
+    const transactionCount = succeededPayments.length;
 
     return { totalRevenue, totalFees, netAmount, transactionCount };
   };
