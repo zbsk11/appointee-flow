@@ -29,7 +29,7 @@ serve(async (req) => {
       throw new Error('Missing appointment ID');
     }
 
-    // Fetch appointment with business and customer details including Stripe publishable key
+    // Fetch appointment with business and customer details
     const { data: appointment, error: appointmentError } = await supabase
       .from('appointments')
       .select(`
@@ -39,7 +39,7 @@ serve(async (req) => {
           name,
           payment_method,
           deposit_amount,
-          business_stripe (stripe_account_id, stripe_publishable_key)
+          business_stripe (stripe_account_id)
         ),
         customers!inner (
           full_name,
@@ -136,19 +136,14 @@ serve(async (req) => {
         stripe_payment_intent: paymentIntent.id,
       });
 
-    // Return the appropriate publishable key
-    // If connected account exists and has a publishable key, use that
-    // Otherwise, fall back to platform key
-    const publishableKey = stripeAccount?.stripe_publishable_key || null;
-
+    // Return client secret - frontend will use platform publishable key
+    // The payment is automatically routed to the connected account
     return new Response(
       JSON.stringify({ 
         clientSecret: paymentIntent.client_secret,
         paymentIntentId: paymentIntent.id,
         amount: chargeAmount,
         platformFee: platformFeeAmount,
-        publishableKey,
-        requiresConnectedAccountKey: !!stripeAccount?.stripe_account_id,
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );

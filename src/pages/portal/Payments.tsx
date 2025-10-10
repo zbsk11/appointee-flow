@@ -115,12 +115,6 @@ export default function Payments() {
       return;
     }
 
-    // Validate publishable key requirement for online payments
-    if (paymentSettings.payment_method !== 'pay_at_venue' && !stripeAccount?.stripe_publishable_key) {
-      toast.error("Please add your Stripe publishable key in the Stripe Account section above");
-      return;
-    }
-
     // Validate deposit amount
     if (paymentSettings.payment_method === 'deposit' && paymentSettings.deposit_amount < 10) {
       toast.error("Deposit amount must be at least £10");
@@ -480,16 +474,6 @@ export default function Payments() {
                       : <span className="text-blue-600">Under Review</span>
                     }
                   </div>
-                </div>
-              </div>
-            )}
-
-            {/* Stripe Key Status */}
-            {stripeAccount?.stripe_publishable_key && (
-              <div className="flex items-start gap-2 p-3 bg-green-50 dark:bg-green-950/50 rounded-lg border border-green-200 dark:border-green-800">
-                <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5" />
-                <div className="text-sm text-green-700 dark:text-green-300">
-                  <strong>Payment Keys Configured:</strong> Your Stripe publishable key was automatically configured when you connected your account. Customers can now complete payments on your booking pages.
                 </div>
               </div>
             )}
