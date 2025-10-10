@@ -154,7 +154,7 @@ export function BusinessDetail() {
     : defaultPlaceholders;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-brand-primary/10 via-white/50 to-white lg:bg-background">
+    <div className="min-h-screen">
       <Navigation />
       
       <div className="max-w-7xl mx-auto lg:px-8 pt-24 pb-16">
