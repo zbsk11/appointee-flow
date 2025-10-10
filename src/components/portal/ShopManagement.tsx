@@ -20,6 +20,7 @@ import {
   respondToShopInvite,
   getBusinessCategories
 } from "@/lib/portal-queries";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 interface ShopManagementProps {
@@ -407,7 +408,12 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
         <div className="flex items-start space-x-4">
           <div>
             <Avatar className="w-20 h-20">
-              <AvatarImage src={shop.logo_path ? `${shop.logo_path}?t=${Date.now()}` : undefined} />
+              <AvatarImage 
+                src={shop.logo_path 
+                  ? supabase.storage.from('shop-images').getPublicUrl(shop.logo_path).data.publicUrl + `?t=${Date.now()}`
+                  : undefined
+                } 
+              />
               <AvatarFallback className="bg-primary text-primary-foreground text-2xl">
                 {shop.name?.charAt(0) || 'S'}
               </AvatarFallback>
