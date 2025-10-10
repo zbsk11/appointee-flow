@@ -164,17 +164,11 @@ export function BusinessDetail() {
         {/* Business Header */}
         <div className="mb-8">
           <div className="flex flex-col lg:flex-row gap-8">
-            {/* Left: Name, Location, and Images */}
+            {/* Left: Name and Images */}
             <div className="lg:w-1/2">
-              {/* Name and Location */}
+              {/* Name */}
               <div className="mb-6">
                 <h1 className="text-4xl font-bold text-brand-primary mb-3">{business.name}</h1>
-                <div className="flex items-center space-x-2 text-muted-foreground">
-                  <MapPin className="h-5 w-5" />
-                  <span>
-                    {[business.line1, business.city, business.postcode].filter(Boolean).join(", ")}
-                  </span>
-                </div>
               </div>
 
               {/* Business Images */}
@@ -220,33 +214,75 @@ export function BusinessDetail() {
               </div>
             </div>
 
-            {/* Right: Description, Rating, and Categories */}
-            <div className="lg:w-1/2">
-              {/* Rating */}
-              {business.avg_rating > 0 && (
-                <div className="flex items-center space-x-2 mb-4">
-                  <div className="flex items-center space-x-1">
-                    {renderStars(business.avg_rating)}
+            {/* Right: Logo, Address, Phone, Description, Rating, Categories */}
+            <div className="lg:w-1/2 space-y-6">
+              {/* Logo Image */}
+              {business.logo_url && (
+                <div className="flex justify-center">
+                  <img
+                    src={business.logo_url}
+                    alt={`${business.name} logo`}
+                    className="w-32 h-32 object-contain rounded-xl border border-border bg-white"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                </div>
+              )}
+
+              {/* Address */}
+              <div className="flex items-start space-x-3">
+                <MapPin className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
+                <div>
+                  <h3 className="font-semibold text-brand-primary mb-1">Address</h3>
+                  <p className="text-muted-foreground">
+                    {[business.line1, business.city, business.postcode].filter(Boolean).join(", ")}
+                  </p>
+                </div>
+              </div>
+
+              {/* Phone Number */}
+              {business.phone && (
+                <div className="flex items-start space-x-3">
+                  <Phone className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
+                  <div>
+                    <h3 className="font-semibold text-brand-primary mb-1">Phone</h3>
+                    <p className="text-muted-foreground">{business.phone}</p>
                   </div>
-                  <span className="text-lg font-semibold text-brand-primary">
-                    {business.avg_rating.toFixed(1)}
-                  </span>
-                  <span className="text-muted-foreground">
-                    ({business.reviews_count})
-                  </span>
                 </div>
               )}
 
               {/* Description */}
               {business.description && (
-                <p className="text-muted-foreground mb-6 leading-relaxed">
-                  {business.description}
-                </p>
+                <div>
+                  <h3 className="font-semibold text-brand-primary mb-2">About</h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    {business.description}
+                  </p>
+                </div>
               )}
 
-              {/* Category Badge (from business.category field) */}
+              {/* Rating */}
+              {business.avg_rating > 0 && (
+                <div>
+                  <h3 className="font-semibold text-brand-primary mb-2">Rating</h3>
+                  <div className="flex items-center space-x-2">
+                    <div className="flex items-center space-x-1">
+                      {renderStars(business.avg_rating)}
+                    </div>
+                    <span className="text-lg font-semibold text-brand-primary">
+                      {business.avg_rating.toFixed(1)}
+                    </span>
+                    <span className="text-muted-foreground">
+                      ({business.reviews_count} reviews)
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Category Badge */}
               {business.category && (
-                <div className="mb-6">
+                <div>
                   <Badge 
                     className="bg-brand-primary/20 text-brand-primary border-brand-primary/30 hover:bg-brand-primary/30"
                   >
@@ -255,23 +291,18 @@ export function BusinessDetail() {
                 </div>
               )}
 
-              {/* Contact Info */}
-              <div className="space-y-2">
-                {business.phone && (
-                  <div className="flex items-center space-x-2 text-muted-foreground">
-                    <Phone className="h-4 w-4" />
-                    <span>{business.phone}</span>
-                  </div>
-                )}
-                {business.website && (
-                  <div className="flex items-center space-x-2 text-muted-foreground">
-                    <Globe className="h-4 w-4" />
-                    <a href={business.website} target="_blank" rel="noopener noreferrer" className="hover:text-brand-primary">
+              {/* Website */}
+              {business.website && (
+                <div className="flex items-start space-x-3">
+                  <Globe className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
+                  <div>
+                    <h3 className="font-semibold text-brand-primary mb-1">Website</h3>
+                    <a href={business.website} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-brand-primary">
                       {business.website}
                     </a>
                   </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
