@@ -98,24 +98,37 @@ export default function Calendar() {
   };
 
   const getStatusColor = (appointment: Appointment) => {
-    const hasPaidPayment = appointment.payments?.some(p => p.status === 'succeeded' && p.kind === 'deposit');
-    if (hasPaidPayment) return "bg-gradient-to-br from-emerald-100 to-emerald-200 text-emerald-900 border-emerald-300";
-    if (appointment.status === "confirmed") return "bg-gradient-to-br from-blue-100 to-blue-200 text-blue-900 border-blue-300";
-    if (appointment.status === "pending") return "bg-gradient-to-br from-amber-100 to-amber-200 text-amber-900 border-amber-400";
-    return "bg-gradient-to-br from-slate-100 to-slate-200 text-slate-900 border-slate-300";
+    const hasFullPayment = appointment.payments?.some(p => p.status === 'succeeded' && p.kind === 'full');
+    const hasDepositPayment = appointment.payments?.some(p => p.status === 'succeeded' && p.kind === 'deposit');
+    
+    if (hasFullPayment) return "bg-gradient-to-br from-emerald-100 to-emerald-200 dark:from-emerald-900 dark:to-emerald-800 text-emerald-900 dark:text-emerald-100 border-emerald-300 dark:border-emerald-700";
+    if (hasDepositPayment) return "bg-gradient-to-br from-blue-100 to-blue-200 dark:from-blue-900 dark:to-blue-800 text-blue-900 dark:text-blue-100 border-blue-300 dark:border-blue-700";
+    if (appointment.status === "pending") return "bg-gradient-to-br from-amber-100 to-amber-200 dark:from-amber-900 dark:to-amber-800 text-amber-900 dark:text-amber-100 border-amber-400 dark:border-amber-600";
+    if (appointment.status === "confirmed") return "bg-gradient-to-br from-purple-100 to-purple-200 dark:from-purple-900 dark:to-purple-800 text-purple-900 dark:text-purple-100 border-purple-300 dark:border-purple-700";
+    return "bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-700 text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-600";
   };
 
   const getStatusBorderStyle = (appointment: Appointment) => {
-    if (appointment.status === "pending") return "border-2 border-amber-400 shadow-md";
-    return "border border-border";
+    if (appointment.status === "pending") return "border-2 border-amber-400 dark:border-amber-600 shadow-md";
+    return "border border-current";
   };
 
   const getStatusLabel = (appointment: Appointment) => {
-    const hasPaidPayment = appointment.payments?.some(p => p.status === 'succeeded');
-    if (hasPaidPayment) return "Paid";
-    if (appointment.status === "confirmed") return "Confirmed";
+    const hasFullPayment = appointment.payments?.some(p => p.status === 'succeeded' && p.kind === 'full');
+    const hasDepositPayment = appointment.payments?.some(p => p.status === 'succeeded' && p.kind === 'deposit');
+    
+    if (hasFullPayment) return "Paid in Full";
+    if (hasDepositPayment) return "Deposit Paid";
     if (appointment.status === "pending") return "Pending";
+    if (appointment.status === "confirmed") return "Confirmed";
     return appointment.status;
+  };
+
+  const getDurationInSlots = (appointment: Appointment) => {
+    const start = parseISO(appointment.start_at);
+    const end = parseISO(appointment.end_at);
+    const durationMinutes = (end.getTime() - start.getTime()) / 60000;
+    return Math.ceil(durationMinutes / 30); // 30-min slots
   };
 
   const handleApprove = async (appointmentId: string) => {
@@ -220,10 +233,10 @@ export default function Calendar() {
                     </div>
                     <div className="flex items-center gap-2 text-xs font-medium opacity-75">
                       <Clock className="w-3 h-3" />
-                      {format(parseISO(booking.start_at), "HH:mm")} - {format(parseISO(booking.end_at), "HH:mm")}
+                      {format(parseISO(booking.start_at), "HH:mm")} - {format(parseISO(booking.end_at), "HH:mm")} ({booking.services.duration_min}min)
                     </div>
                     {/* Hover tooltip */}
-                    <div className="absolute left-0 top-full mt-2 hidden group-hover:block z-50 bg-popover border rounded-lg shadow-lg p-3 min-w-[200px]">
+                    <div className="absolute left-0 top-full mt-2 hidden group-hover:block z-[100] bg-popover text-popover-foreground border rounded-lg shadow-xl p-3 min-w-[200px]">
                       <div className="text-xs space-y-1">
                         <div><span className="font-semibold">Email:</span> {booking.customers.email}</div>
                         {booking.customers.phone && <div><span className="font-semibold">Phone:</span> {booking.customers.phone}</div>}
@@ -273,10 +286,10 @@ export default function Calendar() {
         </div>
 
         {/* Time slots */}
-        <div className="space-y-1 max-h-[600px] overflow-y-auto">
-          {timeSlots.map((time) => (
-            <div key={time} className="grid grid-cols-8 gap-2 items-center">
-              <div className="w-16 text-xs text-muted-foreground font-medium text-right pr-2">
+        <div className="space-y-0 max-h-[600px] overflow-y-auto relative">
+          {timeSlots.map((time, slotIndex) => (
+            <div key={time} className="grid grid-cols-8 gap-2 items-start relative" style={{ minHeight: '64px' }}>
+              <div className="w-16 text-xs text-muted-foreground font-medium text-right pr-2 pt-1">
                 {time}
               </div>
               {weekDays.map((day) => {
@@ -284,32 +297,50 @@ export default function Calendar() {
                 const hasBooking = bookings.length > 0;
                 const booking = bookings[0];
                 
+                // Check if this slot is the start of the booking
+                const isBookingStart = hasBooking && format(parseISO(booking.start_at), "HH:mm") === time;
+                const durationSlots = hasBooking ? getDurationInSlots(booking) : 1;
+                
                 return (
                   <div
                     key={`${day.toISOString()}-${time}`}
-                    className={cn(
-                      "h-16 rounded-xl cursor-pointer transition-all flex flex-col items-start justify-center p-2 text-[10px] font-medium relative group",
-                      hasBooking 
-                        ? cn(getStatusColor(booking), getStatusBorderStyle(booking), "shadow-sm hover:shadow-lg hover:scale-105") 
-                        : "hover:bg-muted/50 border border-transparent hover:border-muted"
-                    )}
-                    onClick={() => handleTimeSlotClick(day, time)}
+                    className="relative"
+                    style={{ minHeight: '64px' }}
                   >
-                    {hasBooking ? (
-                      <>
+                    {isBookingStart ? (
+                      <div
+                        className={cn(
+                          "absolute inset-0 rounded-xl cursor-pointer transition-all flex flex-col items-start justify-center p-2 text-[10px] font-medium group",
+                          getStatusColor(booking), 
+                          getStatusBorderStyle(booking), 
+                          "shadow-sm hover:shadow-lg hover:scale-[1.02] z-10"
+                        )}
+                        style={{ 
+                          height: `${durationSlots * 64}px`,
+                          zIndex: 10
+                        }}
+                        onClick={() => handleTimeSlotClick(day, time)}
+                      >
                         <div className="font-bold truncate w-full leading-tight mb-0.5">{booking.services.name}</div>
                         <div className="truncate w-full opacity-80 text-[9px]">{booking.customers.full_name}</div>
-                        <div className="text-[8px] opacity-70 mt-0.5">{format(parseISO(booking.start_at), "HH:mm")}</div>
+                        <div className="text-[8px] opacity-70 mt-0.5">
+                          {format(parseISO(booking.start_at), "HH:mm")} ({booking.services.duration_min}min)
+                        </div>
                         {/* Hover tooltip */}
-                        <div className="absolute left-0 top-full mt-2 hidden group-hover:block z-50 bg-popover border rounded-lg shadow-lg p-2 min-w-[150px]">
-                          <div className="text-[10px] text-foreground space-y-0.5">
+                        <div className="absolute left-0 top-full mt-2 hidden group-hover:block z-[100] bg-popover text-popover-foreground border rounded-lg shadow-xl p-2 min-w-[150px]">
+                          <div className="text-[10px] space-y-0.5">
                             <div className="font-bold">{booking.services.name}</div>
                             <div>{booking.customers.full_name}</div>
                             <div className="text-muted-foreground">{booking.customers.email}</div>
-                            <div className="font-semibold mt-1">£{booking.total_price}</div>
+                            <div className="font-semibold mt-1">£{booking.total_price} • {getStatusLabel(booking)}</div>
                           </div>
                         </div>
-                      </>
+                      </div>
+                    ) : !hasBooking ? (
+                      <div
+                        className="absolute inset-0 hover:bg-muted/50 border border-transparent hover:border-muted rounded-xl cursor-pointer transition-all"
+                        onClick={() => handleTimeSlotClick(day, time)}
+                      />
                     ) : null}
                   </div>
                 );
@@ -391,8 +422,8 @@ export default function Calendar() {
                             {format(parseISO(booking.start_at), "HH:mm")} • {booking.customers.full_name.split(' ')[0]}
                           </div>
                           {/* Hover tooltip */}
-                          <div className="absolute left-0 top-full mt-1 hidden group-hover:block z-50 bg-popover border rounded-lg shadow-lg p-2 min-w-[180px]">
-                            <div className="text-[10px] text-foreground space-y-0.5">
+                          <div className="absolute left-0 top-full mt-1 hidden group-hover:block z-[100] bg-popover text-popover-foreground border rounded-lg shadow-xl p-2 min-w-[180px]">
+                            <div className="text-[10px] space-y-0.5">
                               <div className="font-bold">{booking.services.name}</div>
                               <div>{booking.customers.full_name}</div>
                               <div className="text-muted-foreground">{booking.customers.email}</div>
@@ -459,7 +490,7 @@ export default function Calendar() {
 
       <Card>
         <CardHeader className="pb-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between flex-wrap gap-4">
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-2">
                 <CalendarIcon className="w-5 h-5 text-primary" />
@@ -506,6 +537,27 @@ export default function Calendar() {
                   <ChevronRight className="w-4 h-4" />
                 </Button>
               </div>
+            </div>
+          </div>
+
+          {/* Status Legend */}
+          <div className="flex flex-wrap items-center gap-3 mt-4 pt-4 border-t">
+            <span className="text-sm font-medium text-muted-foreground mr-2">Legend:</span>
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 rounded bg-gradient-to-br from-emerald-100 to-emerald-200 border border-emerald-300"></div>
+              <span className="text-xs font-medium">Paid in Full</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 rounded bg-gradient-to-br from-blue-100 to-blue-200 border border-blue-300"></div>
+              <span className="text-xs font-medium">Deposit Paid</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 rounded bg-gradient-to-br from-amber-100 to-amber-200 border-2 border-amber-400"></div>
+              <span className="text-xs font-medium">Pending</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 rounded bg-gradient-to-br from-purple-100 to-purple-200 border border-purple-300"></div>
+              <span className="text-xs font-medium">Confirmed (Unpaid)</span>
             </div>
           </div>
         </CardHeader>
