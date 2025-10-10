@@ -52,9 +52,17 @@ serve(async (req) => {
         const paymentIntent = event.data.object as Stripe.PaymentIntent;
         const appointmentId = paymentIntent.metadata.appointment_id;
 
+        console.log('Processing payment success:', {
+          paymentIntentId: paymentIntent.id,
+          appointmentId,
+          amount: paymentIntent.amount,
+          applicationFeeAmount: paymentIntent.application_fee_amount,
+          stripeAccount: event.account // This shows which connected account the payment is for
+        });
+
         if (appointmentId) {
           // Update payment status
-          await supabase
+          const { error: paymentError } = await supabase
             .from('payments')
             .update({
               status: 'succeeded',
@@ -62,8 +70,14 @@ serve(async (req) => {
             })
             .eq('stripe_payment_intent', paymentIntent.id);
 
+          if (paymentError) {
+            console.error('Error updating payment:', paymentError);
+          } else {
+            console.log('Payment record updated successfully');
+          }
+
           // Update appointment with deposit amount
-          await supabase
+          const { error: appointmentError } = await supabase
             .from('appointments')
             .update({
               deposit_amount: paymentIntent.amount / 100,
@@ -71,7 +85,11 @@ serve(async (req) => {
             })
             .eq('id', appointmentId);
 
-          console.log('Payment succeeded for appointment:', appointmentId);
+          if (appointmentError) {
+            console.error('Error updating appointment:', appointmentError);
+          } else {
+            console.log('Appointment confirmed for:', appointmentId);
+          }
         }
         break;
       }
