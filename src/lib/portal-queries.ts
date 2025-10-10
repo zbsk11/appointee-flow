@@ -609,11 +609,20 @@ export const getUserShop = async (businessId: string) => {
 
   if (error) throw error;
   
-  // Get shop members separately to avoid type issues
+  // Get shop members with business details separately
   if (data) {
     const { data: members } = await supabase
       .from('shop_members')
-      .select('*')
+      .select(`
+        *,
+        businesses:business_id (
+          id,
+          name,
+          email,
+          logo_url,
+          category
+        )
+      `)
       .eq('shop_id', data.id);
     
     return { ...data, shop_members: members || [] };
@@ -671,13 +680,24 @@ export const uploadShopLogo = async (shopId: string, file: File) => {
   return fileName;
 };
 
-// Search businesses for shop invites
+// Search businesses for shop invites (excluding those already in shops)
 export const searchBusinessesForShop = async (searchTerm: string, currentBusinessId: string) => {
+  // First get all businesses that are already members of any shop
+  const { data: existingMembers } = await supabase
+    .from('shop_members')
+    .select('business_id')
+    .in('status', ['pending', 'approved']);
+  
+  const excludeIds = [
+    currentBusinessId,
+    ...(existingMembers?.map(m => m.business_id) || [])
+  ];
+
   const { data, error } = await supabase
     .from('businesses')
     .select('id, name, email, logo_url, category, subscription_plan')
     .ilike('name', `%${searchTerm}%`)
-    .neq('id', currentBusinessId)
+    .not('id', 'in', `(${excludeIds.join(',')})`)
     .limit(20);
 
   if (error) throw error;

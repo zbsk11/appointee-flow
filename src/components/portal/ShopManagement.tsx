@@ -168,11 +168,14 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
     try {
       await sendShopInvite(shop.id, businessId);
       toast.success(`Invite sent to ${businessName}`);
+      // Remove from search results
       setSearchResults(searchResults.filter(b => b.id !== businessId));
+      // Reload shop data to update pending list
+      await loadShopData();
     } catch (error: any) {
       console.error('Error sending invite:', error);
-      if (error.message?.includes('duplicate')) {
-        toast.error("Already invited this business");
+      if (error.message?.includes('duplicate') || error.message?.includes('unique')) {
+        toast.error("This business is already invited or part of a shop");
       } else {
         toast.error("Failed to send invite");
       }

@@ -1138,14 +1138,14 @@ export type Database = {
           {
             foreignKeyName: "shop_members_business_id_fkey"
             columns: ["business_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "businesses"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "shop_members_business_id_fkey"
             columns: ["business_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "v_public_businesses"
             referencedColumns: ["id"]
           },
@@ -1407,14 +1407,14 @@ export type Database = {
           {
             foreignKeyName: "shop_members_business_id_fkey"
             columns: ["provider_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "businesses"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "shop_members_business_id_fkey"
             columns: ["provider_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "v_public_businesses"
             referencedColumns: ["id"]
           },
