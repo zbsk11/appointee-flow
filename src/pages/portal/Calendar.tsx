@@ -364,22 +364,12 @@ export default function Calendar() {
                 const isBookingStart = hasBooking && format(parseISO(booking.start_at), "HH:mm") === time;
                 const durationSlots = hasBooking ? getDurationInSlots(booking) : 1;
 
-                const oc = getOpenCloseForDate(day);
-                const isOpenLine = oc && time === oc.open;
-                const isCloseLine = oc && time === oc.close;
-
                 return (
                   <div
                     key={`${day.toISOString()}-${time}`}
                     className="relative overflow-visible"
                     style={{ minHeight: '64px' }}
                   >
-                    {isOpenLine && (
-                      <div className="absolute left-0 right-0 top-0 border-t-2 border-primary/40 pointer-events-none" />
-                    )}
-                    {isCloseLine && (
-                      <div className="absolute left-0 right-0 top-0 border-t-2 border-destructive/30 pointer-events-none" />
-                    )}
 
                     {isBookingStart ? (
                       <div
@@ -422,25 +412,41 @@ export default function Calendar() {
 
                         {/* Time, duration and price */}
                         <div className="mt-auto flex items-end justify-between gap-2">
-                          <div className="flex gap-2 text-[10px]">
-                            <div className="flex items-center gap-1">
-                              <Clock className="w-3 h-3 opacity-60" />
+                          <div className="flex flex-col gap-1.5">
+                            <div className="flex items-center gap-1.5">
+                              <Clock className="w-4 h-4 opacity-60" />
                               <div>
-                                <div className="text-[8px] uppercase opacity-50">TIME</div>
-                                <div className="font-semibold">
-                                  {format(parseISO(booking.start_at), "HH:mm")}
+                                <div className="text-[9px] uppercase tracking-wide opacity-50">TIME</div>
+                                <div className="font-semibold text-xs">
+                                  {format(parseISO(booking.start_at), "HH:mm")} - {format(parseISO(booking.end_at), "HH:mm")}
                                 </div>
                               </div>
                             </div>
-                            <div className="flex items-center gap-1">
-                              <CalendarIcon className="w-3 h-3 opacity-60" />
+                            <div className="flex items-center gap-1.5">
+                              <CalendarIcon className="w-4 h-4 opacity-60" />
                               <div>
-                                <div className="text-[8px] uppercase opacity-50">DUR</div>
-                                <div className="font-semibold">{booking.services.duration_min}m</div>
+                                <div className="text-[9px] uppercase tracking-wide opacity-50">DURATION</div>
+                                <div className="font-semibold text-xs">{booking.services.duration_min} min</div>
                               </div>
                             </div>
                           </div>
-                          <div className="text-base font-bold">£{booking.total_price}</div>
+                          <div className="flex flex-col items-end gap-1">
+                            <div className="text-lg font-bold">£{booking.total_price}</div>
+                            {booking.status === 'pending' && (
+                              <Button 
+                                size="sm" 
+                                variant="default"
+                                className="h-6 px-2 text-[10px]"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleApprove(booking.id);
+                                }}
+                              >
+                                <Check className="w-3 h-3 mr-1" />
+                                Approve
+                              </Button>
+                            )}
+                          </div>
                         </div>
 
                         {/* Hover tooltip */}
