@@ -148,7 +148,7 @@ export function ReservetLanding() {
       <Navigation />
       
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-32 pb-32 min-h-[85vh] flex items-center px-4 md:px-8">
+      <section className="relative overflow-hidden pt-32 pb-20 min-h-[85vh] flex items-center px-4 md:px-8">
         <div className="max-w-7xl mx-auto w-full">
           <div className="text-center mb-20">
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-light text-brand-primary mb-12 tracking-tight">
@@ -177,7 +177,7 @@ export function ReservetLanding() {
 
       {/* Main Content */}
       <main>
-        <div className="max-w-7xl mx-auto px-4 md:px-8 py-16">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 py-8">
         
         {/* Search Results */}
         {searchLoading ? (
@@ -191,7 +191,7 @@ export function ReservetLanding() {
             {businesses.length > 0 && (
               <section className="mb-16">
                 <div className="flex items-center justify-between mb-8">
-                  <h2 className="text-3xl font-medium text-brand-primary">
+                  <h2 className="text-2xl font-medium text-brand-primary">
                     Recommended for you
                   </h2>
                 </div>
@@ -294,7 +294,7 @@ export function ReservetLanding() {
             {shops.length > 0 && (
               <section className="mb-16">
                 <div className="flex items-center justify-between mb-8">
-                  <h2 className="text-3xl font-medium text-brand-primary">
+                  <h2 className="text-2xl font-medium text-brand-primary">
                     Popular shops
                   </h2>
                 </div>

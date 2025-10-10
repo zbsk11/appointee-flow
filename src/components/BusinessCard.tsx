@@ -90,7 +90,7 @@ export function BusinessCard({
       className="group rounded-xl overflow-hidden cursor-pointer border border-border hover:border-border/80 transition-colors flex flex-col h-full bg-white"
       onClick={onClick}
     >
-      <div className="relative w-full aspect-[4/2] overflow-hidden bg-muted">
+      <div className="relative w-full aspect-[3.5/2] overflow-hidden bg-muted">
         {/* Business Image */}
         <img
           src={displayImage}
