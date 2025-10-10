@@ -10,11 +10,10 @@ import { toast } from 'sonner';
 interface BookingPaymentProps {
   business: any;
   bookingData: any;
-  appointmentId: string;
-  onPaymentSuccess: () => void;
+  onPaymentSuccess: (paymentIntentId: string) => void;
 }
 
-const PaymentForm = ({ appointmentId, onPaymentSuccess }: { appointmentId: string; onPaymentSuccess: () => void }) => {
+const PaymentForm = ({ clientSecret, onPaymentSuccess }: { clientSecret: string; onPaymentSuccess: (paymentIntentId: string) => void }) => {
   const stripe = useStripe();
   const elements = useElements();
   const [processing, setProcessing] = useState(false);
@@ -33,10 +32,10 @@ const PaymentForm = ({ appointmentId, onPaymentSuccess }: { appointmentId: strin
     setError(null);
 
     try {
-      const { error } = await stripe.confirmPayment({
+      const { error, paymentIntent } = await stripe.confirmPayment({
         elements,
         confirmParams: {
-          return_url: `${window.location.origin}/booking-confirmed?appointmentId=${appointmentId}`,
+          return_url: `${window.location.origin}/booking-confirmed`,
         },
         redirect: 'if_required',
       });
@@ -45,9 +44,9 @@ const PaymentForm = ({ appointmentId, onPaymentSuccess }: { appointmentId: strin
         setError(error.message || 'Payment failed');
         toast.error(error.message || 'Payment failed');
         setProcessing(false);
-      } else {
+      } else if (paymentIntent && paymentIntent.status === 'succeeded') {
         toast.success('Payment successful!');
-        onPaymentSuccess();
+        onPaymentSuccess(paymentIntent.id);
       }
     } catch (err: any) {
       console.error('Payment error:', err);
@@ -115,22 +114,51 @@ const PaymentForm = ({ appointmentId, onPaymentSuccess }: { appointmentId: strin
   );
 };
 
-export const BookingPayment = ({ business, bookingData, appointmentId, onPaymentSuccess }: BookingPaymentProps) => {
+export const BookingPayment = ({ business, bookingData, onPaymentSuccess }: BookingPaymentProps) => {
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [paymentAmount, setPaymentAmount] = useState(0);
   const [stripePromise, setStripePromise] = useState<Promise<Stripe | null> | null>(null);
 
   useEffect(() => {
-    if (appointmentId) {
-      createPaymentIntent();
-    }
-  }, [appointmentId]);
+    createPaymentIntent();
+  }, []);
 
   const createPaymentIntent = async () => {
     try {
+      // Calculate totals
+      const servicesTotal = bookingData.selectedServices.reduce(
+        (sum: number, service: any) => sum + Number(service.price),
+        0
+      );
+      const addonsTotal = (bookingData.selectedAddons || []).reduce(
+        (sum: number, addon: any) => sum + Number(addon.price),
+        0
+      );
+      const totalPrice = servicesTotal + addonsTotal;
+      const servicesDuration = bookingData.selectedServices.reduce(
+        (sum: number, service: any) => sum + Number(service.duration_min || 0),
+        0
+      );
+      const addonsDuration = (bookingData.selectedAddons || []).reduce(
+        (sum: number, addon: any) => sum + Number(addon.duration_min || 0),
+        0
+      );
+      const totalDuration = servicesDuration + addonsDuration;
+
       const { data, error } = await supabase.functions.invoke('create-payment-intent', {
-        body: { appointmentId }
+        body: { 
+          businessId: business.id,
+          customerId: bookingData.customerDetails.email, // Use email as identifier
+          customerName: bookingData.customerDetails.name,
+          serviceName: bookingData.selectedServices.map((s: any) => s.name).join(', '),
+          totalPrice,
+          startAt: bookingData.selectedDateTime,
+          endAt: new Date(
+            new Date(bookingData.selectedDateTime).getTime() +
+            totalDuration * 60000
+          ).toISOString(),
+        }
       });
 
       if (error) throw error;
@@ -138,10 +166,7 @@ export const BookingPayment = ({ business, bookingData, appointmentId, onPayment
       if (!data.publishableKey) throw new Error('No publishable key returned');
 
       setClientSecret(data.clientSecret);
-      setPaymentAmount(data.amount / 100); // Convert from cents
-
-      // Use platform's publishable key from backend (matches the secret key)
-      // Payment is routed to connected account via stripe_account_id parameter
+      setPaymentAmount(data.amount / 100);
       setStripePromise(loadStripe(data.publishableKey));
     } catch (error: any) {
       console.error('Error creating payment intent:', error);
@@ -203,7 +228,7 @@ export const BookingPayment = ({ business, bookingData, appointmentId, onPayment
         </div>
 
         <Elements stripe={stripePromise} options={{ clientSecret, appearance }}>
-          <PaymentForm appointmentId={appointmentId} onPaymentSuccess={onPaymentSuccess} />
+          <PaymentForm clientSecret={clientSecret} onPaymentSuccess={onPaymentSuccess} />
         </Elements>
 
         <div className="flex items-start gap-2 p-3 bg-blue-50 dark:bg-blue-950/50 rounded-lg border border-blue-200 dark:border-blue-800 mt-4">

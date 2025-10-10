@@ -82,8 +82,14 @@ export const BookingCustomer = ({
       toast.success('Email verified!');
       onEmailVerified();
       
-      // Create appointment
-      await createAppointment();
+      // If payment is required, skip appointment creation and go to payment
+      if (paymentRequired) {
+        setBookingStep('payment');
+        toast.info('Please complete payment to confirm your booking');
+      } else {
+        // No payment required - create appointment immediately
+        await createAppointment();
+      }
       
     } catch (error: any) {
       console.error('Error verifying code:', error);
@@ -93,7 +99,7 @@ export const BookingCustomer = ({
     }
   };
 
-  const createAppointment = async () => {
+  const createAppointment = async (paymentIntentId?: string) => {
     try {
       // Calculate totals including add-ons
       const servicesTotal = bookingData.selectedServices.reduce(
@@ -123,7 +129,7 @@ export const BookingCustomer = ({
           phone: bookingData.customerDetails.phone,
           businessId: bookingData.businessId,
           serviceId: bookingData.selectedServices[0].id,
-          staffId: bookingData.businessId, // TODO: Add staff selection
+          staffId: bookingData.businessId,
           startAt: bookingData.selectedDateTime,
           endAt: new Date(
             new Date(bookingData.selectedDateTime).getTime() +
@@ -134,14 +140,13 @@ export const BookingCustomer = ({
           notesCustomer: bookingData.customerDetails.notes,
           marketingOptIn: false,
           verificationCode,
+          paymentIntentId, // Link to payment if provided
         }
       });
 
       if (error || !data?.success) {
-        // Handle slot unavailable error specially
         if (data?.code === 'SLOT_UNAVAILABLE') {
           toast.error(data.error || 'This time slot is no longer available');
-          // Go back to date/time selection
           window.location.reload();
           return;
         }
@@ -150,22 +155,16 @@ export const BookingCustomer = ({
 
       setAppointmentId(data.appointmentId);
 
-      // Check if payment is required based on backend response
-      if (!data.requiresPayment) {
-        // No payment required, send confirmation immediately
-        await sendConfirmationEmail(data.appointmentId);
-        setBookingStep('complete');
-        onBookingComplete();
-        toast.success('Booking confirmed!');
-      } else {
-        // Payment required - set step to payment
-        setBookingStep('payment');
-        toast.info('Please complete payment to confirm your booking');
-      }
+      // Send confirmation email
+      await sendConfirmationEmail(data.appointmentId);
+      setBookingStep('complete');
+      onBookingComplete();
+      toast.success('Booking confirmed!');
       
     } catch (error: any) {
       console.error('Error creating appointment:', error);
       toast.error(error.message || 'Failed to create booking');
+      throw error;
     }
   };
 
@@ -198,13 +197,14 @@ export const BookingCustomer = ({
     }
   };
 
-  const handlePaymentSuccess = async () => {
-    if (appointmentId) {
-      await sendConfirmationEmail(appointmentId);
+  const handlePaymentSuccess = async (paymentIntentId: string) => {
+    try {
+      // Create appointment after successful payment
+      await createAppointment(paymentIntentId);
+    } catch (error) {
+      console.error('Error completing booking:', error);
+      toast.error('Payment succeeded but booking failed. Please contact support.');
     }
-    setBookingStep('complete');
-    onBookingComplete();
-    toast.success('Payment successful! Booking confirmed.');
   };
 
   const isFormComplete = 
@@ -443,7 +443,7 @@ export const BookingCustomer = ({
         )}
 
         {/* Payment Section - shows after email verification when payment is required */}
-        {bookingStep === 'payment' && appointmentId && (
+        {bookingStep === 'payment' && (
           <div className="space-y-4">
             <div className="flex items-center gap-2 text-sm text-muted-foreground bg-card border border-border rounded-lg p-3">
               <CheckCircle2 className="w-4 h-4 text-green-600" />
@@ -452,7 +452,6 @@ export const BookingCustomer = ({
             <BookingPayment
               business={business}
               bookingData={bookingData}
-              appointmentId={appointmentId}
               onPaymentSuccess={handlePaymentSuccess}
             />
           </div>

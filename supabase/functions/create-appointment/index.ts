@@ -25,6 +25,7 @@ interface CreateAppointmentRequest {
   notesCustomer?: string;
   marketingOptIn: boolean;
   verificationCode: string;
+  paymentIntentId?: string;
 }
 
 const handler = async (req: Request): Promise<Response> => {
@@ -48,6 +49,7 @@ const handler = async (req: Request): Promise<Response> => {
       notesCustomer,
       marketingOptIn,
       verificationCode,
+      paymentIntentId,
     }: CreateAppointmentRequest = await req.json();
 
     console.log("Creating appointment for:", email);
@@ -127,6 +129,9 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     // 4. CREATE APPOINTMENT (using service role, bypasses RLS)
+    // Status is 'confirmed' if payment succeeded, otherwise 'pending'
+    const appointmentStatus = paymentIntentId ? 'confirmed' : 'pending';
+    
     const { data: appointment, error: appointmentError } = await supabase
       .from("appointments")
       .insert({
@@ -139,7 +144,7 @@ const handler = async (req: Request): Promise<Response> => {
         total_price: totalPrice,
         deposit_amount: business.deposit_required ? business.deposit_amount : 0,
         notes_customer: notesCustomer,
-        status: "pending",
+        status: appointmentStatus,
         source: "online",
       })
       .select()
@@ -165,9 +170,44 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    console.log("Created appointment:", appointment.id);
+    console.log("Created appointment:", appointment.id, "with status:", appointmentStatus);
 
-    // 5. ADD APPOINTMENT ADDONS
+    // 5. CREATE PAYMENT RECORD IF PAYMENT WAS MADE
+    if (paymentIntentId) {
+      const requiresPayment =
+        business.payment_method === "full_payment" ||
+        business.payment_method === "deposit";
+
+      if (requiresPayment) {
+        const paymentKind: 'deposit' | 'full' = business.payment_method === 'deposit' ? 'deposit' : 'full';
+        const chargeAmount = business.payment_method === 'deposit' 
+          ? Math.max(Math.round((business.deposit_amount || 10) * 100), 1000) / 100
+          : totalPrice;
+        const platformFeeAmount = Math.round(chargeAmount * 0.01 * 100) / 100;
+
+        const { error: paymentError } = await supabase
+          .from('payments')
+          .insert({
+            business_id: businessId,
+            appointment_id: appointment.id,
+            kind: paymentKind,
+            amount: chargeAmount,
+            platform_fee_amount: platformFeeAmount,
+            net_amount_to_business: chargeAmount - platformFeeAmount,
+            currency: 'GBP',
+            status: 'succeeded',
+            stripe_payment_intent: paymentIntentId,
+          });
+
+        if (paymentError) {
+          console.error('Failed to create payment record:', paymentError);
+        } else {
+          console.log('Payment record created for appointment:', appointment.id);
+        }
+      }
+    }
+
+    // 6. ADD APPOINTMENT ADDONS
     if (selectedAddons && selectedAddons.length > 0) {
       const addonInserts = selectedAddons.map((addon) => ({
         appointment_id: appointment.id,
@@ -188,12 +228,12 @@ const handler = async (req: Request): Promise<Response> => {
       }
     }
 
-    // 6. DETERMINE IF PAYMENT IS REQUIRED
+    // 7. DETERMINE IF PAYMENT IS REQUIRED
     const requiresPayment =
       business.payment_method === "full_payment" ||
       business.payment_method === "deposit";
 
-    console.log("Appointment created successfully. Requires payment:", requiresPayment);
+    console.log("Appointment created successfully. Status:", appointmentStatus);
 
     return new Response(
       JSON.stringify({

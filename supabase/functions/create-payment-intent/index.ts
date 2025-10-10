@@ -24,59 +24,40 @@ serve(async (req) => {
       httpClient: Stripe.createFetchHttpClient(),
     });
 
-    const { appointmentId } = await req.json();
+    const { businessId, customerId, customerName, serviceName, totalPrice, startAt, endAt } = await req.json();
 
-    if (!appointmentId) {
-      throw new Error('Missing appointment ID');
+    if (!businessId || !totalPrice) {
+      throw new Error('Missing required fields');
     }
 
-    // Fetch appointment with business and customer details
-    const { data: appointment, error: appointmentError } = await supabase
-      .from('appointments')
+    // Fetch business details
+    const { data: business, error: businessError } = await supabase
+      .from('businesses')
       .select(`
-        *,
-        businesses!inner (
-          id,
-          name,
-          payment_method,
-          deposit_amount,
-          business_stripe (stripe_account_id)
-        ),
-        customers!inner (
-          full_name,
-          email
-        ),
-        services (
-          name
-        )
+        id,
+        name,
+        payment_method,
+        deposit_amount
       `)
-      .eq('id', appointmentId)
+      .eq('id', businessId)
       .single();
 
-    if (appointmentError || !appointment) {
-      throw new Error('Appointment not found');
+    if (businessError || !business) {
+      throw new Error('Business not found');
     }
 
-    const business = appointment.businesses;
-
-    // Fetch connected Stripe account for the business explicitly (avoid relying on FK-based nested selects)
-    const { data: stripeInfo, error: stripeInfoError } = await supabase
+    // Fetch connected Stripe account
+    const { data: stripeInfo } = await supabase
       .from('business_stripe')
       .select('stripe_account_id')
       .eq('business_id', business.id)
       .maybeSingle();
 
-    if (stripeInfoError) {
-      console.error('Error fetching business_stripe:', stripeInfoError);
-    }
-
     const connectedAccountId = stripeInfo?.stripe_account_id || null;
-
-    // Detect if we're using a Stripe test key (sk_test_...) to allow platform charges in test mode
     const isTestKey = stripeSecretKey.startsWith('sk_test_');
 
     // Calculate amounts
-    const totalAmount = Math.round(Number(appointment.total_price) * 100); // Convert to cents
+    const totalAmount = Math.round(Number(totalPrice) * 100);
     let chargeAmount = totalAmount;
     let paymentKind: 'deposit' | 'full' = 'full';
 
@@ -91,7 +72,7 @@ serve(async (req) => {
     let platformFeeAmount = Math.round(chargeAmount * 0.01);
 
     console.log('Creating payment intent:', {
-      appointmentId,
+      businessId,
       totalAmount,
       chargeAmount,
       platformFeeAmount,
@@ -112,12 +93,14 @@ serve(async (req) => {
           destination: connectedAccountId,
         },
         metadata: {
-          appointment_id: appointmentId,
           business_id: business.id,
-          customer_name: appointment.customers.full_name,
-          service_name: appointment.services?.name || 'Booking',
+          customer_id: customerId,
+          customer_name: customerName,
+          service_name: serviceName,
+          start_at: startAt,
+          end_at: endAt,
         },
-        description: `Booking: ${appointment.services?.name || 'Service'} - ${appointment.customers.full_name}`,
+        description: `Booking: ${serviceName} - ${customerName}`,
       });
     } else if (isTestKey) {
       // TEST MODE FALLBACK: No connected account -> create PI on platform account without application fee
@@ -126,49 +109,21 @@ serve(async (req) => {
         amount: chargeAmount,
         currency: 'gbp',
         metadata: {
-          appointment_id: appointmentId,
           business_id: business.id,
-          customer_name: appointment.customers.full_name,
-          service_name: appointment.services?.name || 'Booking',
+          customer_id: customerId,
+          customer_name: customerName,
+          service_name: serviceName,
+          start_at: startAt,
+          end_at: endAt,
           note: 'TEST_MODE_PLATFORM_CHARGE_NO_CONNECT',
         },
-        description: `Booking (TEST MODE): ${appointment.services?.name || 'Service'} - ${appointment.customers.full_name}`,
+        description: `Booking (TEST MODE): ${serviceName} - ${customerName}`,
       });
     } else {
       throw new Error('Business has not connected Stripe');
     }
 
-    // Store payment record
-    console.log('Creating payment record:', {
-      business_id: business.id,
-      appointment_id: appointmentId,
-      amount: chargeAmount / 100,
-      platform_fee: platformFeeAmount / 100,
-      payment_intent: paymentIntent.id
-    });
-
-    const { data: paymentRecord, error: paymentError } = await supabase
-      .from('payments')
-      .insert({
-        business_id: business.id,
-        appointment_id: appointmentId,
-        kind: paymentKind,
-        amount: chargeAmount / 100,
-        platform_fee_amount: platformFeeAmount / 100,
-        net_amount_to_business: (chargeAmount - platformFeeAmount) / 100,
-        currency: 'GBP',
-        status: 'pending',
-        stripe_payment_intent: paymentIntent.id,
-      })
-      .select()
-      .single();
-
-    if (paymentError) {
-      console.error('Failed to create payment record:', paymentError);
-      throw new Error('Failed to create payment record');
-    }
-
-    console.log('Payment record created successfully:', paymentRecord.id);
+    console.log('Payment intent created:', paymentIntent.id);
 
     // Return client secret and platform publishable key
     // The payment is automatically routed to the connected account via stripeAccount parameter
