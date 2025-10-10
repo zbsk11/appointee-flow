@@ -244,24 +244,61 @@ export default function Calendar() {
                 <div className="flex-1 flex items-center justify-between gap-3">
                   <div 
                     className={cn(
-                      "flex-1 p-4 rounded-xl shadow-sm transition-all hover:shadow-lg hover:scale-[1.02] group relative",
+                      "flex-1 p-4 rounded-xl shadow-md transition-all hover:shadow-xl group relative border-2",
                       getStatusColor(booking),
                       getStatusBorderStyle(booking)
                     )}
                   >
-                    <div className="flex justify-between items-start mb-2">
-                      <div>
-                        <div className="font-bold text-base mb-0.5">{booking.services.name}</div>
-                        <div className="text-sm font-medium opacity-80">{booking.customers.full_name}</div>
+                    {/* Header with avatar and status */}
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <Avatar className="h-9 w-9 border-2 border-background">
+                          <AvatarFallback className="bg-background/60 text-foreground font-bold text-sm">
+                            {booking.customers.full_name.split(' ').map(n => n[0]).join('').toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="font-semibold text-sm">{booking.customers.full_name}</span>
                       </div>
-                      <Badge variant="outline" className="font-semibold border-current">
+                      <Badge variant="outline" className="font-semibold border-2 border-current px-2.5 py-0.5">
                         {getStatusLabel(booking)}
                       </Badge>
                     </div>
-                    <div className="flex items-center gap-2 text-xs font-medium opacity-75">
-                      <Clock className="w-3 h-3" />
-                      {format(parseISO(booking.start_at), "HH:mm")} - {format(parseISO(booking.end_at), "HH:mm")} ({booking.services.duration_min}min)
+
+                    {/* Service section */}
+                    <div className="mb-3">
+                      <div className="text-[10px] font-bold uppercase tracking-wider opacity-70 mb-0.5">
+                        SERVICE
+                      </div>
+                      <div className="font-bold text-lg leading-tight">
+                        {booking.services.name}
+                      </div>
                     </div>
+
+                    {/* Time, duration, and price */}
+                    <div className="flex items-end justify-between">
+                      <div className="flex gap-4">
+                        <div className="flex items-center gap-1.5">
+                          <Clock className="w-4 h-4 opacity-70" />
+                          <div>
+                            <div className="text-[10px] uppercase tracking-wide opacity-60">TIME</div>
+                            <div className="text-sm font-semibold">
+                              {format(parseISO(booking.start_at), "HH:mm")} - {format(parseISO(booking.end_at), "HH:mm")}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <CalendarIcon className="w-4 h-4 opacity-70" />
+                          <div>
+                            <div className="text-[10px] uppercase tracking-wide opacity-60">DURATION</div>
+                            <div className="text-sm font-semibold">{booking.services.duration_min} min</div>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-2xl font-bold">£{booking.total_price}</div>
+                      </div>
+                    </div>
+
                     {/* Hover tooltip */}
                     <div className="absolute left-0 top-full mt-2 hidden group-hover:block z-[100] bg-popover text-popover-foreground border rounded-lg shadow-xl p-3 min-w-[200px]">
                       <div className="text-xs space-y-1">
@@ -347,10 +384,10 @@ export default function Calendar() {
                     {isBookingStart ? (
                       <div
                         className={cn(
-                          "absolute inset-0 rounded-xl cursor-pointer transition-all flex flex-col items-start justify-center p-3 text-xs font-medium group bg-clip-padding",
+                          "absolute inset-0 rounded-xl cursor-pointer transition-all flex flex-col p-2.5 group bg-clip-padding border-2 overflow-visible",
                           getStatusColor(booking),
                           getStatusBorderStyle(booking),
-                          "shadow-sm hover:shadow-lg hover:ring-2 hover:ring-primary/20 relative z-10 group-hover:z-[500]"
+                          "shadow-md hover:shadow-xl hover:scale-[1.02] hover:z-[100]"
                         )}
                         style={{
                           height: `${durationSlots * 64}px`,
@@ -358,30 +395,78 @@ export default function Calendar() {
                         }}
                         onClick={() => handleTimeSlotClick(day, time)}
                       >
-                        <div className="w-full">
-                          <div className="text-sm font-semibold leading-snug truncate">
+                        {/* Header with avatar and status */}
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <Avatar className="h-6 w-6 border border-background flex-shrink-0">
+                              <AvatarFallback className="bg-background/60 text-foreground font-bold text-[10px]">
+                                {booking.customers.full_name.split(' ').map(n => n[0]).join('').toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <span className="font-semibold text-xs truncate">{booking.customers.full_name}</span>
+                          </div>
+                          <Badge variant="outline" className="font-semibold border border-current px-1.5 py-0 text-[9px] flex-shrink-0 ml-1">
+                            {getStatusLabel(booking)}
+                          </Badge>
+                        </div>
+
+                        {/* Service section */}
+                        <div className="mb-2 min-w-0">
+                          <div className="text-[9px] font-bold uppercase tracking-wider opacity-60">
+                            SERVICE
+                          </div>
+                          <div className="font-bold text-sm leading-tight truncate">
                             {booking.services.name}
                           </div>
-                          <div className="text-xs opacity-90 truncate">
-                            {booking.customers.full_name}
-                          </div>
-                          <div className="text-xs opacity-75 mt-0.5">
-                            {format(parseISO(booking.start_at), "HH:mm")} - {format(parseISO(booking.end_at), "HH:mm")} ({booking.services.duration_min}min)
-                          </div>
-                          <div className="mt-1 flex items-center justify-between text-xs">
-                            <span className="font-semibold">£{booking.total_price}</span>
-                            <span className="px-1.5 py-0.5 rounded border bg-background/40 text-[10px]">
-                              {getStatusLabel(booking)}
-                            </span>
-                          </div>
                         </div>
+
+                        {/* Time, duration and price */}
+                        <div className="mt-auto flex items-end justify-between gap-2">
+                          <div className="flex gap-2 text-[10px]">
+                            <div className="flex items-center gap-1">
+                              <Clock className="w-3 h-3 opacity-60" />
+                              <div>
+                                <div className="text-[8px] uppercase opacity-50">TIME</div>
+                                <div className="font-semibold">
+                                  {format(parseISO(booking.start_at), "HH:mm")}
+                                </div>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1">
+                              <CalendarIcon className="w-3 h-3 opacity-60" />
+                              <div>
+                                <div className="text-[8px] uppercase opacity-50">DUR</div>
+                                <div className="font-semibold">{booking.services.duration_min}m</div>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="text-base font-bold">£{booking.total_price}</div>
+                        </div>
+
                         {/* Hover tooltip */}
-                        <div className="absolute left-0 top-full mt-2 hidden group-hover:block z-[999] bg-popover text-popover-foreground border rounded-lg shadow-xl p-2 min-w-[180px]">
-                          <div className="text-[11px] space-y-0.5">
-                            <div className="font-bold">{booking.services.name}</div>
-                            <div>{booking.customers.full_name}</div>
-                            <div className="text-muted-foreground">{booking.customers.email}</div>
-                            <div className="font-semibold mt-1">£{booking.total_price} • {getStatusLabel(booking)}</div>
+                        <div className="absolute left-full ml-2 top-0 hidden group-hover:block z-[999] bg-popover text-popover-foreground border rounded-lg shadow-xl p-3 min-w-[220px] pointer-events-none">
+                          <div className="text-xs space-y-2">
+                            <div>
+                              <div className="text-[10px] uppercase tracking-wide opacity-60 mb-0.5">Customer</div>
+                              <div className="font-semibold">{booking.customers.full_name}</div>
+                            </div>
+                            <div>
+                              <div className="text-[10px] uppercase tracking-wide opacity-60 mb-0.5">Email</div>
+                              <div className="text-muted-foreground">{booking.customers.email}</div>
+                            </div>
+                            {booking.customers.phone && (
+                              <div>
+                                <div className="text-[10px] uppercase tracking-wide opacity-60 mb-0.5">Phone</div>
+                                <div className="text-muted-foreground">{booking.customers.phone}</div>
+                              </div>
+                            )}
+                            <Separator />
+                            <div className="flex items-center justify-between">
+                              <span className="font-semibold text-sm">£{booking.total_price}</span>
+                              <Badge variant="outline" className="border-current">
+                                {getStatusLabel(booking)}
+                              </Badge>
+                            </div>
                           </div>
                         </div>
                       </div>
