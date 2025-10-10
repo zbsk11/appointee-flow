@@ -163,16 +163,9 @@ export function BusinessDetail() {
 
         {/* Business Header */}
         <div className="mb-8">
-          {/* Name and Category Badge - Full Width Above */}
-          <div className="flex items-start justify-between mb-6">
+          {/* Name - Full Width Above */}
+          <div className="mb-6">
             <h1 className="text-4xl font-bold text-brand-primary">{business.name}</h1>
-            {business.category && (
-              <Badge 
-                className="bg-brand-primary/20 text-brand-primary border-brand-primary/30 hover:bg-brand-primary/30 ml-4 flex-shrink-0"
-              >
-                {business.category}
-              </Badge>
-            )}
           </div>
 
           <div className="flex flex-col lg:flex-row gap-6">
@@ -223,7 +216,14 @@ export function BusinessDetail() {
             {/* Right: Logo and Contact Info, Description, Rating */}
             <div className="lg:w-1/2 flex flex-col gap-6">
               {/* Combined Logo, Contact Info and Book Now Card */}
-              <Card className="bg-white border border-border">
+              <Card className="bg-white border border-border relative">
+                {business.category && (
+                  <Badge 
+                    className="absolute top-4 right-4 bg-brand-primary/20 text-brand-primary border-brand-primary/30 hover:bg-brand-primary/30"
+                  >
+                    {business.category}
+                  </Badge>
+                )}
                 <CardContent className="p-6 space-y-6">
                   <div className="flex gap-6">
                     {/* Logo on Left */}
