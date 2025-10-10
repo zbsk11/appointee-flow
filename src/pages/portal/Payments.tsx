@@ -29,7 +29,6 @@ export default function Payments() {
     payment_method: 'pay_at_venue',
     deposit_amount: 10
   });
-  const [stripePublishableKey, setStripePublishableKey] = useState('');
 
   useEffect(() => {
     loadData();
@@ -55,7 +54,6 @@ export default function Payments() {
           .maybeSingle();
         
         setStripeAccount(stripeData);
-        setStripePublishableKey(stripeData?.stripe_publishable_key || '');
 
         // Load Stripe account status if connected
         if (stripeData?.stripe_account_id) {
@@ -102,33 +100,6 @@ export default function Payments() {
       setStripeAccountStatus(data);
     } catch (error) {
       console.error('Error loading Stripe account status:', error);
-    }
-  };
-
-  const handleSaveStripeKey = async () => {
-    if (!business || !stripeAccount) return;
-
-    if (!stripePublishableKey.startsWith('pk_')) {
-      toast.error("Invalid Stripe publishable key. It should start with 'pk_'");
-      return;
-    }
-
-    setSaving(true);
-    try {
-      const { error } = await supabase
-        .from('business_stripe')
-        .update({ stripe_publishable_key: stripePublishableKey })
-        .eq('business_id', business.id);
-
-      if (error) throw error;
-      
-      toast.success("Stripe publishable key saved successfully");
-      await loadData();
-    } catch (error) {
-      console.error('Error saving Stripe key:', error);
-      toast.error("Failed to save Stripe key");
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -477,40 +448,15 @@ export default function Payments() {
               </div>
             )}
 
-            {/* Stripe Publishable Key Input */}
-            <div className="space-y-3">
-              <div className="flex items-start gap-2 p-3 bg-blue-50 dark:bg-blue-950/50 rounded-lg border border-blue-200 dark:border-blue-800">
-                <AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5" />
-                <div className="text-sm text-blue-700 dark:text-blue-300">
-                  <strong>Important:</strong> Add your Stripe publishable key below so customers can complete payments on your booking pages.
-                  You can find this in your <a href="https://dashboard.stripe.com/apikeys" target="_blank" rel="noopener noreferrer" className="underline font-medium">Stripe Dashboard</a> under Developers → API keys.
+            {/* Stripe Key Status */}
+            {stripeAccount?.stripe_publishable_key && (
+              <div className="flex items-start gap-2 p-3 bg-green-50 dark:bg-green-950/50 rounded-lg border border-green-200 dark:border-green-800">
+                <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5" />
+                <div className="text-sm text-green-700 dark:text-green-300">
+                  <strong>Payment Keys Configured:</strong> Your Stripe publishable key was automatically configured when you connected your account. Customers can now complete payments on your booking pages.
                 </div>
               </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="stripe-key">Stripe Publishable Key</Label>
-                <div className="flex gap-2">
-                  <Input
-                    id="stripe-key"
-                    type="text"
-                    value={stripePublishableKey}
-                    onChange={(e) => setStripePublishableKey(e.target.value)}
-                    placeholder="pk_live_..."
-                    className="font-mono text-sm"
-                  />
-                  <Button 
-                    onClick={handleSaveStripeKey}
-                    disabled={saving || !stripePublishableKey || stripePublishableKey === stripeAccount?.stripe_publishable_key}
-                  >
-                    <Save className="w-4 h-4 mr-2" />
-                    {saving ? "Saving..." : "Save Key"}
-                  </Button>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Your publishable key starts with pk_live_ (live) or pk_test_ (test mode)
-                </p>
-              </div>
-            </div>
+            )}
 
             {/* Requirements Warning */}
             {stripeAccountStatus?.account?.requirements?.currently_due?.length > 0 && (

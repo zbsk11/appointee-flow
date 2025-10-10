@@ -58,8 +58,10 @@ serve(async (req) => {
 
     const tokenData = await tokenResponse.json();
     const stripeAccountId = tokenData.stripe_user_id;
+    const stripePublishableKey = tokenData.stripe_publishable_key;
 
     console.log('Connected Stripe account:', stripeAccountId);
+    console.log('Publishable key received:', stripePublishableKey ? 'Yes' : 'No');
 
     // Get business for this user
     const { data: membership } = await supabase
@@ -72,12 +74,13 @@ serve(async (req) => {
       throw new Error('No business found for user');
     }
 
-    // Store Stripe account info
+    // Store Stripe account info including publishable key
     const { error: upsertError } = await supabase
       .from('business_stripe')
       .upsert({
         business_id: membership.business_id,
         stripe_account_id: stripeAccountId,
+        stripe_publishable_key: stripePublishableKey,
         default_currency: 'GBP',
       });
 
@@ -89,7 +92,8 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({ 
         success: true, 
-        stripe_account_id: stripeAccountId 
+        stripe_account_id: stripeAccountId,
+        stripe_publishable_key: stripePublishableKey
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
