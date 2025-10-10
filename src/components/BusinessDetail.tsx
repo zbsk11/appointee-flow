@@ -446,25 +446,25 @@ export function BusinessDetail() {
         </div>
 
         {/* Tabs */}
-        <div className="bg-white border-t border-b lg:border-0 lg:bg-transparent flex space-x-4 px-4 py-4 lg:py-0 lg:mb-8">
+        <div className="sticky top-16 z-10 bg-white border-t border-b lg:border-0 lg:bg-transparent lg:static flex justify-between gap-2 px-4 py-3 lg:py-0 lg:mb-8 lg:justify-start lg:space-x-4">
           <Button
             onClick={() => setActiveTab("services")}
             variant={activeTab === "services" ? "default" : "outline"}
-            className={activeTab === "services" ? "bg-black text-white hover:bg-black/90" : "text-black"}
+            className={`flex-1 lg:flex-none text-sm lg:text-base ${activeTab === "services" ? "bg-black text-white hover:bg-black/90" : "text-black"}`}
           >
             Services
           </Button>
           <Button
             onClick={() => setActiveTab("hours")}
             variant={activeTab === "hours" ? "default" : "outline"}
-            className={activeTab === "hours" ? "bg-black text-white hover:bg-black/90" : "text-black"}
+            className={`flex-1 lg:flex-none text-sm lg:text-base ${activeTab === "hours" ? "bg-black text-white hover:bg-black/90" : "text-black"}`}
           >
             Opening times
           </Button>
           <Button
             onClick={() => setActiveTab("reviews")}
             variant={activeTab === "reviews" ? "default" : "outline"}
-            className={activeTab === "reviews" ? "bg-black text-white hover:bg-black/90" : "text-black"}
+            className={`flex-1 lg:flex-none text-sm lg:text-base ${activeTab === "reviews" ? "bg-black text-white hover:bg-black/90" : "text-black"}`}
           >
             Reviews
           </Button>
@@ -476,32 +476,53 @@ export function BusinessDetail() {
             {activeTab === "services" && (
               <div className="bg-white border-t border-b lg:border lg:rounded-lg">
                 <div className="px-4 py-6 lg:p-6">
-                  <h2 className="text-xl font-semibold text-brand-primary mb-4">Services</h2>
-                  <div className="space-y-4">
-                    {business.services.map((service) => (
-                      <div key={service.id} className="flex justify-between items-center p-4 bg-white/5 backdrop-blur-sm rounded-xl border">
-                        <div>
-                          <h4 className="font-semibold text-brand-primary">{service.name}</h4>
-                          {service.description && (
-                            <p className="text-sm text-muted-foreground mt-1">{service.description}</p>
-                          )}
-                          <p className="text-sm text-muted-foreground mt-1">{service.duration_min} mins</p>
+                  <h2 className="text-xl font-semibold text-brand-primary mb-6">Services</h2>
+                  <div className="space-y-6">
+                    {(() => {
+                      // Group services by category
+                      const servicesByCategory = business.services.reduce((acc, service) => {
+                        const category = service.category_name || 'Other Services';
+                        if (!acc[category]) {
+                          acc[category] = [];
+                        }
+                        acc[category].push(service);
+                        return acc;
+                      }, {} as Record<string, Service[]>);
+
+                      return Object.entries(servicesByCategory).map(([category, services]) => (
+                        <div key={category}>
+                          <h3 className="text-sm font-semibold text-brand-primary/70 uppercase tracking-wide mb-3 pb-2 border-b">
+                            {category}
+                          </h3>
+                          <div className="space-y-4">
+                            {services.map((service) => (
+                              <div key={service.id} className="flex justify-between items-center p-4 bg-white/5 backdrop-blur-sm rounded-xl border">
+                                <div>
+                                  <h4 className="font-semibold text-brand-primary">{service.name}</h4>
+                                  {service.description && (
+                                    <p className="text-sm text-muted-foreground mt-1">{service.description}</p>
+                                  )}
+                                  <p className="text-sm text-muted-foreground mt-1">{service.duration_min} mins</p>
+                                </div>
+                                <div className="text-right">
+                                  <p className="font-semibold text-brand-primary">{formatPrice(service.price)}</p>
+                                  <Button 
+                                    size="sm" 
+                                    className="mt-2"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      navigate(`/book/${business.id}?serviceId=${service.id}`);
+                                    }}
+                                  >
+                                    Book
+                                  </Button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
                         </div>
-                        <div className="text-right">
-                          <p className="font-semibold text-brand-primary">{formatPrice(service.price)}</p>
-                          <Button 
-                            size="sm" 
-                            className="mt-2"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              navigate(`/book/${business.id}?serviceId=${service.id}`);
-                            }}
-                          >
-                            Book
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
+                      ));
+                    })()}
                   </div>
                 </div>
               </div>
