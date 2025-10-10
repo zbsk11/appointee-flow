@@ -1,5 +1,87 @@
 import { supabase } from "@/integrations/supabase/client";
 
+// Upload business logo
+export const uploadBusinessLogo = async (businessId: string, file: File) => {
+  const fileExt = file.name.split('.').pop();
+  const fileName = `${businessId}/logo-${Date.now()}.${fileExt}`;
+  
+  const { error: uploadError } = await supabase.storage
+    .from('business-images')
+    .upload(fileName, file, { upsert: true });
+  
+  if (uploadError) throw uploadError;
+  
+  // Update business with logo path
+  const { error: updateError } = await supabase
+    .from('businesses')
+    .update({ logo_path: fileName })
+    .eq('id', businessId);
+  
+  if (updateError) throw updateError;
+  
+  // Get public URL
+  const { data: { publicUrl } } = supabase.storage
+    .from('business-images')
+    .getPublicUrl(fileName);
+  
+  return publicUrl;
+};
+
+// Upload business image
+export const uploadBusinessImage = async (businessId: string, file: File) => {
+  const fileExt = file.name.split('.').pop();
+  const fileName = `${businessId}/image-${Date.now()}.${fileExt}`;
+  
+  const { error: uploadError } = await supabase.storage
+    .from('business-images')
+    .upload(fileName, file);
+  
+  if (uploadError) throw uploadError;
+  
+  // Insert into business_images table
+  const { error: insertError } = await supabase
+    .from('business_images')
+    .insert({ business_id: businessId, path: fileName });
+  
+  if (insertError) throw insertError;
+  
+  return fileName;
+};
+
+// Get business images
+export const getBusinessImages = async (businessId: string) => {
+  const { data, error } = await supabase
+    .from('business_images')
+    .select('*')
+    .eq('business_id', businessId)
+    .order('created_at', { ascending: false });
+  
+  if (error) throw error;
+  
+  return data?.map(img => ({
+    ...img,
+    url: supabase.storage.from('business-images').getPublicUrl(img.path).data.publicUrl
+  })) || [];
+};
+
+// Delete business image
+export const deleteBusinessImage = async (imageId: string, path: string) => {
+  // Delete from storage
+  const { error: storageError } = await supabase.storage
+    .from('business-images')
+    .remove([path]);
+  
+  if (storageError) throw storageError;
+  
+  // Delete from database
+  const { error: dbError } = await supabase
+    .from('business_images')
+    .delete()
+    .eq('id', imageId);
+  
+  if (dbError) throw dbError;
+};
+
 // Get the current user's business
 export const getUserBusiness = async () => {
   const { data: { user } } = await supabase.auth.getUser();

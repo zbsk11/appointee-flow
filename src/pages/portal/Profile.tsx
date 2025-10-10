@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { Save, Building2, Phone, Mail, Globe, MapPin, Camera } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Save, Building2, Phone, Mail, Globe, MapPin, Camera, X, Upload, Image as ImageIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { getUserBusiness } from "@/lib/portal-queries";
+import { getUserBusiness, uploadBusinessLogo, uploadBusinessImage, getBusinessImages, deleteBusinessImage } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -15,6 +15,12 @@ export default function Profile() {
   const [business, setBusiness] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [businessImages, setBusinessImages] = useState<any[]>([]);
+  
+  const logoInputRef = useRef<HTMLInputElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
   
   const [formData, setFormData] = useState({
     name: "",
@@ -51,12 +57,94 @@ export default function Profile() {
           postcode: businessData.postcode || "",
           country: businessData.country || ""
         });
+        
+        // Load business images
+        const images = await getBusinessImages(businessData.id);
+        setBusinessImages(images);
       }
     } catch (error) {
       console.error('Error loading business profile:', error);
       toast.error("Failed to load business profile");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !business) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast.error("Please upload an image file");
+      return;
+    }
+
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image size must be less than 5MB");
+      return;
+    }
+
+    setUploadingLogo(true);
+    try {
+      const publicUrl = await uploadBusinessLogo(business.id, file);
+      setBusiness({ ...business, logo_url: publicUrl });
+      toast.success("Logo uploaded successfully");
+    } catch (error) {
+      console.error('Error uploading logo:', error);
+      toast.error("Failed to upload logo");
+    } finally {
+      setUploadingLogo(false);
+      if (logoInputRef.current) logoInputRef.current.value = '';
+    }
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !business) return;
+
+    // Check if already have 3 images
+    if (businessImages.length >= 3) {
+      toast.error("Maximum 3 business images allowed");
+      return;
+    }
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast.error("Please upload an image file");
+      return;
+    }
+
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image size must be less than 5MB");
+      return;
+    }
+
+    setUploadingImage(true);
+    try {
+      await uploadBusinessImage(business.id, file);
+      const images = await getBusinessImages(business.id);
+      setBusinessImages(images);
+      toast.success("Image uploaded successfully");
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      toast.error("Failed to upload image");
+    } finally {
+      setUploadingImage(false);
+      if (imageInputRef.current) imageInputRef.current.value = '';
+    }
+  };
+
+  const handleDeleteImage = async (imageId: string, path: string) => {
+    try {
+      await deleteBusinessImage(imageId, path);
+      setBusinessImages(businessImages.filter(img => img.id !== imageId));
+      toast.success("Image deleted successfully");
+    } catch (error) {
+      console.error('Error deleting image:', error);
+      toast.error("Failed to delete image");
     }
   };
 
@@ -133,14 +221,90 @@ export default function Profile() {
                 </AvatarFallback>
               </Avatar>
               <div>
-                <Button type="button" variant="outline" size="sm">
+                <input
+                  ref={logoInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleLogoUpload}
+                  className="hidden"
+                />
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => logoInputRef.current?.click()}
+                  disabled={uploadingLogo}
+                >
                   <Camera className="w-4 h-4 mr-2" />
-                  Upload Logo
+                  {uploadingLogo ? "Uploading..." : "Upload Logo"}
                 </Button>
                 <p className="text-xs text-muted-foreground mt-2">
-                  Recommended: Square image, at least 200x200px
+                  Recommended: Square image, at least 200x200px, max 5MB
                 </p>
               </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Business Images Section */}
+        <Card className="bg-card border-card-border shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-lg font-semibold flex items-center justify-between">
+              <span>Business Images</span>
+              <Badge variant="secondary">{businessImages.length}/3</Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {businessImages.map((image) => (
+                <div key={image.id} className="relative group rounded-lg overflow-hidden border border-border">
+                  <img 
+                    src={image.url} 
+                    alt="Business" 
+                    className="w-full h-48 object-cover"
+                  />
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="icon"
+                    className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                    onClick={() => handleDeleteImage(image.id, image.path)}
+                  >
+                    <X className="w-4 h-4" />
+                  </Button>
+                </div>
+              ))}
+              
+              {businessImages.length < 3 && (
+                <div>
+                  <input
+                    ref={imageInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => imageInputRef.current?.click()}
+                    disabled={uploadingImage}
+                    className="w-full h-48 border-2 border-dashed border-border rounded-lg flex flex-col items-center justify-center gap-2 hover:border-primary hover:bg-accent/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {uploadingImage ? (
+                      <>
+                        <Upload className="w-8 h-8 text-muted-foreground animate-pulse" />
+                        <span className="text-sm text-muted-foreground">Uploading...</span>
+                      </>
+                    ) : (
+                      <>
+                        <ImageIcon className="w-8 h-8 text-muted-foreground" />
+                        <span className="text-sm text-muted-foreground">Add Image</span>
+                        <span className="text-xs text-muted-foreground">Max 5MB</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>
