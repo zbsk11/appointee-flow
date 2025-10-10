@@ -1,8 +1,13 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -35,36 +40,39 @@ export function Navigation() {
             <Button variant="ghost" className="text-brand-primary hover:text-brand-accent font-medium px-4 py-2 bg-white/10 border border-white/20 backdrop-blur-md hover:bg-white/20 transition-all duration-300">
               Pricing
             </Button>
-            <Button variant="ghost" size="sm" className="text-brand-primary hover:text-brand-accent px-4 py-2 bg-white/10 border border-white/20 backdrop-blur-md hover:bg-white/20 transition-all duration-300">
-              <Menu className="h-4 w-4 mr-1" />
-              Menu
-            </Button>
           </div>
 
           {/* Mobile Navigation */}
-          <Sheet open={isOpen} onOpenChange={setIsOpen}>
-            <SheetTrigger asChild className="md:hidden">
-              <Button variant="ghost" size="sm" className="text-brand-primary hover:text-brand-accent px-3 py-2 bg-white/10 border border-white/20 backdrop-blur-md hover:bg-white/20">
-                <Menu className="h-5 w-5" />
+          <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
+            <DropdownMenuTrigger asChild className="md:hidden">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-brand-primary px-4 py-2 bg-white border border-gray-200 hover:bg-gray-50 rounded-full"
+              >
+                Menu
+                <ChevronDown 
+                  className={`h-4 w-4 ml-2 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} 
+                />
               </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-[280px] bg-white">
-              <div className="flex flex-col space-y-4 mt-8">
-                <Button variant="ghost" className="justify-start text-brand-primary hover:text-brand-accent font-medium" asChild onClick={() => setIsOpen(false)}>
-                  <Link to="/business-signin">For business</Link>
-                </Button>
-                <Button variant="ghost" className="justify-start text-brand-primary hover:text-brand-accent font-medium" onClick={() => setIsOpen(false)}>
-                  Pricing
-                </Button>
-                <Button variant="ghost" className="justify-start text-brand-primary hover:text-brand-accent font-medium" onClick={() => setIsOpen(false)}>
-                  About
-                </Button>
-                <Button variant="ghost" className="justify-start text-brand-primary hover:text-brand-accent font-medium" onClick={() => setIsOpen(false)}>
-                  Help
-                </Button>
-              </div>
-            </SheetContent>
-          </Sheet>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48 bg-white border border-gray-200 rounded-xl z-50">
+              <DropdownMenuItem asChild className="cursor-pointer">
+                <Link to="/business-signin" className="w-full text-brand-primary hover:text-brand-accent">
+                  For business
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer text-brand-primary hover:text-brand-accent">
+                Pricing
+              </DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer text-brand-primary hover:text-brand-accent">
+                About
+              </DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer text-brand-primary hover:text-brand-accent">
+                Help
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </nav>

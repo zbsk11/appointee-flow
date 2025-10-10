@@ -150,7 +150,7 @@ export function ReservetLanding() {
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-24 pb-12 md:pt-32 md:pb-20 min-h-[70vh] md:min-h-[85vh] flex items-center px-4 md:px-8">
         <div className="max-w-7xl mx-auto w-full">
-          <div className="text-left md:text-center mb-12 md:mb-20">
+          <div className="text-center mb-12 md:mb-20">
             <h1 className="text-3xl md:text-6xl lg:text-7xl font-light text-brand-primary mb-6 md:mb-12 tracking-tight px-2">
               don't just book it <span className="font-bold">Reservet.</span>
             </h1>

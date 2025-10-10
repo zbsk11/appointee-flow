@@ -61,7 +61,7 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
           {/* Category Filter */}
           <div className="flex-1">
             <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger className="h-12 bg-transparent border-0 rounded-xl text-left px-6">
+              <SelectTrigger className="h-12 bg-transparent border-0 lg:border-0 border-gray-200 rounded-xl text-left px-6">
                 <SelectValue placeholder="All treatments and venues" />
               </SelectTrigger>
               <SelectContent className="bg-white border border-gray-200 rounded-xl">
@@ -83,7 +83,7 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
                 placeholder="Current location"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="h-12 pl-14 bg-transparent border-0 rounded-xl"
+                className="h-12 pl-14 bg-transparent border-0 lg:border-0 border-gray-200 rounded-xl"
               />
             </div>
           </div>
@@ -95,7 +95,7 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
                 <Button
                   variant="ghost"
                   className={cn(
-                    "w-full h-12 justify-start text-left font-normal bg-transparent border-0 rounded-xl px-6 hover:bg-transparent",
+                    "w-full h-12 justify-start text-left font-normal bg-transparent border-0 lg:border-0 border-gray-200 rounded-xl px-6 hover:bg-transparent",
                     !date && "text-muted-foreground"
                   )}
                 >
@@ -119,7 +119,7 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
           {/* Time Filter */}
           <div className="flex-1">
             <Select value={time} onValueChange={setTime}>
-              <SelectTrigger className="h-12 bg-transparent border-0 rounded-xl">
+              <SelectTrigger className="h-12 bg-transparent border-0 lg:border-0 border-gray-200 rounded-xl">
                 <SelectValue placeholder="Any time" />
               </SelectTrigger>
               <SelectContent className="bg-white border border-gray-200 rounded-xl">
