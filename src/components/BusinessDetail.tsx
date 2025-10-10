@@ -163,15 +163,21 @@ export function BusinessDetail() {
 
         {/* Business Header */}
         <div className="mb-8">
-          <div className="flex flex-col lg:flex-row gap-8">
-            {/* Left: Name and Images */}
-            <div className="lg:w-1/2">
-              {/* Name */}
-              <div className="mb-6">
-                <h1 className="text-4xl font-bold text-brand-primary mb-3">{business.name}</h1>
-              </div>
+          {/* Name and Category Badge - Full Width */}
+          <div className="flex items-start justify-between mb-6">
+            <h1 className="text-4xl font-bold text-brand-primary">{business.name}</h1>
+            {business.category && (
+              <Badge 
+                className="bg-brand-primary/20 text-brand-primary border-brand-primary/30 hover:bg-brand-primary/30 ml-4"
+              >
+                {business.category}
+              </Badge>
+            )}
+          </div>
 
-              {/* Business Images */}
+          <div className="flex flex-col lg:flex-row gap-6">
+            {/* Left: Business Images */}
+            <div className="lg:w-1/2">
               <div className="grid grid-cols-2 gap-4 h-96">
                 {(() => {
                   const displayImages = business.images && business.images.length > 0
@@ -214,15 +220,15 @@ export function BusinessDetail() {
               </div>
             </div>
 
-            {/* Right: Logo, Address, Phone, Description, Rating, Categories */}
-            <div className="lg:w-1/2 space-y-6">
-              {/* Logo Image */}
+            {/* Right: Logo, Contact Info, Description, Rating */}
+            <div className="lg:w-1/2 flex flex-col">
+              {/* Logo Image - Rounded */}
               {business.logo_url && (
-                <div className="flex justify-center">
+                <div className="mb-6">
                   <img
                     src={business.logo_url}
                     alt={`${business.name} logo`}
-                    className="w-32 h-32 object-contain rounded-xl border border-border bg-white"
+                    className="w-32 h-32 object-cover rounded-full border-2 border-border bg-white"
                     onError={(e) => {
                       e.currentTarget.style.display = 'none';
                     }}
@@ -231,7 +237,7 @@ export function BusinessDetail() {
               )}
 
               {/* Address */}
-              <div className="flex items-start space-x-3">
+              <div className="flex items-start space-x-3 mb-4">
                 <MapPin className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
                 <div>
                   <h3 className="font-semibold text-brand-primary mb-1">Address</h3>
@@ -243,7 +249,7 @@ export function BusinessDetail() {
 
               {/* Phone Number */}
               {business.phone && (
-                <div className="flex items-start space-x-3">
+                <div className="flex items-start space-x-3 mb-6">
                   <Phone className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
                   <div>
                     <h3 className="font-semibold text-brand-primary mb-1">Phone</h3>
@@ -254,7 +260,7 @@ export function BusinessDetail() {
 
               {/* Description */}
               {business.description && (
-                <div>
+                <div className="mb-6">
                   <h3 className="font-semibold text-brand-primary mb-2">About</h3>
                   <p className="text-muted-foreground leading-relaxed">
                     {business.description}
@@ -264,7 +270,7 @@ export function BusinessDetail() {
 
               {/* Rating */}
               {business.avg_rating > 0 && (
-                <div>
+                <div className="mb-6">
                   <h3 className="font-semibold text-brand-primary mb-2">Rating</h3>
                   <div className="flex items-center space-x-2">
                     <div className="flex items-center space-x-1">
@@ -277,17 +283,6 @@ export function BusinessDetail() {
                       ({business.reviews_count} reviews)
                     </span>
                   </div>
-                </div>
-              )}
-
-              {/* Category Badge */}
-              {business.category && (
-                <div>
-                  <Badge 
-                    className="bg-brand-primary/20 text-brand-primary border-brand-primary/30 hover:bg-brand-primary/30"
-                  >
-                    {business.category}
-                  </Badge>
                 </div>
               )}
 
