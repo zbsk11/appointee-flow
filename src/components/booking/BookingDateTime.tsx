@@ -219,7 +219,7 @@ export const BookingDateTime = ({
 
       {/* Date Selection */}
       <div className="mb-6">
-        <div className="bg-card border border-border rounded-xl p-4">
+        <div className="bg-white border border-border rounded-xl p-4">
           {/* Month Navigation */}
           <div className="flex items-center justify-between mb-6">
             <button
@@ -284,7 +284,7 @@ export const BookingDateTime = ({
             </div>
           </div>
         ) : (
-          <div className="bg-card border border-border rounded-xl p-4">
+          <div className="bg-white border border-border rounded-xl p-4">
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2">
               {timeSlots.map((slot) => (
                 <button

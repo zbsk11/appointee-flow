@@ -119,7 +119,7 @@ export const BookingAddons = ({ business, selectedServices, selectedAddons, onAd
           <h1 className="text-3xl font-bold text-foreground">Add-ons</h1>
           <p className="text-muted-foreground mt-2">Optional extras for your booking</p>
         </div>
-        <div className="bg-card border border-border rounded-xl p-8 text-center">
+        <div className="bg-white border border-border rounded-xl p-8 text-center">
           <p className="text-muted-foreground">No add-ons available. Click continue to proceed.</p>
         </div>
       </div>
@@ -141,7 +141,7 @@ export const BookingAddons = ({ business, selectedServices, selectedAddons, onAd
             <div
               key={addon.id}
               onClick={() => handleAddonToggle(addon)}
-              className={`bg-card border rounded-xl cursor-pointer transition-all hover:border-primary/50 hover:shadow-md ${
+              className={`bg-white border rounded-xl cursor-pointer transition-all hover:border-primary/50 hover:shadow-md ${
                 isSelected ? 'border-primary shadow-md' : 'border-border'
               }`}
             >

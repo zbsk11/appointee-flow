@@ -234,7 +234,7 @@ export const BookingCustomer = ({
           </p>
         </div>
 
-        <div className="bg-card border border-border rounded-xl p-6">
+        <div className="bg-white border border-border rounded-xl p-6">
           <h3 className="text-xl font-bold mb-4">Booking Receipt</h3>
           
           {/* Business Info */}
@@ -368,7 +368,7 @@ export const BookingCustomer = ({
       
       {/* Email Verification */}
       {isFormComplete && !bookingData.emailVerified && (bookingStep === 'details' || bookingStep === 'verify') && (
-        <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+        <div className="bg-white border border-border rounded-xl p-6 space-y-4">
           <div className="flex items-start gap-2">
             <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5" />
             <div>
@@ -445,7 +445,7 @@ export const BookingCustomer = ({
         {/* Payment Section - shows after email verification when payment is required */}
         {bookingStep === 'payment' && (
           <div className="space-y-4">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground bg-card border border-border rounded-lg p-3">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground bg-white border border-border rounded-lg p-3">
               <CheckCircle2 className="w-4 h-4 text-green-600" />
               <span>Email verified successfully</span>
             </div>

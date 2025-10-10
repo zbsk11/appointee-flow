@@ -23,7 +23,7 @@ export const BookingSummary = ({ business, bookingData, onNext, canProceed, curr
 
   return (
     <div className="sticky top-[72px] h-fit">
-      <div className={`bg-card border border-border rounded-xl overflow-hidden shadow-lg transition-all duration-500 ${bookingComplete ? 'animate-scale-in' : ''}`}>
+      <div className={`bg-white border border-border rounded-xl overflow-hidden shadow-lg transition-all duration-500 ${bookingComplete ? 'animate-scale-in' : ''}`}>
         {bookingComplete ? (
           <div className="p-8 text-center animate-fade-in">
             <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-4 animate-scale-in">

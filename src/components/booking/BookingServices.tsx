@@ -191,15 +191,15 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
 
       {/* Category Tab Navigation */}
       {categories.length > 0 && (
-        <div className="sticky top-[72px] z-40 -mx-4 px-4 py-4 pb-6 bg-background/80 backdrop-blur-md">
-          <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2">
+        <div className="sticky top-[56px] lg:top-[72px] z-40 -mx-4 px-4 py-3 bg-white border-b lg:bg-background/80 lg:backdrop-blur-md">
+          <div className="flex gap-2 overflow-x-auto scrollbar-hide">
             {categories.map(category => (
               <Button
                 key={category.id}
                 variant={activeCategory === category.id ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => scrollToCategory(category.id)}
-                className="whitespace-nowrap"
+                className="whitespace-nowrap text-xs lg:text-sm"
               >
                 {category.name}
               </Button>
@@ -209,7 +209,7 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
                 variant={activeCategory === 'uncategorized' ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => scrollToCategory('uncategorized')}
-                className="whitespace-nowrap"
+                className="whitespace-nowrap text-xs lg:text-sm"
               >
                 Other Services
               </Button>
@@ -233,12 +233,11 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
                 </div>
               )}
               
-              <div id={`category-${category.id}`} className="space-y-6">
+              <div id={`category-${category.id}`} className="space-y-4">
                 {/* Category Header */}
-                <div className="space-y-2">
-                  <h2 className="text-2xl font-bold text-foreground">{category.name}</h2>
-                  <div className="w-12 h-0.5 bg-gradient-to-r from-primary/60 to-transparent rounded-full" />
-                </div>
+                <h3 className="text-sm font-semibold text-brand-primary/70 uppercase tracking-wide pb-2 border-b">
+                  {category.name}
+                </h3>
                 
                 {/* Category Services */}
                 <div className="space-y-4">
@@ -249,7 +248,7 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
                       <div
                         key={service.id}
                         onClick={() => handleServiceToggle(service)}
-                        className={`bg-card p-4 border rounded-xl cursor-pointer transition-all hover:border-primary/50 hover:shadow-md ${
+                        className={`bg-white p-4 border rounded-xl cursor-pointer transition-all hover:border-primary/50 hover:shadow-md ${
                           isSelected ? 'border-primary shadow-md' : 'border-border'
                         }`}
                       >
@@ -297,12 +296,11 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
               </div>
             )}
             
-            <div id="category-uncategorized" className="space-y-6">
+            <div id="category-uncategorized" className="space-y-4">
               {/* Category Header */}
-              <div className="space-y-2">
-                <h2 className="text-2xl font-bold text-foreground">Other Services</h2>
-                <div className="w-12 h-0.5 bg-gradient-to-r from-primary/60 to-transparent rounded-full" />
-              </div>
+              <h3 className="text-sm font-semibold text-brand-primary/70 uppercase tracking-wide pb-2 border-b">
+                Other Services
+              </h3>
               
               {/* Category Services */}
               <div className="space-y-4">
@@ -313,7 +311,7 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
                     <div
                       key={service.id}
                       onClick={() => handleServiceToggle(service)}
-                      className={`bg-card p-4 border rounded-xl cursor-pointer transition-all hover:border-primary/50 hover:shadow-md ${
+                      className={`bg-white p-4 border rounded-xl cursor-pointer transition-all hover:border-primary/50 hover:shadow-md ${
                         isSelected ? 'border-primary shadow-md' : 'border-border'
                       }`}
                     >
