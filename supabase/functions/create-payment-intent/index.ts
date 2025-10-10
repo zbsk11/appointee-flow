@@ -16,6 +16,7 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const stripeSecretKey = Deno.env.get('STRIPE_SECRET_KEY')!;
+    const stripePublishableKey = Deno.env.get('STRIPE_PUBLISHABLE_KEY')!;
 
     const supabase = createClient(supabaseUrl, supabaseKey);
     const stripe = new Stripe(stripeSecretKey, {
@@ -136,14 +137,15 @@ serve(async (req) => {
         stripe_payment_intent: paymentIntent.id,
       });
 
-    // Return client secret - frontend will use platform publishable key
-    // The payment is automatically routed to the connected account
+    // Return client secret and platform publishable key
+    // The payment is automatically routed to the connected account via stripeAccount parameter
     return new Response(
       JSON.stringify({ 
         clientSecret: paymentIntent.client_secret,
         paymentIntentId: paymentIntent.id,
         amount: chargeAmount,
         platformFee: platformFeeAmount,
+        publishableKey: stripePublishableKey,
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );

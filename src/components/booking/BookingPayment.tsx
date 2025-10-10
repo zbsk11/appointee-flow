@@ -134,15 +134,15 @@ export const BookingPayment = ({ business, bookingData, appointmentId, onPayment
       });
 
       if (error) throw error;
+      if (!data.clientSecret) throw new Error('No client secret returned');
+      if (!data.publishableKey) throw new Error('No publishable key returned');
 
       setClientSecret(data.clientSecret);
       setPaymentAmount(data.amount / 100); // Convert from cents
 
-      // Always use platform's publishable key for Stripe Connect
-      // The payment is automatically routed to the connected account via stripe_account_id
-      const platformPublishableKey = 'pk_test_51SGfzGRtEpD1jIZ3mYcJlkxiUpWWBYsNv8Wz21X9yMIBqBdXs8GXx6Pl5DJDGMZbQQBMNLSVkUlIGJCRBmUYMvpM00DZAOztEh';
-      
-      setStripePromise(loadStripe(platformPublishableKey));
+      // Use platform's publishable key from backend (matches the secret key)
+      // Payment is routed to connected account via stripe_account_id parameter
+      setStripePromise(loadStripe(data.publishableKey));
     } catch (error: any) {
       console.error('Error creating payment intent:', error);
       toast.error(error.message || 'Failed to initialize payment');
