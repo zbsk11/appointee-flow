@@ -78,11 +78,13 @@ serve(async (req) => {
     // Calculate amounts
     const totalAmount = Math.round(Number(appointment.total_price) * 100); // Convert to cents
     let chargeAmount = totalAmount;
+    let paymentKind: 'deposit' | 'full' = 'full';
 
     if (business.payment_method === 'deposit') {
       // Use fixed deposit amount from business settings (convert from GBP to cents)
       const depositAmountCents = Math.round((business.deposit_amount || 10) * 100);
       chargeAmount = Math.max(depositAmountCents, 1000); // Ensure minimum £10
+      paymentKind = 'deposit';
     }
 
     // Calculate 1% platform fee (only applicable when charging through a connected account)
@@ -150,7 +152,7 @@ serve(async (req) => {
       .insert({
         business_id: business.id,
         appointment_id: appointmentId,
-        kind: 'payment',
+        kind: paymentKind,
         amount: chargeAmount / 100,
         platform_fee_amount: platformFeeAmount / 100,
         net_amount_to_business: (chargeAmount - platformFeeAmount) / 100,
