@@ -22,8 +22,10 @@ export const BookingSummary = ({ business, bookingData, onNext, canProceed, curr
   const totalDuration = servicesDuration + addonsDuration;
 
   return (
-    <div className="sticky top-[72px] h-fit">
-      <div className={`bg-white border border-border rounded-xl overflow-hidden shadow-lg transition-all duration-500 ${bookingComplete ? 'animate-scale-in' : ''}`}>
+    <>
+      {/* Desktop Sidebar */}
+      <div className="hidden lg:block sticky top-[72px] h-fit">
+        <div className={`bg-white border border-border rounded-xl overflow-hidden shadow-lg transition-all duration-500 ${bookingComplete ? 'animate-scale-in' : ''}`}>
         {bookingComplete ? (
           <div className="p-8 text-center animate-fade-in">
             <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-4 animate-scale-in">
@@ -133,7 +135,40 @@ export const BookingSummary = ({ business, bookingData, onNext, canProceed, curr
             </div>
           </>
         )}
+        </div>
       </div>
-    </div>
+
+      {/* Mobile Sticky Footer */}
+      {!bookingComplete && (
+        <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-border shadow-lg z-50">
+          <div className="px-4 py-4 space-y-3">
+            {/* Summary Info */}
+            <div className="flex items-center justify-between text-sm">
+              <div className="flex items-center gap-4">
+                <div>
+                  <span className="font-semibold">{bookingData.selectedServices.length + (bookingData.selectedAddons?.length || 0)} item{bookingData.selectedServices.length + (bookingData.selectedAddons?.length || 0) !== 1 ? 's' : ''}</span>
+                </div>
+                <div className="flex items-center gap-1 text-muted-foreground">
+                  <Clock className="w-4 h-4" />
+                  <span>{totalDuration} mins</span>
+                </div>
+              </div>
+              <div className="text-lg font-bold">
+                £{totalPrice}
+              </div>
+            </div>
+
+            {/* Continue Button */}
+            <button 
+              onClick={onNext}
+              disabled={!canProceed}
+              className="w-full bg-foreground text-background py-3 rounded-lg font-medium hover:bg-foreground/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Continue
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   );
 };

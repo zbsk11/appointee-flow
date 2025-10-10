@@ -213,7 +213,7 @@ export const BookingDateTime = ({
   };
 
   return (
-    <div>
+    <div className="bg-white">
       <h2 className="text-2xl font-bold text-foreground mb-6">Select time</h2>
       
 

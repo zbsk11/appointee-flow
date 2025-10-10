@@ -114,7 +114,7 @@ export const BookingAddons = ({ business, selectedServices, selectedAddons, onAd
 
   if (addons.length === 0) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-6 bg-white">
         <div>
           <h1 className="text-3xl font-bold text-foreground">Add-ons</h1>
           <p className="text-muted-foreground mt-2">Optional extras for your booking</p>
@@ -127,7 +127,7 @@ export const BookingAddons = ({ business, selectedServices, selectedAddons, onAd
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 bg-white">
       <div>
         <h1 className="text-3xl font-bold text-foreground">Add-ons</h1>
         <p className="text-muted-foreground mt-2">Optional extras for your booking</p>

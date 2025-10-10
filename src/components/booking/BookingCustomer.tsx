@@ -313,7 +313,7 @@ export const BookingCustomer = ({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 bg-white">
       <h2 className="text-2xl font-bold">Your details</h2>
       
       <div className="space-y-6">
