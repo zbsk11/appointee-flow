@@ -58,7 +58,19 @@ serve(async (req) => {
     }
 
     const business = appointment.businesses;
-    const stripeAccount = business.business_stripe?.[0];
+
+    // Fetch connected Stripe account for the business explicitly (avoid relying on FK-based nested selects)
+    const { data: stripeInfo, error: stripeInfoError } = await supabase
+      .from('business_stripe')
+      .select('stripe_account_id')
+      .eq('business_id', business.id)
+      .maybeSingle();
+
+    if (stripeInfoError) {
+      console.error('Error fetching business_stripe:', stripeInfoError);
+    }
+
+    const connectedAccountId = stripeInfo?.stripe_account_id || null;
 
     // Detect if we're using a Stripe test key (sk_test_...) to allow platform charges in test mode
     const isTestKey = stripeSecretKey.startsWith('sk_test_');
@@ -81,18 +93,22 @@ serve(async (req) => {
       totalAmount,
       chargeAmount,
       platformFeeAmount,
-      connectedAccountId: stripeAccount?.stripe_account_id,
+      connectedAccountId,
       isTestKey,
     });
 
     // Create payment intent
     let paymentIntent;
-    if (stripeAccount?.stripe_account_id) {
-      // Connected account present: create PI on the connected account and apply platform fee
+    if (connectedAccountId) {
+      // Connected account present: create PI on the PLATFORM with destination to the connected account
+      // This is a destination charge so funds go to the business; we collect 1% application fee on the platform
       paymentIntent = await stripe.paymentIntents.create({
         amount: chargeAmount,
         currency: 'gbp',
         application_fee_amount: platformFeeAmount,
+        transfer_data: {
+          destination: connectedAccountId,
+        },
         metadata: {
           appointment_id: appointmentId,
           business_id: business.id,
@@ -100,8 +116,6 @@ serve(async (req) => {
           service_name: appointment.services?.name || 'Booking',
         },
         description: `Booking: ${appointment.services?.name || 'Service'} - ${appointment.customers.full_name}`,
-      }, {
-        stripeAccount: stripeAccount.stripe_account_id,
       });
     } else if (isTestKey) {
       // TEST MODE FALLBACK: No connected account -> create PI on platform account without application fee
