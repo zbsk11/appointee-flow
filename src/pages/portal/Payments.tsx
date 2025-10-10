@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { CreditCard, TrendingUp, Calendar, Download, CheckCircle2, XCircle, AlertCircle, DollarSign, Percent, Save, ExternalLink, RefreshCw, Building2, Banknote } from "lucide-react";
+import { CreditCard, TrendingUp, Calendar, Download, CheckCircle2, XCircle, AlertCircle, DollarSign, Percent, Save, ExternalLink, RefreshCw, Building2, Banknote, Unplug } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +9,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { getUserBusiness } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -24,6 +25,8 @@ export default function Payments() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [periodFilter, setPeriodFilter] = useState("all");
   const [activeTab, setActiveTab] = useState("overview");
+  const [showDisconnectDialog, setShowDisconnectDialog] = useState(false);
+  const [disconnecting, setDisconnecting] = useState(false);
   
   const [paymentSettings, setPaymentSettings] = useState({
     payment_method: 'pay_at_venue',
@@ -215,6 +218,29 @@ export default function Payments() {
     }
   };
 
+  const handleDisconnectStripeAccount = async () => {
+    if (!business) return;
+
+    setDisconnecting(true);
+    try {
+      const { error } = await supabase
+        .from('business_stripe')
+        .delete()
+        .eq('business_id', business.id);
+
+      if (error) throw error;
+
+      toast.success("Stripe account disconnected successfully");
+      setShowDisconnectDialog(false);
+      await loadData();
+    } catch (error) {
+      console.error('Error disconnecting Stripe account:', error);
+      toast.error("Failed to disconnect Stripe account");
+    } finally {
+      setDisconnecting(false);
+    }
+  };
+
   useEffect(() => {
     // Handle onboarding completion/refresh
     const urlParams = new URLSearchParams(window.location.search);
@@ -383,13 +409,23 @@ export default function Payments() {
                 </Button>
               )}
               {isStripeConnected && (
-                <Button 
-                  onClick={() => loadStripeAccountStatus(stripeAccount.stripe_account_id)}
-                  variant="outline"
-                  size="icon"
-                >
-                  <RefreshCw className="w-4 h-4" />
-                </Button>
+                <>
+                  <Button 
+                    onClick={() => loadStripeAccountStatus(stripeAccount.stripe_account_id)}
+                    variant="outline"
+                    size="icon"
+                  >
+                    <RefreshCw className="w-4 h-4" />
+                  </Button>
+                  <Button 
+                    onClick={() => setShowDisconnectDialog(true)}
+                    variant="outline"
+                    className="border-red-300 hover:bg-red-50 text-red-600"
+                  >
+                    <Unplug className="w-4 h-4 mr-2" />
+                    Disconnect
+                  </Button>
+                </>
               )}
             </div>
           </div>
@@ -740,6 +776,30 @@ export default function Payments() {
           )}
         </CardContent>
       </Card>
+
+      {/* Disconnect Confirmation Dialog */}
+      <AlertDialog open={showDisconnectDialog} onOpenChange={setShowDisconnectDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Disconnect Stripe Account?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will remove your Stripe account connection. You won't be able to accept online payments until you reconnect a Stripe account.
+              <br /><br />
+              <strong>Note:</strong> This only removes the connection from your business portal. Your Stripe account itself will remain active and unchanged.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={disconnecting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleDisconnectStripeAccount}
+              disabled={disconnecting}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {disconnecting ? "Disconnecting..." : "Disconnect"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
