@@ -1,0 +1,524 @@
+import { useState, useEffect, useRef } from "react";
+import { Store, Crown, Camera, Search, Send, Check, X, Users, AlertCircle } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { 
+  getUserShop, 
+  createShop, 
+  uploadShopLogo, 
+  searchBusinessesForShop, 
+  sendShopInvite,
+  getPendingShopInvites,
+  respondToShopInvite
+} from "@/lib/portal-queries";
+import { toast } from "sonner";
+
+interface ShopManagementProps {
+  business: any;
+  onShopCreated?: () => void;
+}
+
+export default function ShopManagement({ business, onShopCreated }: ShopManagementProps) {
+  const [shop, setShop] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [showInviteDialog, setShowInviteDialog] = useState(false);
+  const [pendingInvites, setPendingInvites] = useState<any[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement>(null);
+
+  const [shopForm, setShopForm] = useState({
+    name: "",
+    line1: "",
+    line2: "",
+    city: "",
+    postcode: "",
+    country: "GB"
+  });
+
+  const isPremium = business?.subscription_plan?.toLowerCase().includes("premium") || 
+                    business?.subscription_plan?.toLowerCase().includes("advanced");
+
+  useEffect(() => {
+    loadShopData();
+  }, [business]);
+
+  const loadShopData = async () => {
+    if (!business?.id) return;
+    
+    try {
+      const [shopData, invites] = await Promise.all([
+        getUserShop(business.id),
+        getPendingShopInvites(business.id)
+      ]);
+      
+      setShop(shopData);
+      setPendingInvites(invites);
+    } catch (error) {
+      console.error('Error loading shop data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCreateShop = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!isPremium) {
+      toast.error("Only Premium users can create shops");
+      return;
+    }
+
+    try {
+      const newShop = await createShop(business.id, shopForm);
+      setShop(newShop);
+      setShowCreateDialog(false);
+      toast.success("Shop created! Awaiting admin approval.");
+      onShopCreated?.();
+    } catch (error) {
+      console.error('Error creating shop:', error);
+      toast.error("Failed to create shop");
+    }
+  };
+
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !shop) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast.error("Please upload an image file");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image size must be less than 5MB");
+      return;
+    }
+
+    setUploadingLogo(true);
+    try {
+      await uploadShopLogo(shop.id, file);
+      await loadShopData();
+      toast.success("Shop logo uploaded successfully");
+    } catch (error) {
+      console.error('Error uploading logo:', error);
+      toast.error("Failed to upload logo");
+    } finally {
+      setUploadingLogo(false);
+      if (logoInputRef.current) logoInputRef.current.value = '';
+    }
+  };
+
+  const handleSearch = async () => {
+    if (searchTerm.trim().length < 2) return;
+    
+    setSearching(true);
+    try {
+      const results = await searchBusinessesForShop(searchTerm, business.id);
+      setSearchResults(results);
+    } catch (error) {
+      console.error('Error searching businesses:', error);
+      toast.error("Failed to search businesses");
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const handleSendInvite = async (businessId: string, businessName: string) => {
+    if (!shop) return;
+    
+    try {
+      await sendShopInvite(shop.id, businessId);
+      toast.success(`Invite sent to ${businessName}`);
+      setSearchResults(searchResults.filter(b => b.id !== businessId));
+    } catch (error: any) {
+      console.error('Error sending invite:', error);
+      if (error.message?.includes('duplicate')) {
+        toast.error("Already invited this business");
+      } else {
+        toast.error("Failed to send invite");
+      }
+    }
+  };
+
+  const handleRespondToInvite = async (memberId: string, accept: boolean) => {
+    try {
+      await respondToShopInvite(memberId, accept);
+      toast.success(accept ? "Shop invitation accepted!" : "Shop invitation declined");
+      setPendingInvites(pendingInvites.filter(inv => inv.id !== memberId));
+      if (accept) {
+        await loadShopData();
+      }
+    } catch (error) {
+      console.error('Error responding to invite:', error);
+      toast.error("Failed to respond to invite");
+    }
+  };
+
+  if (loading) {
+    return (
+      <Card className="bg-card border-card-border shadow-sm">
+        <CardContent className="p-6">
+          <div className="animate-pulse space-y-4">
+            <div className="h-4 bg-muted rounded w-1/3"></div>
+            <div className="h-20 bg-muted rounded"></div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Show pending invites received
+  if (pendingInvites.length > 0 && !shop) {
+    return (
+      <Card className="bg-card border-card-border shadow-sm">
+        <CardHeader>
+          <CardTitle className="flex items-center space-x-2">
+            <Store className="w-5 h-5" />
+            <span>Shop Invitations</span>
+          </CardTitle>
+          <CardDescription>
+            You have pending invitations to join shops
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {pendingInvites.map((invite) => (
+            <div key={invite.id} className="border border-border rounded-lg p-4">
+              <div className="flex items-start justify-between">
+                <div className="flex items-start space-x-3">
+                  <Avatar className="w-12 h-12">
+                    <AvatarImage src={invite.shops?.businesses?.logo_url} />
+                    <AvatarFallback className="bg-primary text-primary-foreground">
+                      {invite.shops?.name?.charAt(0) || 'S'}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <h4 className="font-semibold">{invite.shops?.name}</h4>
+                    <p className="text-sm text-muted-foreground">
+                      {invite.shops?.line1}, {invite.shops?.city}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Invited by {invite.shops?.businesses?.name}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex space-x-2">
+                  <Button 
+                    size="sm" 
+                    onClick={() => handleRespondToInvite(invite.id, true)}
+                    className="bg-green-600 hover:bg-green-700"
+                  >
+                    <Check className="w-4 h-4 mr-1" />
+                    Accept
+                  </Button>
+                  <Button 
+                    size="sm" 
+                    variant="outline"
+                    onClick={() => handleRespondToInvite(invite.id, false)}
+                  >
+                    <X className="w-4 h-4 mr-1" />
+                    Decline
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // No shop - show create option
+  if (!shop) {
+    return (
+      <Card className="bg-card border-card-border shadow-sm">
+        <CardHeader>
+          <CardTitle className="flex items-center space-x-2">
+            <Store className="w-5 h-5" />
+            <span>Shop Management</span>
+            {isPremium && <Badge className="bg-purple-500/10 text-purple-600 border-purple-500/20"><Crown className="w-3 h-3 mr-1" />Premium</Badge>}
+          </CardTitle>
+          <CardDescription>
+            Create a shop to collaborate with other premium businesses
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {!isPremium ? (
+            <Alert>
+              <AlertCircle className="w-4 h-4" />
+              <AlertDescription>
+                Upgrade to Premium to create and join shops with other businesses.
+              </AlertDescription>
+            </Alert>
+          ) : (
+            <div className="text-center py-8">
+              <Store className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+              <p className="text-muted-foreground mb-4">
+                You haven't created a shop yet. Shops allow multiple premium businesses to collaborate and share a location.
+              </p>
+              
+              <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+                <DialogTrigger asChild>
+                  <Button>
+                    <Store className="w-4 h-4 mr-2" />
+                    Create Shop
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl">
+                  <DialogHeader>
+                    <DialogTitle>Create Your Shop</DialogTitle>
+                    <DialogDescription>
+                      Set up a shop where other premium businesses can join and collaborate
+                    </DialogDescription>
+                  </DialogHeader>
+                  <form onSubmit={handleCreateShop} className="space-y-4">
+                    <div>
+                      <Label htmlFor="shopName">Shop Name</Label>
+                      <Input
+                        id="shopName"
+                        value={shopForm.name}
+                        onChange={(e) => setShopForm({ ...shopForm, name: e.target.value })}
+                        placeholder="e.g., Beauty Hub Downtown"
+                        required
+                      />
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="line1">Address Line 1</Label>
+                      <Input
+                        id="line1"
+                        value={shopForm.line1}
+                        onChange={(e) => setShopForm({ ...shopForm, line1: e.target.value })}
+                        placeholder="123 High Street"
+                        required
+                      />
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="line2">Address Line 2 (Optional)</Label>
+                      <Input
+                        id="line2"
+                        value={shopForm.line2}
+                        onChange={(e) => setShopForm({ ...shopForm, line2: e.target.value })}
+                        placeholder="Suite 100"
+                      />
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="city">City</Label>
+                        <Input
+                          id="city"
+                          value={shopForm.city}
+                          onChange={(e) => setShopForm({ ...shopForm, city: e.target.value })}
+                          placeholder="London"
+                          required
+                        />
+                      </div>
+                      
+                      <div>
+                        <Label htmlFor="postcode">Postcode</Label>
+                        <Input
+                          id="postcode"
+                          value={shopForm.postcode}
+                          onChange={(e) => setShopForm({ ...shopForm, postcode: e.target.value })}
+                          placeholder="SW1A 1AA"
+                          required
+                        />
+                      </div>
+                    </div>
+                    
+                    <div className="flex justify-end space-x-2">
+                      <Button type="button" variant="outline" onClick={() => setShowCreateDialog(false)}>
+                        Cancel
+                      </Button>
+                      <Button type="submit">Create Shop</Button>
+                    </div>
+                  </form>
+                </DialogContent>
+              </Dialog>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Has shop - show management interface
+  return (
+    <Card className="bg-card border-card-border shadow-sm">
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle className="flex items-center space-x-2">
+              <Store className="w-5 h-5" />
+              <span>Your Shop</span>
+            </CardTitle>
+            <CardDescription>
+              Manage your shop and invite other businesses
+            </CardDescription>
+          </div>
+          {!shop.approved_by_admin && (
+            <Badge variant="outline" className="bg-yellow-500/10 text-yellow-600 border-yellow-500/20">
+              Pending Approval
+            </Badge>
+          )}
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {/* Shop Info */}
+        <div className="flex items-start space-x-4">
+          <div>
+            <Avatar className="w-20 h-20">
+              <AvatarImage src={shop.logo_path ? `${shop.logo_path}?t=${Date.now()}` : undefined} />
+              <AvatarFallback className="bg-primary text-primary-foreground text-2xl">
+                {shop.name?.charAt(0) || 'S'}
+              </AvatarFallback>
+            </Avatar>
+            <input
+              ref={logoInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleLogoUpload}
+              className="hidden"
+            />
+            <Button 
+              type="button" 
+              variant="outline" 
+              size="sm"
+              onClick={() => logoInputRef.current?.click()}
+              disabled={uploadingLogo}
+              className="mt-2 w-20"
+            >
+              <Camera className="w-3 h-3 mr-1" />
+              {uploadingLogo ? "..." : "Logo"}
+            </Button>
+          </div>
+          
+          <div className="flex-1">
+            <h3 className="text-xl font-semibold">{shop.name}</h3>
+            <p className="text-sm text-muted-foreground">
+              {shop.line1}
+              {shop.line2 && `, ${shop.line2}`}
+              <br />
+              {shop.city}, {shop.postcode}
+            </p>
+          </div>
+        </div>
+
+        {/* Members Section */}
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <h4 className="font-semibold flex items-center">
+              <Users className="w-4 h-4 mr-2" />
+              Shop Members ({shop.shop_members?.filter((m: any) => m.status === 'approved').length || 0})
+            </h4>
+            <Dialog open={showInviteDialog} onOpenChange={setShowInviteDialog}>
+              <DialogTrigger asChild>
+                <Button size="sm">
+                  <Send className="w-4 h-4 mr-2" />
+                  Invite Business
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Invite Premium Business</DialogTitle>
+                  <DialogDescription>
+                    Search for businesses to invite to your shop
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div className="flex space-x-2">
+                    <Input
+                      placeholder="Search business name..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+                    />
+                    <Button onClick={handleSearch} disabled={searching}>
+                      <Search className="w-4 h-4" />
+                    </Button>
+                  </div>
+                  
+                  <div className="max-h-96 overflow-y-auto space-y-2">
+                    {searchResults.map((result) => (
+                      <div key={result.id} className="flex items-center justify-between p-3 border border-border rounded-lg">
+                        <div className="flex items-center space-x-3">
+                          <Avatar>
+                            <AvatarImage src={result.logo_url} />
+                            <AvatarFallback>{result.name?.charAt(0)}</AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <p className="font-medium">{result.name}</p>
+                            <p className="text-xs text-muted-foreground">{result.email}</p>
+                          </div>
+                        </div>
+                        <Button 
+                          size="sm"
+                          onClick={() => handleSendInvite(result.id, result.name)}
+                        >
+                          <Send className="w-3 h-3 mr-1" />
+                          Invite
+                        </Button>
+                      </div>
+                    ))}
+                    {searchResults.length === 0 && searchTerm && !searching && (
+                      <p className="text-center text-muted-foreground py-8">
+                        No businesses found
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          <div className="space-y-2">
+            {shop.shop_members?.filter((m: any) => m.status === 'approved').map((member: any) => (
+              <div key={member.id} className="flex items-center justify-between p-3 border border-border rounded-lg">
+                <div className="flex items-center space-x-3">
+                  <Avatar>
+                    <AvatarImage src={member.businesses?.logo_url} />
+                    <AvatarFallback>{member.businesses?.name?.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <p className="font-medium">{member.businesses?.name}</p>
+                    <p className="text-xs text-muted-foreground">{member.businesses?.email}</p>
+                  </div>
+                </div>
+                <Badge variant="secondary">Active</Badge>
+              </div>
+            ))}
+            
+            {shop.shop_members?.filter((m: any) => m.status === 'pending').map((member: any) => (
+              <div key={member.id} className="flex items-center justify-between p-3 border border-yellow-500/20 bg-yellow-500/5 rounded-lg">
+                <div className="flex items-center space-x-3">
+                  <Avatar>
+                    <AvatarImage src={member.businesses?.logo_url} />
+                    <AvatarFallback>{member.businesses?.name?.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <p className="font-medium">{member.businesses?.name}</p>
+                    <p className="text-xs text-muted-foreground">{member.businesses?.email}</p>
+                  </div>
+                </div>
+                <Badge variant="outline" className="bg-yellow-500/10 text-yellow-600 border-yellow-500/20">
+                  Pending
+                </Badge>
+              </div>
+            ))}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

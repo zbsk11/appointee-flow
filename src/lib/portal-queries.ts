@@ -596,3 +596,139 @@ export const deleteAddon = async (addonId: string) => {
 
   if (error) throw error;
 };
+
+// Shop Management Functions
+
+// Get user's shop
+export const getUserShop = async (businessId: string) => {
+  const { data, error } = await supabase
+    .from('shops')
+    .select('*')
+    .eq('owner_business_id', businessId)
+    .maybeSingle();
+
+  if (error) throw error;
+  
+  // Get shop members separately to avoid type issues
+  if (data) {
+    const { data: members } = await supabase
+      .from('shop_members')
+      .select('*')
+      .eq('shop_id', data.id);
+    
+    return { ...data, shop_members: members || [] };
+  }
+  
+  return data;
+};
+
+// Create shop
+export const createShop = async (businessId: string, shopData: {
+  name: string;
+  line1: string;
+  line2?: string;
+  city: string;
+  postcode: string;
+  country: string;
+}) => {
+  const { data, error } = await supabase
+    .from('shops')
+    .insert([{
+      ...shopData,
+      owner_business_id: businessId,
+      created_by_business_id: businessId,
+      approved_by_admin: false
+    }])
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+};
+
+// Upload shop logo
+export const uploadShopLogo = async (shopId: string, file: File) => {
+  const fileExt = file.name.split('.').pop();
+  const fileName = `${shopId}/logo.${fileExt}`;
+  
+  const { error: uploadError } = await supabase.storage
+    .from('shop-images')
+    .upload(fileName, file, { 
+      upsert: true,
+      contentType: file.type 
+    });
+  
+  if (uploadError) throw uploadError;
+  
+  // Update shop with logo path
+  const { error: updateError } = await supabase
+    .from('shops')
+    .update({ logo_path: fileName })
+    .eq('id', shopId);
+  
+  if (updateError) throw updateError;
+  
+  return fileName;
+};
+
+// Search businesses for shop invites
+export const searchBusinessesForShop = async (searchTerm: string, currentBusinessId: string) => {
+  const { data, error } = await supabase
+    .from('businesses')
+    .select('id, name, email, logo_url, subscription_plan')
+    .ilike('name', `%${searchTerm}%`)
+    .neq('id', currentBusinessId)
+    .limit(10);
+
+  if (error) throw error;
+  return data || [];
+};
+
+// Send shop join request
+export const sendShopInvite = async (shopId: string, businessId: string) => {
+  const { error } = await supabase
+    .from('shop_members')
+    .insert({
+      shop_id: shopId,
+      business_id: businessId,
+      status: 'pending'
+    } as any);
+
+  if (error) throw error;
+};
+
+// Get pending shop invites for current business
+export const getPendingShopInvites = async (businessId: string) => {
+  const { data, error } = await supabase
+    .from('shop_members')
+    .select('*')
+    .eq('business_id', businessId)
+    .eq('status', 'pending');
+
+  if (error) throw error;
+  
+  // Get shop details separately to avoid deep type instantiation
+  if (data && data.length > 0) {
+    const shopIds = data.map((m: any) => m.shop_id);
+    const { data: shops } = await supabase
+      .from('shops')
+      .select('id, name, line1, city, postcode, owner_business_id')
+      .in('id', shopIds);
+    
+    // Attach shop data to members
+    return data.map((member: any) => ({
+      ...member,
+      shops: shops?.find((s: any) => s.id === member.shop_id)
+    }));
+  }
+
+  return data || [];
+};
+
+// Respond to shop invite
+export const respondToShopInvite = async (memberId: string, accept: boolean) => {
+  await supabase.rpc('respond_to_shop_invite' as any, {
+    p_member_id: memberId,
+    p_accept: accept
+  });
+};

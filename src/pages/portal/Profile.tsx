@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getUserBusiness, uploadBusinessLogo, uploadBusinessImage, getBusinessImages, deleteBusinessImage } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import ShopManagement from "@/components/portal/ShopManagement";
 
 export default function Profile() {
   const [business, setBusiness] = useState<any>(null);
@@ -445,6 +446,9 @@ export default function Profile() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Shop Management */}
+        <ShopManagement business={business} onShopCreated={loadData} />
 
         {/* Save Button */}
         <div className="flex justify-end">
