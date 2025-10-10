@@ -399,40 +399,6 @@ export function ReservetLanding() {
         )}
         </div>
 
-        {/* Stats Section */}
-        <section className="py-24 px-4 md:px-8">
-          <div className="max-w-7xl mx-auto">
-            <h2 className="text-center text-3xl md:text-4xl font-medium text-brand-primary mb-16">
-              Trusted by professionals worldwide
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
-              <div>
-                <div className="text-5xl md:text-6xl font-bold text-brand-primary mb-2">
-                  50,000+
-                </div>
-                <div className="text-lg text-muted-foreground">
-                  partner businesses
-                </div>
-              </div>
-              <div>
-                <div className="text-5xl md:text-6xl font-bold text-brand-primary mb-2">
-                  85+ countries
-                </div>
-                <div className="text-lg text-muted-foreground">
-                  using Reservet
-                </div>
-              </div>
-              <div>
-                <div className="text-5xl md:text-6xl font-bold text-brand-primary mb-2">
-                  180,000+
-                </div>
-                <div className="text-lg text-muted-foreground">
-                  beauty professionals
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
 
         {/* Business Portal Promo */}
         <section className="py-24 px-4 md:px-8 bg-gradient-to-br from-muted/30 to-muted/10">

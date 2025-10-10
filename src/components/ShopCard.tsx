@@ -55,10 +55,10 @@ export function ShopCard({ id, name, slug, locations, category = "nails", onClic
 
   return (
     <div
-      className="group rounded-xl overflow-hidden cursor-pointer border-2 border-white hover:border-white/80 transition-colors flex flex-col h-full bg-white"
+      className="group rounded-xl overflow-hidden cursor-pointer border border-border hover:border-border/80 transition-colors flex flex-col h-full bg-white"
       onClick={onClick}
     >
-      <div className="relative w-full aspect-[3/2] overflow-hidden">
+      <div className="relative w-full aspect-[4/2] overflow-hidden">
         {/* Shop Image */}
         <img
           src={randomImage}
