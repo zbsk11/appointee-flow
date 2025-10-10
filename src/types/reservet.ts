@@ -76,6 +76,7 @@ export interface BusinessWithReviews extends Business {
   avg_rating: number;
   reviews_count: number;
   categories: string[];
+  imageUrl?: string | null;
 }
 
 export interface ShopWithLocations extends Shop {

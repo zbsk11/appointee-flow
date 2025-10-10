@@ -261,6 +261,8 @@ export function ReservetLanding() {
                           }}
                           avgRating={business.avg_rating}
                           reviewsCount={business.reviews_count}
+                          imageUrl={business.imageUrl}
+                          logoUrl={business.logo_url}
                           onClick={() => handleBusinessClick(business)}
                         />
                       </div>

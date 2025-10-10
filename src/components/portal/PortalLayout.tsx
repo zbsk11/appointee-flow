@@ -173,6 +173,7 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
 
 export default function PortalLayout() {
   const [business, setBusiness] = useState<any>(null);
+  const [recentBookings, setRecentBookings] = useState<any[]>([]);
   const [showBookingDialog, setShowBookingDialog] = useState(false);
   const [bookingDate, setBookingDate] = useState<Date>(new Date());
   const [bookingTime, setBookingTime] = useState<string>("09:00");
@@ -182,14 +183,19 @@ export default function PortalLayout() {
 
   const currentPath = location.pathname;
 
-  // Load business data
+  // Load business data and recent bookings
   useEffect(() => {
     const loadBusinessData = async () => {
       if (user && !needsPasswordChange) {
         try {
-          const { getUserBusiness } = await import("@/lib/portal-queries");
+          const { getUserBusiness, getBusinessAppointments } = await import("@/lib/portal-queries");
           const { business: businessData } = await getUserBusiness();
           setBusiness(businessData);
+          
+          if (businessData) {
+            const appointments = await getBusinessAppointments(businessData.id, 5);
+            setRecentBookings(appointments);
+          }
         } catch (error) {
           console.error('Error loading business:', error);
         }
@@ -255,38 +261,92 @@ export default function PortalLayout() {
                 </div>
               </div>
 
-              <div className="flex items-center space-x-4">
-                {/* Notifications */}
-                <Button variant="ghost" size="sm" className="relative">
-                  <Bell className="w-5 h-5" />
-                  <Badge className="absolute -top-1 -right-1 w-5 h-5 p-0 text-xs bg-destructive text-destructive-foreground">
-                    3
-                  </Badge>
-                </Button>
+              <div className="flex items-center space-x-3">
+                {/* Notifications Dropdown */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="relative">
+                      <Bell className="w-5 h-5" />
+                      <Badge className="absolute -top-1 -right-1 w-5 h-5 p-0 flex items-center justify-center text-xs bg-destructive text-destructive-foreground">
+                        {recentBookings.slice(0, 9).length}
+                      </Badge>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-80 bg-background">
+                    <div className="p-4 border-b">
+                      <h3 className="font-semibold text-sm">Recent Activity</h3>
+                    </div>
+                    <div className="max-h-96 overflow-y-auto">
+                      {recentBookings.length > 0 ? (
+                        <>
+                          <div className="p-2">
+                            <p className="text-xs font-medium text-muted-foreground px-2 py-1">Recent Bookings</p>
+                            {recentBookings.slice(0, 5).map((booking: any) => (
+                              <DropdownMenuItem key={booking.id} className="flex items-start p-3 cursor-pointer">
+                                <Avatar className="w-8 h-8 mr-3">
+                                  <AvatarFallback className="bg-primary/10 text-primary text-xs">
+                                    {booking.customers?.full_name?.charAt(0) || 'C'}
+                                  </AvatarFallback>
+                                </Avatar>
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-sm font-medium truncate">
+                                    {booking.customers?.full_name || 'Unknown Customer'}
+                                  </p>
+                                  <p className="text-xs text-muted-foreground truncate">
+                                    {booking.services?.name}
+                                  </p>
+                                  <p className="text-xs text-muted-foreground">
+                                    {new Date(booking.start_at).toLocaleDateString()}
+                                  </p>
+                                </div>
+                                <Badge className={`text-xs ${
+                                  booking.status === 'confirmed' ? 'bg-green-100 text-green-800' :
+                                  booking.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                                  'bg-gray-100 text-gray-800'
+                                }`}>
+                                  {booking.status}
+                                </Badge>
+                              </DropdownMenuItem>
+                            ))}
+                          </div>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem className="justify-center text-primary" onClick={() => navigate("/portal/bookings")}>
+                            View all bookings
+                          </DropdownMenuItem>
+                        </>
+                      ) : (
+                        <div className="p-8 text-center">
+                          <Bell className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+                          <p className="text-sm text-muted-foreground">No recent activity</p>
+                        </div>
+                      )}
+                    </div>
+                  </DropdownMenuContent>
+                </DropdownMenu>
 
                 {/* Profile Dropdown */}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="flex items-center space-x-2 hover:bg-sidebar-accent">
-                      <Avatar className="w-10 h-10">
-                        <AvatarImage src="" />
-                        <AvatarFallback className="bg-primary text-primary-foreground text-sm">
+                    <Button variant="ghost" className="flex items-center space-x-2 hover:bg-sidebar-accent h-auto py-2">
+                      <Avatar className="w-9 h-9 border-2 border-border">
+                        <AvatarImage src={business?.logo_url || ''} alt={business?.name} />
+                        <AvatarFallback className="bg-primary text-primary-foreground text-sm font-semibold">
                           {business?.name?.charAt(0) || 'B'}
                         </AvatarFallback>
                       </Avatar>
                       <div className="hidden md:block text-left">
-                        <p className="text-sm font-medium">{business?.name || 'Business'}</p>
-                        <p className="text-xs text-muted-foreground">Business Owner</p>
+                        <p className="text-sm font-medium leading-tight">{business?.name || 'Business'}</p>
+                        <p className="text-xs text-muted-foreground leading-tight">Business Owner</p>
                       </div>
-                      <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                      <ChevronDown className="w-4 h-4 text-muted-foreground hidden md:block" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-56">
-                    <DropdownMenuItem>
+                  <DropdownMenuContent align="end" className="w-56 bg-background">
+                    <DropdownMenuItem onClick={() => navigate("/portal/profile")}>
                       <User className="mr-2 h-4 w-4" />
                       Profile
                     </DropdownMenuItem>
-                    <DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate("/portal/settings")}>
                       <Settings className="mr-2 h-4 w-4" />
                       Settings
                     </DropdownMenuItem>

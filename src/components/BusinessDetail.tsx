@@ -39,16 +39,17 @@ interface BusinessDetailData extends BusinessWithReviews {
   services: Service[];
   opening_hours: OpeningHour[];
   reviews: Review[];
+  images?: Array<{ id: string; url: string; caption?: string }>;
 }
 
 const weekDays = [
   "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
 ];
 
-const hardcodedImages = [
-  "https://images.unsplash.com/photo-1560066984-138dadb4c035?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-  "https://images.unsplash.com/photo-1633681926022-84c23e8cb2d6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-  "https://images.unsplash.com/photo-1562322140-8baeececf3df?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+const defaultPlaceholders = [
+  "/placeholder-business.png",
+  "/placeholder-business.png",
+  "/placeholder-business.png"
 ];
 
 export function BusinessDetail() {
@@ -178,23 +179,44 @@ export function BusinessDetail() {
 
               {/* Business Images */}
               <div className="grid grid-cols-2 gap-4 h-96">
-                <div className="col-span-2">
-                  <img
-                    src={hardcodedImages[0]}
-                    alt={business.name}
-                    className="w-full h-48 object-cover rounded-2xl"
-                  />
-                </div>
-                <img
-                  src={hardcodedImages[1]}
-                  alt={business.name}
-                  className="w-full h-44 object-cover rounded-2xl"
-                />
-                <img
-                  src={hardcodedImages[2]}
-                  alt={business.name}
-                  className="w-full h-44 object-cover rounded-2xl"
-                />
+                {(() => {
+                  const displayImages = business.images && business.images.length > 0
+                    ? business.images.slice(0, 3).map(img => img.url)
+                    : business.logo_url 
+                    ? [business.logo_url, ...defaultPlaceholders.slice(1)]
+                    : defaultPlaceholders;
+                  
+                  return (
+                    <>
+                      <div className="col-span-2">
+                        <img
+                          src={displayImages[0]}
+                          alt={business.name}
+                          className="w-full h-48 object-cover rounded-2xl bg-muted"
+                          onError={(e) => {
+                            e.currentTarget.src = "/placeholder-business.png";
+                          }}
+                        />
+                      </div>
+                      <img
+                        src={displayImages[1] || defaultPlaceholders[1]}
+                        alt={business.name}
+                        className="w-full h-44 object-cover rounded-2xl bg-muted"
+                        onError={(e) => {
+                          e.currentTarget.src = "/placeholder-business.png";
+                        }}
+                      />
+                      <img
+                        src={displayImages[2] || defaultPlaceholders[2]}
+                        alt={business.name}
+                        className="w-full h-44 object-cover rounded-2xl bg-muted"
+                        onError={(e) => {
+                          e.currentTarget.src = "/placeholder-business.png";
+                        }}
+                      />
+                    </>
+                  );
+                })()}
               </div>
             </div>
 

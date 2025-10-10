@@ -16,6 +16,8 @@ interface BusinessCardProps {
   avgRating?: number;
   reviewsCount?: number;
   onClick?: () => void;
+  imageUrl?: string | null;
+  logoUrl?: string | null;
 }
 
 const categoryColors: Record<string, string> = {
@@ -34,7 +36,9 @@ export function BusinessCard({
   address, 
   avgRating = 0, 
   reviewsCount = 0, 
-  onClick 
+  onClick,
+  imageUrl,
+  logoUrl 
 }: BusinessCardProps) {
   const formatAddress = (addr: typeof address) => {
     if (!addr) return "";
@@ -78,29 +82,24 @@ export function BusinessCard({
     ? category.charAt(0).toUpperCase() + category.slice(1)
     : null;
 
-  // Hardcoded placeholder images for now
-  const placeholderImages = [
-    "https://images.unsplash.com/photo-1560066984-138dadb4c035?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
-    "https://images.unsplash.com/photo-1633681926022-84c23e8cb2d6?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
-    "https://images.unsplash.com/photo-1562322140-8baeececf3df?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
-    "https://images.unsplash.com/photo-1559599101-f09722fb4948?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
-    "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80"
-  ];
-  
-  const randomImage = placeholderImages[Math.floor(Math.random() * placeholderImages.length)];
+  // Use imageUrl if available, otherwise use logo or placeholder
+  const displayImage = imageUrl || logoUrl || "/placeholder-business.png";
 
   return (
     <div
       className="group rounded-xl overflow-hidden cursor-pointer border-2 border-white hover:border-white/80 transition-colors flex flex-col h-full bg-white"
       onClick={onClick}
     >
-      <div className="relative w-full aspect-[3/2] overflow-hidden">
+      <div className="relative w-full aspect-[3/2] overflow-hidden bg-muted">
         {/* Business Image */}
         <img
-          src={randomImage}
+          src={displayImage}
           alt={name}
           loading="lazy"
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+          onError={(e) => {
+            e.currentTarget.src = "/placeholder-business.png";
+          }}
         />
       </div>
 

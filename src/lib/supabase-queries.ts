@@ -92,6 +92,13 @@ export const searchBusinesses = async (
     .select('business_id, rating')
     .in('business_id', businessIds);
 
+  // Get business images
+  const { data: businessImages } = await supabase
+    .from('business_images')
+    .select('business_id, path')
+    .in('business_id', businessIds)
+    .order('created_at', { ascending: true });
+
   // Get services and categories for filtering and display
   const { data: services } = await supabase
     .from('services')
@@ -121,11 +128,18 @@ export const searchBusinesses = async (
         .filter(Boolean)
     )] as string[];
 
+    // Get first image for this business
+    const firstImage = businessImages?.find(img => img.business_id === business.id);
+    const imageUrl = firstImage 
+      ? supabase.storage.from('business-images').getPublicUrl(firstImage.path).data.publicUrl
+      : null;
+
     return {
       ...business,
       avg_rating: avgRating,
       reviews_count: businessReviews.length,
-      categories
+      categories,
+      imageUrl,
     };
   });
 
@@ -292,6 +306,13 @@ export const getBusinessDetail = async (identifier: string): Promise<any> => {
     .order('created_at', { ascending: false })
     .limit(10);
 
+  // Get business images
+  const { data: businessImages } = await supabase
+    .from('business_images')
+    .select('id, path, caption, created_at')
+    .eq('business_id', business.id)
+    .order('created_at', { ascending: true });
+
   // Calculate average rating
   const avgRating = reviews && reviews.length > 0 
     ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
@@ -301,6 +322,13 @@ export const getBusinessDetail = async (identifier: string): Promise<any> => {
   const categories = [...new Set(
     services?.map(s => s.service_categories?.name).filter(Boolean) || []
   )] as string[];
+
+  // Process images
+  const images = businessImages?.map(img => ({
+    id: img.id,
+    url: supabase.storage.from('business-images').getPublicUrl(img.path).data.publicUrl,
+    caption: img.caption
+  })) || [];
 
   return {
     ...business,
@@ -312,7 +340,8 @@ export const getBusinessDetail = async (identifier: string): Promise<any> => {
       category_name: s.service_categories?.name
     })) || [],
     opening_hours: openingHours || [],
-    reviews: reviews || []
+    reviews: reviews || [],
+    images
   };
 };
 
