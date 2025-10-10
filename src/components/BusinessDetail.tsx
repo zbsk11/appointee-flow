@@ -171,9 +171,9 @@ export function BusinessDetail() {
         {/* Mobile Layout */}
         <div className="lg:hidden">
           {/* Image Slider */}
-          <div className="relative mb-4">
+          <div className="relative mb-4 px-4">
             <div 
-              className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide"
+              className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide rounded-2xl"
               onScroll={(e) => {
                 const scrollLeft = e.currentTarget.scrollLeft;
                 const itemWidth = e.currentTarget.offsetWidth;
@@ -195,13 +195,14 @@ export function BusinessDetail() {
               ))}
             </div>
             {/* Image Indicator */}
-            <div className="absolute bottom-4 right-4 bg-black/60 text-white px-3 py-1 rounded-full text-sm">
+            <div className="absolute bottom-4 right-8 bg-black/60 text-white px-3 py-1 rounded-full text-sm">
               {currentImageIndex + 1}/{displayImages.length}
             </div>
           </div>
 
           {/* Logo and Name Row */}
-          <div className="flex items-center gap-3 px-4 mb-4">
+          <div className="flex items-center justify-between px-4 mb-4">
+            <h1 className="text-2xl font-bold text-brand-primary">{business.name}</h1>
             {business.logo_url && (
               <img
                 src={business.logo_url}
@@ -212,7 +213,6 @@ export function BusinessDetail() {
                 }}
               />
             )}
-            <h1 className="text-2xl font-bold text-brand-primary">{business.name}</h1>
           </div>
 
           {/* Contact Info Card - Full Width */}
