@@ -11,18 +11,18 @@ export const uploadBusinessLogo = async (businessId: string, file: File) => {
   
   if (uploadError) throw uploadError;
   
-  // Update business with logo path
-  const { error: updateError } = await supabase
-    .from('businesses')
-    .update({ logo_path: fileName })
-    .eq('id', businessId);
-  
-  if (updateError) throw updateError;
-  
   // Get public URL
   const { data: { publicUrl } } = supabase.storage
     .from('business-images')
     .getPublicUrl(fileName);
+  
+  // Update business with logo URL
+  const { error: updateError } = await supabase
+    .from('businesses')
+    .update({ logo_url: publicUrl })
+    .eq('id', businessId);
+  
+  if (updateError) throw updateError;
   
   return publicUrl;
 };

@@ -89,7 +89,8 @@ export default function Profile() {
     setUploadingLogo(true);
     try {
       const publicUrl = await uploadBusinessLogo(business.id, file);
-      setBusiness({ ...business, logo_url: publicUrl });
+      // Reload business data to get updated logo
+      await loadData();
       toast.success("Logo uploaded successfully");
     } catch (error) {
       console.error('Error uploading logo:', error);
