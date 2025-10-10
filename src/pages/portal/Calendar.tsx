@@ -99,10 +99,15 @@ export default function Calendar() {
 
   const getStatusColor = (appointment: Appointment) => {
     const hasPaidPayment = appointment.payments?.some(p => p.status === 'succeeded' && p.kind === 'deposit');
-    if (hasPaidPayment) return "bg-emerald-500";
-    if (appointment.status === "confirmed") return "bg-blue-500";
-    if (appointment.status === "pending") return "bg-amber-500";
-    return "bg-slate-500";
+    if (hasPaidPayment) return "bg-gradient-to-br from-emerald-100 to-emerald-200 text-emerald-900 border-emerald-300";
+    if (appointment.status === "confirmed") return "bg-gradient-to-br from-blue-100 to-blue-200 text-blue-900 border-blue-300";
+    if (appointment.status === "pending") return "bg-gradient-to-br from-amber-100 to-amber-200 text-amber-900 border-amber-400";
+    return "bg-gradient-to-br from-slate-100 to-slate-200 text-slate-900 border-slate-300";
+  };
+
+  const getStatusBorderStyle = (appointment: Appointment) => {
+    if (appointment.status === "pending") return "border-2 border-amber-400 shadow-md";
+    return "border border-border";
   };
 
   const getStatusLabel = (appointment: Appointment) => {
@@ -197,13 +202,35 @@ export default function Calendar() {
               </div>
               {hasBooking ? (
                 <div className="flex-1 flex items-center justify-between gap-3">
-                  <div className={cn("flex-1 p-3 rounded-lg text-white shadow-sm", getStatusColor(booking))}>
-                    <div className="font-semibold">{booking.customers.full_name}</div>
-                    <div className="text-sm opacity-95">{booking.services.name}</div>
+                  <div 
+                    className={cn(
+                      "flex-1 p-4 rounded-xl shadow-sm transition-all hover:shadow-lg hover:scale-[1.02] group relative",
+                      getStatusColor(booking),
+                      getStatusBorderStyle(booking)
+                    )}
+                  >
+                    <div className="flex justify-between items-start mb-2">
+                      <div>
+                        <div className="font-bold text-base mb-0.5">{booking.services.name}</div>
+                        <div className="text-sm font-medium opacity-80">{booking.customers.full_name}</div>
+                      </div>
+                      <Badge variant="outline" className="font-semibold border-current">
+                        {getStatusLabel(booking)}
+                      </Badge>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs font-medium opacity-75">
+                      <Clock className="w-3 h-3" />
+                      {format(parseISO(booking.start_at), "HH:mm")} - {format(parseISO(booking.end_at), "HH:mm")}
+                    </div>
+                    {/* Hover tooltip */}
+                    <div className="absolute left-0 top-full mt-2 hidden group-hover:block z-50 bg-popover border rounded-lg shadow-lg p-3 min-w-[200px]">
+                      <div className="text-xs space-y-1">
+                        <div><span className="font-semibold">Email:</span> {booking.customers.email}</div>
+                        {booking.customers.phone && <div><span className="font-semibold">Phone:</span> {booking.customers.phone}</div>}
+                        <div><span className="font-semibold">Price:</span> £{booking.total_price}</div>
+                      </div>
+                    </div>
                   </div>
-                  <Badge variant="secondary" className="font-medium">
-                    {getStatusLabel(booking)}
-                  </Badge>
                 </div>
               ) : (
                 <div className="flex-1 text-sm text-muted-foreground flex items-center">
@@ -261,20 +288,28 @@ export default function Calendar() {
                   <div
                     key={`${day.toISOString()}-${time}`}
                     className={cn(
-                      "h-14 rounded-lg cursor-pointer transition-all text-xs flex items-center justify-center p-1.5 font-medium",
+                      "h-16 rounded-xl cursor-pointer transition-all flex flex-col items-start justify-center p-2 text-[10px] font-medium relative group",
                       hasBooking 
-                        ? cn(getStatusColor(booking), "text-white shadow-sm hover:shadow-md") 
+                        ? cn(getStatusColor(booking), getStatusBorderStyle(booking), "shadow-sm hover:shadow-lg hover:scale-105") 
                         : "hover:bg-muted/50 border border-transparent hover:border-muted"
                     )}
                     onClick={() => handleTimeSlotClick(day, time)}
                   >
                     {hasBooking ? (
-                      <div className="text-center">
-                        <div className="truncate">{booking.customers.full_name.split(' ')[0]}</div>
-                        {booking.status === 'pending' && (
-                          <div className="text-[10px] opacity-90 mt-0.5">Pending</div>
-                        )}
-                      </div>
+                      <>
+                        <div className="font-bold truncate w-full leading-tight mb-0.5">{booking.services.name}</div>
+                        <div className="truncate w-full opacity-80 text-[9px]">{booking.customers.full_name}</div>
+                        <div className="text-[8px] opacity-70 mt-0.5">{format(parseISO(booking.start_at), "HH:mm")}</div>
+                        {/* Hover tooltip */}
+                        <div className="absolute left-0 top-full mt-2 hidden group-hover:block z-50 bg-popover border rounded-lg shadow-lg p-2 min-w-[150px]">
+                          <div className="text-[10px] text-foreground space-y-0.5">
+                            <div className="font-bold">{booking.services.name}</div>
+                            <div>{booking.customers.full_name}</div>
+                            <div className="text-muted-foreground">{booking.customers.email}</div>
+                            <div className="font-semibold mt-1">£{booking.total_price}</div>
+                          </div>
+                        </div>
+                      </>
                     ) : null}
                   </div>
                 );
@@ -336,13 +371,14 @@ export default function Calendar() {
                     )}>
                       {format(day, "d")}
                     </div>
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                       {dayBookings.slice(0, 3).map((booking) => (
                         <div
                           key={booking.id}
                           className={cn(
-                            "text-[11px] px-1.5 py-1 rounded-md text-white truncate shadow-sm font-medium",
-                            getStatusColor(booking)
+                            "text-[10px] px-2 py-1.5 rounded-lg shadow-sm font-medium transition-all hover:shadow-md hover:scale-105 cursor-pointer relative group",
+                            getStatusColor(booking),
+                            getStatusBorderStyle(booking)
                           )}
                           onClick={(e) => {
                             e.stopPropagation();
@@ -350,11 +386,23 @@ export default function Calendar() {
                             setShowBookingDetails(true);
                           }}
                         >
-                          {format(parseISO(booking.start_at), "HH:mm")} {booking.customers.full_name.split(' ')[0]}
+                          <div className="font-bold leading-tight">{booking.services.name}</div>
+                          <div className="opacity-80 text-[9px] mt-0.5">
+                            {format(parseISO(booking.start_at), "HH:mm")} • {booking.customers.full_name.split(' ')[0]}
+                          </div>
+                          {/* Hover tooltip */}
+                          <div className="absolute left-0 top-full mt-1 hidden group-hover:block z-50 bg-popover border rounded-lg shadow-lg p-2 min-w-[180px]">
+                            <div className="text-[10px] text-foreground space-y-0.5">
+                              <div className="font-bold">{booking.services.name}</div>
+                              <div>{booking.customers.full_name}</div>
+                              <div className="text-muted-foreground">{booking.customers.email}</div>
+                              <div className="font-semibold mt-1">£{booking.total_price} • {getStatusLabel(booking)}</div>
+                            </div>
+                          </div>
                         </div>
                       ))}
                       {dayBookings.length > 3 && (
-                        <div className="text-[11px] text-muted-foreground font-medium">
+                        <div className="text-[10px] text-muted-foreground font-medium px-2">
                           +{dayBookings.length - 3} more
                         </div>
                       )}
