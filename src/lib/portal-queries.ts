@@ -247,6 +247,11 @@ export const getBusinessAppointments = async (businessId: string, limit = 50) =>
         name,
         price,
         duration_min
+      ),
+      payments (
+        id,
+        status,
+        kind
       )
     `)
     .eq('business_id', businessId)
@@ -254,6 +259,66 @@ export const getBusinessAppointments = async (businessId: string, limit = 50) =>
     .limit(limit);
 
   return data || [];
+};
+
+// Approve appointment
+export const approveAppointment = async (appointmentId: string) => {
+  const { data, error } = await supabase
+    .from('appointments')
+    .update({ status: 'confirmed' })
+    .eq('id', appointmentId)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+};
+
+// Reschedule appointment (same day only)
+export const rescheduleAppointment = async (
+  appointmentId: string, 
+  newStartTime: string,
+  newEndTime: string,
+  businessId: string
+) => {
+  // Update appointment
+  const { data: appointment, error: updateError } = await supabase
+    .from('appointments')
+    .update({ 
+      start_at: newStartTime,
+      end_at: newEndTime 
+    })
+    .eq('id', appointmentId)
+    .select(`
+      *,
+      customers (
+        id,
+        full_name,
+        email
+      ),
+      services (
+        name
+      ),
+      businesses (
+        name,
+        phone
+      )
+    `)
+    .single();
+
+  if (updateError) throw updateError;
+
+  // Send reschedule notification email
+  const { error: emailError } = await supabase.functions.invoke('send-booking-confirmation', {
+    body: {
+      appointment,
+      type: 'reschedule'
+    }
+  });
+
+  if (emailError) console.error('Failed to send reschedule email:', emailError);
+
+  return appointment;
 };
 
 // Get business reviews
