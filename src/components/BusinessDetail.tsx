@@ -163,21 +163,22 @@ export function BusinessDetail() {
 
         {/* Business Header */}
         <div className="mb-8">
-          {/* Name and Category Badge - Full Width */}
-          <div className="flex items-start justify-between mb-6">
-            <h1 className="text-4xl font-bold text-brand-primary">{business.name}</h1>
-            {business.category && (
-              <Badge 
-                className="bg-brand-primary/20 text-brand-primary border-brand-primary/30 hover:bg-brand-primary/30 ml-4"
-              >
-                {business.category}
-              </Badge>
-            )}
-          </div>
-
           <div className="flex flex-col lg:flex-row gap-6">
-            {/* Left: Business Images */}
+            {/* Left: Business Images with Name/Category on top */}
             <div className="lg:w-1/2">
+              {/* Name and Category Badge - Same Width as Images */}
+              <div className="flex items-start justify-between mb-6">
+                <h1 className="text-4xl font-bold text-brand-primary">{business.name}</h1>
+                {business.category && (
+                  <Badge 
+                    className="bg-brand-primary/20 text-brand-primary border-brand-primary/30 hover:bg-brand-primary/30 ml-4 flex-shrink-0"
+                  >
+                    {business.category}
+                  </Badge>
+                )}
+              </div>
+
+              {/* Business Images */}
               <div className="grid grid-cols-2 gap-4 h-96">
                 {(() => {
                   const displayImages = business.images && business.images.length > 0
@@ -221,46 +222,51 @@ export function BusinessDetail() {
             </div>
 
             {/* Right: Logo, Contact Info, Description, Rating */}
-            <div className="lg:w-1/2 flex flex-col">
-              {/* Logo Image - Rounded */}
-              {business.logo_url && (
-                <div className="mb-6">
-                  <img
-                    src={business.logo_url}
-                    alt={`${business.name} logo`}
-                    className="w-32 h-32 object-cover rounded-full border-2 border-border bg-white"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                    }}
-                  />
-                </div>
-              )}
+            <div className="lg:w-1/2 flex flex-col gap-6">
+              {/* Logo and Contact Info Card */}
+              <Card className="bg-white border border-border">
+                <CardContent className="p-6">
+                  {/* Logo Image - Rounded */}
+                  {business.logo_url && (
+                    <div className="mb-6 flex justify-center">
+                      <img
+                        src={business.logo_url}
+                        alt={`${business.name} logo`}
+                        className="w-32 h-32 object-cover rounded-full border-2 border-border bg-white"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                      />
+                    </div>
+                  )}
 
-              {/* Address */}
-              <div className="flex items-start space-x-3 mb-4">
-                <MapPin className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
-                <div>
-                  <h3 className="font-semibold text-brand-primary mb-1">Address</h3>
-                  <p className="text-muted-foreground">
-                    {[business.line1, business.city, business.postcode].filter(Boolean).join(", ")}
-                  </p>
-                </div>
-              </div>
-
-              {/* Phone Number */}
-              {business.phone && (
-                <div className="flex items-start space-x-3 mb-6">
-                  <Phone className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-semibold text-brand-primary mb-1">Phone</h3>
-                    <p className="text-muted-foreground">{business.phone}</p>
+                  {/* Address */}
+                  <div className="flex items-start space-x-3 mb-4">
+                    <MapPin className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
+                    <div>
+                      <h3 className="font-semibold text-brand-primary mb-1">Address</h3>
+                      <p className="text-muted-foreground">
+                        {[business.line1, business.city, business.postcode].filter(Boolean).join(", ")}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              )}
+
+                  {/* Phone Number */}
+                  {business.phone && (
+                    <div className="flex items-start space-x-3">
+                      <Phone className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
+                      <div>
+                        <h3 className="font-semibold text-brand-primary mb-1">Phone</h3>
+                        <p className="text-muted-foreground">{business.phone}</p>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
 
               {/* Description */}
               {business.description && (
-                <div className="mb-6">
+                <div>
                   <h3 className="font-semibold text-brand-primary mb-2">About</h3>
                   <p className="text-muted-foreground leading-relaxed">
                     {business.description}
@@ -270,7 +276,7 @@ export function BusinessDetail() {
 
               {/* Rating */}
               {business.avg_rating > 0 && (
-                <div className="mb-6">
+                <div>
                   <h3 className="font-semibold text-brand-primary mb-2">Rating</h3>
                   <div className="flex items-center space-x-2">
                     <div className="flex items-center space-x-1">
