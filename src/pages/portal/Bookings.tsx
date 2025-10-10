@@ -1,11 +1,20 @@
 import { useState, useEffect } from "react";
-import { Calendar, Filter, Search, Plus, MoreHorizontal, User, Clock, DollarSign } from "lucide-react";
+import { Calendar, Filter, Search, Plus, MoreHorizontal, User, Clock, DollarSign, Check, X, CalendarClock, Eye } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { 
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { 
   Table, 
   TableBody, 
@@ -14,7 +23,8 @@ import {
   TableHeader, 
   TableRow 
 } from "@/components/ui/table";
-import { getUserBusiness, getBusinessAppointments } from "@/lib/portal-queries";
+import { getUserBusiness, getBusinessAppointments, approveAppointment, cancelAppointment, rescheduleAppointment } from "@/lib/portal-queries";
+import { toast } from "@/hooks/use-toast";
 
 export default function Bookings() {
   const [business, setBusiness] = useState<any>(null);
@@ -23,6 +33,13 @@ export default function Bookings() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [dateFilter, setDateFilter] = useState("all");
   const [loading, setLoading] = useState(true);
+  const [selectedBooking, setSelectedBooking] = useState<any>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [rescheduleOpen, setRescheduleOpen] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [newStartDate, setNewStartDate] = useState("");
+  const [newStartTime, setNewStartTime] = useState("");
+  const [cancelReason, setCancelReason] = useState("");
 
   useEffect(() => {
     loadData();
@@ -41,6 +58,56 @@ export default function Bookings() {
       console.error('Error loading bookings:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleApprove = async (bookingId: string) => {
+    try {
+      await approveAppointment(bookingId);
+      toast({ title: "Booking approved successfully" });
+      loadData();
+    } catch (error) {
+      console.error('Error approving booking:', error);
+      toast({ title: "Failed to approve booking", variant: "destructive" });
+    }
+  };
+
+  const handleCancel = async () => {
+    if (!selectedBooking) return;
+    try {
+      await cancelAppointment(selectedBooking.id, cancelReason);
+      toast({ title: "Booking cancelled successfully" });
+      setCancelOpen(false);
+      setCancelReason("");
+      loadData();
+    } catch (error) {
+      console.error('Error cancelling booking:', error);
+      toast({ title: "Failed to cancel booking", variant: "destructive" });
+    }
+  };
+
+  const handleReschedule = async () => {
+    if (!selectedBooking || !newStartDate || !newStartTime) return;
+    try {
+      const duration = selectedBooking.services?.duration_min || 60;
+      const newStart = new Date(`${newStartDate}T${newStartTime}`);
+      const newEnd = new Date(newStart.getTime() + duration * 60000);
+      
+      await rescheduleAppointment(
+        selectedBooking.id,
+        newStart.toISOString(),
+        newEnd.toISOString(),
+        business.id
+      );
+      
+      toast({ title: "Booking rescheduled successfully" });
+      setRescheduleOpen(false);
+      setNewStartDate("");
+      setNewStartTime("");
+      loadData();
+    } catch (error) {
+      console.error('Error rescheduling booking:', error);
+      toast({ title: "Failed to reschedule booking", variant: "destructive" });
     }
   };
 
@@ -258,9 +325,49 @@ export default function Bookings() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button variant="ghost" size="sm">
-                        <MoreHorizontal className="w-4 h-4" />
-                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="sm">
+                            <MoreHorizontal className="w-4 h-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => {
+                            setSelectedBooking(booking);
+                            setDetailsOpen(true);
+                          }}>
+                            <Eye className="w-4 h-4 mr-2" />
+                            View Details
+                          </DropdownMenuItem>
+                          {booking.status === 'pending' && (
+                            <DropdownMenuItem onClick={() => handleApprove(booking.id)}>
+                              <Check className="w-4 h-4 mr-2" />
+                              Approve
+                            </DropdownMenuItem>
+                          )}
+                          {booking.status !== 'cancelled' && booking.status !== 'completed' && (
+                            <>
+                              <DropdownMenuItem onClick={() => {
+                                setSelectedBooking(booking);
+                                setRescheduleOpen(true);
+                              }}>
+                                <CalendarClock className="w-4 h-4 mr-2" />
+                                Reschedule
+                              </DropdownMenuItem>
+                              <DropdownMenuItem 
+                                className="text-destructive"
+                                onClick={() => {
+                                  setSelectedBooking(booking);
+                                  setCancelOpen(true);
+                                }}
+                              >
+                                <X className="w-4 h-4 mr-2" />
+                                Cancel
+                              </DropdownMenuItem>
+                            </>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -277,6 +384,198 @@ export default function Bookings() {
           )}
         </CardContent>
       </Card>
+
+      {/* Details Dialog */}
+      <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Booking Details</DialogTitle>
+            <DialogDescription>Complete information about this booking</DialogDescription>
+          </DialogHeader>
+          {selectedBooking && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-muted-foreground">Customer</Label>
+                  <p className="font-medium">{selectedBooking.customers?.full_name}</p>
+                  <p className="text-sm text-muted-foreground">{selectedBooking.customers?.email}</p>
+                  {selectedBooking.customers?.phone && (
+                    <p className="text-sm text-muted-foreground">{selectedBooking.customers.phone}</p>
+                  )}
+                </div>
+                <div>
+                  <Label className="text-muted-foreground">Status</Label>
+                  <div className="mt-1">
+                    <Badge className={getStatusColor(selectedBooking.status)}>
+                      {selectedBooking.status}
+                    </Badge>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-muted-foreground">Service</Label>
+                  <p className="font-medium">{selectedBooking.services?.name}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {selectedBooking.services?.duration_min} minutes
+                  </p>
+                </div>
+                <div>
+                  <Label className="text-muted-foreground">Price</Label>
+                  <p className="font-medium text-lg">£{selectedBooking.total_price?.toFixed(2)}</p>
+                  {selectedBooking.deposit_amount > 0 && (
+                    <p className="text-sm text-muted-foreground">
+                      Deposit: £{selectedBooking.deposit_amount?.toFixed(2)}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-muted-foreground">Date</Label>
+                  <p className="font-medium">
+                    {new Date(selectedBooking.start_at).toLocaleDateString('en-GB', {
+                      weekday: 'long',
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric'
+                    })}
+                  </p>
+                </div>
+                <div>
+                  <Label className="text-muted-foreground">Time</Label>
+                  <p className="font-medium">
+                    {new Date(selectedBooking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    {' - '}
+                    {new Date(selectedBooking.end_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  </p>
+                </div>
+              </div>
+
+              {selectedBooking.notes_customer && (
+                <div>
+                  <Label className="text-muted-foreground">Customer Notes</Label>
+                  <p className="text-sm mt-1">{selectedBooking.notes_customer}</p>
+                </div>
+              )}
+
+              {selectedBooking.notes_internal && (
+                <div>
+                  <Label className="text-muted-foreground">Internal Notes</Label>
+                  <p className="text-sm mt-1">{selectedBooking.notes_internal}</p>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-4 text-sm text-muted-foreground">
+                <div>
+                  <Label className="text-muted-foreground">Booking Source</Label>
+                  <p>{selectedBooking.source || 'online'}</p>
+                </div>
+                <div>
+                  <Label className="text-muted-foreground">Created</Label>
+                  <p>{new Date(selectedBooking.created_at).toLocaleDateString()}</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Reschedule Dialog */}
+      <Dialog open={rescheduleOpen} onOpenChange={setRescheduleOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Reschedule Booking</DialogTitle>
+            <DialogDescription>
+              Change the date and time for this booking
+            </DialogDescription>
+          </DialogHeader>
+          {selectedBooking && (
+            <div className="space-y-4">
+              <div>
+                <Label className="text-muted-foreground">Current Appointment</Label>
+                <p className="text-sm">
+                  {new Date(selectedBooking.start_at).toLocaleDateString()} at{' '}
+                  {new Date(selectedBooking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </p>
+              </div>
+              <div>
+                <Label htmlFor="new-date">New Date</Label>
+                <Input
+                  id="new-date"
+                  type="date"
+                  value={newStartDate}
+                  onChange={(e) => setNewStartDate(e.target.value)}
+                  min={new Date().toISOString().split('T')[0]}
+                />
+              </div>
+              <div>
+                <Label htmlFor="new-time">New Time</Label>
+                <Input
+                  id="new-time"
+                  type="time"
+                  value={newStartTime}
+                  onChange={(e) => setNewStartTime(e.target.value)}
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setRescheduleOpen(false)}>
+                  Cancel
+                </Button>
+                <Button onClick={handleReschedule} disabled={!newStartDate || !newStartTime}>
+                  Reschedule
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Cancel Dialog */}
+      <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Cancel Booking</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to cancel this booking?
+            </DialogDescription>
+          </DialogHeader>
+          {selectedBooking && (
+            <div className="space-y-4">
+              <div>
+                <Label className="text-muted-foreground">Booking Details</Label>
+                <p className="text-sm">
+                  {selectedBooking.customers?.full_name} - {selectedBooking.services?.name}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {new Date(selectedBooking.start_at).toLocaleDateString()} at{' '}
+                  {new Date(selectedBooking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </p>
+              </div>
+              <div>
+                <Label htmlFor="cancel-reason">Reason (Optional)</Label>
+                <Textarea
+                  id="cancel-reason"
+                  placeholder="Provide a reason for cancellation..."
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                  rows={3}
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setCancelOpen(false)}>
+                  Keep Booking
+                </Button>
+                <Button variant="destructive" onClick={handleCancel}>
+                  Cancel Booking
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

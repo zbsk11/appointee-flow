@@ -274,51 +274,101 @@ export const approveAppointment = async (appointmentId: string) => {
   return data;
 };
 
-// Reschedule appointment (same day only)
+// Cancel appointment
+export const cancelAppointment = async (appointmentId: string, reason?: string) => {
+  const { data: appointment, error: fetchError } = await supabase
+    .from('appointments')
+    .select(`
+      *,
+      customers (*),
+      services (*),
+      businesses (*)
+    `)
+    .eq('id', appointmentId)
+    .single();
+
+  if (fetchError) throw fetchError;
+
+  const { data, error } = await supabase
+    .from('appointments')
+    .update({ status: 'cancelled' })
+    .eq('id', appointmentId)
+    .select()
+    .single();
+
+  if (error) throw error;
+
+  // Send cancellation email
+  try {
+    await supabase.functions.invoke('send-booking-cancellation', {
+      body: {
+        email: appointment.customers.email,
+        customerName: appointment.customers.full_name,
+        businessName: appointment.businesses.name,
+        serviceName: appointment.services.name,
+        dateTime: appointment.start_at,
+        reason: reason || ''
+      }
+    });
+  } catch (emailError) {
+    console.error('Error sending cancellation email:', emailError);
+  }
+
+  return data;
+};
+
+// Reschedule appointment
 export const rescheduleAppointment = async (
   appointmentId: string, 
   newStartTime: string,
   newEndTime: string,
   businessId: string
 ) => {
-  // Update appointment
-  const { data: appointment, error: updateError } = await supabase
+  const { data: appointment, error: fetchError } = await supabase
+    .from('appointments')
+    .select(`
+      *,
+      customers (*),
+      services (*),
+      businesses (*)
+    `)
+    .eq('id', appointmentId)
+    .single();
+
+  if (fetchError) throw fetchError;
+
+  const oldStartTime = appointment.start_at;
+
+  const { data, error } = await supabase
     .from('appointments')
     .update({ 
       start_at: newStartTime,
-      end_at: newEndTime 
+      end_at: newEndTime,
+      status: 'confirmed'
     })
     .eq('id', appointmentId)
-    .select(`
-      *,
-      customers (
-        id,
-        full_name,
-        email
-      ),
-      services (
-        name
-      ),
-      businesses (
-        name,
-        phone
-      )
-    `)
+    .select()
     .single();
 
-  if (updateError) throw updateError;
+  if (error) throw error;
 
-  // Send reschedule notification email
-  const { error: emailError } = await supabase.functions.invoke('send-booking-confirmation', {
-    body: {
-      appointment,
-      type: 'reschedule'
-    }
-  });
+  // Send reschedule email
+  try {
+    await supabase.functions.invoke('send-booking-reschedule', {
+      body: {
+        email: appointment.customers.email,
+        customerName: appointment.customers.full_name,
+        businessName: appointment.businesses.name,
+        serviceName: appointment.services.name,
+        oldDateTime: oldStartTime,
+        newDateTime: newStartTime
+      }
+    });
+  } catch (emailError) {
+    console.error('Error sending reschedule email:', emailError);
+  }
 
-  if (emailError) console.error('Failed to send reschedule email:', emailError);
-
-  return appointment;
+  return data;
 };
 
 // Get business reviews
