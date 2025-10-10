@@ -131,7 +131,7 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
                   const isActive = currentPath === item.path;
                   
                   return (
-                <SidebarMenuItem key={item.id}>
+                    <SidebarMenuItem key={item.id}>
                       <SidebarMenuButton
                         asChild
                         isActive={isActive}
@@ -140,7 +140,7 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
                       >
                         <button onClick={() => handleNavigation(item.path)} className="flex items-center justify-between w-full">
                           <div className="flex items-center">
-                            <Icon className={isActive ? "text-primary" : ""} />
+                            <Icon className={`w-4 h-4 ${isActive ? "text-primary" : ""}`} />
                             <span className={isActive ? "text-primary font-medium" : ""}>{item.label}</span>
                           </div>
                           {item.id === "reviews" && !isCollapsed && (

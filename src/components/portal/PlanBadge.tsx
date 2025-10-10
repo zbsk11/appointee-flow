@@ -73,14 +73,14 @@ export default function PlanBadge({ plan = "free", className, isCollapsed = fals
         
         {!isPremium && (
           <>
-            <p className="text-xs text-muted-foreground leading-relaxed">
+            <p className="text-xs text-white/80 leading-relaxed">
               {isBasic 
                 ? "Upgrade for advanced features" 
                 : "Unlock premium benefits"}
             </p>
             <Button 
               size="sm" 
-              className="w-full h-7 text-xs bg-primary hover:bg-primary/90"
+              className="w-full h-7 text-xs bg-foreground text-background hover:bg-foreground/90"
               onClick={() => navigate("/portal/pricing")}
             >
               <Crown className="w-3 h-3 mr-1" />
@@ -90,7 +90,7 @@ export default function PlanBadge({ plan = "free", className, isCollapsed = fals
         )}
         
         {isPremium && (
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-white/80">
             All features unlocked. Thank you for your support!
           </p>
         )}
