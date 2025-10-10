@@ -123,7 +123,9 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
     setUploadingLogo(true);
     try {
       await uploadShopLogo(shop.id, file);
-      await loadShopData();
+      // Force reload shop data with fresh timestamp
+      const updatedShop = await getUserShop(business.id);
+      setShop(updatedShop);
       toast.success("Shop logo uploaded successfully");
     } catch (error) {
       console.error('Error uploading logo:', error);
@@ -408,12 +410,12 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
         <div className="flex items-start space-x-4">
           <div>
             <Avatar className="w-20 h-20">
-              <AvatarImage 
-                src={shop.logo_path 
-                  ? supabase.storage.from('shop-images').getPublicUrl(shop.logo_path).data.publicUrl + `?t=${Date.now()}`
-                  : undefined
-                } 
-              />
+              {shop.logo_path ? (
+                <AvatarImage 
+                  src={supabase.storage.from('shop-images').getPublicUrl(shop.logo_path).data.publicUrl}
+                  key={shop.logo_path}
+                />
+              ) : null}
               <AvatarFallback className="bg-primary text-primary-foreground text-2xl">
                 {shop.name?.charAt(0) || 'S'}
               </AvatarFallback>
