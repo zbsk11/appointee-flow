@@ -94,6 +94,11 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
   const currentPath = location.pathname;
   
   const handleNavigation = (path: string) => {
+    // Block reviews page
+    if (path === "/portal/reviews") {
+      toast.info("Reviews feature coming soon!");
+      return;
+    }
     navigate(path);
   };
 
@@ -126,16 +131,21 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
                   const isActive = currentPath === item.path;
                   
                   return (
-                    <SidebarMenuItem key={item.id}>
+                <SidebarMenuItem key={item.id}>
                       <SidebarMenuButton
                         asChild
                         isActive={isActive}
                         tooltip={isCollapsed ? item.label : undefined}
                         className={isActive ? "bg-primary/5 border-r-4 border-primary text-primary hover:bg-primary/10" : ""}
                       >
-                        <button onClick={() => handleNavigation(item.path)}>
-                          <Icon className={isActive ? "text-primary" : ""} />
-                          <span className={isActive ? "text-primary font-medium" : ""}>{item.label}</span>
+                        <button onClick={() => handleNavigation(item.path)} className="flex items-center justify-between w-full">
+                          <div className="flex items-center">
+                            <Icon className={isActive ? "text-primary" : ""} />
+                            <span className={isActive ? "text-primary font-medium" : ""}>{item.label}</span>
+                          </div>
+                          {item.id === "reviews" && !isCollapsed && (
+                            <Badge className="ml-2 bg-amber-500/10 text-amber-600 border-amber-500/20 text-xs">Soon</Badge>
+                          )}
                         </button>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -148,6 +158,7 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
       </SidebarContent>
 
       <SidebarFooter>
+        {business && <PlanBadge plan={business.subscription_plan} isCollapsed={isCollapsed} />}
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
