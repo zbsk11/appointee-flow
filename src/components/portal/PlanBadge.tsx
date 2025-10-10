@@ -65,7 +65,11 @@ export default function PlanBadge({ plan = "free", className, isCollapsed = fals
     )}>
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Badge className={cn("text-xs border-0", planInfo.bgColor, planInfo.textColor)}>
+          <Badge className={cn(
+            "text-xs border-0", 
+            planInfo.bgColor,
+            isBasic ? "text-white" : planInfo.textColor
+          )}>
             <Icon className="w-3 h-3 mr-1" />
             {planInfo.name}
           </Badge>
@@ -73,7 +77,7 @@ export default function PlanBadge({ plan = "free", className, isCollapsed = fals
         
         {!isPremium && (
           <>
-            <p className="text-xs text-white/80 leading-relaxed">
+            <p className="text-xs text-foreground/80 leading-relaxed">
               {isBasic 
                 ? "Upgrade for advanced features" 
                 : "Unlock premium benefits"}
@@ -90,7 +94,7 @@ export default function PlanBadge({ plan = "free", className, isCollapsed = fals
         )}
         
         {isPremium && (
-          <p className="text-xs text-white/80">
+          <p className="text-xs text-foreground/80">
             All features unlocked. Thank you for your support!
           </p>
         )}

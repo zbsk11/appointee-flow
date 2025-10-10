@@ -139,7 +139,7 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
                         className={isActive ? "bg-primary/5 border-r-4 border-primary text-primary hover:bg-primary/10" : ""}
                       >
                         <button onClick={() => handleNavigation(item.path)} className="flex items-center justify-between w-full">
-                          <div className="flex items-center">
+                          <div className="flex items-center gap-2">
                             <Icon className={`w-4 h-4 ${isActive ? "text-primary" : ""}`} />
                             <span className={isActive ? "text-primary font-medium" : ""}>{item.label}</span>
                           </div>
