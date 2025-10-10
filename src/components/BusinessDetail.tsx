@@ -222,9 +222,9 @@ export function BusinessDetail() {
 
             {/* Right: Logo and Contact Info, Description, Rating */}
             <div className="lg:w-1/2 flex flex-col gap-6">
-              {/* Logo and Contact Info Card - Side by Side */}
+              {/* Combined Logo, Contact Info and Book Now Card */}
               <Card className="bg-white border border-border">
-                <CardContent className="p-6">
+                <CardContent className="p-6 space-y-6">
                   <div className="flex gap-6">
                     {/* Logo on Left */}
                     {business.logo_url && (
@@ -263,6 +263,32 @@ export function BusinessDetail() {
                           </div>
                         </div>
                       )}
+                    </div>
+                  </div>
+
+                  {/* Rating and Book Now Section */}
+                  <div className="border-t pt-6">
+                    <div className="flex items-center space-x-2 mb-4">
+                      <div className="flex items-center">
+                        {renderStars(business.avg_rating)}
+                      </div>
+                      <span className="font-semibold">{business.avg_rating.toFixed(1)}</span>
+                      <span className="text-sm text-muted-foreground">({business.reviews_count})</span>
+                    </div>
+                    <Button 
+                      className="w-full mb-4" 
+                      size="lg"
+                      onClick={() => {
+                        console.log('Book now clicked, business ID:', business.id);
+                        console.log('Navigating to:', `/book/${business.id}`);
+                        navigate(`/book/${business.id}`);
+                      }}
+                    >
+                      Book now
+                    </Button>
+                    <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                      <Clock className="h-4 w-4" />
+                      <span>Closed - opens soon at 9:00am</span>
                     </div>
                   </div>
                 </CardContent>
@@ -308,35 +334,6 @@ export function BusinessDetail() {
                   </div>
                 </div>
               )}
-
-              {/* Book Now Card */}
-              <Card className="bg-white border border-border">
-                <CardContent className="p-6">
-                  <h3 className="font-semibold text-brand-primary mb-4">{business.name}</h3>
-                  <div className="flex items-center space-x-2 mb-4">
-                    <div className="flex items-center">
-                      {renderStars(business.avg_rating)}
-                    </div>
-                    <span className="font-semibold">{business.avg_rating.toFixed(1)}</span>
-                    <span className="text-sm text-muted-foreground">({business.reviews_count})</span>
-                  </div>
-                  <Button 
-                    className="w-full mb-4" 
-                    size="lg"
-                    onClick={() => {
-                      console.log('Book now clicked, business ID:', business.id);
-                      console.log('Navigating to:', `/book/${business.id}`);
-                      navigate(`/book/${business.id}`);
-                    }}
-                  >
-                    Book now
-                  </Button>
-                  <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                    <Clock className="h-4 w-4" />
-                    <span>Closed - opens soon at 9:00am</span>
-                  </div>
-                </CardContent>
-              </Card>
             </div>
           </div>
         </div>
