@@ -308,6 +308,35 @@ export function BusinessDetail() {
                   </div>
                 </div>
               )}
+
+              {/* Book Now Card */}
+              <Card className="bg-white border border-border">
+                <CardContent className="p-6">
+                  <h3 className="font-semibold text-brand-primary mb-4">{business.name}</h3>
+                  <div className="flex items-center space-x-2 mb-4">
+                    <div className="flex items-center">
+                      {renderStars(business.avg_rating)}
+                    </div>
+                    <span className="font-semibold">{business.avg_rating.toFixed(1)}</span>
+                    <span className="text-sm text-muted-foreground">({business.reviews_count})</span>
+                  </div>
+                  <Button 
+                    className="w-full mb-4" 
+                    size="lg"
+                    onClick={() => {
+                      console.log('Book now clicked, business ID:', business.id);
+                      console.log('Navigating to:', `/book/${business.id}`);
+                      navigate(`/book/${business.id}`);
+                    }}
+                  >
+                    Book now
+                  </Button>
+                  <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                    <Clock className="h-4 w-4" />
+                    <span>Closed - opens soon at 9:00am</span>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           </div>
         </div>
@@ -439,34 +468,6 @@ export function BusinessDetail() {
 
           {/* Sidebar */}
           <div className="space-y-6">
-            <Card className="bg-white border">
-              <CardContent className="p-6">
-                <h3 className="font-semibold text-brand-primary mb-4">{business.name}</h3>
-                <div className="flex items-center space-x-2 mb-4">
-                  <div className="flex items-center">
-                    {renderStars(business.avg_rating)}
-                  </div>
-                  <span className="font-semibold">{business.avg_rating.toFixed(1)}</span>
-                  <span className="text-sm text-muted-foreground">({business.reviews_count})</span>
-                </div>
-                <Button 
-                  className="w-full mb-4" 
-                  size="lg"
-                  onClick={() => {
-                    console.log('Book now clicked, business ID:', business.id);
-                    console.log('Navigating to:', `/book/${business.id}`);
-                    navigate(`/book/${business.id}`);
-                  }}
-                >
-                  Book now
-                </Button>
-                <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                  <Clock className="h-4 w-4" />
-                  <span>Closed - opens soon at 9:00am</span>
-                </div>
-              </CardContent>
-            </Card>
-
             <Card className="bg-white border">
               <CardHeader>
                 <CardTitle className="text-brand-primary">Additional information</CardTitle>
