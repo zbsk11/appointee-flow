@@ -56,20 +56,22 @@ export function Navigation() {
                 />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48 bg-white border border-gray-200 rounded-xl z-50">
-              <DropdownMenuItem asChild className="cursor-pointer">
-                <Link to="/business-signin" className="w-full text-brand-primary hover:text-brand-accent">
-                  For business
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer text-brand-primary hover:text-brand-accent">
+            <DropdownMenuContent align="end" className="w-56 bg-white border border-gray-200 rounded-xl z-50 p-2">
+              <DropdownMenuItem className="cursor-pointer text-brand-primary hover:text-brand-accent hover:bg-gray-50 rounded-lg">
                 Pricing
               </DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer text-brand-primary hover:text-brand-accent">
+              <DropdownMenuItem className="cursor-pointer text-brand-primary hover:text-brand-accent hover:bg-gray-50 rounded-lg">
                 About
               </DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer text-brand-primary hover:text-brand-accent">
+              <DropdownMenuItem className="cursor-pointer text-brand-primary hover:text-brand-accent hover:bg-gray-50 rounded-lg">
                 Help
+              </DropdownMenuItem>
+              <div className="my-2 border-t border-gray-200"></div>
+              <DropdownMenuItem asChild className="cursor-pointer">
+                <Link to="/business-signin" className="w-full text-brand-primary hover:text-brand-accent hover:bg-gray-50 rounded-lg flex items-center justify-between font-medium">
+                  <span>For businesses</span>
+                  <ChevronDown className="h-4 w-4 -rotate-90" />
+                </Link>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
