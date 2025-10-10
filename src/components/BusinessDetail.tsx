@@ -158,11 +158,11 @@ export function BusinessDetail() {
       <Navigation />
       
       <div className="max-w-7xl mx-auto lg:px-8 pt-24 pb-16">
-        {/* Back Button - Desktop */}
+        {/* Back Button */}
         <Button
           onClick={() => navigate('/')}
           variant="outline"
-          className="mb-6 hidden lg:flex mx-4 lg:mx-0"
+          className="mb-6 mx-4 lg:mx-0"
         >
           <ArrowLeft className="h-4 w-4 mr-2" />
           Back to search
