@@ -319,11 +319,14 @@ export default function Payments() {
     const succeededPayments = filteredPayments.filter(p => p.status === 'succeeded' && p.kind === 'payment');
     
     const totalRevenue = succeededPayments.reduce((sum, p) => sum + (p.amount || 0), 0);
-    const totalFees = succeededPayments.reduce((sum, p) => sum + (p.platform_fee_amount || 0), 0);
+    const totalPlatformFees = succeededPayments.reduce((sum, p) => sum + (p.platform_fee_amount || 0), 0);
     const netAmount = succeededPayments.reduce((sum, p) => sum + (p.net_amount_to_business || 0), 0);
     const transactionCount = succeededPayments.length;
+    
+    // Calculate Stripe fees: totalRevenue - platformFees - netAmount
+    const totalStripeFees = totalRevenue - totalPlatformFees - netAmount;
 
-    return { totalRevenue, totalFees, netAmount, transactionCount };
+    return { totalRevenue, totalPlatformFees, totalStripeFees, netAmount, transactionCount };
   };
 
   const getStatusColor = (status: string) => {
@@ -627,7 +630,7 @@ export default function Payments() {
       </Card>
 
       {/* Transaction Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         <Card className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/20 dark:to-teal-950/20 border-emerald-200 dark:border-emerald-800">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -651,7 +654,8 @@ export default function Payments() {
                 <div className="text-2xl font-bold text-blue-700 dark:text-blue-300">
                   £{stats.netAmount.toFixed(2)}
                 </div>
-                <div className="text-sm text-blue-600 dark:text-blue-400">Net Amount</div>
+                <div className="text-sm text-blue-600 dark:text-blue-400">You Receive</div>
+                <div className="text-xs text-blue-500 dark:text-blue-400/70">After all fees</div>
               </div>
               <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
                 <DollarSign className="w-6 h-6 text-blue-600 dark:text-blue-400" />
@@ -665,12 +669,30 @@ export default function Payments() {
             <div className="flex items-center justify-between">
               <div>
                 <div className="text-2xl font-bold text-orange-700 dark:text-orange-300">
-                  £{stats.totalFees.toFixed(2)}
+                  £{stats.totalPlatformFees.toFixed(2)}
                 </div>
-                <div className="text-sm text-orange-600 dark:text-orange-400">Platform Fees (1%)</div>
+                <div className="text-sm text-orange-600 dark:text-orange-400">Reservet Fees</div>
+                <div className="text-xs text-orange-500 dark:text-orange-400/70">1% platform fee</div>
               </div>
               <div className="p-2 bg-orange-100 dark:bg-orange-900/30 rounded-lg">
                 <Percent className="w-6 h-6 text-orange-600 dark:text-orange-400" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-rose-50 to-pink-50 dark:from-rose-950/20 dark:to-pink-950/20 border-rose-200 dark:border-rose-800">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-2xl font-bold text-rose-700 dark:text-rose-300">
+                  £{stats.totalStripeFees.toFixed(2)}
+                </div>
+                <div className="text-sm text-rose-600 dark:text-rose-400">Stripe Fees</div>
+                <div className="text-xs text-rose-500 dark:text-rose-400/70">Processing fees</div>
+              </div>
+              <div className="p-2 bg-rose-100 dark:bg-rose-900/30 rounded-lg">
+                <CreditCard className="w-6 h-6 text-rose-600 dark:text-rose-400" />
               </div>
             </div>
           </CardContent>
@@ -691,6 +713,14 @@ export default function Payments() {
             </div>
           </CardContent>
         </Card>
+      </div>
+
+      {/* Fee Breakdown Info */}
+      <div className="flex items-start gap-2 p-3 bg-muted/50 rounded-lg border">
+        <AlertCircle className="w-5 h-5 text-muted-foreground mt-0.5" />
+        <div className="text-sm text-muted-foreground">
+          <strong>Fee Breakdown:</strong> Stripe charges standard processing fees (typically 1.5% + 20p per transaction in the UK). Reservet charges an additional 1% platform fee. Your net amount is the total revenue minus both fees.
+        </div>
       </div>
 
       {/* Transaction History */}
