@@ -63,10 +63,22 @@ export default function BusinessSignIn() {
   };
 
   return (
-    <div className="min-h-screen flex">
-      {/* Left side - Form */}
-      <div className="flex-1 flex items-center justify-center p-8 bg-background">
-        <div className="w-full max-w-md space-y-8">
+    <div className="min-h-screen flex flex-col lg:flex-row">
+      {/* Image Section - Top on mobile, Right on desktop */}
+      <div className="relative h-64 lg:h-auto lg:flex-1 order-1 lg:order-2">
+        <img
+          src={beautyProfessionalsImage}
+          alt="Beauty professionals working"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-black/40" />
+        {/* Rounded bottom cutoff for mobile */}
+        <div className="absolute bottom-0 left-0 right-0 h-8 bg-background rounded-t-3xl lg:hidden" />
+      </div>
+
+      {/* Form Section - Bottom on mobile, Left on desktop */}
+      <div className="flex-1 flex items-center justify-center p-6 lg:p-8 bg-background order-2 lg:order-1 -mt-8 lg:mt-0">
+        <div className="w-full max-w-md space-y-6 lg:space-y-8">
           {/* Logo/Brand */}
           <div className="flex items-center space-x-2">
             <div className="w-8 h-8 bg-primary rounded-md flex items-center justify-center">
@@ -77,7 +89,7 @@ export default function BusinessSignIn() {
 
           {/* Form Header */}
           <div className="space-y-2">
-            <h1 className="text-2xl font-bold text-foreground">
+            <h1 className="text-2xl lg:text-3xl font-bold text-foreground">
               Sign in to your account
             </h1>
             <p className="text-muted-foreground">
@@ -140,34 +152,6 @@ export default function BusinessSignIn() {
               ← Back to Reservet
             </Link>
           </div>
-        </div>
-      </div>
-
-      {/* Right side - Image */}
-      <div className="flex-1 relative bg-muted">
-        <img
-          src={beautyProfessionalsImage}
-          alt="Beauty professionals working"
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-black/40" />
-        
-        {/* Testimonial overlay */}
-        <div className="absolute inset-0 flex items-center justify-center p-12">
-          <Card className="bg-white/10 backdrop-blur-md border-white/20 max-w-md">
-            <CardContent className="p-8 text-center">
-              <div className="w-16 h-16 bg-white/20 rounded-lg mx-auto mb-4 flex items-center justify-center">
-                <span className="text-white text-2xl">💄</span>
-              </div>
-              <blockquote className="text-white text-lg mb-4">
-                "Reservet has streamlined our salon operations and helped our business grow with better appointment management and customer satisfaction."
-              </blockquote>
-              <div className="text-white/80">
-                <p className="font-semibold">Sarah Johnson</p>
-                <p className="text-sm">Owner, Elegance Beauty Salon</p>
-              </div>
-            </CardContent>
-          </Card>
         </div>
       </div>
     </div>
