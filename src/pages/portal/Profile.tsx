@@ -89,9 +89,12 @@ export default function Profile() {
     setUploadingLogo(true);
     try {
       const publicUrl = await uploadBusinessLogo(business.id, file);
-      // Reload business data to get updated logo
-      await loadData();
+      // Update local state immediately with cache-busting URL
+      const cacheBustedUrl = `${publicUrl}?t=${Date.now()}`;
+      setBusiness({ ...business, logo_url: cacheBustedUrl });
       toast.success("Logo uploaded successfully");
+      // Trigger a full reload to ensure all components update
+      window.location.reload();
     } catch (error) {
       console.error('Error uploading logo:', error);
       toast.error("Failed to upload logo");
@@ -216,7 +219,7 @@ export default function Profile() {
           <CardContent>
             <div className="flex items-center space-x-6">
               <Avatar className="w-24 h-24">
-                <AvatarImage src={business?.logo_url} />
+                <AvatarImage src={business?.logo_url} alt={business?.name || "Business logo"} />
                 <AvatarFallback className="bg-primary text-primary-foreground text-2xl">
                   {formData.name?.charAt(0) || "B"}
                 </AvatarFallback>

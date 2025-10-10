@@ -329,7 +329,10 @@ export default function PortalLayout() {
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="flex items-center space-x-2 hover:bg-sidebar-accent h-auto py-2">
                       <Avatar className="w-9 h-9 border-2 border-border">
-                        <AvatarImage src={business?.logo_url || ''} alt={business?.name} />
+                        <AvatarImage 
+                          src={business?.logo_url ? `${business.logo_url}?t=${Date.now()}` : ''} 
+                          alt={business?.name || "Business logo"} 
+                        />
                         <AvatarFallback className="bg-primary text-primary-foreground text-sm font-semibold">
                           {business?.name?.charAt(0) || 'B'}
                         </AvatarFallback>

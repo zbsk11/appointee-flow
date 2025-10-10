@@ -3,11 +3,15 @@ import { supabase } from "@/integrations/supabase/client";
 // Upload business logo
 export const uploadBusinessLogo = async (businessId: string, file: File) => {
   const fileExt = file.name.split('.').pop();
-  const fileName = `${businessId}/logo-${Date.now()}.${fileExt}`;
+  const fileName = `${businessId}/logo.${fileExt}`;
   
+  // Upload to storage (upsert to replace old logo)
   const { error: uploadError } = await supabase.storage
     .from('business-images')
-    .upload(fileName, file, { upsert: true });
+    .upload(fileName, file, { 
+      upsert: true,
+      contentType: file.type 
+    });
   
   if (uploadError) throw uploadError;
   
@@ -16,10 +20,13 @@ export const uploadBusinessLogo = async (businessId: string, file: File) => {
     .from('business-images')
     .getPublicUrl(fileName);
   
-  // Update business with logo URL
+  // Update business with logo URL and path
   const { error: updateError } = await supabase
     .from('businesses')
-    .update({ logo_url: publicUrl })
+    .update({ 
+      logo_url: publicUrl,
+      logo_path: fileName
+    })
     .eq('id', businessId);
   
   if (updateError) throw updateError;
