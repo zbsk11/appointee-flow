@@ -58,6 +58,7 @@ export function BusinessDetail() {
   const [business, setBusiness] = useState<BusinessDetailData | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("services");
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   console.log('BusinessDetail params:', { businessId, slug });
 
@@ -146,200 +147,306 @@ export function BusinessDetail() {
     );
   }
 
+  const displayImages = business.images && business.images.length > 0
+    ? business.images.slice(0, 3).map(img => img.url)
+    : business.logo_url 
+    ? [business.logo_url, ...defaultPlaceholders.slice(1)]
+    : defaultPlaceholders;
+
   return (
     <div className="min-h-screen">
       <Navigation />
       
-      <div className="max-w-7xl mx-auto px-4 md:px-8 pt-24 pb-16">
-        {/* Back Button */}
+      <div className="max-w-7xl mx-auto lg:px-8 pt-24 pb-16">
+        {/* Back Button - Desktop */}
         <Button
           onClick={() => navigate('/')}
           variant="outline"
-          className="mb-6"
+          className="mb-6 hidden lg:flex mx-4 lg:mx-0"
         >
           <ArrowLeft className="h-4 w-4 mr-2" />
           Back to search
         </Button>
 
-        {/* Business Header */}
-        <div className="mb-8">
-          {/* Name - Full Width Above */}
-          <div className="mb-6">
-            <h1 className="text-4xl font-bold text-brand-primary">{business.name}</h1>
+        {/* Mobile Layout */}
+        <div className="lg:hidden">
+          {/* Image Slider */}
+          <div className="relative mb-4">
+            <div 
+              className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide"
+              onScroll={(e) => {
+                const scrollLeft = e.currentTarget.scrollLeft;
+                const itemWidth = e.currentTarget.offsetWidth;
+                const index = Math.round(scrollLeft / itemWidth);
+                setCurrentImageIndex(index);
+              }}
+            >
+              {displayImages.map((img, index) => (
+                <div key={index} className="w-full flex-shrink-0 snap-center">
+                  <img
+                    src={img}
+                    alt={`${business.name} - ${index + 1}`}
+                    className="w-full h-64 object-cover"
+                    onError={(e) => {
+                      e.currentTarget.src = "/placeholder-business.png";
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+            {/* Image Indicator */}
+            <div className="absolute bottom-4 right-4 bg-black/60 text-white px-3 py-1 rounded-full text-sm">
+              {currentImageIndex + 1}/{displayImages.length}
+            </div>
           </div>
 
-          <div className="flex flex-col lg:flex-row gap-6">
-            {/* Left: Business Images */}
-            <div className="lg:w-1/2">
-              <div className="grid grid-cols-2 gap-4 h-96">
-                {(() => {
-                  const displayImages = business.images && business.images.length > 0
-                    ? business.images.slice(0, 3).map(img => img.url)
-                    : business.logo_url 
-                    ? [business.logo_url, ...defaultPlaceholders.slice(1)]
-                    : defaultPlaceholders;
-                  
-                  return (
-                    <>
-                      <div className="col-span-2">
-                        <img
-                          src={displayImages[0]}
-                          alt={business.name}
-                          className="w-full h-48 object-cover rounded-2xl bg-muted"
-                          onError={(e) => {
-                            e.currentTarget.src = "/placeholder-business.png";
-                          }}
-                        />
-                      </div>
-                      <img
-                        src={displayImages[1] || defaultPlaceholders[1]}
-                        alt={business.name}
-                        className="w-full h-44 object-cover rounded-2xl bg-muted"
-                        onError={(e) => {
-                          e.currentTarget.src = "/placeholder-business.png";
-                        }}
-                      />
-                      <img
-                        src={displayImages[2] || defaultPlaceholders[2]}
-                        alt={business.name}
-                        className="w-full h-44 object-cover rounded-2xl bg-muted"
-                        onError={(e) => {
-                          e.currentTarget.src = "/placeholder-business.png";
-                        }}
-                      />
-                    </>
-                  );
-                })()}
-              </div>
-            </div>
+          {/* Logo and Name Row */}
+          <div className="flex items-center gap-3 px-4 mb-4">
+            {business.logo_url && (
+              <img
+                src={business.logo_url}
+                alt={`${business.name} logo`}
+                className="w-12 h-12 object-cover rounded-full border-2 border-border bg-white flex-shrink-0"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+              />
+            )}
+            <h1 className="text-2xl font-bold text-brand-primary">{business.name}</h1>
+          </div>
 
-            {/* Right: Logo and Contact Info, Description, Rating */}
-            <div className="lg:w-1/2 flex flex-col gap-6">
-              {/* Combined Logo, Contact Info and Book Now Card */}
-              <Card className="bg-white border border-border relative">
-                {business.category && (
-                  <Badge 
-                    className="absolute top-4 right-4 bg-brand-primary/20 text-brand-primary border-brand-primary/30 hover:bg-brand-primary/30"
-                  >
-                    {business.category}
-                  </Badge>
-                )}
-                <CardContent className="p-6 space-y-6">
-                  <div className="flex gap-6">
-                    {/* Logo on Left */}
-                    {business.logo_url && (
-                      <div className="flex-shrink-0">
-                        <img
-                          src={business.logo_url}
-                          alt={`${business.name} logo`}
-                          className="w-32 h-32 object-cover rounded-full border-2 border-border bg-white"
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none';
-                          }}
-                        />
-                      </div>
-                    )}
-
-                    {/* Contact Info on Right */}
-                    <div className="flex-1 space-y-4">
-                      {/* Address */}
-                      <div className="flex items-start space-x-3">
-                        <MapPin className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
-                        <div>
-                          <h3 className="font-semibold text-brand-primary mb-1">Address</h3>
-                          <p className="text-muted-foreground text-sm">
-                            {[business.line1, business.city, business.postcode].filter(Boolean).join(", ")}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Phone Number */}
-                      {business.phone && (
-                        <div className="flex items-start space-x-3">
-                          <Phone className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
-                          <div>
-                            <h3 className="font-semibold text-brand-primary mb-1">Phone</h3>
-                            <p className="text-muted-foreground text-sm">{business.phone}</p>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Rating and Book Now Section */}
-                  <div className="border-t pt-6">
-                    <div className="flex items-center space-x-2 mb-4">
-                      <div className="flex items-center">
-                        {renderStars(business.avg_rating)}
-                      </div>
-                      <span className="font-semibold">{business.avg_rating.toFixed(1)}</span>
-                      <span className="text-sm text-muted-foreground">({business.reviews_count})</span>
-                    </div>
-                    <Button 
-                      className="w-full mb-4" 
-                      size="lg"
-                      onClick={() => {
-                        console.log('Book now clicked, business ID:', business.id);
-                        console.log('Navigating to:', `/book/${business.id}`);
-                        navigate(`/book/${business.id}`);
-                      }}
-                    >
-                      Book now
-                    </Button>
-                    <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                      <Clock className="h-4 w-4" />
-                      <span>Closed - opens soon at 9:00am</span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Description */}
-              {business.description && (
+          {/* Contact Info Card - Full Width */}
+          <div className="bg-white border-t border-b border-border px-4 py-6 space-y-6">
+            {business.category && (
+              <Badge 
+                className="bg-brand-primary/20 text-brand-primary border-brand-primary/30 hover:bg-brand-primary/30"
+              >
+                {business.category}
+              </Badge>
+            )}
+            
+            {/* Contact Info */}
+            <div className="space-y-4">
+              {/* Address */}
+              <div className="flex items-start space-x-3">
+                <MapPin className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
                 <div>
-                  <h3 className="font-semibold text-brand-primary mb-2">About</h3>
-                  <p className="text-muted-foreground leading-relaxed">
-                    {business.description}
+                  <h3 className="font-semibold text-brand-primary mb-1">Address</h3>
+                  <p className="text-muted-foreground text-sm">
+                    {[business.line1, business.city, business.postcode].filter(Boolean).join(", ")}
                   </p>
                 </div>
-              )}
+              </div>
 
-              {/* Rating */}
-              {business.avg_rating > 0 && (
-                <div>
-                  <h3 className="font-semibold text-brand-primary mb-2">Rating</h3>
-                  <div className="flex items-center space-x-2">
-                    <div className="flex items-center space-x-1">
-                      {renderStars(business.avg_rating)}
-                    </div>
-                    <span className="text-lg font-semibold text-brand-primary">
-                      {business.avg_rating.toFixed(1)}
-                    </span>
-                    <span className="text-muted-foreground">
-                      ({business.reviews_count} reviews)
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {/* Website */}
-              {business.website && (
+              {/* Phone Number */}
+              {business.phone && (
                 <div className="flex items-start space-x-3">
-                  <Globe className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
+                  <Phone className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
                   <div>
-                    <h3 className="font-semibold text-brand-primary mb-1">Website</h3>
-                    <a href={business.website} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-brand-primary">
-                      {business.website}
-                    </a>
+                    <h3 className="font-semibold text-brand-primary mb-1">Phone</h3>
+                    <p className="text-muted-foreground text-sm">{business.phone}</p>
                   </div>
                 </div>
               )}
+            </div>
+
+            {/* Rating and Book Now Section */}
+            <div className="border-t pt-6">
+              <div className="flex items-center space-x-2 mb-4">
+                <div className="flex items-center">
+                  {renderStars(business.avg_rating)}
+                </div>
+                <span className="font-semibold">{business.avg_rating.toFixed(1)}</span>
+                <span className="text-sm text-muted-foreground">({business.reviews_count})</span>
+              </div>
+              <Button 
+                className="w-full mb-4" 
+                size="lg"
+                onClick={() => {
+                  console.log('Book now clicked, business ID:', business.id);
+                  console.log('Navigating to:', `/book/${business.id}`);
+                  navigate(`/book/${business.id}`);
+                }}
+              >
+                Book now
+              </Button>
+              <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                <Clock className="h-4 w-4" />
+                <span>Closed - opens soon at 9:00am</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop Layout */}
+        <div className="hidden lg:block">
+          <div className="mb-8 px-4 lg:px-0">
+            {/* Name - Full Width Above */}
+            <div className="mb-6">
+              <h1 className="text-4xl font-bold text-brand-primary">{business.name}</h1>
+            </div>
+
+            <div className="flex flex-col lg:flex-row gap-6">
+              {/* Left: Business Images */}
+              <div className="lg:w-1/2">
+                <div className="grid grid-cols-2 gap-4 h-96">
+                  <div className="col-span-2">
+                    <img
+                      src={displayImages[0]}
+                      alt={business.name}
+                      className="w-full h-48 object-cover rounded-2xl bg-muted"
+                      onError={(e) => {
+                        e.currentTarget.src = "/placeholder-business.png";
+                      }}
+                    />
+                  </div>
+                  <img
+                    src={displayImages[1] || defaultPlaceholders[1]}
+                    alt={business.name}
+                    className="w-full h-44 object-cover rounded-2xl bg-muted"
+                    onError={(e) => {
+                      e.currentTarget.src = "/placeholder-business.png";
+                    }}
+                  />
+                  <img
+                    src={displayImages[2] || defaultPlaceholders[2]}
+                    alt={business.name}
+                    className="w-full h-44 object-cover rounded-2xl bg-muted"
+                    onError={(e) => {
+                      e.currentTarget.src = "/placeholder-business.png";
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Right: Logo and Contact Info, Description, Rating */}
+              <div className="lg:w-1/2 flex flex-col gap-6">
+                {/* Combined Logo, Contact Info and Book Now Card */}
+                <Card className="bg-white border border-border relative">
+                  {business.category && (
+                    <Badge 
+                      className="absolute top-4 right-4 bg-brand-primary/20 text-brand-primary border-brand-primary/30 hover:bg-brand-primary/30"
+                    >
+                      {business.category}
+                    </Badge>
+                  )}
+                  <CardContent className="p-6 space-y-6">
+                    <div className="flex gap-6">
+                      {/* Logo on Left */}
+                      {business.logo_url && (
+                        <div className="flex-shrink-0">
+                          <img
+                            src={business.logo_url}
+                            alt={`${business.name} logo`}
+                            className="w-32 h-32 object-cover rounded-full border-2 border-border bg-white"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                            }}
+                          />
+                        </div>
+                      )}
+
+                      {/* Contact Info on Right */}
+                      <div className="flex-1 space-y-4">
+                        {/* Address */}
+                        <div className="flex items-start space-x-3">
+                          <MapPin className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
+                          <div>
+                            <h3 className="font-semibold text-brand-primary mb-1">Address</h3>
+                            <p className="text-muted-foreground text-sm">
+                              {[business.line1, business.city, business.postcode].filter(Boolean).join(", ")}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Phone Number */}
+                        {business.phone && (
+                          <div className="flex items-start space-x-3">
+                            <Phone className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
+                            <div>
+                              <h3 className="font-semibold text-brand-primary mb-1">Phone</h3>
+                              <p className="text-muted-foreground text-sm">{business.phone}</p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Rating and Book Now Section */}
+                    <div className="border-t pt-6">
+                      <div className="flex items-center space-x-2 mb-4">
+                        <div className="flex items-center">
+                          {renderStars(business.avg_rating)}
+                        </div>
+                        <span className="font-semibold">{business.avg_rating.toFixed(1)}</span>
+                        <span className="text-sm text-muted-foreground">({business.reviews_count})</span>
+                      </div>
+                      <Button 
+                        className="w-full mb-4" 
+                        size="lg"
+                        onClick={() => {
+                          console.log('Book now clicked, business ID:', business.id);
+                          console.log('Navigating to:', `/book/${business.id}`);
+                          navigate(`/book/${business.id}`);
+                        }}
+                      >
+                        Book now
+                      </Button>
+                      <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                        <Clock className="h-4 w-4" />
+                        <span>Closed - opens soon at 9:00am</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Description */}
+                {business.description && (
+                  <div>
+                    <h3 className="font-semibold text-brand-primary mb-2">About</h3>
+                    <p className="text-muted-foreground leading-relaxed">
+                      {business.description}
+                    </p>
+                  </div>
+                )}
+
+                {/* Rating */}
+                {business.avg_rating > 0 && (
+                  <div>
+                    <h3 className="font-semibold text-brand-primary mb-2">Rating</h3>
+                    <div className="flex items-center space-x-2">
+                      <div className="flex items-center space-x-1">
+                        {renderStars(business.avg_rating)}
+                      </div>
+                      <span className="text-lg font-semibold text-brand-primary">
+                        {business.avg_rating.toFixed(1)}
+                      </span>
+                      <span className="text-muted-foreground">
+                        ({business.reviews_count} reviews)
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {/* Website */}
+                {business.website && (
+                  <div className="flex items-start space-x-3">
+                    <Globe className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
+                    <div>
+                      <h3 className="font-semibold text-brand-primary mb-1">Website</h3>
+                      <a href={business.website} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-brand-primary">
+                        {business.website}
+                      </a>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="flex space-x-4 mb-8">
+        <div className="bg-white border-t border-b lg:border-0 lg:bg-transparent flex space-x-4 px-4 py-4 lg:py-0 lg:mb-8">
           <Button
             onClick={() => setActiveTab("services")}
             variant={activeTab === "services" ? "default" : "outline"}
@@ -364,14 +471,12 @@ export function BusinessDetail() {
         </div>
 
         {/* Tab Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:grid lg:grid-cols-3 lg:gap-8 lg:px-4">
           <div className="lg:col-span-2">
             {activeTab === "services" && (
-              <Card className="bg-white border">
-                <CardHeader>
-                  <CardTitle className="text-brand-primary">Services</CardTitle>
-                </CardHeader>
-                <CardContent>
+              <div className="bg-white border-t border-b lg:border lg:rounded-lg">
+                <div className="px-4 py-6 lg:p-6">
+                  <h2 className="text-xl font-semibold text-brand-primary mb-4">Services</h2>
                   <div className="space-y-4">
                     {business.services.map((service) => (
                       <div key={service.id} className="flex justify-between items-center p-4 bg-white/5 backdrop-blur-sm rounded-xl border">
@@ -398,16 +503,14 @@ export function BusinessDetail() {
                       </div>
                     ))}
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             )}
 
             {activeTab === "hours" && (
-              <Card className="bg-white border">
-                <CardHeader>
-                  <CardTitle className="text-brand-primary">Opening times</CardTitle>
-                </CardHeader>
-                <CardContent>
+              <div className="bg-white border-t border-b lg:border lg:rounded-lg">
+                <div className="px-4 py-6 lg:p-6">
+                  <h2 className="text-xl font-semibold text-brand-primary mb-4">Opening times</h2>
                   <div className="space-y-3">
                     {weekDays.map((day, index) => {
                       const hours = business.opening_hours.find(h => h.weekday === index);
@@ -424,16 +527,14 @@ export function BusinessDetail() {
                       );
                     })}
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             )}
 
             {activeTab === "reviews" && (
-              <Card className="bg-white border">
-                <CardHeader>
-                  <CardTitle className="text-brand-primary">Reviews</CardTitle>
-                </CardHeader>
-                <CardContent>
+              <div className="bg-white border-t border-b lg:border lg:rounded-lg">
+                <div className="px-4 py-6 lg:p-6">
+                  <h2 className="text-xl font-semibold text-brand-primary mb-4">Reviews</h2>
                   <div className="space-y-4">
                     {business.reviews.length > 0 ? (
                       business.reviews.map((review) => (
@@ -458,13 +559,13 @@ export function BusinessDetail() {
                       <p className="text-muted-foreground">No reviews yet.</p>
                     )}
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             )}
           </div>
 
-          {/* Sidebar */}
-          <div className="space-y-6">
+          {/* Sidebar - Desktop Only */}
+          <div className="hidden lg:block space-y-6">
             <Card className="bg-white border">
               <CardHeader>
                 <CardTitle className="text-brand-primary">Additional information</CardTitle>
