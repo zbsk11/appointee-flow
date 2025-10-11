@@ -152,7 +152,7 @@ export default function Addons() {
             </div>
           )}
           
-          <div className={`flex items-center justify-between pt-3 border-t border-border ${isMobile ? 'flex-col gap-2' : ''}`}>
+          <div className="flex items-center justify-between gap-3 pt-3 border-t border-border">
             <div className="flex items-center gap-1.5 flex-wrap">
               <div className="flex items-center gap-1 px-2 py-1 bg-emerald-50 dark:bg-emerald-950/30 rounded-md">
                 <DollarSign className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -169,7 +169,7 @@ export default function Addons() {
               variant="outline"
               size="sm"
               onClick={() => navigate(`/portal/addons/add?id=${addon.id}`)}
-              className={isMobile ? "h-8 w-full text-xs" : "h-9"}
+              className={isMobile ? "h-8 text-xs shrink-0" : "h-9"}
             >
               Edit
             </Button>
