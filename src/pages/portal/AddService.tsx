@@ -189,10 +189,10 @@ export default function AddService() {
             Service Details
           </CardTitle>
         </CardHeader>
-        <CardContent className="p-6 pt-0">
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <CardContent className={isMobile ? "p-4 pt-0" : "p-6 pt-0"}>
+          <form onSubmit={handleSubmit(onSubmit)} className={isMobile ? "space-y-5" : "space-y-6"}>
             <div>
-              <Label htmlFor="name" className="flex items-center gap-2">
+              <Label htmlFor="name" className="flex items-center gap-2 mb-2">
                 <Tag className="w-4 h-4" />
                 Service Name *
               </Label>
@@ -200,27 +200,27 @@ export default function AddService() {
                 id="name"
                 {...register("name", { required: "Service name is required" })}
                 placeholder="e.g., Haircut & Style"
-                className="mt-1"
+                className={isMobile ? "h-11" : ""}
               />
               {errors.name && (
-                <p className="text-sm text-destructive mt-1">{errors.name.message}</p>
+                <p className="text-sm text-destructive mt-1.5">{errors.name.message}</p>
               )}
             </div>
 
             <div>
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="description" className="mb-2 block">Description</Label>
               <Textarea
                 id="description"
                 {...register("description")}
                 placeholder="Describe your service in detail..."
-                rows={4}
-                className="mt-1"
+                rows={isMobile ? 3 : 4}
+                className={isMobile ? "min-h-[100px]" : ""}
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className={isMobile ? "space-y-4" : "grid grid-cols-2 gap-4"}>
               <div>
-                <Label htmlFor="price" className="flex items-center gap-2">
+                <Label htmlFor="price" className="flex items-center gap-2 mb-2">
                   <DollarSign className="w-4 h-4" />
                   Price (£) *
                 </Label>
@@ -230,15 +230,15 @@ export default function AddService() {
                   step="0.01"
                   {...register("price", { required: "Price is required", min: 0 })}
                   placeholder="25.00"
-                  className="mt-1"
+                  className={isMobile ? "h-11" : ""}
                 />
                 {errors.price && (
-                  <p className="text-sm text-destructive mt-1">{errors.price.message}</p>
+                  <p className="text-sm text-destructive mt-1.5">{errors.price.message}</p>
                 )}
               </div>
 
               <div>
-                <Label htmlFor="duration_min" className="flex items-center gap-2">
+                <Label htmlFor="duration_min" className="flex items-center gap-2 mb-2">
                   <Clock className="w-4 h-4" />
                   Duration (minutes) *
                 </Label>
@@ -247,35 +247,35 @@ export default function AddService() {
                   type="number"
                   {...register("duration_min", { required: "Duration is required", min: 1 })}
                   placeholder="60"
-                  className="mt-1"
+                  className={isMobile ? "h-11" : ""}
                 />
                 {errors.duration_min && (
-                  <p className="text-sm text-destructive mt-1">{errors.duration_min.message}</p>
+                  <p className="text-sm text-destructive mt-1.5">{errors.duration_min.message}</p>
                 )}
               </div>
             </div>
 
               <div>
-                <div className="flex items-center justify-between mb-2">
-                  <Label>Category</Label>
+                <div className="flex items-center justify-between mb-3">
+                  <Label className="text-base">Category</Label>
                   <Button 
                     type="button" 
                     variant="outline" 
-                    size="sm" 
+                    size={isMobile ? "sm" : "sm"}
                     disabled={loading || !business?.id}
                     onClick={() => setCategoryDialogOpen(true)}
                   >
-                    <Plus className="w-4 h-4 mr-2" />
+                    <Plus className="w-4 h-4 mr-1.5" />
                     New Category
                   </Button>
                 </div>
               
               {categories.length === 0 ? (
-                <div className="p-4 border border-dashed border-muted-foreground/30 rounded-lg text-center text-sm text-muted-foreground">
+                <div className={isMobile ? "p-4 border border-dashed border-muted-foreground/30 rounded-lg text-center text-sm text-muted-foreground" : "p-4 border border-dashed border-muted-foreground/30 rounded-lg text-center text-sm text-muted-foreground"}>
                   No categories yet. Click "New Category" to create one.
                 </div>
               ) : (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2.5">
                   {categories.map((category) => (
                     <Button
                       key={category.id}
@@ -285,7 +285,7 @@ export default function AddService() {
                         setSelectedCategoryId(category.id);
                         setValue("category_id", category.id);
                       }}
-                      className="h-auto py-2"
+                      className={isMobile ? "h-auto py-2.5 px-4 text-sm" : "h-auto py-2 px-4"}
                     >
                       {category.name}
                     </Button>
@@ -294,15 +294,21 @@ export default function AddService() {
               )}
             </div>
 
-            <div className="flex justify-end space-x-3 pt-4 border-t">
+            <div className={isMobile ? "flex flex-col-reverse gap-3 pt-5 border-t mt-6" : "flex justify-end space-x-3 pt-4 border-t"}>
               <Button 
                 type="button" 
                 variant="outline" 
                 onClick={() => navigate('/portal/services')}
+                className={isMobile ? "w-full" : ""}
+                size={isMobile ? "lg" : "default"}
               >
                 Cancel
               </Button>
-              <Button type="submit" className="bg-primary text-primary-foreground">
+              <Button 
+                type="submit" 
+                className={isMobile ? "w-full" : "bg-primary text-primary-foreground"}
+                size={isMobile ? "lg" : "default"}
+              >
                 {serviceId ? 'Update Service' : 'Save Service'}
               </Button>
             </div>
