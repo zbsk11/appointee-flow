@@ -222,7 +222,7 @@ export default function Calendar() {
     if (loading) return <div className="text-center py-8">Loading appointments...</div>;
     
     return (
-      <div className="space-y-2">
+      <div className="space-y-2 px-4 lg:px-0">
         {timeSlots.map((time) => {
           const bookings = getBookingsForTimeSlot(currentDate, time);
           const hasBooking = bookings.length > 0;
@@ -232,75 +232,75 @@ export default function Calendar() {
             <div
               key={time}
               className={cn(
-                "flex items-center p-4 rounded-lg border transition-colors cursor-pointer",
+                "flex items-center p-3 lg:p-4 rounded-lg border transition-colors cursor-pointer",
                 hasBooking ? "border-primary/20 bg-primary/5 hover:bg-primary/10" : "border-muted hover:bg-muted/50"
               )}
               onClick={() => handleTimeSlotClick(currentDate, time)}
             >
-              <div className="w-20 text-sm text-muted-foreground font-medium">
+              <div className="w-14 lg:w-20 text-xs lg:text-sm text-muted-foreground font-medium">
                 {time}
               </div>
               {hasBooking ? (
-                <div className="flex-1 flex items-center justify-between gap-3">
+                <div className="flex-1 flex items-center justify-between gap-2 lg:gap-3">
                   <div 
                     className={cn(
-                      "flex-1 p-4 rounded-xl shadow-md transition-all hover:shadow-xl group relative border-2",
+                      "flex-1 p-3 lg:p-4 rounded-lg lg:rounded-xl shadow-sm lg:shadow-md transition-all hover:shadow-lg lg:hover:shadow-xl group relative border lg:border-2",
                       getStatusColor(booking),
                       getStatusBorderStyle(booking)
                     )}
                   >
                     {/* Header with avatar and status */}
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2">
-                        <Avatar className="h-9 w-9 border-2 border-background">
-                          <AvatarFallback className="bg-background/60 text-foreground font-bold text-sm">
+                    <div className="flex items-center justify-between mb-2 lg:mb-3">
+                      <div className="flex items-center gap-1.5 lg:gap-2 min-w-0">
+                        <Avatar className="h-7 w-7 lg:h-9 lg:w-9 border lg:border-2 border-background flex-shrink-0">
+                          <AvatarFallback className="bg-background/60 text-foreground font-bold text-xs lg:text-sm">
                             {booking.customers.full_name.split(' ').map(n => n[0]).join('').toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
-                        <span className="font-semibold text-sm">{booking.customers.full_name}</span>
+                        <span className="font-semibold text-xs lg:text-sm truncate">{booking.customers.full_name}</span>
                       </div>
-                      <Badge variant="outline" className="font-semibold border-2 border-current px-2.5 py-0.5">
+                      <Badge variant="outline" className="font-semibold border lg:border-2 border-current px-1.5 lg:px-2.5 py-0.5 text-[10px] lg:text-xs flex-shrink-0">
                         {getStatusLabel(booking)}
                       </Badge>
                     </div>
 
                     {/* Service section */}
-                    <div className="mb-3">
-                      <div className="text-[10px] font-bold uppercase tracking-wider opacity-70 mb-0.5">
+                    <div className="mb-2 lg:mb-3">
+                      <div className="text-[9px] lg:text-[10px] font-bold uppercase tracking-wider opacity-70 mb-0.5">
                         SERVICE
                       </div>
-                      <div className="font-bold text-lg leading-tight">
+                      <div className="font-bold text-sm lg:text-lg leading-tight">
                         {booking.services.name}
                       </div>
                     </div>
 
                     {/* Time, duration, and price */}
                     <div className="flex items-end justify-between">
-                      <div className="flex gap-4">
-                        <div className="flex items-center gap-1.5">
-                          <Clock className="w-4 h-4 opacity-70" />
+                      <div className="flex gap-2 lg:gap-4">
+                        <div className="flex items-center gap-1 lg:gap-1.5">
+                          <Clock className="w-3 h-3 lg:w-4 lg:h-4 opacity-70" />
                           <div>
-                            <div className="text-[10px] uppercase tracking-wide opacity-60">TIME</div>
-                            <div className="text-sm font-semibold">
+                            <div className="text-[9px] lg:text-[10px] uppercase tracking-wide opacity-60">TIME</div>
+                            <div className="text-xs lg:text-sm font-semibold">
                               {format(parseISO(booking.start_at), "HH:mm")} - {format(parseISO(booking.end_at), "HH:mm")}
                             </div>
                           </div>
                         </div>
-                        <div className="flex items-center gap-1.5">
-                          <CalendarIcon className="w-4 h-4 opacity-70" />
+                        <div className="flex items-center gap-1 lg:gap-1.5">
+                          <CalendarIcon className="w-3 h-3 lg:w-4 lg:h-4 opacity-70" />
                           <div>
-                            <div className="text-[10px] uppercase tracking-wide opacity-60">DURATION</div>
-                            <div className="text-sm font-semibold">{booking.services.duration_min} min</div>
+                            <div className="text-[9px] lg:text-[10px] uppercase tracking-wide opacity-60">DURATION</div>
+                            <div className="text-xs lg:text-sm font-semibold">{booking.services.duration_min} min</div>
                           </div>
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="text-2xl font-bold">£{booking.total_price}</div>
+                        <div className="text-lg lg:text-2xl font-bold">£{booking.total_price}</div>
                       </div>
                     </div>
 
-                    {/* Hover tooltip */}
-                    <div className="absolute left-0 top-full mt-2 hidden group-hover:block z-[100] bg-popover text-popover-foreground border rounded-lg shadow-xl p-3 min-w-[200px]">
+                    {/* Hover tooltip - Desktop only */}
+                    <div className="absolute left-0 top-full mt-2 hidden lg:group-hover:block z-[100] bg-popover text-popover-foreground border rounded-lg shadow-xl p-3 min-w-[200px]">
                       <div className="text-xs space-y-1">
                         <div><span className="font-semibold">Email:</span> {booking.customers.email}</div>
                         {booking.customers.phone && <div><span className="font-semibold">Phone:</span> {booking.customers.phone}</div>}
@@ -310,8 +310,8 @@ export default function Calendar() {
                   </div>
                 </div>
               ) : (
-                <div className="flex-1 text-sm text-muted-foreground flex items-center">
-                  <Plus className="w-4 h-4 mr-2" />
+                <div className="flex-1 text-xs lg:text-sm text-muted-foreground flex items-center">
+                  <Plus className="w-3 h-3 lg:w-4 lg:h-4 mr-2" />
                   Available - Click to book
                 </div>
               )}
@@ -330,17 +330,17 @@ export default function Calendar() {
     const weekDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
 
     return (
-      <div className="space-y-4">
+      <div className="space-y-2 lg:space-y-4">
         {/* Week header */}
-        <div className="grid grid-cols-8 gap-2">
-          <div className="w-16"></div>
+        <div className="grid grid-cols-8 gap-0.5 lg:gap-2 px-4 lg:px-0">
+          <div className="w-10 lg:w-16"></div>
           {weekDays.map((day) => (
-            <div key={day.toISOString()} className="text-center px-2">
-              <div className="text-sm text-muted-foreground mb-1">
+            <div key={day.toISOString()} className="text-center px-0.5 lg:px-2">
+              <div className="text-[10px] lg:text-sm text-muted-foreground mb-0.5 lg:mb-1">
                 {format(day, "EEE")}
               </div>
               <div className={cn(
-                "text-xl font-semibold",
+                "text-sm lg:text-xl font-semibold",
                 isToday(day) && "text-primary"
               )}>
                 {format(day, "d")}
@@ -350,10 +350,10 @@ export default function Calendar() {
         </div>
 
         {/* Time slots */}
-        <div className="space-y-0 max-h-[600px] overflow-y-auto relative">
+        <div className="space-y-0 max-h-[500px] lg:max-h-[600px] overflow-y-auto relative">
           {timeSlots.map((time, slotIndex) => (
-            <div key={time} className="grid grid-cols-8 gap-2 items-start relative" style={{ minHeight: '64px' }}>
-              <div className="w-16 text-xs text-muted-foreground font-medium text-right pr-2 pt-1">
+            <div key={time} className="grid grid-cols-8 gap-0.5 lg:gap-2 items-start relative px-4 lg:px-0" style={{ minHeight: '48px' }}>
+              <div className="w-10 lg:w-16 text-[10px] lg:text-xs text-muted-foreground font-medium text-right pr-1 lg:pr-2 pt-1">
                 {time}
               </div>
               {weekDays.map((day) => {
@@ -368,123 +368,105 @@ export default function Calendar() {
                   <div
                     key={`${day.toISOString()}-${time}`}
                     className="relative overflow-visible"
-                    style={{ minHeight: '64px' }}
+                    style={{ minHeight: '48px' }}
                   >
 
                     {isBookingStart ? (
                       <div
                         className={cn(
-                          "absolute inset-0 rounded-xl cursor-pointer transition-all flex flex-col p-2.5 group bg-clip-padding border-2 overflow-visible justify-between",
+                          "absolute inset-0 rounded-lg lg:rounded-xl cursor-pointer transition-all flex flex-col p-1.5 lg:p-2.5 group bg-clip-padding border lg:border-2 overflow-visible justify-between",
                           getStatusColor(booking),
                           getStatusBorderStyle(booking),
-                          "shadow-md hover:shadow-xl hover:scale-[1.02] hover:z-[100]"
+                          "shadow-sm lg:shadow-md hover:shadow-lg lg:hover:shadow-xl hover:scale-[1.02] hover:z-[100]"
                         )}
                         style={{
-                          height: `${durationSlots * 64}px`,
+                          height: `${durationSlots * 48}px`,
                           zIndex: 10
                         }}
                         onClick={() => handleTimeSlotClick(day, time)}
                       >
                         {/* Top section */}
-                        <div className="space-y-2">
+                        <div className="space-y-1 lg:space-y-2">
                           {/* Header with avatar and status */}
                           <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-1.5 min-w-0">
-                              <Avatar className="h-6 w-6 border border-background flex-shrink-0">
-                                <AvatarFallback className="bg-background/60 text-foreground font-bold text-[10px]">
+                            <div className="flex items-center gap-1 lg:gap-1.5 min-w-0">
+                              <Avatar className="h-4 w-4 lg:h-6 lg:w-6 border border-background flex-shrink-0">
+                                <AvatarFallback className="bg-background/60 text-foreground font-bold text-[8px] lg:text-[10px]">
                                   {booking.customers.full_name.split(' ').map(n => n[0]).join('').toUpperCase()}
                                 </AvatarFallback>
                               </Avatar>
-                              <span className="font-semibold text-xs truncate">{booking.customers.full_name}</span>
+                              <span className="font-semibold text-[9px] lg:text-xs truncate">{booking.customers.full_name}</span>
                             </div>
-                            <Badge variant="outline" className="font-semibold border border-current px-1.5 py-0 text-[9px] flex-shrink-0 ml-1">
-                              {getStatusLabel(booking)}
+                            <Badge variant="outline" className="text-[7px] lg:text-[8px] px-0.5 lg:px-1 py-0 font-semibold border border-current flex-shrink-0">
+                              {(() => {
+                                const hasFullPayment = booking.payments?.some(p => p.status === 'succeeded' && p.kind === 'full');
+                                const hasDepositPayment = booking.payments?.some(p => p.status === 'succeeded' && p.kind === 'deposit');
+                                if (hasFullPayment) return "✓";
+                                if (hasDepositPayment) return "D";
+                                if (booking.status === "pending") return "P";
+                                if (booking.status === "confirmed") return "C";
+                                return "?";
+                              })()}
                             </Badge>
                           </div>
 
                           {/* Service */}
-                          <div className="min-w-0">
-                            <div className="text-[9px] font-bold uppercase tracking-wider opacity-60">
+                          <div className="hidden lg:block">
+                            <div className="text-[8px] font-bold uppercase tracking-wide opacity-60 leading-none">
                               SERVICE
                             </div>
-                            <div className="font-bold text-sm leading-tight truncate">
+                            <div className="font-bold text-[10px] leading-tight mt-0.5">
                               {booking.services.name}
                             </div>
                           </div>
+                        </div>
 
-                          {/* Time */}
-                          <div className="flex items-center gap-1.5">
-                            <Clock className="w-4 h-4 opacity-60" />
-                            <div>
-                              <div className="text-[9px] uppercase tracking-wide opacity-50">TIME</div>
-                              <div className="font-semibold text-xs">
-                                {format(parseISO(booking.start_at), "HH:mm")} - {format(parseISO(booking.end_at), "HH:mm")}
-                              </div>
-                            </div>
+                        {/* Bottom: time & price */}
+                        <div className="flex items-end justify-between text-[7px] lg:text-[8px] gap-1">
+                          <div className="flex items-center gap-0.5 lg:gap-1">
+                            <Clock className="w-2 h-2 lg:w-2.5 lg:h-2.5 opacity-70" />
+                            <span className="font-semibold">
+                              {format(parseISO(booking.start_at), "HH:mm")}
+                            </span>
                           </div>
-
-                          {/* Duration */}
-                          <div className="flex items-center gap-1.5">
-                            <CalendarIcon className="w-4 h-4 opacity-60" />
-                            <div>
-                              <div className="text-[9px] uppercase tracking-wide opacity-50">DURATION</div>
-                              <div className="font-semibold text-xs">{booking.services.duration_min} min</div>
-                            </div>
+                          <div className="font-bold">
+                            £{booking.total_price}
                           </div>
                         </div>
 
-                        {/* Bottom section - Price and Approve */}
-                        <div className="flex items-center justify-between mt-auto">
-                          <div className="text-lg font-bold">£{booking.total_price}</div>
-                          {booking.status === 'pending' && (
-                            <Button 
-                              size="sm" 
-                              variant="default"
-                              className="h-7 px-2.5 text-[10px]"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleApprove(booking.id);
-                              }}
-                            >
-                              <Check className="w-3 h-3 mr-1" />
-                              Approve
-                            </Button>
-                          )}
-                        </div>
-
-                        {/* Hover tooltip */}
-                        <div className="absolute left-full ml-2 top-0 hidden group-hover:block z-[999] bg-popover text-popover-foreground border rounded-lg shadow-xl p-3 min-w-[220px] pointer-events-none">
-                          <div className="text-xs space-y-2">
-                            <div>
-                              <div className="text-[10px] uppercase tracking-wide opacity-60 mb-0.5">Customer</div>
-                              <div className="font-semibold">{booking.customers.full_name}</div>
-                            </div>
-                            <div>
-                              <div className="text-[10px] uppercase tracking-wide opacity-60 mb-0.5">Email</div>
-                              <div className="text-muted-foreground">{booking.customers.email}</div>
-                            </div>
-                            {booking.customers.phone && (
-                              <div>
-                                <div className="text-[10px] uppercase tracking-wide opacity-60 mb-0.5">Phone</div>
-                                <div className="text-muted-foreground">{booking.customers.phone}</div>
-                              </div>
-                            )}
-                            <Separator />
-                            <div className="flex items-center justify-between">
-                              <span className="font-semibold text-sm">£{booking.total_price}</span>
-                              <Badge variant="outline" className="border-current">
-                                {getStatusLabel(booking)}
-                              </Badge>
-                            </div>
-                          </div>
-                        </div>
+                        {/* Overlay hours lines (opening and closing) */}
+                        {(() => {
+                          const times = getOpenCloseForDate(day);
+                          if (!times) return null;
+                          const openOffset = minutesFromGridStart(times.open);
+                          const closeOffset = minutesFromGridStart(times.close);
+                          const topOpen = (openOffset / 30) * 48;
+                          const topClose = (closeOffset / 30) * 48;
+                          const currentSlotTop = slotIndex * 48;
+                          return (
+                            <>
+                              {topOpen > currentSlotTop && topOpen < currentSlotTop + (durationSlots * 48) && (
+                                <div 
+                                  className="absolute left-0 right-0 border-t-2 border-green-600 z-20 pointer-events-none"
+                                  style={{ top: `${topOpen - currentSlotTop}px` }}
+                                />
+                              )}
+                              {topClose > currentSlotTop && topClose < currentSlotTop + (durationSlots * 48) && (
+                                <div 
+                                  className="absolute left-0 right-0 border-t-2 border-red-600 z-20 pointer-events-none"
+                                  style={{ top: `${topClose - currentSlotTop}px` }}
+                                />
+                              )}
+                            </>
+                          );
+                        })()}
                       </div>
-                    ) : !hasBooking ? (
+                    ) : (
                       <div
-                        className="absolute inset-0 hover:bg-muted/50 border border-transparent hover:border-muted rounded-xl cursor-pointer transition-all"
+                        className="h-full border border-muted/50 rounded cursor-pointer hover:bg-muted/30 transition-colors"
                         onClick={() => handleTimeSlotClick(day, time)}
                       />
-                    ) : null}
+                    )}
                   </div>
                 );
               })}
@@ -506,11 +488,11 @@ export default function Calendar() {
     );
 
     return (
-      <div className="space-y-2">
+      <div className="space-y-2 lg:space-y-4 px-4 lg:px-0">
         {/* Month header */}
-        <div className="grid grid-cols-7 gap-2 mb-4">
+        <div className="grid grid-cols-7 gap-1 lg:gap-2 mb-2 lg:mb-4">
           {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
-            <div key={day} className="text-sm font-semibold text-muted-foreground text-center py-2">
+            <div key={day} className="text-[10px] lg:text-sm font-semibold text-muted-foreground text-center py-1 lg:py-2">
               {day}
             </div>
           ))}
@@ -524,7 +506,7 @@ export default function Calendar() {
           });
 
           return (
-            <div key={weekStart.toISOString()} className="grid grid-cols-7 gap-2">
+            <div key={weekStart.toISOString()} className="grid grid-cols-7 gap-1 lg:gap-2">
               {weekDays.map((day) => {
                 const dayBookings = getBookingsForDay(day);
                 const isCurrentMonth = isSameMonth(day, currentDate);
@@ -533,24 +515,24 @@ export default function Calendar() {
                   <div
                     key={day.toISOString()}
                     className={cn(
-                      "p-3 rounded-lg cursor-pointer transition-all min-h-[110px] border",
+                      "p-1.5 lg:p-3 rounded-md lg:rounded-lg cursor-pointer transition-all min-h-[80px] lg:min-h-[110px] border",
                       isCurrentMonth ? "hover:bg-muted/50 border-border hover:shadow-sm" : "opacity-40 border-transparent",
                       isToday(day) && "bg-primary/10 border-primary/30 shadow-sm"
                     )}
                     onClick={() => handleCreateBooking(day)}
                   >
                     <div className={cn(
-                      "text-sm font-semibold mb-2",
+                      "text-xs lg:text-sm font-semibold mb-1 lg:mb-2",
                       isToday(day) && "text-primary"
                     )}>
                       {format(day, "d")}
                     </div>
-                    <div className="space-y-1.5">
-                      {dayBookings.slice(0, 3).map((booking) => (
+                    <div className="space-y-0.5 lg:space-y-1.5">
+                      {dayBookings.slice(0, 2).map((booking) => (
                         <div
                           key={booking.id}
                           className={cn(
-                            "text-[10px] px-2 py-1.5 rounded-lg shadow-sm font-medium transition-all hover:shadow-md hover:scale-105 cursor-pointer relative group",
+                            "text-[8px] lg:text-[10px] px-1 lg:px-2 py-1 lg:py-1.5 rounded-sm lg:rounded-lg shadow-sm font-medium transition-all hover:shadow-md hover:scale-105 cursor-pointer relative group",
                             getStatusColor(booking),
                             getStatusBorderStyle(booking)
                           )}
@@ -619,98 +601,105 @@ export default function Calendar() {
   };
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="lg:p-6 space-y-4 lg:space-y-6">
+      {/* Header - Mobile optimized */}
+      <div className="flex items-center justify-between px-4 pt-4 lg:px-0 lg:pt-0">
         <div>
-          <h1 className="text-2xl font-bold">Calendar</h1>
-          <p className="text-muted-foreground">Manage your bookings and availability</p>
+          <h1 className="text-xl lg:text-2xl font-bold">Calendar</h1>
+          <p className="text-xs lg:text-sm text-muted-foreground hidden lg:block">Manage your bookings and availability</p>
         </div>
-        <Button onClick={() => handleCreateBooking(new Date())}>
-          <Plus className="w-4 h-4 mr-2" />
-          New Booking
+        <Button onClick={() => handleCreateBooking(new Date())} size="sm" className="lg:size-default">
+          <Plus className="w-4 h-4 lg:mr-2" />
+          <span className="hidden lg:inline">New Booking</span>
         </Button>
       </div>
 
-      <Card>
-        <CardHeader className="pb-4">
-          <div className="flex items-center justify-between flex-wrap gap-4">
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-2">
-                <CalendarIcon className="w-5 h-5 text-primary" />
-                <span className="font-semibold">{getDateRangeText()}</span>
-              </div>
+      {/* Calendar Container - No border/padding on mobile */}
+      <div className="lg:border lg:rounded-lg lg:shadow-sm bg-card">
+        {/* Controls Header */}
+        <div className="px-4 py-3 lg:p-6 lg:pb-4 space-y-3">
+          {/* Date and Today button */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <CalendarIcon className="w-4 h-4 lg:w-5 lg:h-5 text-primary" />
+              <span className="font-semibold text-sm lg:text-base">{getDateRangeText()}</span>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentDate(new Date())}
+            >
+              Today
+            </Button>
+          </div>
+
+          {/* View Toggle and Navigation - Mobile optimized */}
+          <div className="flex items-center justify-between gap-2">
+            {/* View Toggle */}
+            <div className="flex gap-1">
+              {(["day", "week", "month"] as ViewType[]).map((viewType) => (
+                <Button
+                  key={viewType}
+                  variant={view === viewType ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setView(viewType)}
+                  className="text-xs lg:text-sm px-2 lg:px-4"
+                >
+                  {viewType.charAt(0).toUpperCase() + viewType.slice(1)}
+                </Button>
+              ))}
+            </div>
+
+            {/* Navigation */}
+            <div className="flex items-center gap-1">
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setCurrentDate(new Date())}
+                onClick={() => navigateDate("prev")}
+                className="h-8 w-8 p-0"
               >
-                Today
+                <ChevronLeft className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigateDate("next")}
+                className="h-8 w-8 p-0"
+              >
+                <ChevronRight className="w-4 h-4" />
               </Button>
             </div>
-
-            <div className="flex items-center space-x-4">
-              {/* View Toggle */}
-              <div className="flex space-x-1">
-                {(["day", "week", "month"] as ViewType[]).map((viewType) => (
-                  <Button
-                    key={viewType}
-                    variant={view === viewType ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setView(viewType)}
-                  >
-                    {viewType.charAt(0).toUpperCase() + viewType.slice(1)}
-                  </Button>
-                ))}
-              </div>
-
-              {/* Navigation */}
-              <div className="flex items-center space-x-1">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => navigateDate("prev")}
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => navigateDate("next")}
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </Button>
-              </div>
-            </div>
           </div>
 
-          {/* Status Legend */}
-          <div className="flex flex-wrap items-center gap-3 mt-4 pt-4 border-t">
-            <span className="text-sm font-medium text-muted-foreground mr-2">Legend:</span>
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 rounded bg-gradient-to-br from-emerald-100 to-emerald-200 border border-emerald-300"></div>
-              <span className="text-xs font-medium">Paid in Full</span>
+          {/* Status Legend - Compact on mobile */}
+          <div className="flex flex-wrap items-center gap-2 lg:gap-3 pt-3 border-t text-[10px] lg:text-xs">
+            <span className="font-medium text-muted-foreground">Legend:</span>
+            <div className="flex items-center gap-1">
+              <div className="w-3 h-3 lg:w-4 lg:h-4 rounded bg-gradient-to-br from-emerald-100 to-emerald-200 border border-emerald-300"></div>
+              <span className="font-medium">Paid in Full</span>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 rounded bg-gradient-to-br from-blue-100 to-blue-200 border border-blue-300"></div>
-              <span className="text-xs font-medium">Deposit Paid</span>
+            <div className="flex items-center gap-1">
+              <div className="w-3 h-3 lg:w-4 lg:h-4 rounded bg-gradient-to-br from-blue-100 to-blue-200 border border-blue-300"></div>
+              <span className="font-medium">Deposit Paid</span>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 rounded bg-gradient-to-br from-amber-100 to-amber-200 border-2 border-amber-400"></div>
-              <span className="text-xs font-medium">Pending</span>
+            <div className="flex items-center gap-1">
+              <div className="w-3 h-3 lg:w-4 lg:h-4 rounded bg-gradient-to-br from-amber-100 to-amber-200 border-2 border-amber-400"></div>
+              <span className="font-medium">Pending</span>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 rounded bg-gradient-to-br from-purple-100 to-purple-200 border border-purple-300"></div>
-              <span className="text-xs font-medium">Confirmed (Unpaid)</span>
+            <div className="flex items-center gap-1">
+              <div className="w-3 h-3 lg:w-4 lg:h-4 rounded bg-gradient-to-br from-purple-100 to-purple-200 border border-purple-300"></div>
+              <span className="font-medium">Confirmed</span>
             </div>
           </div>
-        </CardHeader>
+        </div>
 
-        <CardContent>
+        {/* Calendar Content - Full width on mobile */}
+        <div className="px-0 lg:px-6 pb-0 lg:pb-6">
           {view === "day" && renderDayView()}
           {view === "week" && renderWeekView()}
           {view === "month" && renderMonthView()}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Booking Details Dialog */}
       <Dialog open={showBookingDetails} onOpenChange={setShowBookingDetails}>
