@@ -4,7 +4,6 @@ import { ArrowLeft, DollarSign, Clock, FileText, Tag, Package } from "lucide-rea
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -14,6 +13,7 @@ import { useForm } from "react-hook-form";
 import { getUserBusiness, createAddon, getBusinessAddons, getBusinessServices, getAddonServices, updateAddonServices } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface AddonForm {
   name: string;
@@ -27,6 +27,7 @@ export default function AddAddon() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const addonId = searchParams.get("id");
+  const isMobile = useIsMobile();
   const [business, setBusiness] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [addons, setAddons] = useState<any[]>([]);
@@ -163,9 +164,9 @@ export default function AddAddon() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className={isMobile ? "space-y-4" : "p-6 space-y-6"}>
       {/* Header */}
-      <div className="space-y-4">
+      <div className={isMobile ? "px-4 pt-4 space-y-3" : "space-y-4"}>
         <Button
           variant="ghost"
           size="sm"
@@ -176,33 +177,33 @@ export default function AddAddon() {
         </Button>
 
         <div>
-          <h1 className="text-3xl font-bold">
+          <h1 className={isMobile ? "text-2xl font-bold" : "text-3xl font-bold"}>
             {addonId ? "Edit Add-on" : "Add New Add-on"}
           </h1>
-          <p className="text-muted-foreground mt-1">
+          <p className="text-muted-foreground mt-1 text-sm">
             {addonId ? "Update add-on details" : "Create a new add-on for your services"}
           </p>
         </div>
       </div>
 
-      {/* Two Column Layout */}
-      <div className="grid lg:grid-cols-3 gap-6">
-        {/* Left Column - Form */}
-        <div className="lg:col-span-2">
-          <Card className="bg-card border-card-border shadow-sm">
-            <CardContent className="p-6">
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      {/* Layout */}
+      <div className={isMobile ? "space-y-4" : "grid lg:grid-cols-3 gap-6"}>
+        {/* Form */}
+        <div className={isMobile ? "" : "lg:col-span-2"}>
+          <Card className={isMobile ? "border-0 shadow-none" : "bg-card border-card-border shadow-sm"}>
+            <CardContent className={isMobile ? "p-4" : "p-6"}>
+              <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                 {/* Name */}
                 <div className="space-y-2">
-                  <Label htmlFor="name" className="flex items-center gap-2">
-                    <Package className="w-4 h-4" />
-                    Add-on Name *
-                  </Label>
-                  <Input
-                    id="name"
-                    {...register("name", { required: "Name is required" })}
-                    placeholder="e.g., Express Service, Gift Wrapping"
-                  />
+                  <div className="relative">
+                    <Package className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+                    <Input
+                      id="name"
+                      {...register("name", { required: "Name is required" })}
+                      placeholder="Add-on Name *"
+                      className="pl-10"
+                    />
+                  </div>
                   {errors.name && (
                     <p className="text-sm text-destructive">{errors.name.message}</p>
                   )}
@@ -210,34 +211,34 @@ export default function AddAddon() {
 
                 {/* Description */}
                 <div className="space-y-2">
-                  <Label htmlFor="description" className="flex items-center gap-2">
-                    <FileText className="w-4 h-4" />
-                    Description
-                  </Label>
-                  <Textarea
-                    id="description"
-                    {...register("description")}
-                    placeholder="Describe what this add-on includes"
-                    rows={3}
-                  />
+                  <div className="relative">
+                    <FileText className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+                    <Textarea
+                      id="description"
+                      {...register("description")}
+                      placeholder="Description (optional)"
+                      rows={3}
+                      className="pl-10"
+                    />
+                  </div>
                 </div>
 
                 {/* Price */}
                 <div className="space-y-2">
-                  <Label htmlFor="price" className="flex items-center gap-2">
-                    <DollarSign className="w-4 h-4" />
-                    Price (£) *
-                  </Label>
-                  <Input
-                    id="price"
-                    type="number"
-                    step="0.01"
-                    {...register("price", {
-                      required: "Price is required",
-                      min: { value: 0, message: "Price must be positive" }
-                    })}
-                    placeholder="0.00"
-                  />
+                  <div className="relative">
+                    <DollarSign className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+                    <Input
+                      id="price"
+                      type="number"
+                      step="0.01"
+                      {...register("price", {
+                        required: "Price is required",
+                        min: { value: 0, message: "Price must be positive" }
+                      })}
+                      placeholder="Price (£) *"
+                      className="pl-10"
+                    />
+                  </div>
                   {errors.price && (
                     <p className="text-sm text-destructive">{errors.price.message}</p>
                   )}
@@ -245,32 +246,32 @@ export default function AddAddon() {
 
                 {/* Extra Time */}
                 <div className="space-y-2">
-                  <Label htmlFor="duration_min" className="flex items-center gap-2">
-                    <Clock className="w-4 h-4" />
-                    Extra Time (minutes)
-                  </Label>
-                  <Input
-                    id="duration_min"
-                    type="number"
-                    {...register("duration_min", {
-                      min: { value: 0, message: "Duration must be positive" }
-                    })}
-                    placeholder="0"
-                  />
+                  <div className="relative">
+                    <Clock className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+                    <Input
+                      id="duration_min"
+                      type="number"
+                      {...register("duration_min", {
+                        min: { value: 0, message: "Duration must be positive" }
+                      })}
+                      placeholder="Extra Time (minutes)"
+                      className="pl-10"
+                    />
+                  </div>
                   <p className="text-xs text-muted-foreground">
                     Additional time this add-on requires
                   </p>
                 </div>
 
                 {/* Apply to All Services Switch */}
-                <div className="flex items-center justify-between p-4 border-2 rounded-lg bg-primary/5 border-primary/20">
+                <div className={`flex items-center justify-between ${isMobile ? 'p-3' : 'p-4'} border rounded-lg bg-muted/30`}>
                   <div className="space-y-0.5">
-                    <Label htmlFor="apply_to_all" className="flex items-center gap-2 font-semibold text-primary">
+                    <div className="flex items-center gap-2 font-medium text-sm">
                       <Tag className="w-4 h-4" />
                       Apply to All Services
-                    </Label>
-                    <p className="text-sm text-muted-foreground">
-                      Make this add-on available for all services
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Available for all services
                     </p>
                   </div>
                   <Switch
@@ -288,11 +289,11 @@ export default function AddAddon() {
                 {/* Service Selection (only show if not apply_to_all) */}
                 {!applyToAll && (
                   <div className="space-y-3">
-                    <Label className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 text-sm font-medium">
                       <Tag className="w-4 h-4" />
                       Select Services *
-                    </Label>
-                    <div className="border rounded-lg p-4 space-y-2 max-h-64 overflow-y-auto">
+                    </div>
+                    <div className={`border rounded-lg ${isMobile ? 'p-3' : 'p-4'} space-y-2 max-h-64 overflow-y-auto`}>
                       {services.length > 0 ? (
                         services.map((service) => (
                           <div key={service.id} className="flex items-center space-x-2 p-2 hover:bg-muted/50 rounded">
@@ -353,35 +354,35 @@ export default function AddAddon() {
           </Card>
         </div>
 
-        {/* Right Column - Existing Add-ons */}
-        <div className="lg:col-span-1">
-          <Card className="bg-card border-card-border shadow-sm sticky top-6">
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
+        {/* Existing Add-ons */}
+        <div className={isMobile ? "" : "lg:col-span-1"}>
+          <Card className={isMobile ? "border-0 shadow-none" : "bg-card border-card-border shadow-sm sticky top-6"}>
+            <CardHeader className={isMobile ? "p-4 pb-3" : ""}>
+              <CardTitle className={isMobile ? "text-base flex items-center gap-2" : "text-lg flex items-center gap-2"}>
                 <Package className="w-5 h-5" />
                 Existing Add-ons
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className={isMobile ? "p-4 pt-0 space-y-3" : "space-y-4"}>
               <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="grid w-full grid-cols-3">
-                  <TabsTrigger value="all" className="text-xs">All</TabsTrigger>
-                  <TabsTrigger value="apply-to-all" className="text-xs">Global</TabsTrigger>
-                  <TabsTrigger value="specific" className="text-xs">Specific</TabsTrigger>
+                <TabsList className="grid w-full grid-cols-3 overflow-x-auto">
+                  <TabsTrigger value="all" className="text-xs shrink-0">All</TabsTrigger>
+                  <TabsTrigger value="apply-to-all" className="text-xs shrink-0">Global</TabsTrigger>
+                  <TabsTrigger value="specific" className="text-xs shrink-0">Specific</TabsTrigger>
                 </TabsList>
 
-                <TabsContent value="all" className="space-y-3 mt-4">
-                  <div className="space-y-2 max-h-[500px] overflow-y-auto">
+                <TabsContent value="all" className={isMobile ? "space-y-2 mt-3" : "space-y-3 mt-4"}>
+                  <div className={isMobile ? "space-y-2 max-h-[300px] overflow-y-auto" : "space-y-2 max-h-[500px] overflow-y-auto"}>
                     {addons.map((addon) => (
-                      <div key={addon.id} className="p-3 border rounded-lg space-y-1 hover:bg-muted/50 transition-colors">
-                        <div className="flex items-start justify-between">
-                          <h4 className="font-medium text-sm">{addon.name}</h4>
-                          <Badge variant={addon.apply_to_all ? "default" : "outline"} className="text-xs">
+                      <div key={addon.id} className="p-2.5 border rounded-lg space-y-1.5 hover:bg-muted/50 transition-colors">
+                        <div className="flex items-start justify-between gap-2">
+                          <h4 className="font-medium text-sm leading-tight">{addon.name}</h4>
+                          <Badge variant="outline" className="text-xs shrink-0">
                             {addon.apply_to_all ? "All" : addon.service_addons?.length || 0}
                           </Badge>
                         </div>
-                        <div className="flex items-center justify-between text-xs text-muted-foreground">
-                          <span>£{addon.price}</span>
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <span className="font-medium">£{addon.price}</span>
                           {addon.duration_min > 0 && <span>+{addon.duration_min}min</span>}
                         </div>
                       </div>
@@ -392,13 +393,13 @@ export default function AddAddon() {
                   </div>
                 </TabsContent>
 
-                <TabsContent value="apply-to-all" className="space-y-3 mt-4">
-                  <div className="space-y-2 max-h-[500px] overflow-y-auto">
+                <TabsContent value="apply-to-all" className={isMobile ? "space-y-2 mt-3" : "space-y-3 mt-4"}>
+                  <div className={isMobile ? "space-y-2 max-h-[300px] overflow-y-auto" : "space-y-2 max-h-[500px] overflow-y-auto"}>
                     {applyToAllAddons.map((addon) => (
-                      <div key={addon.id} className="p-3 border rounded-lg space-y-1 hover:bg-muted/50 transition-colors">
-                        <h4 className="font-medium text-sm">{addon.name}</h4>
-                        <div className="flex items-center justify-between text-xs text-muted-foreground">
-                          <span>£{addon.price}</span>
+                      <div key={addon.id} className="p-2.5 border rounded-lg space-y-1.5 hover:bg-muted/50 transition-colors">
+                        <h4 className="font-medium text-sm leading-tight">{addon.name}</h4>
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <span className="font-medium">£{addon.price}</span>
                           {addon.duration_min > 0 && <span>+{addon.duration_min}min</span>}
                         </div>
                       </div>
@@ -409,18 +410,18 @@ export default function AddAddon() {
                   </div>
                 </TabsContent>
 
-                <TabsContent value="specific" className="space-y-3 mt-4">
-                  <div className="space-y-2 max-h-[500px] overflow-y-auto">
+                <TabsContent value="specific" className={isMobile ? "space-y-2 mt-3" : "space-y-3 mt-4"}>
+                  <div className={isMobile ? "space-y-2 max-h-[300px] overflow-y-auto" : "space-y-2 max-h-[500px] overflow-y-auto"}>
                     {serviceSpecificAddons.map((addon) => (
-                      <div key={addon.id} className="p-3 border rounded-lg space-y-2 hover:bg-muted/50 transition-colors">
-                        <div className="flex items-start justify-between">
-                          <h4 className="font-medium text-sm">{addon.name}</h4>
-                          <Badge variant="outline" className="text-xs">
+                      <div key={addon.id} className="p-2.5 border rounded-lg space-y-1.5 hover:bg-muted/50 transition-colors">
+                        <div className="flex items-start justify-between gap-2">
+                          <h4 className="font-medium text-sm leading-tight">{addon.name}</h4>
+                          <Badge variant="outline" className="text-xs shrink-0">
                             {addon.service_addons?.length || 0}
                           </Badge>
                         </div>
-                        <div className="flex items-center justify-between text-xs text-muted-foreground">
-                          <span>£{addon.price}</span>
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <span className="font-medium">£{addon.price}</span>
                           {addon.duration_min > 0 && <span>+{addon.duration_min}min</span>}
                         </div>
                       </div>
