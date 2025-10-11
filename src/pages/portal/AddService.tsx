@@ -1,16 +1,14 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Plus, Clock, DollarSign, Tag, List, FileText, X } from "lucide-react";
+import { ArrowLeft, Plus, Clock, DollarSign, Tag, List, FileText } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { useForm } from "react-hook-form";
 import { getUserBusiness, getBusinessServices, getBusinessServiceCategories, createService, updateService } from "@/lib/portal-queries";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -36,10 +34,8 @@ export default function AddService() {
   const [categories, setCategories] = useState<any[]>([]);
   const [services, setServices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
   const [activeTab, setActiveTab] = useState<string>("all");
-  const [newCategoryName, setNewCategoryName] = useState("");
 
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<ServiceForm>();
   const { register: registerCategory, handleSubmit: handleCategorySubmit, reset: resetCategory, formState: { errors: categoryErrors } } = useForm<CategoryForm>();
@@ -101,44 +97,6 @@ export default function AddService() {
     }
   };
 
-  const onCreateCategory = async () => {
-    if (!newCategoryName.trim()) {
-      toast.error("Category name is required");
-      return;
-    }
-
-    if (!business?.id) {
-      toast.error("Business not loaded yet. Please wait a moment and try again.");
-      return;
-    }
-
-    try {
-      const { data: newCategory, error } = await supabase
-        .from('service_categories')
-        .insert([
-          {
-            name: newCategoryName.trim(),
-            business_id: business.id,
-          },
-        ])
-        .select()
-        .single();
-
-      if (error) throw error;
-      if (!newCategory) throw new Error('Failed to create category');
-
-      toast.success('Category created successfully');
-      setCategories((prev) => [...prev, newCategory]);
-      setSelectedCategoryId(newCategory.id);
-      setValue('category_id', newCategory.id);
-      setCategoryDialogOpen(false);
-      setNewCategoryName("");
-    } catch (error) {
-      console.error('Error creating category:', error);
-      toast.error('Failed to create category');
-    }
-  };
-
   const filteredServices = activeTab === "all" 
     ? services 
     : services.filter(s => s.service_categories?.id === activeTab);
@@ -192,27 +150,25 @@ export default function AddService() {
         <CardContent className={isMobile ? "p-4 pt-0" : "p-6 pt-0"}>
           <form onSubmit={handleSubmit(onSubmit)} className={isMobile ? "space-y-5" : "space-y-6"}>
             <div>
-              <Label htmlFor="name" className="flex items-center gap-2 mb-2">
-                <Tag className="w-4 h-4" />
-                Service Name *
-              </Label>
-              <Input
-                id="name"
-                {...register("name", { required: "Service name is required" })}
-                placeholder="e.g., Haircut & Style"
-                className={isMobile ? "h-11" : ""}
-              />
+              <div className="relative">
+                <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  id="name"
+                  {...register("name", { required: "Service name is required" })}
+                  placeholder="Service Name *"
+                  className={isMobile ? "h-11 pl-10" : "pl-10"}
+                />
+              </div>
               {errors.name && (
                 <p className="text-sm text-destructive mt-1.5">{errors.name.message}</p>
               )}
             </div>
 
             <div>
-              <Label htmlFor="description" className="mb-2 block">Description</Label>
               <Textarea
                 id="description"
                 {...register("description")}
-                placeholder="Describe your service in detail..."
+                placeholder="Description (optional)"
                 rows={isMobile ? 3 : 4}
                 className={isMobile ? "min-h-[100px]" : ""}
               />
@@ -220,35 +176,33 @@ export default function AddService() {
 
             <div className={isMobile ? "space-y-4" : "grid grid-cols-2 gap-4"}>
               <div>
-                <Label htmlFor="price" className="flex items-center gap-2 mb-2">
-                  <DollarSign className="w-4 h-4" />
-                  Price (£) *
-                </Label>
-                <Input
-                  id="price"
-                  type="number"
-                  step="0.01"
-                  {...register("price", { required: "Price is required", min: 0 })}
-                  placeholder="25.00"
-                  className={isMobile ? "h-11" : ""}
-                />
+                <div className="relative">
+                  <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input
+                    id="price"
+                    type="number"
+                    step="0.01"
+                    {...register("price", { required: "Price is required", min: 0 })}
+                    placeholder="Price (£) *"
+                    className={isMobile ? "h-11 pl-10" : "pl-10"}
+                  />
+                </div>
                 {errors.price && (
                   <p className="text-sm text-destructive mt-1.5">{errors.price.message}</p>
                 )}
               </div>
 
               <div>
-                <Label htmlFor="duration_min" className="flex items-center gap-2 mb-2">
-                  <Clock className="w-4 h-4" />
-                  Duration (minutes) *
-                </Label>
-                <Input
-                  id="duration_min"
-                  type="number"
-                  {...register("duration_min", { required: "Duration is required", min: 1 })}
-                  placeholder="60"
-                  className={isMobile ? "h-11" : ""}
-                />
+                <div className="relative">
+                  <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input
+                    id="duration_min"
+                    type="number"
+                    {...register("duration_min", { required: "Duration is required", min: 1 })}
+                    placeholder="Duration (minutes) *"
+                    className={isMobile ? "h-11 pl-10" : "pl-10"}
+                  />
+                </div>
                 {errors.duration_min && (
                   <p className="text-sm text-destructive mt-1.5">{errors.duration_min.message}</p>
                 )}
@@ -257,13 +211,13 @@ export default function AddService() {
 
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <Label className="text-base">Category</Label>
+                  <p className="text-sm font-medium">Category</p>
                   <Button 
                     type="button" 
                     variant="outline" 
                     size={isMobile ? "sm" : "sm"}
                     disabled={loading || !business?.id}
-                    onClick={() => setCategoryDialogOpen(true)}
+                    onClick={() => navigate('/portal/services/add-category')}
                   >
                     <Plus className="w-4 h-4 mr-1.5" />
                     New Category
@@ -378,86 +332,6 @@ export default function AddService() {
         </Card>
       </div>
 
-      {/* Create Category Full Page Modal */}
-      {categoryDialogOpen && (
-        <div className="fixed inset-0 z-50 bg-background">
-          <div className="flex flex-col h-full">
-            {/* Header */}
-            <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-              <div className="flex items-center justify-between p-4">
-                <div className="flex items-center gap-3">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setCategoryDialogOpen(false)}
-                  >
-                    <ArrowLeft className="h-5 w-5" />
-                  </Button>
-                  <h2 className={isMobile ? "text-lg font-semibold" : "text-xl font-semibold"}>Create New Category</h2>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setCategoryDialogOpen(false)}
-                >
-                  <X className="h-5 w-5" />
-                </Button>
-              </div>
-            </div>
-
-            {/* Content */}
-            <div className="flex-1 overflow-y-auto">
-              <div className={isMobile ? "p-4 space-y-6" : "p-6 max-w-2xl mx-auto space-y-6"}>
-                <p className={isMobile ? "text-sm text-muted-foreground" : "text-muted-foreground"}>
-                  Create a category to organize your services
-                </p>
-
-                <div className="space-y-2">
-                  <Label htmlFor="new_category_name" className={isMobile ? "text-base" : "text-base font-semibold"}>
-                    Category Name
-                  </Label>
-                  <Input
-                    id="new_category_name"
-                    placeholder="e.g., Hair Services, Nail Services..."
-                    value={newCategoryName}
-                    onChange={(e) => setNewCategoryName(e.target.value)}
-                    className={isMobile ? "h-11 text-base" : "h-12"}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        onCreateCategory();
-                      }
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Footer */}
-            <div className="border-t p-4 space-y-2 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-              <Button
-                onClick={onCreateCategory}
-                disabled={!newCategoryName.trim()}
-                className="w-full"
-                size={isMobile ? "lg" : "lg"}
-              >
-                Create Category
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setCategoryDialogOpen(false);
-                  setNewCategoryName("");
-                }}
-                className="w-full"
-                size={isMobile ? "default" : "default"}
-              >
-                Cancel
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
