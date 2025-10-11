@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Coffee, Plus, Calendar, Clock, Trash2, Edit, AlertCircle } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +24,7 @@ import { toast } from "sonner";
 
 export default function Breaks() {
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const [business, setBusiness] = useState<any>(null);
   const [timeOff, setTimeOff] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -121,7 +123,7 @@ export default function Breaks() {
 
   if (loading) {
     return (
-      <div className="p-6 space-y-6">
+      <div className={isMobile ? "p-4 space-y-4" : "p-6 space-y-6"}>
         <div className="animate-pulse space-y-4">
           <div className="h-8 bg-muted rounded w-1/3"></div>
           <div className="space-y-4">
@@ -144,7 +146,7 @@ export default function Breaks() {
     
     return (
       <Card key={period.id} className="bg-card border-border hover:shadow-md transition-shadow">
-        <CardContent className="p-4">
+        <CardContent className={isMobile ? "p-3" : "p-4"}>
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-2 flex-wrap">
@@ -241,91 +243,100 @@ export default function Breaks() {
   };
 
   return (
-    <div className="p-6 w-full">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className={isMobile ? "w-full" : "p-6 w-full"}>
+      <div className="max-w-7xl mx-auto space-y-4">
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold">Holidays & Days Off</h1>
-            <p className="text-muted-foreground mt-1">Manage holidays, vacations, and one-off breaks</p>
+        <div className={`flex items-center justify-between gap-2 ${isMobile ? 'px-4 pt-4' : ''}`}>
+          <div className="min-w-0">
+            <h1 className={isMobile ? "text-2xl font-bold" : "text-3xl font-bold"}>Holidays & Days Off</h1>
+            {!isMobile && <p className="text-muted-foreground mt-1">Manage holidays, vacations, and one-off breaks</p>}
           </div>
           <Button 
             onClick={() => navigate('/portal/breaks/add')}
+            size={isMobile ? "sm" : "default"}
           >
             <Plus className="w-4 h-4 mr-2" />
-            Add Holiday
+            {isMobile ? "Add" : "Add Holiday"}
           </Button>
         </div>
 
         {/* Quick Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className={`grid ${isMobile ? 'grid-cols-3 gap-2 px-4' : 'grid-cols-1 md:grid-cols-3 gap-4'}`}>
           <Card className="bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-950/20 dark:to-orange-900/20 border-orange-200 dark:border-orange-900">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
+            <CardContent className={isMobile ? "p-3" : "p-4"}>
+              <div className={isMobile ? "text-center" : "flex items-center justify-between"}>
                 <div>
-                  <div className="text-3xl font-bold text-orange-700 dark:text-orange-300">
+                  <div className={isMobile ? "text-xl font-bold text-orange-700 dark:text-orange-300" : "text-3xl font-bold text-orange-700 dark:text-orange-300"}>
                     {activeTimeOff.length}
                   </div>
-                  <div className="text-sm font-medium text-orange-600 dark:text-orange-400">Currently Off</div>
+                  <div className={isMobile ? "text-[10px] font-medium text-orange-600 dark:text-orange-400" : "text-sm font-medium text-orange-600 dark:text-orange-400"}>
+                    {isMobile ? "Active" : "Currently Off"}
+                  </div>
                 </div>
-                <div className="w-12 h-12 rounded-full bg-orange-200 dark:bg-orange-800 flex items-center justify-center">
-                  <Coffee className="w-6 h-6 text-orange-700 dark:text-orange-300" />
-                </div>
+                {!isMobile && (
+                  <div className="w-12 h-12 rounded-full bg-orange-200 dark:bg-orange-800 flex items-center justify-center">
+                    <Coffee className="w-6 h-6 text-orange-700 dark:text-orange-300" />
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
 
           <Card className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950/20 dark:to-blue-900/20 border-blue-200 dark:border-blue-900">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
+            <CardContent className={isMobile ? "p-3" : "p-4"}>
+              <div className={isMobile ? "text-center" : "flex items-center justify-between"}>
                 <div>
-                  <div className="text-3xl font-bold text-blue-700 dark:text-blue-300">
+                  <div className={isMobile ? "text-xl font-bold text-blue-700 dark:text-blue-300" : "text-3xl font-bold text-blue-700 dark:text-blue-300"}>
                     {upcomingTimeOff.length}
                   </div>
-                  <div className="text-sm font-medium text-blue-600 dark:text-blue-400">Upcoming</div>
+                  <div className={isMobile ? "text-[10px] font-medium text-blue-600 dark:text-blue-400" : "text-sm font-medium text-blue-600 dark:text-blue-400"}>Upcoming</div>
                 </div>
-                <div className="w-12 h-12 rounded-full bg-blue-200 dark:bg-blue-800 flex items-center justify-center">
-                  <Calendar className="w-6 h-6 text-blue-700 dark:text-blue-300" />
-                </div>
+                {!isMobile && (
+                  <div className="w-12 h-12 rounded-full bg-blue-200 dark:bg-blue-800 flex items-center justify-center">
+                    <Calendar className="w-6 h-6 text-blue-700 dark:text-blue-300" />
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
 
           <Card className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900/20 dark:to-slate-800/20 border-slate-200 dark:border-slate-800">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
+            <CardContent className={isMobile ? "p-3" : "p-4"}>
+              <div className={isMobile ? "text-center" : "flex items-center justify-between"}>
                 <div>
-                  <div className="text-3xl font-bold text-slate-700 dark:text-slate-300">
+                  <div className={isMobile ? "text-xl font-bold text-slate-700 dark:text-slate-300" : "text-3xl font-bold text-slate-700 dark:text-slate-300"}>
                     {pastTimeOff.length}
                   </div>
-                  <div className="text-sm font-medium text-slate-600 dark:text-slate-400">Past</div>
+                  <div className={isMobile ? "text-[10px] font-medium text-slate-600 dark:text-slate-400" : "text-sm font-medium text-slate-600 dark:text-slate-400"}>Past</div>
                 </div>
-                <div className="w-12 h-12 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center">
-                  <Clock className="w-6 h-6 text-slate-700 dark:text-slate-300" />
-                </div>
+                {!isMobile && (
+                  <div className="w-12 h-12 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center">
+                    <Clock className="w-6 h-6 text-slate-700 dark:text-slate-300" />
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
         </div>
 
         {/* Tabs for Filtering */}
-        <Tabs defaultValue="all" className="w-full">
-          <TabsList className="grid w-full max-w-2xl grid-cols-4">
-            <TabsTrigger value="all">
+        <Tabs defaultValue="all" className={`w-full ${isMobile ? 'px-4' : ''}`}>
+          <TabsList className={`grid w-full grid-cols-4 ${isMobile ? 'overflow-x-auto' : 'max-w-2xl'}`}>
+            <TabsTrigger value="all" className={isMobile ? "text-xs shrink-0" : ""}>
               All ({timeOff.length})
             </TabsTrigger>
-            <TabsTrigger value="active">
-              Active ({activeTimeOff.length})
+            <TabsTrigger value="active" className={isMobile ? "text-xs shrink-0" : ""}>
+              {isMobile ? `Act (${activeTimeOff.length})` : `Active (${activeTimeOff.length})`}
             </TabsTrigger>
-            <TabsTrigger value="upcoming">
-              Upcoming ({upcomingTimeOff.length})
+            <TabsTrigger value="upcoming" className={isMobile ? "text-xs shrink-0" : ""}>
+              {isMobile ? `Up (${upcomingTimeOff.length})` : `Upcoming (${upcomingTimeOff.length})`}
             </TabsTrigger>
-            <TabsTrigger value="past">
+            <TabsTrigger value="past" className={isMobile ? "text-xs shrink-0" : ""}>
               Past ({pastTimeOff.length})
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="all" className="mt-6">
+          <TabsContent value="all" className={isMobile ? "mt-4" : "mt-6"}>
             {timeOff.length > 0 ? (
               <div className="grid gap-4">
                 {timeOff.map(renderTimeOffCard)}
@@ -351,7 +362,7 @@ export default function Breaks() {
             )}
           </TabsContent>
 
-          <TabsContent value="active" className="mt-6">
+          <TabsContent value="active" className={isMobile ? "mt-4" : "mt-6"}>
             {activeTimeOff.length > 0 ? (
               <div className="grid gap-4">
                 {activeTimeOff.map(renderTimeOffCard)}
@@ -365,7 +376,7 @@ export default function Breaks() {
             )}
           </TabsContent>
 
-          <TabsContent value="upcoming" className="mt-6">
+          <TabsContent value="upcoming" className={isMobile ? "mt-4" : "mt-6"}>
             {upcomingTimeOff.length > 0 ? (
               <div className="grid gap-4">
                 {upcomingTimeOff.map(renderTimeOffCard)}
@@ -379,7 +390,7 @@ export default function Breaks() {
             )}
           </TabsContent>
 
-          <TabsContent value="past" className="mt-6">
+          <TabsContent value="past" className={isMobile ? "mt-4" : "mt-6"}>
             {pastTimeOff.length > 0 ? (
               <div className="grid gap-4">
                 {pastTimeOff.map(renderTimeOffCard)}
@@ -395,28 +406,30 @@ export default function Breaks() {
         </Tabs>
 
         {/* Info Card */}
-        <Card className="bg-primary/5 border-primary/20">
-          <CardContent className="p-4">
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                <Clock className="w-4 h-4 text-primary" />
+        {!isMobile && (
+          <Card className="bg-primary/5 border-primary/20">
+            <CardContent className="p-4">
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Clock className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold mb-1">💡 Need recurring breaks?</h4>
+                  <p className="text-sm text-muted-foreground">
+                    For regular breaks (like lunch breaks) or recurring days off, set them up in the{" "}
+                    <button 
+                      onClick={() => navigate('/portal/timings')}
+                      className="text-primary hover:underline font-medium"
+                    >
+                      Opening Hours
+                    </button>
+                    {" "}page by adding multiple time slots per day.
+                  </p>
+                </div>
               </div>
-              <div>
-                <h4 className="text-sm font-semibold mb-1">💡 Need recurring breaks?</h4>
-                <p className="text-sm text-muted-foreground">
-                  For regular breaks (like lunch breaks) or recurring days off, set them up in the{" "}
-                  <button 
-                    onClick={() => navigate('/portal/timings')}
-                    className="text-primary hover:underline font-medium"
-                  >
-                    Opening Hours
-                  </button>
-                  {" "}page by adding multiple time slots per day.
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );

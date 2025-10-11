@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Clock, Save, Plus, Trash2, Calendar, Sun } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -35,6 +36,7 @@ interface DaySchedule {
 }
 
 export default function Timings() {
+  const isMobile = useIsMobile();
   const [business, setBusiness] = useState<any>(null);
   const [schedule, setSchedule] = useState<DaySchedule[]>(
     DAYS.map(day => ({
@@ -153,7 +155,7 @@ export default function Timings() {
 
   if (loading) {
     return (
-      <div className="p-6 space-y-6">
+      <div className={isMobile ? "p-4 space-y-4" : "p-6 space-y-6"}>
         <div className="animate-pulse space-y-4">
           <div className="h-8 bg-muted rounded w-1/3"></div>
           <div className="space-y-4">
@@ -167,96 +169,103 @@ export default function Timings() {
   }
 
   return (
-    <div className="p-6 w-full">
-      <div className="max-w-6xl mx-auto space-y-6">
+    <div className={isMobile ? "w-full" : "p-6 w-full"}>
+      <div className="max-w-6xl mx-auto space-y-4">
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold">Opening Hours</h1>
-            <p className="text-muted-foreground mt-1">Set your business hours and break times</p>
+        <div className={`flex items-center justify-between gap-2 ${isMobile ? 'px-4 pt-4' : ''}`}>
+          <div className="min-w-0">
+            <h1 className={isMobile ? "text-2xl font-bold" : "text-3xl font-bold"}>Opening Hours</h1>
+            {!isMobile && <p className="text-muted-foreground mt-1">Set your business hours and break times</p>}
           </div>
           <Button 
             onClick={handleSave} 
             disabled={saving}
+            size={isMobile ? "sm" : "default"}
           >
             <Save className="w-4 h-4 mr-2" />
-            {saving ? "Saving..." : "Save Changes"}
+            {isMobile ? "Save" : (saving ? "Saving..." : "Save Changes")}
           </Button>
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className={`grid ${isMobile ? 'grid-cols-3 gap-2 px-4' : 'grid-cols-1 md:grid-cols-3 gap-4'}`}>
           <Card className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950/20 dark:to-blue-900/20 border-blue-200 dark:border-blue-900">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
+            <CardContent className={isMobile ? "p-3" : "p-4"}>
+              <div className={isMobile ? "text-center" : "flex items-center justify-between"}>
                 <div>
-                  <div className="text-3xl font-bold text-blue-700 dark:text-blue-300">
+                  <div className={isMobile ? "text-xl font-bold text-blue-700 dark:text-blue-300" : "text-3xl font-bold text-blue-700 dark:text-blue-300"}>
                     {openDays}
                   </div>
-                  <div className="text-sm font-medium text-blue-600 dark:text-blue-400">
-                    Open Days
+                  <div className={isMobile ? "text-[10px] font-medium text-blue-600 dark:text-blue-400" : "text-sm font-medium text-blue-600 dark:text-blue-400"}>
+                    {isMobile ? "Open" : "Open Days"}
                   </div>
                 </div>
-                <div className="w-12 h-12 rounded-full bg-blue-200 dark:bg-blue-800 flex items-center justify-center">
-                  <Calendar className="w-6 h-6 text-blue-700 dark:text-blue-300" />
-                </div>
+                {!isMobile && (
+                  <div className="w-12 h-12 rounded-full bg-blue-200 dark:bg-blue-800 flex items-center justify-center">
+                    <Calendar className="w-6 h-6 text-blue-700 dark:text-blue-300" />
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
 
           <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-950/20 dark:to-emerald-900/20 border-emerald-200 dark:border-emerald-900">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
+            <CardContent className={isMobile ? "p-3" : "p-4"}>
+              <div className={isMobile ? "text-center" : "flex items-center justify-between"}>
                 <div>
-                  <div className="text-3xl font-bold text-emerald-700 dark:text-emerald-300">
+                  <div className={isMobile ? "text-xl font-bold text-emerald-700 dark:text-emerald-300" : "text-3xl font-bold text-emerald-700 dark:text-emerald-300"}>
                     {totalSessions}
                   </div>
-                  <div className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
-                    Time Slots
+                  <div className={isMobile ? "text-[10px] font-medium text-emerald-600 dark:text-emerald-400" : "text-sm font-medium text-emerald-600 dark:text-emerald-400"}>
+                    {isMobile ? "Slots" : "Time Slots"}
                   </div>
                 </div>
-                <div className="w-12 h-12 rounded-full bg-emerald-200 dark:bg-emerald-800 flex items-center justify-center">
-                  <Clock className="w-6 h-6 text-emerald-700 dark:text-emerald-300" />
-                </div>
+                {!isMobile && (
+                  <div className="w-12 h-12 rounded-full bg-emerald-200 dark:bg-emerald-800 flex items-center justify-center">
+                    <Clock className="w-6 h-6 text-emerald-700 dark:text-emerald-300" />
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
 
           <Card className="bg-gradient-to-br from-amber-50 to-amber-100 dark:from-amber-950/20 dark:to-amber-900/20 border-amber-200 dark:border-amber-900">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
+            <CardContent className={isMobile ? "p-3" : "p-4"}>
+              <div className={isMobile ? "text-center" : "flex items-center justify-between"}>
                 <div>
-                  <div className="text-3xl font-bold text-amber-700 dark:text-amber-300">
+                  <div className={isMobile ? "text-xl font-bold text-amber-700 dark:text-amber-300" : "text-3xl font-bold text-amber-700 dark:text-amber-300"}>
                     {7 - openDays}
                   </div>
-                  <div className="text-sm font-medium text-amber-600 dark:text-amber-400">
-                    Closed Days
+                  <div className={isMobile ? "text-[10px] font-medium text-amber-600 dark:text-amber-400" : "text-sm font-medium text-amber-600 dark:text-amber-400"}>
+                    Closed
                   </div>
                 </div>
-                <div className="w-12 h-12 rounded-full bg-amber-200 dark:bg-amber-800 flex items-center justify-center">
-                  <Sun className="w-6 h-6 text-amber-700 dark:text-amber-300" />
-                </div>
+                {!isMobile && (
+                  <div className="w-12 h-12 rounded-full bg-amber-200 dark:bg-amber-800 flex items-center justify-center">
+                    <Sun className="w-6 h-6 text-amber-700 dark:text-amber-300" />
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
         </div>
 
         {/* Schedule */}
-        <div className="space-y-3">
+        <div className={`space-y-3 ${isMobile ? 'px-4' : ''}`}>
           {schedule.map((day, dayIndex) => {
             const dayInfo = DAYS.find(d => d.value === day.weekday)!;
             
             return (
               <Card key={day.weekday} className="border-border hover:shadow-sm transition-shadow">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center space-x-3">
-                      <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                <CardContent className={isMobile ? "p-3" : "p-4"}>
+                  <div className={`flex items-center justify-between ${isMobile ? 'mb-2' : 'mb-3'}`}>
+                    <div className={`flex items-center ${isMobile ? 'space-x-2' : 'space-x-3'}`}>
+                      <div className={`${isMobile ? 'w-8 h-8' : 'w-10 h-10'} rounded-full flex items-center justify-center ${
                         day.isOpen 
                           ? 'bg-blue-100 dark:bg-blue-900/30' 
                           : 'bg-muted'
                       }`}>
-                        <span className={`text-sm font-bold ${
+                        <span className={`${isMobile ? 'text-xs' : 'text-sm'} font-bold ${
                           day.isOpen 
                             ? 'text-blue-600 dark:text-blue-400' 
                             : 'text-muted-foreground'
@@ -264,21 +273,25 @@ export default function Timings() {
                           {dayInfo.label.slice(0, 3)}
                         </span>
                       </div>
-                      <h3 className="text-base font-semibold min-w-[90px]">
-                        {dayInfo.label}
-                      </h3>
-                      <div className="flex items-center space-x-2">
-                        <Switch
-                          checked={day.isOpen}
-                          onCheckedChange={(checked) => updateDaySchedule(dayIndex, { isOpen: checked })}
-                        />
-                        <Label className="text-xs text-muted-foreground">
-                          {day.isOpen ? "Open" : "Closed"}
-                        </Label>
+                      <div className="flex items-center gap-2">
+                        <h3 className={`${isMobile ? 'text-sm' : 'text-base'} font-semibold ${isMobile ? 'min-w-[70px]' : 'min-w-[90px]'}`}>
+                          {isMobile ? dayInfo.label.slice(0, 3) : dayInfo.label}
+                        </h3>
+                        <div className="flex items-center space-x-2">
+                          <Switch
+                            checked={day.isOpen}
+                            onCheckedChange={(checked) => updateDaySchedule(dayIndex, { isOpen: checked })}
+                          />
+                          {!isMobile && (
+                            <Label className="text-xs text-muted-foreground">
+                              {day.isOpen ? "Open" : "Closed"}
+                            </Label>
+                          )}
+                        </div>
                       </div>
                     </div>
 
-                    {day.isOpen && (
+                    {day.isOpen && !isMobile && (
                       <Button
                         variant="outline"
                         size="sm"
@@ -291,26 +304,31 @@ export default function Timings() {
                   </div>
 
                   {day.isOpen && (
-                    <div className="space-y-2 pl-14">
+                    <div className={isMobile ? "space-y-2" : "space-y-2 pl-14"}>
                       {day.sessions.map((session, sessionIndex) => (
                         <div key={sessionIndex} className="space-y-1">
                           <div className="flex items-center space-x-2">
-                            {sessionIndex > 0 && (
+                            {!isMobile && sessionIndex > 0 && (
                               <span className="text-xs text-muted-foreground font-medium min-w-[60px]">
                                 Session {sessionIndex + 1}:
                               </span>
                             )}
-                            {sessionIndex === 0 && day.sessions.length > 1 && (
+                            {!isMobile && sessionIndex === 0 && day.sessions.length > 1 && (
                               <span className="text-xs text-muted-foreground font-medium min-w-[60px]">
                                 Session 1:
                               </span>
                             )}
-                            <div className="flex items-center space-x-2 flex-1">
+                            {isMobile && day.sessions.length > 1 && (
+                              <span className="text-xs text-muted-foreground font-medium shrink-0">
+                                #{sessionIndex + 1}
+                              </span>
+                            )}
+                            <div className="flex items-center space-x-1.5 flex-1">
                               <Select
                                 value={session.start_time}
                                 onValueChange={(value) => updateSession(dayIndex, sessionIndex, 'start_time', value)}
                               >
-                                <SelectTrigger className="w-24 h-9 text-sm">
+                                <SelectTrigger className={isMobile ? "w-20 h-8 text-xs" : "w-24 h-9 text-sm"}>
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -322,13 +340,13 @@ export default function Timings() {
                                 </SelectContent>
                               </Select>
                               
-                              <span className="text-xs text-muted-foreground">to</span>
+                              <span className="text-xs text-muted-foreground shrink-0">{isMobile ? '-' : 'to'}</span>
                               
                               <Select
                                 value={session.end_time}
                                 onValueChange={(value) => updateSession(dayIndex, sessionIndex, 'end_time', value)}
                               >
-                                <SelectTrigger className="w-24 h-9 text-sm">
+                                <SelectTrigger className={isMobile ? "w-20 h-8 text-xs" : "w-24 h-9 text-sm"}>
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -346,13 +364,13 @@ export default function Timings() {
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => removeSession(dayIndex, sessionIndex)}
-                                className="flex-shrink-0 h-9 w-9 p-0"
+                                className={isMobile ? "flex-shrink-0 h-8 w-8 p-0" : "flex-shrink-0 h-9 w-9 p-0"}
                               >
-                                <Trash2 className="w-4 h-4 text-destructive" />
+                                <Trash2 className={isMobile ? "w-3 h-3 text-destructive" : "w-4 h-4 text-destructive"} />
                               </Button>
                             )}
                           </div>
-                          {sessionIndex < day.sessions.length - 1 && (
+                          {!isMobile && sessionIndex < day.sessions.length - 1 && (
                             <div className="ml-16 text-xs text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
                               <Clock className="w-3 h-3" />
                               Break until next session
@@ -361,7 +379,19 @@ export default function Timings() {
                         </div>
                       ))}
                       
-                      {day.sessions.length > 1 && (
+                      {isMobile && day.isOpen && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => addSession(dayIndex)}
+                          className="w-full h-8 text-xs"
+                        >
+                          <Plus className="w-3 h-3 mr-1" />
+                          Add Break
+                        </Button>
+                      )}
+                      
+                      {!isMobile && day.sessions.length > 1 && (
                         <p className="text-xs text-muted-foreground mt-3 bg-blue-50 dark:bg-blue-950/30 p-2 rounded border border-blue-200 dark:border-blue-900">
                           💡 Multiple time slots mean there's a break between sessions (e.g., lunch break)
                         </p>
@@ -375,23 +405,25 @@ export default function Timings() {
         </div>
 
         {/* Tips */}
-        <Card className="bg-primary/5 border-primary/20">
-          <CardContent className="p-4">
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                <Clock className="w-4 h-4 text-primary" />
+        {!isMobile && (
+          <Card className="bg-primary/5 border-primary/20">
+            <CardContent className="p-4">
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Clock className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold mb-1">💡 Tips for setting hours:</h4>
+                  <ul className="text-sm text-muted-foreground space-y-1">
+                    <li>• Add multiple time slots per day to create breaks</li>
+                    <li>• Consider peak hours when customers prefer appointments</li>
+                    <li>• Leave buffer time between appointments for cleanup</li>
+                  </ul>
+                </div>
               </div>
-              <div>
-                <h4 className="text-sm font-semibold mb-1">💡 Tips for setting hours:</h4>
-                <ul className="text-sm text-muted-foreground space-y-1">
-                  <li>• Add multiple time slots per day to create breaks</li>
-                  <li>• Consider peak hours when customers prefer appointments</li>
-                  <li>• Leave buffer time between appointments for cleanup</li>
-                </ul>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );

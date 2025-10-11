@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Calendar as CalendarIcon, Clock, Coffee, Trash2 } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,6 +34,7 @@ interface HolidayForm {
 
 export default function AddBreak() {
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const [searchParams] = useSearchParams();
   const breakId = searchParams.get('id');
   
@@ -171,7 +173,7 @@ export default function AddBreak() {
 
   if (loading) {
     return (
-      <div className="p-6 space-y-6">
+      <div className={isMobile ? "p-4 space-y-4" : "p-6 space-y-6"}>
         <div className="animate-pulse space-y-4">
           <div className="h-8 bg-muted rounded w-1/3"></div>
           <div className="h-96 bg-muted rounded"></div>
@@ -193,34 +195,38 @@ export default function AddBreak() {
   });
 
   return (
-    <div className="p-6 space-y-4">
+    <div className={isMobile ? "space-y-3" : "p-6 space-y-4"}>
       {/* Back Button */}
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => navigate("/portal/breaks")}
-      >
-        <ArrowLeft className="w-4 h-4 mr-2" />
-        Back to Holidays
-      </Button>
-
-      {/* Title */}
-      <div>
-        <h1 className="text-3xl font-bold">
-          {breakId ? "Edit Time Off" : "Add Holiday or Break"}
-        </h1>
-        <p className="text-muted-foreground mt-1">
-          {breakId ? "Update time off details" : "Schedule a one-off break or holiday period"}
-        </p>
+      <div className={isMobile ? "px-4 pt-4" : ""}>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => navigate("/portal/breaks")}
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Back to Holidays
+        </Button>
       </div>
 
-      {/* Two Column Layout */}
-      <div className="grid lg:grid-cols-3 gap-6">
-        {/* Left Column - Form */}
-        <div className="lg:col-span-2">
-          <Card className="bg-card border-card-border shadow-sm">
-            <CardContent className="p-6">
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      {/* Title */}
+      <div className={isMobile ? "px-4" : ""}>
+        <h1 className={isMobile ? "text-2xl font-bold" : "text-3xl font-bold"}>
+          {breakId ? "Edit Time Off" : "Add Holiday or Break"}
+        </h1>
+        {!isMobile && (
+          <p className="text-muted-foreground mt-1">
+            {breakId ? "Update time off details" : "Schedule a one-off break or holiday period"}
+          </p>
+        )}
+      </div>
+
+      {/* Layout */}
+      <div className={isMobile ? "space-y-3" : "grid lg:grid-cols-3 gap-6"}>
+        {/* Form */}
+        <div className={isMobile ? "" : "lg:col-span-2"}>
+          <Card className={isMobile ? "border-0 shadow-none" : "bg-card border-card-border shadow-sm"}>
+            <CardContent className={isMobile ? "p-4" : "p-6"}>
+              <form onSubmit={handleSubmit(onSubmit)} className={isMobile ? "space-y-4" : "space-y-6"}>
                 {/* Type Selection */}
                 <div className="space-y-2">
                   <Label>Type</Label>
@@ -431,15 +437,16 @@ export default function AddBreak() {
                 )}
 
                 {/* Action Buttons */}
-                <div className="flex justify-end space-x-3 pt-4">
+                <div className={`flex ${isMobile ? 'flex-col gap-2' : 'justify-end space-x-3'} pt-4`}>
                   <Button
                     type="button"
                     variant="outline"
                     onClick={() => navigate("/portal/breaks")}
+                    className={isMobile ? "w-full" : ""}
                   >
                     Cancel
                   </Button>
-                  <Button type="submit" disabled={saving}>
+                  <Button type="submit" disabled={saving} className={isMobile ? "w-full" : ""}>
                     {saving ? "Saving..." : breakId ? "Update" : "Add Time Off"}
                   </Button>
                 </div>
@@ -449,72 +456,74 @@ export default function AddBreak() {
         </div>
 
         {/* Right Column - Existing Time Off */}
-        <div className="lg:col-span-1">
-          <Card className="bg-card border-card-border shadow-sm sticky top-6">
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Coffee className="w-5 h-5" />
-                Existing Time Off
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <Tabs defaultValue="single">
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="single" className="text-xs">Single Day</TabsTrigger>
-                  <TabsTrigger value="multiple" className="text-xs">Multiple Days</TabsTrigger>
-                </TabsList>
+        {!isMobile && (
+          <div className="lg:col-span-1">
+            <Card className="bg-card border-card-border shadow-sm sticky top-6">
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Coffee className="w-5 h-5" />
+                  Existing Time Off
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <Tabs defaultValue="single">
+                  <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="single" className="text-xs">Single Day</TabsTrigger>
+                    <TabsTrigger value="multiple" className="text-xs">Multiple Days</TabsTrigger>
+                  </TabsList>
 
-                <TabsContent value="single" className="space-y-3 mt-4">
-                  <div className="space-y-2 max-h-[500px] overflow-y-auto">
-                    {singleDayTimeOff.map((timeOff) => (
-                      <div key={timeOff.id} className="p-3 border rounded-lg space-y-1 hover:bg-muted/50 transition-colors">
-                        <div className="flex items-start justify-between">
-                          <h4 className="font-medium text-sm">{timeOff.reason || 'Time Off'}</h4>
-                          <Badge variant={timeOff.type === 'break' ? 'default' : 'outline'} className="text-xs">
-                            {timeOff.type === 'break' ? 'Break' : 'Day Off'}
-                          </Badge>
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                          {format(new Date(timeOff.starts_at), "PPP")}
-                        </p>
-                        {timeOff.type === 'break' && (
-                          <p className="text-xs text-muted-foreground flex items-center gap-1">
-                            <Clock className="w-3 h-3" />
-                            {format(new Date(timeOff.starts_at), "HH:mm")} - {format(new Date(timeOff.ends_at), "HH:mm")}
+                  <TabsContent value="single" className="space-y-3 mt-4">
+                    <div className="space-y-2 max-h-[500px] overflow-y-auto">
+                      {singleDayTimeOff.map((timeOff) => (
+                        <div key={timeOff.id} className="p-3 border rounded-lg space-y-1 hover:bg-muted/50 transition-colors">
+                          <div className="flex items-start justify-between">
+                            <h4 className="font-medium text-sm">{timeOff.reason || 'Time Off'}</h4>
+                            <Badge variant={timeOff.type === 'break' ? 'default' : 'outline'} className="text-xs">
+                              {timeOff.type === 'break' ? 'Break' : 'Day Off'}
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            {format(new Date(timeOff.starts_at), "PPP")}
                           </p>
-                        )}
-                      </div>
-                    ))}
-                    {singleDayTimeOff.length === 0 && (
-                      <p className="text-sm text-muted-foreground text-center py-8">No single-day time off</p>
-                    )}
-                  </div>
-                </TabsContent>
-
-                <TabsContent value="multiple" className="space-y-3 mt-4">
-                  <div className="space-y-2 max-h-[500px] overflow-y-auto">
-                    {multiDayTimeOff.map((timeOff) => (
-                      <div key={timeOff.id} className="p-3 border rounded-lg space-y-2 hover:bg-muted/50 transition-colors">
-                        <div className="flex items-start justify-between">
-                          <h4 className="font-medium text-sm">{timeOff.reason || 'Holiday'}</h4>
-                          <Badge variant="outline" className="text-xs">
-                            {differenceInDays(new Date(timeOff.ends_at), new Date(timeOff.starts_at))} days
-                          </Badge>
+                          {timeOff.type === 'break' && (
+                            <p className="text-xs text-muted-foreground flex items-center gap-1">
+                              <Clock className="w-3 h-3" />
+                              {format(new Date(timeOff.starts_at), "HH:mm")} - {format(new Date(timeOff.ends_at), "HH:mm")}
+                            </p>
+                          )}
                         </div>
-                        <p className="text-xs text-muted-foreground">
-                          {format(new Date(timeOff.starts_at), "MMM d")} - {format(new Date(timeOff.ends_at), "MMM d, yyyy")}
-                        </p>
-                      </div>
-                    ))}
-                    {multiDayTimeOff.length === 0 && (
-                      <p className="text-sm text-muted-foreground text-center py-8">No multi-day holidays</p>
-                    )}
-                  </div>
-                </TabsContent>
-              </Tabs>
-            </CardContent>
-          </Card>
-        </div>
+                      ))}
+                      {singleDayTimeOff.length === 0 && (
+                        <p className="text-sm text-muted-foreground text-center py-8">No single-day time off</p>
+                      )}
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="multiple" className="space-y-3 mt-4">
+                    <div className="space-y-2 max-h-[500px] overflow-y-auto">
+                      {multiDayTimeOff.map((timeOff) => (
+                        <div key={timeOff.id} className="p-3 border rounded-lg space-y-2 hover:bg-muted/50 transition-colors">
+                          <div className="flex items-start justify-between">
+                            <h4 className="font-medium text-sm">{timeOff.reason || 'Holiday'}</h4>
+                            <Badge variant="outline" className="text-xs">
+                              {differenceInDays(new Date(timeOff.ends_at), new Date(timeOff.starts_at))} days
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            {format(new Date(timeOff.starts_at), "MMM d")} - {format(new Date(timeOff.ends_at), "MMM d, yyyy")}
+                          </p>
+                        </div>
+                      ))}
+                      {multiDayTimeOff.length === 0 && (
+                        <p className="text-sm text-muted-foreground text-center py-8">No multi-day holidays</p>
+                      )}
+                    </div>
+                  </TabsContent>
+                </Tabs>
+              </CardContent>
+            </Card>
+          </div>
+        )}
       </div>
     </div>
   );
