@@ -138,11 +138,11 @@ export default function AddService() {
       </div>
 
       {/* Two Column Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className={isMobile ? "space-y-4" : "grid grid-cols-1 lg:grid-cols-3 gap-6"}>
         {/* Left: Form */}
         <Card className="bg-card border-card-border shadow-sm lg:col-span-2">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+        <CardHeader className={isMobile ? "px-4 py-4" : ""}>
+          <CardTitle className="flex items-center gap-2 text-lg">
             <FileText className="w-5 h-5" />
             Service Details
           </CardTitle>
@@ -271,57 +271,80 @@ export default function AddService() {
       </Card>
 
         {/* Right: Existing Services Preview */}
-        <Card className="bg-card border-card-border shadow-sm lg:col-span-1 h-fit sticky top-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+        <Card className="bg-card border-card-border shadow-sm lg:col-span-1 lg:h-fit lg:sticky lg:top-6">
+          <CardHeader className={isMobile ? "px-4 py-4" : ""}>
+            <CardTitle className="flex items-center gap-2 text-lg">
               <List className="w-5 h-5" />
               Existing Services
+              <Badge variant="secondary" className="ml-auto">{services.length}</Badge>
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-6 pt-0">
+          <CardContent className={isMobile ? "p-0" : "p-6 pt-0"}>
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="w-full grid grid-flow-col auto-cols-fr">
-                <TabsTrigger value="all" className="text-xs">All</TabsTrigger>
-                {categories.map((cat) => (
-                  <TabsTrigger key={cat.id} value={cat.id} className="text-xs">
-                    {cat.name}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
+              {isMobile ? (
+                <div className="px-4 pb-3">
+                  <TabsList className="w-full h-auto p-1 flex overflow-x-auto gap-1">
+                    <TabsTrigger value="all" className="text-xs px-3 py-2 shrink-0">
+                      All
+                    </TabsTrigger>
+                    {categories.map((cat) => (
+                      <TabsTrigger key={cat.id} value={cat.id} className="text-xs px-3 py-2 shrink-0">
+                        {cat.name}
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
+                </div>
+              ) : (
+                <TabsList className="w-full grid grid-flow-col auto-cols-fr mb-4">
+                  <TabsTrigger value="all" className="text-xs">All</TabsTrigger>
+                  {categories.map((cat) => (
+                    <TabsTrigger key={cat.id} value={cat.id} className="text-xs">
+                      {cat.name}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              )}
 
-              <TabsContent value={activeTab} className="mt-4 space-y-3 max-h-[600px] overflow-y-auto">
+              <TabsContent 
+                value={activeTab} 
+                className={isMobile 
+                  ? "mt-0 px-4 pb-4 space-y-3" 
+                  : "mt-0 space-y-3 max-h-[600px] overflow-y-auto pr-2"
+                }
+              >
                 {filteredServices.length === 0 ? (
-                  <div className="text-center py-8 text-sm text-muted-foreground">
-                    No services found
+                  <div className="text-center py-12 text-sm text-muted-foreground">
+                    <List className="w-12 h-12 mx-auto mb-3 opacity-20" />
+                    <p>No services found</p>
                   </div>
                 ) : (
                   filteredServices.map((service) => (
                     <div
                       key={service.id}
-                      className="p-3 border border-border rounded-lg hover:bg-muted/50 transition-colors space-y-2"
+                      className="p-4 border border-border rounded-lg hover:border-primary/50 hover:bg-accent/50 transition-all space-y-2.5"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <h4 className="font-medium text-sm line-clamp-1">{service.name}</h4>
+                        <h4 className="font-semibold text-sm leading-tight">{service.name}</h4>
                         {service.service_categories && (
-                          <Badge variant="secondary" className="text-xs shrink-0">
+                          <Badge variant="category" className="text-xs shrink-0">
                             {service.service_categories.name}
                           </Badge>
                         )}
                       </div>
                       {service.description && (
-                        <p className="text-xs text-muted-foreground line-clamp-2">
+                        <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
                           {service.description}
                         </p>
                       )}
-                      <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                        <span className="flex items-center gap-1">
-                          <DollarSign className="w-3 h-3" />
-                          £{service.price}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Clock className="w-3 h-3" />
-                          {service.duration_min} min
-                        </span>
+                      <div className="flex items-center gap-4 pt-1">
+                        <div className="flex items-center gap-1.5 text-xs font-medium">
+                          <DollarSign className="w-3.5 h-3.5 text-primary" />
+                          <span>£{service.price}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <Clock className="w-3.5 h-3.5" />
+                          <span>{service.duration_min} min</span>
+                        </div>
                       </div>
                     </div>
                   ))
