@@ -221,7 +221,7 @@ export default function Services() {
           </div>
           <Button onClick={() => navigate('/portal/services/add')} size={isMobile ? "sm" : "default"}>
             <Plus className="w-4 h-4 mr-2" />
-            {!isMobile && "Add Service"}
+            {isMobile ? "Add" : "Add Service"}
           </Button>
         </div>
 
