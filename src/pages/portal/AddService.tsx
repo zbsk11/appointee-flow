@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Plus, Clock, DollarSign, Tag, List, FileText } from "lucide-react";
+import { ArrowLeft, Plus, Clock, DollarSign, Tag, List, FileText, X } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,11 +8,11 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useForm } from "react-hook-form";
 import { getUserBusiness, getBusinessServices, getBusinessServiceCategories, createService, updateService } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface ServiceForm {
   name: string;
@@ -30,6 +30,7 @@ export default function AddService() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const serviceId = searchParams.get('id');
+  const isMobile = useIsMobile();
   
   const [business, setBusiness] = useState<any>(null);
   const [categories, setCategories] = useState<any[]>([]);
@@ -38,6 +39,7 @@ export default function AddService() {
   const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
   const [activeTab, setActiveTab] = useState<string>("all");
+  const [newCategoryName, setNewCategoryName] = useState("");
 
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<ServiceForm>();
   const { register: registerCategory, handleSubmit: handleCategorySubmit, reset: resetCategory, formState: { errors: categoryErrors } } = useForm<CategoryForm>();
@@ -99,8 +101,8 @@ export default function AddService() {
     }
   };
 
-  const onCreateCategory = async (categoryName: string) => {
-    if (!categoryName.trim()) {
+  const onCreateCategory = async () => {
+    if (!newCategoryName.trim()) {
       toast.error("Category name is required");
       return;
     }
@@ -115,7 +117,7 @@ export default function AddService() {
         .from('service_categories')
         .insert([
           {
-            name: categoryName.trim(),
+            name: newCategoryName.trim(),
             business_id: business.id,
           },
         ])
@@ -130,7 +132,7 @@ export default function AddService() {
       setSelectedCategoryId(newCategory.id);
       setValue('category_id', newCategory.id);
       setCategoryDialogOpen(false);
-      resetCategory();
+      setNewCategoryName("");
     } catch (error) {
       console.error('Error creating category:', error);
       toast.error('Failed to create category');
@@ -153,25 +155,27 @@ export default function AddService() {
   }
 
   return (
-    <div className="p-6 space-y-4">
+    <div className={isMobile ? "p-3 space-y-3" : "p-6 space-y-4"}>
       {/* Header */}
       <div className="space-y-3">
         <Button
           variant="outline"
-          size="sm"
+          size={isMobile ? "sm" : "sm"}
           onClick={() => navigate('/portal/services')}
           className="w-fit"
         >
-          <ArrowLeft className="w-4 h-4 mr-2" />
+          <ArrowLeft className={isMobile ? "w-3 h-3 mr-1.5" : "w-4 h-4 mr-2"} />
           Back to Services
         </Button>
         <div>
-          <h1 className="text-3xl font-bold text-brand-primary">
+          <h1 className={isMobile ? "text-xl font-bold" : "text-3xl font-bold"}>
             {serviceId ? 'Edit Service' : 'Add New Service'}
           </h1>
-          <p className="text-muted-foreground">
-            {serviceId ? 'Update service details' : 'Create a new service for your business'}
-          </p>
+          {!isMobile && (
+            <p className="text-muted-foreground">
+              {serviceId ? 'Update service details' : 'Create a new service for your business'}
+            </p>
+          )}
         </div>
       </div>
 
@@ -251,60 +255,20 @@ export default function AddService() {
               </div>
             </div>
 
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <Label>Category</Label>
-                <Dialog open={categoryDialogOpen} onOpenChange={setCategoryDialogOpen}>
-                  <DialogTrigger asChild>
-                    <Button type="button" variant="outline" size="sm" disabled={loading || !business?.id}>
-                      <Plus className="w-4 h-4 mr-2" />
-                      New Category
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-w-md">
-                    <DialogHeader>
-                      <DialogTitle>Create New Category</DialogTitle>
-                    </DialogHeader>
-                    <div className="space-y-4">
-                      <div>
-                        <Label htmlFor="category_name">Category Name</Label>
-                        <Input
-                          id="category_name"
-                          {...registerCategory("name", { required: "Category name is required" })}
-                          placeholder="e.g., Hair Services"
-                          className="mt-1"
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              e.preventDefault();
-                              const value = (e.target as HTMLInputElement).value;
-                              onCreateCategory(value);
-                            }
-                          }}
-                        />
-                        {categoryErrors.name && (
-                          <p className="text-sm text-destructive mt-1">{categoryErrors.name.message}</p>
-                        )}
-                      </div>
-                      <div className="flex justify-end space-x-2">
-                        <Button type="button" variant="outline" onClick={() => {
-                          setCategoryDialogOpen(false);
-                          resetCategory();
-                        }}>
-                          Cancel
-                        </Button>
-                        <Button type="button" onClick={() => {
-                          const input = document.getElementById('category_name') as HTMLInputElement;
-                          if (input?.value) {
-                            onCreateCategory(input.value);
-                          }
-                        }}>
-                          Create Category
-                        </Button>
-                      </div>
-                    </div>
-                  </DialogContent>
-                </Dialog>
-              </div>
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <Label>Category</Label>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm" 
+                    disabled={loading || !business?.id}
+                    onClick={() => setCategoryDialogOpen(true)}
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    New Category
+                  </Button>
+                </div>
               
               {categories.length === 0 ? (
                 <div className="p-4 border border-dashed border-muted-foreground/30 rounded-lg text-center text-sm text-muted-foreground">
@@ -407,6 +371,87 @@ export default function AddService() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Create Category Full Page Modal */}
+      {categoryDialogOpen && (
+        <div className="fixed inset-0 z-50 bg-background">
+          <div className="flex flex-col h-full">
+            {/* Header */}
+            <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+              <div className="flex items-center justify-between p-4">
+                <div className="flex items-center gap-3">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setCategoryDialogOpen(false)}
+                  >
+                    <ArrowLeft className="h-5 w-5" />
+                  </Button>
+                  <h2 className={isMobile ? "text-lg font-semibold" : "text-xl font-semibold"}>Create New Category</h2>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setCategoryDialogOpen(false)}
+                >
+                  <X className="h-5 w-5" />
+                </Button>
+              </div>
+            </div>
+
+            {/* Content */}
+            <div className="flex-1 overflow-y-auto">
+              <div className={isMobile ? "p-4 space-y-6" : "p-6 max-w-2xl mx-auto space-y-6"}>
+                <p className={isMobile ? "text-sm text-muted-foreground" : "text-muted-foreground"}>
+                  Create a category to organize your services
+                </p>
+
+                <div className="space-y-2">
+                  <Label htmlFor="new_category_name" className={isMobile ? "text-base" : "text-base font-semibold"}>
+                    Category Name
+                  </Label>
+                  <Input
+                    id="new_category_name"
+                    placeholder="e.g., Hair Services, Nail Services..."
+                    value={newCategoryName}
+                    onChange={(e) => setNewCategoryName(e.target.value)}
+                    className={isMobile ? "h-11 text-base" : "h-12"}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        onCreateCategory();
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="border-t p-4 space-y-2 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+              <Button
+                onClick={onCreateCategory}
+                disabled={!newCategoryName.trim()}
+                className="w-full"
+                size={isMobile ? "lg" : "lg"}
+              >
+                Create Category
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setCategoryDialogOpen(false);
+                  setNewCategoryName("");
+                }}
+                className="w-full"
+                size={isMobile ? "default" : "default"}
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
