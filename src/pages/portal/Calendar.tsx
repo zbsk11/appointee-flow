@@ -221,6 +221,9 @@ export default function Calendar() {
   const renderDayView = () => {
     if (loading) return <div className="text-center py-8">Loading appointments...</div>;
     
+    // Track which appointment IDs have been rendered to avoid duplicates
+    const renderedAppointments = new Set<string>();
+    
     return (
       <div className="space-y-2 px-4 lg:px-0">
         {timeSlots.map((time) => {
@@ -228,19 +231,38 @@ export default function Calendar() {
           const hasBooking = bookings.length > 0;
           const booking = bookings[0];
           
+          // Check if this is the start time of the booking
+          const isBookingStart = hasBooking && format(parseISO(booking.start_at), "HH:mm") === time;
+          
+          // Skip rendering if we've already rendered this booking
+          if (hasBooking && renderedAppointments.has(booking.id) && !isBookingStart) {
+            return null;
+          }
+          
+          // If this is the start of a booking, mark it as rendered
+          if (isBookingStart) {
+            renderedAppointments.add(booking.id);
+          }
+          
+          // Calculate duration in slots for spanning
+          const durationSlots = hasBooking ? getDurationInSlots(booking) : 1;
+          const heightInPx = durationSlots * 76; // Base height per slot
+          
           return (
             <div
               key={time}
               className={cn(
                 "flex items-center p-3 lg:p-4 rounded-lg border transition-colors cursor-pointer",
-                hasBooking ? "border-primary/20 bg-primary/5 hover:bg-primary/10" : "border-muted hover:bg-muted/50"
+                hasBooking && !isBookingStart && "hidden", // Hide non-start slots
+                hasBooking && isBookingStart ? "border-primary/20 bg-primary/5 hover:bg-primary/10" : "border-muted hover:bg-muted/50"
               )}
+              style={isBookingStart && hasBooking ? { minHeight: `${heightInPx}px` } : undefined}
               onClick={() => handleTimeSlotClick(currentDate, time)}
             >
               <div className="w-14 lg:w-20 text-xs lg:text-sm text-muted-foreground font-medium">
                 {time}
               </div>
-              {hasBooking ? (
+              {hasBooking && isBookingStart ? (
                 <div className="flex-1 flex items-center justify-between gap-2 lg:gap-3">
                   <div 
                     className={cn(
@@ -309,12 +331,12 @@ export default function Calendar() {
                     </div>
                   </div>
                 </div>
-              ) : (
+              ) : !hasBooking ? (
                 <div className="flex-1 text-xs lg:text-sm text-muted-foreground flex items-center">
                   <Plus className="w-3 h-3 lg:w-4 lg:h-4 mr-2" />
                   Available - Click to book
                 </div>
-              )}
+              ) : null}
             </div>
           );
         })}
@@ -387,17 +409,17 @@ export default function Calendar() {
                       >
                         {/* Top section */}
                         <div className="space-y-1 lg:space-y-2">
-                          {/* Header with avatar and status */}
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-1 lg:gap-1.5 min-w-0">
-                              <Avatar className="h-4 w-4 lg:h-6 lg:w-6 border border-background flex-shrink-0">
-                                <AvatarFallback className="bg-background/60 text-foreground font-bold text-[8px] lg:text-[10px]">
+                          {/* Header with avatar and status - Desktop only */}
+                          <div className="hidden lg:flex items-center justify-between">
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <Avatar className="h-6 w-6 border border-background flex-shrink-0">
+                                <AvatarFallback className="bg-background/60 text-foreground font-bold text-[10px]">
                                   {booking.customers.full_name.split(' ').map(n => n[0]).join('').toUpperCase()}
                                 </AvatarFallback>
                               </Avatar>
-                              <span className="font-semibold text-[9px] lg:text-xs truncate">{booking.customers.full_name}</span>
+                              <span className="font-semibold text-xs truncate">{booking.customers.full_name}</span>
                             </div>
-                            <Badge variant="outline" className="text-[7px] lg:text-[8px] px-0.5 lg:px-1 py-0 font-semibold border border-current flex-shrink-0">
+                            <Badge variant="outline" className="text-[8px] px-1 py-0 font-semibold border border-current flex-shrink-0">
                               {(() => {
                                 const hasFullPayment = booking.payments?.some(p => p.status === 'succeeded' && p.kind === 'full');
                                 const hasDepositPayment = booking.payments?.some(p => p.status === 'succeeded' && p.kind === 'deposit');
@@ -410,7 +432,17 @@ export default function Calendar() {
                             </Badge>
                           </div>
 
-                          {/* Service */}
+                          {/* Mobile: Service name + duration in column */}
+                          <div className="lg:hidden flex flex-col gap-0.5">
+                            <div className="font-bold text-[9px] leading-tight">
+                              {booking.services.name}
+                            </div>
+                            <div className="text-[8px] opacity-70 font-medium">
+                              {booking.services.duration_min} min
+                            </div>
+                          </div>
+
+                          {/* Desktop: Service */}
                           <div className="hidden lg:block">
                             <div className="text-[8px] font-bold uppercase tracking-wide opacity-60 leading-none">
                               SERVICE
@@ -421,10 +453,10 @@ export default function Calendar() {
                           </div>
                         </div>
 
-                        {/* Bottom: time & price */}
-                        <div className="flex items-end justify-between text-[7px] lg:text-[8px] gap-1">
-                          <div className="flex items-center gap-0.5 lg:gap-1">
-                            <Clock className="w-2 h-2 lg:w-2.5 lg:h-2.5 opacity-70" />
+                        {/* Bottom: time & price - Desktop only */}
+                        <div className="hidden lg:flex items-end justify-between text-[8px] gap-1">
+                          <div className="flex items-center gap-1">
+                            <Clock className="w-2.5 h-2.5 opacity-70" />
                             <span className="font-semibold">
                               {format(parseISO(booking.start_at), "HH:mm")}
                             </span>
