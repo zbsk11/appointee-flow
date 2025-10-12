@@ -222,8 +222,8 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
 
   if (loading) {
     return (
-      <Card className="bg-card border-card-border shadow-sm">
-        <CardContent className="p-6">
+      <Card className="bg-card border-0 shadow-none">
+        <CardContent className="p-0">
           <div className="animate-pulse space-y-4">
             <div className="h-4 bg-muted rounded w-1/3"></div>
             <div className="h-20 bg-muted rounded"></div>
@@ -236,17 +236,17 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
   // Show pending invites received
   if (pendingInvites.length > 0 && !shop) {
     return (
-      <Card className="bg-card border-card-border shadow-sm">
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Store className="w-5 h-5" />
+      <Card className="bg-card border-0 shadow-none">
+        <CardHeader className="px-0">
+          <CardTitle className="flex items-center space-x-2 text-sm md:text-lg">
+            <Store className="w-4 h-4 md:w-5 md:h-5" />
             <span>Shop Invitations</span>
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs md:text-sm">
             You have pending invitations to join shops
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 px-0">
           {pendingInvites.map((invite) => (
             <div key={invite.id} className="border border-border rounded-lg p-4">
               <div className="flex items-start justify-between">
@@ -296,18 +296,18 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
   // No shop - show create option
   if (!shop) {
     return (
-      <Card className="bg-card border-card-border shadow-sm">
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Store className="w-5 h-5" />
+      <Card className="bg-card border-0 shadow-none">
+        <CardHeader className="px-0">
+          <CardTitle className="flex items-center space-x-2 text-sm md:text-lg">
+            <Store className="w-4 h-4 md:w-5 md:h-5" />
             <span>Shop Management</span>
-            {isPremium && <Badge className="bg-purple-500/10 text-purple-600 border-purple-500/20"><Crown className="w-3 h-3 mr-1" />Premium</Badge>}
+            {isPremium && <Badge className="bg-purple-500/10 text-purple-600 border-purple-500/20 text-xs"><Crown className="w-3 h-3 mr-1" />Premium</Badge>}
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs md:text-sm">
             Create a shop to collaborate with other premium businesses
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-0">
           {!isPremium ? (
             <Alert>
               <AlertCircle className="w-4 h-4" />
@@ -413,37 +413,37 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
   const pendingOutgoing = shop?.shop_members?.filter((m: any) => m.status === 'pending') || [];
   
   return (
-    <Card className="bg-card border-card-border shadow-sm">
-      <CardHeader>
+    <Card className="bg-card border-0 shadow-none">
+      <CardHeader className="px-0">
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="flex items-center space-x-2">
-              <Store className="w-5 h-5" />
+            <CardTitle className="flex items-center space-x-2 text-sm md:text-lg">
+              <Store className="w-4 h-4 md:w-5 md:h-5" />
               <span>Your Shop</span>
             </CardTitle>
-            <CardDescription>
+            <CardDescription className="text-xs md:text-sm">
               Manage your shop and invite other businesses
             </CardDescription>
           </div>
           {!shop.approved_by_admin && (
-            <Badge variant="outline" className="bg-yellow-500/10 text-yellow-600 border-yellow-500/20">
+            <Badge variant="outline" className="bg-yellow-500/10 text-yellow-600 border-yellow-500/20 text-xs">
               Pending Approval
             </Badge>
           )}
         </div>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-6 px-0">
         {/* Shop Info */}
         <div className="flex items-start space-x-4">
           <div>
-            <Avatar className="w-20 h-20">
+            <Avatar className="w-16 h-16 md:w-20 md:h-20">
               {shop.logo_path ? (
                 <AvatarImage 
                   src={supabase.storage.from('shop-images').getPublicUrl(shop.logo_path).data.publicUrl}
                   key={shop.logo_path}
                 />
               ) : null}
-              <AvatarFallback className="bg-primary text-primary-foreground text-2xl">
+              <AvatarFallback className="bg-primary text-primary-foreground text-lg md:text-2xl">
                 {shop.name?.charAt(0) || 'S'}
               </AvatarFallback>
             </Avatar>
@@ -460,7 +460,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
               size="sm"
               onClick={() => logoInputRef.current?.click()}
               disabled={uploadingLogo}
-              className="mt-2 w-20"
+              className="mt-2 w-16 md:w-20 text-xs"
             >
               <Camera className="w-3 h-3 mr-1" />
               {uploadingLogo ? "..." : "Logo"}
@@ -468,8 +468,8 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
           </div>
           
           <div className="flex-1">
-            <h3 className="text-xl font-semibold">{shop.name}</h3>
-            <p className="text-sm text-muted-foreground">
+            <h3 className="text-base md:text-xl font-semibold">{shop.name}</h3>
+            <p className="text-xs md:text-sm text-muted-foreground">
               {shop.line1}
               {shop.line2 && `, ${shop.line2}`}
               <br />
@@ -481,17 +481,17 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
         {/* Tabs Section */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="members">
-              <Users className="w-4 h-4 mr-2" />
-              Members ({shop.shop_members?.filter((m: any) => m.status === 'approved').length || 0})
+            <TabsTrigger value="members" className="text-xs md:text-sm">
+              <Users className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
+              <span className="hidden sm:inline">Members </span>({shop.shop_members?.filter((m: any) => m.status === 'approved').length || 0})
             </TabsTrigger>
-            <TabsTrigger value="invite">
-              <Send className="w-4 h-4 mr-2" />
+            <TabsTrigger value="invite" className="text-xs md:text-sm">
+              <Send className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
               Invite
             </TabsTrigger>
-            <TabsTrigger value="pending">
-              <AlertCircle className="w-4 h-4 mr-2" />
-              Pending ({pendingOutgoing.length})
+            <TabsTrigger value="pending" className="text-xs md:text-sm">
+              <AlertCircle className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
+              <span className="hidden sm:inline">Pending </span>({pendingOutgoing.length})
             </TabsTrigger>
           </TabsList>
 
