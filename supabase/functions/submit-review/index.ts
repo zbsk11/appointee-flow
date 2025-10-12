@@ -76,13 +76,13 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    // Check if customer has already reviewed this business
+    // Check if this email has already reviewed this business
     const { data: existingReview } = await supabaseClient
       .from("reviews")
       .select("id")
-      .eq("customer_id", customer.id)
+      .eq("email", email)
       .eq("business_id", businessId)
-      .single();
+      .maybeSingle();
 
     if (existingReview) {
       return new Response(
