@@ -125,18 +125,18 @@ export default function Dashboard() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "confirmed":
-        return "bg-green-100 text-green-800 border-green-200";
+        return "bg-accent/20 text-accent-foreground border-0";
       case "pending":
-        return "bg-yellow-100 text-yellow-800 border-yellow-200";
+        return "bg-pending/20 text-pending-foreground border-0";
       case "cancelled":
-        return "bg-red-100 text-red-800 border-red-200";
+        return "bg-muted text-muted-foreground border-0";
       default:
-        return "bg-gray-100 text-gray-800 border-gray-200";
+        return "bg-muted text-foreground border-0";
     }
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto">
       {/* Upgrade Banner for Free Plan */}
       {business?.subscription_plan === 'basic_monthly' && (
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary via-primary/90 to-primary/80 p-8 shadow-lg">
@@ -201,8 +201,8 @@ export default function Dashboard() {
           const isIncrease = stat.changeType === "increase";
           
           return (
-            <Card key={index} className="bg-card border-card-border shadow-sm hover:shadow-md transition-shadow">
-              <CardContent className="p-6">
+            <Card key={index} className="border-0 shadow-none bg-background">
+              <CardContent className="p-6 md:p-8">
                 <div className="flex items-center justify-between">
                   <div className="space-y-2">
                     <p className="text-sm font-medium text-muted-foreground">
@@ -241,8 +241,8 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Recent Bookings */}
-        <Card className="lg:col-span-2 bg-card border-card-border shadow-sm">
-          <CardHeader className="pb-4">
+        <Card className="lg:col-span-2 border-0 shadow-none">
+          <CardHeader className="pb-4 px-0 md:px-6">
             <div className="flex items-center justify-between">
               <CardTitle className="text-xl font-semibold text-card-foreground">
                 Recent Bookings
@@ -252,7 +252,7 @@ export default function Dashboard() {
               </Button>
             </div>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 px-0 md:px-6">
             {recentBookings.length > 0 ? (
               recentBookings.map((booking) => (
                 <div key={booking.id} className="flex items-center justify-between p-4 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors">
@@ -304,13 +304,13 @@ export default function Dashboard() {
         </Card>
 
         {/* Quick Actions */}
-        <Card className="bg-card border-card-border shadow-sm">
-          <CardHeader className="pb-4">
+        <Card className="border-0 shadow-none">
+          <CardHeader className="pb-4 px-0 md:px-6">
             <CardTitle className="text-xl font-semibold text-card-foreground">
               Quick Actions
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-3 px-0 md:px-6">
             {quickActions.map((action, index) => {
               const Icon = action.icon;
               return (
@@ -334,13 +334,13 @@ export default function Dashboard() {
       </div>
 
           {/* Popular Services */}
-          <Card className="bg-card border-card-border shadow-sm">
-            <CardHeader className="pb-4">
+          <Card className="border-0 shadow-none">
+            <CardHeader className="pb-4 px-0 md:px-6">
               <CardTitle className="text-xl font-semibold text-card-foreground">
                 Popular Services This Month
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-0 md:px-6">
               <div className="text-center py-8">
                 <TrendingUp className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
                 <h3 className="text-lg font-medium text-card-foreground mb-2">Service Analytics Coming Soon</h3>

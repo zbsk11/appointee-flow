@@ -96,7 +96,7 @@ export default function Breaks() {
       const daysLeft = getDaysRemaining(timeOffPeriod.ends_at);
       return {
         status: 'active',
-        badge: <Badge className="bg-orange-500 text-white hover:bg-orange-600">Active</Badge>,
+        badge: <Badge className="bg-pending text-pending-foreground">Active</Badge>,
         daysLeft,
         canDelete: false
       };

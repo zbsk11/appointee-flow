@@ -84,13 +84,15 @@ All colors MUST be HSL.
     --ring: 210 11% 15%;
     --radius: 0.75rem;
 
-    /* Primary theme colors for proper button styling */
-    --primary: 210 11% 15%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 220 13% 96%;
-    --secondary-foreground: 220 13% 25%;
-    --accent: 220 13% 96%;
-    --accent-foreground: 220 13% 25%;
+    /* Primary theme colors - Professional black/white with light blue accent */
+    --primary: 0 0% 0%; /* Pure black */
+    --primary-foreground: 0 0% 100%; /* Pure white */
+    --secondary: 0 0% 97%; /* Light gray background */
+    --secondary-foreground: 0 0% 15%; /* Dark gray text */
+    --accent: 200 80% 85%; /* Light baby blue */
+    --accent-foreground: 200 80% 20%; /* Dark blue text */
+    --pending: 30 90% 75%; /* Pastel orange */
+    --pending-foreground: 30 90% 25%; /* Dark orange text */
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 

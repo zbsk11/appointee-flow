@@ -87,7 +87,7 @@ export default function Addons() {
   }
 
   const renderAddonCard = (addon: any) => (
-    <Card key={addon.id} className="border-border hover:shadow-lg transition-all duration-200 hover:-translate-y-1">
+    <Card key={addon.id} className="border-0 shadow-none hover:shadow-sm transition-all duration-200">
       <CardContent className={isMobile ? "p-4" : "p-5"}>
         <div className="space-y-3">
           <div className="flex items-start justify-between gap-3">

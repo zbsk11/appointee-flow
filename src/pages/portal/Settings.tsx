@@ -90,7 +90,7 @@ export default function Settings() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -108,14 +108,14 @@ export default function Settings() {
       </div>
 
       {/* Booking Settings */}
-      <Card className="bg-card border-card-border shadow-sm">
-        <CardHeader>
+      <Card className="border-0 shadow-none">
+        <CardHeader className="px-0 md:px-6">
           <CardTitle className="flex items-center space-x-2">
             <Clock className="w-5 h-5" />
             <span>Booking Settings</span>
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-6 px-0 md:px-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <Label htmlFor="booking_notice_min">Minimum Booking Notice (minutes)</Label>
@@ -185,14 +185,14 @@ export default function Settings() {
       </Card>
 
       {/* Payment Settings */}
-      <Card className="bg-card border-card-border shadow-sm">
-        <CardHeader>
+      <Card className="border-0 shadow-none">
+        <CardHeader className="px-0 md:px-6">
           <CardTitle className="flex items-center space-x-2">
             <CreditCard className="w-5 h-5" />
             <span>Payment Settings</span>
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-6 px-0 md:px-6">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
               <Label>Require Deposit</Label>
@@ -226,14 +226,14 @@ export default function Settings() {
       </Card>
 
       {/* Notification Settings */}
-      <Card className="bg-card border-card-border shadow-sm">
-        <CardHeader>
+      <Card className="border-0 shadow-none">
+        <CardHeader className="px-0 md:px-6">
           <CardTitle className="flex items-center space-x-2">
             <Bell className="w-5 h-5" />
             <span>Notifications</span>
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 px-0 md:px-6">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
               <Label>Email Notifications</Label>
@@ -267,14 +267,14 @@ export default function Settings() {
       </Card>
 
       {/* Security Settings */}
-      <Card className="bg-card border-card-border shadow-sm">
-        <CardHeader>
+      <Card className="border-0 shadow-none">
+        <CardHeader className="px-0 md:px-6">
           <CardTitle className="flex items-center space-x-2">
             <Shield className="w-5 h-5" />
             <span>Security</span>
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 px-0 md:px-6">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
               <Label>Two-Factor Authentication</Label>

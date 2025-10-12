@@ -119,7 +119,7 @@ export default function Reviews() {
   const distribution = getRatingDistribution();
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto">
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-brand-primary">Reviews</h1>
@@ -128,8 +128,8 @@ export default function Reviews() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="bg-card border-card-border shadow-sm">
-          <CardContent className="p-4 text-center">
+        <Card className="border-0 shadow-none">
+          <CardContent className="p-4 md:p-6 px-0 md:px-4 text-center">
             <div className="text-3xl font-bold text-yellow-600 mb-1">
               {avgRating.toFixed(1)}
             </div>
@@ -140,8 +140,8 @@ export default function Reviews() {
           </CardContent>
         </Card>
 
-        <Card className="bg-card border-card-border shadow-sm">
-          <CardContent className="p-4 text-center">
+        <Card className="border-0 shadow-none">
+          <CardContent className="p-4 md:p-6 px-0 md:px-4 text-center">
             <div className="text-3xl font-bold text-card-foreground mb-1">
               {reviews.length}
             </div>
@@ -149,8 +149,8 @@ export default function Reviews() {
           </CardContent>
         </Card>
 
-        <Card className="bg-card border-card-border shadow-sm">
-          <CardContent className="p-4 text-center">
+        <Card className="border-0 shadow-none">
+          <CardContent className="p-4 md:p-6 px-0 md:px-4 text-center">
             <div className="text-3xl font-bold text-green-600 mb-1">
               {reviews.filter(r => r.approved).length}
             </div>
@@ -158,9 +158,9 @@ export default function Reviews() {
           </CardContent>
         </Card>
 
-        <Card className="bg-card border-card-border shadow-sm">
-          <CardContent className="p-4 text-center">
-            <div className="text-3xl font-bold text-orange-600 mb-1">
+        <Card className="border-0 shadow-none">
+          <CardContent className="p-4 md:p-6 px-0 md:px-4 text-center">
+            <div className="text-3xl font-bold text-pending-foreground mb-1">
               {reviews.filter(r => !r.approved).length}
             </div>
             <div className="text-sm text-muted-foreground">Pending</div>
@@ -169,11 +169,11 @@ export default function Reviews() {
       </div>
 
       {/* Rating Distribution */}
-      <Card className="bg-card border-card-border shadow-sm">
-        <CardHeader>
+      <Card className="border-0 shadow-none">
+        <CardHeader className="px-0 md:px-6">
           <CardTitle>Rating Distribution</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-0 md:px-6">
           <div className="space-y-2">
             {[5, 4, 3, 2, 1].map(rating => (
               <div key={rating} className="flex items-center space-x-3">
@@ -201,8 +201,8 @@ export default function Reviews() {
       </Card>
 
       {/* Filters */}
-      <Card className="bg-card border-card-border shadow-sm">
-        <CardContent className="p-4">
+      <Card className="border-0 shadow-none">
+        <CardContent className="p-4 px-0 md:px-6">
           <div className="flex flex-col md:flex-row gap-4">
             <Select value={ratingFilter} onValueChange={setRatingFilter}>
               <SelectTrigger className="w-full md:w-48">
@@ -236,8 +236,8 @@ export default function Reviews() {
       {filteredReviews.length > 0 ? (
         <div className="space-y-4">
           {filteredReviews.map((review) => (
-            <Card key={review.id} className="bg-card border-card-border shadow-sm">
-              <CardContent className="p-6">
+            <Card key={review.id} className="border-0 shadow-none">
+              <CardContent className="p-6 px-0 md:px-6">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center space-x-3 mb-3">
@@ -268,7 +268,7 @@ export default function Reviews() {
                       </p>
                     )}
 
-                    <Badge variant={review.approved ? "default" : "secondary"}>
+                    <Badge className={review.approved ? "bg-accent/20 text-accent-foreground" : "bg-pending/20 text-pending-foreground"}>
                       {review.approved ? "Approved" : "Pending"}
                     </Badge>
                   </div>
