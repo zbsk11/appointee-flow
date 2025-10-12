@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
+import { ReviewsSection } from "./ReviewsSection";
 import { BusinessWithReviews } from "@/types/reservet";
 import { getBusinessDetail } from "@/lib/supabase-queries";
 
@@ -27,9 +28,11 @@ interface OpeningHour {
 interface Review {
   id: string;
   rating: number;
-  review_text?: string;
-  full_name?: string;
+  review_text: string | null;
+  full_name: string | null;
+  email: string | null;
   created_at: string;
+  approved: boolean;
 }
 
 interface BusinessDetailData extends BusinessWithReviews {
@@ -62,21 +65,21 @@ export function BusinessDetail() {
 
   console.log('BusinessDetail params:', { businessId, slug });
 
-  useEffect(() => {
-    const loadBusinessDetail = async () => {
-      if (!businessId && !slug) return;
-      
-      try {
-        const data = await getBusinessDetail(businessId || slug!);
-        setBusiness(data);
-      } catch (error) {
-        console.error('Error loading business details:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const loadBusinessData = async () => {
+    if (!businessId && !slug) return;
+    
+    try {
+      const data = await getBusinessDetail(businessId || slug!);
+      setBusiness(data);
+    } catch (error) {
+      console.error('Error loading business details:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    loadBusinessDetail();
+  useEffect(() => {
+    loadBusinessData();
   }, [businessId, slug]);
 
   const formatTime = (time: string) => {
@@ -505,7 +508,7 @@ export function BusinessDetail() {
 
                       return Object.entries(servicesByCategory).map(([category, services]) => (
                         <div key={category}>
-                          <h3 className="text-sm font-semibold text-brand-primary/70 uppercase tracking-wide mb-4 pb-2 border-b">
+                          <h3 className="text-sm font-semibold text-brand-primary/70 uppercase tracking-wide mb-4">
                             {category}
                           </h3>
                           <div className="space-y-5">
@@ -544,18 +547,18 @@ export function BusinessDetail() {
 
             {activeTab === "hours" && (
               <div className="bg-white border-t border-b lg:border lg:rounded-lg">
-                <div className="px-4 py-6 lg:p-6">
-                  <h2 className="text-xl font-semibold text-brand-primary mb-4">Opening times</h2>
-                  <div className="space-y-3">
+                <div className="px-6 py-8 lg:p-8">
+                  <h2 className="text-2xl font-semibold text-brand-primary mb-6">Opening times</h2>
+                  <div className="space-y-4">
                     {weekDays.map((day, index) => {
                       const hours = business.opening_hours.find(h => h.weekday === index);
                       return (
-                        <div key={day} className="flex justify-between items-center py-2">
+                        <div key={day} className="flex justify-between items-center py-3 border-b last:border-b-0">
                           <div className="flex items-center space-x-3">
-                            <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                            <span className="font-medium">{day}</span>
+                            <div className={`w-3 h-3 rounded-full ${hours ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                            <span className="font-medium text-base">{day}</span>
                           </div>
-                          <span className="text-muted-foreground">
+                          <span className={`text-base ${hours ? 'text-foreground font-medium' : 'text-muted-foreground'}`}>
                             {hours ? `${formatTime(hours.start_time)} - ${formatTime(hours.end_time)}` : 'Closed'}
                           </span>
                         </div>
@@ -567,35 +570,12 @@ export function BusinessDetail() {
             )}
 
             {activeTab === "reviews" && (
-              <div className="bg-white border-t border-b lg:border lg:rounded-lg">
-                <div className="px-4 py-6 lg:p-6">
-                  <h2 className="text-xl font-semibold text-brand-primary mb-4">Reviews</h2>
-                  <div className="space-y-4">
-                    {business.reviews.length > 0 ? (
-                      business.reviews.map((review) => (
-                        <div key={review.id} className="p-4 bg-white/5 backdrop-blur-sm rounded-xl border">
-                          <div className="flex items-center justify-between mb-2">
-                            <div className="flex items-center space-x-2">
-                              <span className="font-medium">{review.full_name || 'Anonymous'}</span>
-                              <div className="flex items-center">
-                                {renderStars(review.rating)}
-                              </div>
-                            </div>
-                            <span className="text-sm text-muted-foreground">
-                              {new Date(review.created_at).toLocaleDateString()}
-                            </span>
-                          </div>
-                          {review.review_text && (
-                            <p className="text-muted-foreground">{review.review_text}</p>
-                          )}
-                        </div>
-                      ))
-                    ) : (
-                      <p className="text-muted-foreground">No reviews yet.</p>
-                    )}
-                  </div>
-                </div>
-              </div>
+              <ReviewsSection
+                businessId={business.id}
+                businessName={business.name}
+                reviews={business.reviews}
+                onReviewSubmitted={loadBusinessData}
+              />
             )}
           </div>
 
