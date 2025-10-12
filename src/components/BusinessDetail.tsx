@@ -201,7 +201,7 @@ export function BusinessDetail() {
           </div>
 
           {/* Logo and Name Row */}
-          <div className="flex items-center justify-between px-4 mb-4">
+          <div className="flex items-center justify-between px-4 mb-2">
             <h1 className="text-2xl font-bold text-brand-primary">{business.name}</h1>
             {business.logo_url && (
               <img
@@ -213,6 +213,20 @@ export function BusinessDetail() {
                 }}
               />
             )}
+          </div>
+
+          {/* Description */}
+          <div className="px-4 mb-4">
+            <p className="text-sm text-muted-foreground">
+              {business.description || (() => {
+                const today = new Date().getDay();
+                const todayHours = business.opening_hours?.find(h => h.weekday === today);
+                if (todayHours) {
+                  return `We are open today from ${formatTime(todayHours.start_time)} to ${formatTime(todayHours.end_time)}`;
+                }
+                return "Professional beauty services available";
+              })()}
+            </p>
           </div>
 
           {/* Contact Info Card - Full Width */}
