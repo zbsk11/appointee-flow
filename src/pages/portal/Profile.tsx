@@ -194,12 +194,12 @@ export default function Profile() {
   }
 
   return (
-    <div className="p-4 md:p-6 space-y-4 md:space-y-6 max-w-5xl mx-auto">
+    <div className="p-6 md:p-6 space-y-6 md:space-y-6 max-w-5xl mx-auto">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-brand-primary">Business Profile</h1>
-          <p className="text-sm md:text-base text-muted-foreground">Manage your business information</p>
+          <h1 className="text-xl md:text-3xl font-bold text-brand-primary">Business Profile</h1>
+          <p className="text-xs md:text-base text-muted-foreground">Manage your business information</p>
         </div>
         <div className="flex items-center gap-2">
           <Badge variant={business?.verified ? "default" : "secondary"}>
@@ -211,17 +211,17 @@ export default function Profile() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4 md:space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-6 md:space-y-6">
         {/* Logo Section */}
-        <Card className="bg-card border-card-border shadow-sm">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base md:text-lg font-semibold">Business Logo</CardTitle>
+        <Card className="bg-card border-0 shadow-none">
+          <CardHeader className="pb-3 px-0">
+            <CardTitle className="text-sm md:text-lg font-semibold">Business Logo</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-0">
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
-              <Avatar className="w-20 h-20 md:w-24 md:h-24 mx-auto sm:mx-0">
+              <Avatar className="w-16 h-16 md:w-24 md:h-24 mx-auto sm:mx-0">
                 <AvatarImage src={business?.logo_url} alt={business?.name || "Business logo"} />
-                <AvatarFallback className="bg-primary text-primary-foreground text-xl md:text-2xl">
+                <AvatarFallback className="bg-primary text-primary-foreground text-lg md:text-2xl">
                   {formData.name?.charAt(0) || "B"}
                 </AvatarFallback>
               </Avatar>
@@ -237,11 +237,11 @@ export default function Profile() {
                   type="button" 
                   variant="outline" 
                   size="sm"
-                  className="w-full sm:w-auto"
+                  className="w-full sm:w-auto text-sm"
                   onClick={() => logoInputRef.current?.click()}
                   disabled={uploadingLogo}
                 >
-                  <Camera className="w-4 h-4 mr-2" />
+                  <Camera className="w-3.5 h-3.5 mr-2" />
                   {uploadingLogo ? "Uploading..." : "Upload Logo"}
                 </Button>
                 <p className="text-xs text-muted-foreground mt-2">
@@ -253,14 +253,14 @@ export default function Profile() {
         </Card>
 
         {/* Business Images Section */}
-        <Card className="bg-card border-card-border shadow-sm">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base md:text-lg font-semibold flex items-center justify-between">
+        <Card className="bg-card border-0 shadow-none">
+          <CardHeader className="pb-3 px-0">
+            <CardTitle className="text-sm md:text-lg font-semibold flex items-center justify-between">
               <span>Business Images</span>
-              <Badge variant="secondary">{businessImages.length}/3</Badge>
+              <Badge variant="secondary" className="text-xs">{businessImages.length}/3</Badge>
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-0">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
               {businessImages.map((image) => (
                 <div key={image.id} className="relative group rounded-lg overflow-hidden border border-border">
@@ -271,12 +271,12 @@ export default function Profile() {
                   />
                   <Button
                     type="button"
-                    variant="destructive"
+                    variant="ghost"
                     size="icon"
-                    className="absolute top-2 right-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                    className="absolute top-2 right-2 h-7 w-7 rounded-full bg-background/80 hover:bg-background opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
                     onClick={() => handleDeleteImage(image.id, image.path)}
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-3.5 h-3.5 text-muted-foreground" />
                   </Button>
                 </div>
               ))}
@@ -316,132 +316,142 @@ export default function Profile() {
         </Card>
 
         {/* Basic Information */}
-        <Card className="bg-card border-card-border shadow-sm">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base md:text-lg flex items-center gap-2">
-              <Building2 className="w-4 h-4 md:w-5 md:h-5" />
+        <Card className="bg-card border-0 shadow-none">
+          <CardHeader className="pb-3 px-0">
+            <CardTitle className="text-sm md:text-lg flex items-center gap-2">
+              <Building2 className="w-3.5 h-3.5 md:w-5 md:h-5" />
               <span>Basic Information</span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3 md:space-y-4">
+          <CardContent className="space-y-3 md:space-y-4 px-0">
             <div>
-              <Label htmlFor="name">Business Name</Label>
+              <Label htmlFor="name" className="text-xs md:text-sm">Business Name</Label>
               <Input
                 id="name"
                 value={formData.name}
                 onChange={(e) => handleInputChange("name", e.target.value)}
                 placeholder="Your business name"
+                className="text-sm"
               />
             </div>
             
             <div>
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="description" className="text-xs md:text-sm">Description</Label>
               <Textarea
                 id="description"
                 value={formData.description}
                 onChange={(e) => handleInputChange("description", e.target.value)}
                 placeholder="Describe your business..."
                 rows={4}
+                className="text-sm"
               />
             </div>
           </CardContent>
         </Card>
 
         {/* Contact Information */}
-        <Card className="bg-card border-card-border shadow-sm">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base md:text-lg">Contact Information</CardTitle>
+        <Card className="bg-card border-0 shadow-none">
+          <CardHeader className="pb-3 px-0">
+            <CardTitle className="text-sm md:text-lg">Contact Information</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3 md:space-y-4">
+          <CardContent className="space-y-3 md:space-y-4 px-0">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
               <div>
-                <Label htmlFor="phone">Phone</Label>
+                <Label htmlFor="phone" className="text-xs md:text-sm">Phone</Label>
                 <Input
                   id="phone"
                   value={formData.phone}
                   onChange={(e) => handleInputChange("phone", e.target.value)}
                   placeholder="+44 123 456 7890"
+                  className="text-sm"
                 />
               </div>
               
               <div>
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email" className="text-xs md:text-sm">Email</Label>
                 <Input
                   id="email"
                   type="email"
                   value={formData.email}
                   onChange={(e) => handleInputChange("email", e.target.value)}
                   placeholder="contact@business.com"
+                  className="text-sm"
                 />
               </div>
             </div>
             
             <div>
-              <Label htmlFor="website">Website</Label>
+              <Label htmlFor="website" className="text-xs md:text-sm">Website</Label>
               <Input
                 id="website"
                 value={formData.website}
                 onChange={(e) => handleInputChange("website", e.target.value)}
                 placeholder="https://www.yourbusiness.com"
+                className="text-sm"
               />
             </div>
           </CardContent>
         </Card>
 
         {/* Address */}
-        <Card className="bg-card border-card-border shadow-sm">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base md:text-lg">Address</CardTitle>
+        <Card className="bg-card border-0 shadow-none">
+          <CardHeader className="pb-3 px-0">
+            <CardTitle className="text-sm md:text-lg">Address</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3 md:space-y-4">
+          <CardContent className="space-y-3 md:space-y-4 px-0">
             <div>
-              <Label htmlFor="line1">Address Line 1</Label>
+              <Label htmlFor="line1" className="text-xs md:text-sm">Address Line 1</Label>
               <Input
                 id="line1"
                 value={formData.line1}
                 onChange={(e) => handleInputChange("line1", e.target.value)}
                 placeholder="123 High Street"
+                className="text-sm"
               />
             </div>
             
             <div>
-              <Label htmlFor="line2">Address Line 2</Label>
+              <Label htmlFor="line2" className="text-xs md:text-sm">Address Line 2</Label>
               <Input
                 id="line2"
                 value={formData.line2}
                 onChange={(e) => handleInputChange("line2", e.target.value)}
                 placeholder="Apartment, studio, or floor (optional)"
+                className="text-sm"
               />
             </div>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
               <div>
-                <Label htmlFor="city">City</Label>
+                <Label htmlFor="city" className="text-xs md:text-sm">City</Label>
                 <Input
                   id="city"
                   value={formData.city}
                   onChange={(e) => handleInputChange("city", e.target.value)}
                   placeholder="London"
+                  className="text-sm"
                 />
               </div>
               
               <div>
-                <Label htmlFor="postcode">Postcode</Label>
+                <Label htmlFor="postcode" className="text-xs md:text-sm">Postcode</Label>
                 <Input
                   id="postcode"
                   value={formData.postcode}
                   onChange={(e) => handleInputChange("postcode", e.target.value)}
                   placeholder="SW1A 1AA"
+                  className="text-sm"
                 />
               </div>
               
               <div className="sm:col-span-2 lg:col-span-1">
-                <Label htmlFor="country">Country</Label>
+                <Label htmlFor="country" className="text-xs md:text-sm">Country</Label>
                 <Input
                   id="country"
                   value={formData.country}
                   onChange={(e) => handleInputChange("country", e.target.value)}
                   placeholder="GB"
+                  className="text-sm"
                 />
               </div>
             </div>
@@ -452,13 +462,13 @@ export default function Profile() {
         <ShopManagement business={business} onShopCreated={loadData} />
 
         {/* Save Button */}
-        <div className="sticky bottom-0 sm:static bg-background pt-4 pb-2 sm:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 border-t sm:border-0 flex justify-stretch sm:justify-end">
+        <div className="sticky bottom-0 sm:static bg-background pt-4 pb-2 sm:pb-0 -mx-6 px-6 sm:mx-0 sm:px-0 border-t sm:border-0 flex justify-stretch sm:justify-end">
           <Button 
             type="submit" 
             disabled={saving}
-            className="bg-primary text-primary-foreground w-full sm:w-auto"
+            className="bg-primary text-primary-foreground w-full sm:w-auto text-sm"
           >
-            <Save className="w-4 h-4 mr-2" />
+            <Save className="w-3.5 h-3.5 mr-2" />
             {saving ? "Saving..." : "Save Changes"}
           </Button>
         </div>
