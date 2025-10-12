@@ -192,7 +192,7 @@ export function ReviewsSection({ businessId, businessName, reviews, onReviewSubm
   };
 
   return (
-    <div className="bg-background lg:bg-white lg:border lg:rounded-lg">
+    <div className="mx-6 lg:mx-0 bg-background lg:bg-white lg:border lg:rounded-lg">
       <div className="px-6 py-8 lg:p-8">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-2xl font-semibold text-brand-primary">Reviews</h2>

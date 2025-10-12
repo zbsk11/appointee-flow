@@ -174,7 +174,7 @@ export function BusinessDetail() {
         {/* Mobile Layout */}
         <div className="lg:hidden">
           {/* Image Slider */}
-          <div className="relative mb-4 px-4">
+          <div className="relative mb-4 px-6">
             <div 
               className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide rounded-2xl"
               onScroll={(e) => {
@@ -204,7 +204,7 @@ export function BusinessDetail() {
           </div>
 
           {/* Logo and Name Row */}
-          <div className="flex items-center justify-between px-4 mb-2">
+          <div className="flex items-center justify-between px-6 mb-2">
             <h1 className="text-2xl font-bold text-brand-primary">{business.name}</h1>
             {business.logo_url && (
               <img
@@ -219,7 +219,7 @@ export function BusinessDetail() {
           </div>
 
           {/* Description */}
-          <div className="px-4 mb-4">
+          <div className="px-6 mb-4">
             <p className="text-sm text-muted-foreground">
               {business.description || (() => {
                 const today = new Date().getDay();
@@ -233,7 +233,7 @@ export function BusinessDetail() {
           </div>
 
           {/* Contact Info Card - Full Width */}
-          <div className="bg-white border-t border-b border-border px-4 py-6 space-y-6">
+          <div className="bg-white border-t border-b border-border px-6 py-6 space-y-6">
             {business.category && (
               <Badge 
                 className="bg-brand-primary/20 text-brand-primary border-brand-primary/30 hover:bg-brand-primary/30"
@@ -463,7 +463,7 @@ export function BusinessDetail() {
         </div>
 
         {/* Tabs */}
-        <div className="sticky top-16 z-10 bg-white border-t border-b lg:border-0 lg:bg-transparent lg:static flex justify-between gap-2 px-4 py-3 lg:py-0 lg:mb-8 lg:justify-start lg:space-x-4">
+        <div className="sticky top-16 z-10 bg-white border-t border-b lg:border-0 lg:bg-transparent lg:static flex justify-between gap-2 px-6 py-3 lg:py-0 lg:mb-8 lg:justify-start lg:space-x-4">
           <Button
             onClick={() => setActiveTab("services")}
             variant={activeTab === "services" ? "default" : "outline"}
@@ -492,7 +492,7 @@ export function BusinessDetail() {
           <div className="lg:col-span-2">
             {activeTab === "services" && (
               <div className="bg-white border-t border-b lg:border lg:rounded-lg">
-                <div className="px-4 py-6 lg:p-6">
+                <div className="px-6 py-6 lg:p-6">
                   <h2 className="text-xl font-semibold text-brand-primary mb-6">Services</h2>
                   <div className="space-y-6">
                     {(() => {
