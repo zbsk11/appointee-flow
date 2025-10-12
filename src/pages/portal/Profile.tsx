@@ -181,12 +181,12 @@ export default function Profile() {
 
   if (loading) {
     return (
-      <div className="p-6 space-y-6">
+      <div className="p-4 md:p-6 space-y-4 md:space-y-6 max-w-5xl mx-auto">
         <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-muted rounded w-1/3"></div>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="h-8 bg-muted rounded w-1/2"></div>
+          <div className="grid grid-cols-1 gap-4">
+            <div className="h-48 bg-muted rounded"></div>
             <div className="h-64 bg-muted rounded"></div>
-            <div className="lg:col-span-2 h-64 bg-muted rounded"></div>
           </div>
         </div>
       </div>
@@ -194,14 +194,14 @@ export default function Profile() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 md:p-6 space-y-4 md:space-y-6 max-w-5xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold text-brand-primary">Business Profile</h1>
-          <p className="text-muted-foreground">Manage your business information and settings</p>
+          <h1 className="text-2xl md:text-3xl font-bold text-brand-primary">Business Profile</h1>
+          <p className="text-sm md:text-base text-muted-foreground">Manage your business information</p>
         </div>
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center gap-2">
           <Badge variant={business?.verified ? "default" : "secondary"}>
             {business?.verified ? "Verified" : "Unverified"}
           </Badge>
@@ -211,21 +211,21 @@ export default function Profile() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-4 md:space-y-6">
         {/* Logo Section */}
         <Card className="bg-card border-card-border shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-lg font-semibold">Business Logo</CardTitle>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base md:text-lg font-semibold">Business Logo</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex items-center space-x-6">
-              <Avatar className="w-24 h-24">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+              <Avatar className="w-20 h-20 md:w-24 md:h-24 mx-auto sm:mx-0">
                 <AvatarImage src={business?.logo_url} alt={business?.name || "Business logo"} />
-                <AvatarFallback className="bg-primary text-primary-foreground text-2xl">
+                <AvatarFallback className="bg-primary text-primary-foreground text-xl md:text-2xl">
                   {formData.name?.charAt(0) || "B"}
                 </AvatarFallback>
               </Avatar>
-              <div>
+              <div className="flex-1 text-center sm:text-left">
                 <input
                   ref={logoInputRef}
                   type="file"
@@ -237,6 +237,7 @@ export default function Profile() {
                   type="button" 
                   variant="outline" 
                   size="sm"
+                  className="w-full sm:w-auto"
                   onClick={() => logoInputRef.current?.click()}
                   disabled={uploadingLogo}
                 >
@@ -244,7 +245,7 @@ export default function Profile() {
                   {uploadingLogo ? "Uploading..." : "Upload Logo"}
                 </Button>
                 <p className="text-xs text-muted-foreground mt-2">
-                  Recommended: Square image, at least 200x200px, max 5MB
+                  Square image, 200x200px+, max 5MB
                 </p>
               </div>
             </div>
@@ -253,26 +254,26 @@ export default function Profile() {
 
         {/* Business Images Section */}
         <Card className="bg-card border-card-border shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-lg font-semibold flex items-center justify-between">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base md:text-lg font-semibold flex items-center justify-between">
               <span>Business Images</span>
               <Badge variant="secondary">{businessImages.length}/3</Badge>
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
               {businessImages.map((image) => (
                 <div key={image.id} className="relative group rounded-lg overflow-hidden border border-border">
                   <img 
                     src={image.url} 
                     alt="Business" 
-                    className="w-full h-48 object-cover"
+                    className="w-full h-40 sm:h-48 object-cover"
                   />
                   <Button
                     type="button"
                     variant="destructive"
                     size="icon"
-                    className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="absolute top-2 right-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
                     onClick={() => handleDeleteImage(image.id, image.path)}
                   >
                     <X className="w-4 h-4" />
@@ -293,7 +294,7 @@ export default function Profile() {
                     type="button"
                     onClick={() => imageInputRef.current?.click()}
                     disabled={uploadingImage}
-                    className="w-full h-48 border-2 border-dashed border-border rounded-lg flex flex-col items-center justify-center gap-2 hover:border-primary hover:bg-accent/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full h-40 sm:h-48 border-2 border-dashed border-border rounded-lg flex flex-col items-center justify-center gap-2 hover:border-primary hover:bg-accent/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {uploadingImage ? (
                       <>
@@ -316,13 +317,13 @@ export default function Profile() {
 
         {/* Basic Information */}
         <Card className="bg-card border-card-border shadow-sm">
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <Building2 className="w-5 h-5" />
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base md:text-lg flex items-center gap-2">
+              <Building2 className="w-4 h-4 md:w-5 md:h-5" />
               <span>Basic Information</span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-3 md:space-y-4">
             <div>
               <Label htmlFor="name">Business Name</Label>
               <Input
@@ -348,11 +349,11 @@ export default function Profile() {
 
         {/* Contact Information */}
         <Card className="bg-card border-card-border shadow-sm">
-          <CardHeader>
-            <CardTitle>Contact Information</CardTitle>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base md:text-lg">Contact Information</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <CardContent className="space-y-3 md:space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
               <div>
                 <Label htmlFor="phone">Phone</Label>
                 <Input
@@ -389,10 +390,10 @@ export default function Profile() {
 
         {/* Address */}
         <Card className="bg-card border-card-border shadow-sm">
-          <CardHeader>
-            <CardTitle>Address</CardTitle>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base md:text-lg">Address</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-3 md:space-y-4">
             <div>
               <Label htmlFor="line1">Address Line 1</Label>
               <Input
@@ -413,7 +414,7 @@ export default function Profile() {
               />
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
               <div>
                 <Label htmlFor="city">City</Label>
                 <Input
@@ -434,7 +435,7 @@ export default function Profile() {
                 />
               </div>
               
-              <div>
+              <div className="sm:col-span-2 lg:col-span-1">
                 <Label htmlFor="country">Country</Label>
                 <Input
                   id="country"
@@ -451,11 +452,11 @@ export default function Profile() {
         <ShopManagement business={business} onShopCreated={loadData} />
 
         {/* Save Button */}
-        <div className="flex justify-end">
+        <div className="sticky bottom-0 sm:static bg-background pt-4 pb-2 sm:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 border-t sm:border-0 flex justify-stretch sm:justify-end">
           <Button 
             type="submit" 
             disabled={saving}
-            className="bg-primary text-primary-foreground"
+            className="bg-primary text-primary-foreground w-full sm:w-auto"
           >
             <Save className="w-4 h-4 mr-2" />
             {saving ? "Saving..." : "Save Changes"}
