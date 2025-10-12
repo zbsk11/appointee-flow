@@ -505,24 +505,24 @@ export function BusinessDetail() {
 
                       return Object.entries(servicesByCategory).map(([category, services]) => (
                         <div key={category}>
-                          <h3 className="text-sm font-semibold text-brand-primary/70 uppercase tracking-wide mb-3 pb-2 border-b">
+                          <h3 className="text-sm font-semibold text-brand-primary/70 uppercase tracking-wide mb-4 pb-2 border-b">
                             {category}
                           </h3>
-                          <div className="space-y-4">
+                          <div className="space-y-5">
                             {services.map((service) => (
-                              <div key={service.id} className="flex justify-between items-center p-4 bg-white/5 backdrop-blur-sm rounded-xl border">
-                                <div>
-                                  <h4 className="font-semibold text-brand-primary">{service.name}</h4>
+                              <div key={service.id} className="flex justify-between items-center p-5 lg:p-4 bg-white/5 backdrop-blur-sm rounded-xl border">
+                                <div className="flex-1 pr-4">
+                                  <h4 className="font-semibold text-brand-primary text-base lg:text-sm mb-2">{service.name}</h4>
                                   {service.description && (
-                                    <p className="text-sm text-muted-foreground mt-1">{service.description}</p>
+                                    <p className="text-sm text-muted-foreground mb-2">{service.description}</p>
                                   )}
-                                  <p className="text-sm text-muted-foreground mt-1">{service.duration_min} mins</p>
+                                  <p className="text-sm text-muted-foreground">{service.duration_min} mins</p>
                                 </div>
-                                <div className="text-right">
-                                  <p className="font-semibold text-brand-primary">{formatPrice(service.price)}</p>
+                                <div className="text-right flex-shrink-0">
+                                  <p className="font-semibold text-brand-primary text-base lg:text-sm mb-3">{formatPrice(service.price)}</p>
                                   <Button 
                                     size="sm" 
-                                    className="mt-2"
+                                    className="min-w-[70px]"
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       navigate(`/book/${business.id}?serviceId=${service.id}`);
