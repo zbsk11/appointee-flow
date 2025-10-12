@@ -463,7 +463,7 @@ export function BusinessDetail() {
         </div>
 
         {/* Tabs */}
-        <div className="sticky top-16 z-10 bg-white border-t border-b lg:border-0 lg:bg-transparent lg:static flex justify-between gap-2 px-6 py-3 lg:py-0 lg:mb-8 lg:justify-start lg:space-x-4">
+        <div className="sticky top-16 z-10 bg-white lg:bg-transparent lg:static flex justify-between gap-2 px-6 py-3 lg:py-0 lg:mb-8 lg:justify-start lg:space-x-4">
           <Button
             onClick={() => setActiveTab("services")}
             variant={activeTab === "services" ? "default" : "outline"}
