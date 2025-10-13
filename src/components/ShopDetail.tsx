@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, MapPin, Users, Clock, Star, Phone, Mail, Globe } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Navigation } from './Navigation';
 import { Footer } from './Footer';
 
@@ -23,6 +24,7 @@ interface ShopProvider {
   city: string;
   postcode: string;
   line1: string;
+  category?: string;
   averageRating?: number;
   reviewCount?: number;
   services?: Service[];
@@ -112,7 +114,7 @@ export const ShopDetail = () => {
 
         if (businessError) throw businessError;
 
-        // Transform the data and fetch reviews for each provider
+        // Transform the data and fetch reviews and opening hours for each provider
         const transformedProviders = await Promise.all(
           (businessData || []).map(async (business: any) => {
             // Fetch average rating and review count
@@ -127,6 +129,13 @@ export const ShopDetail = () => {
               ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length 
               : 0;
 
+            // Fetch opening hours
+            const { data: hoursData } = await supabase
+              .from('provider_opening_hours')
+              .select('*')
+              .eq('business_id', business.id)
+              .order('weekday', { ascending: true });
+
             return {
               id: business.id,
               name: business.name,
@@ -135,8 +144,10 @@ export const ShopDetail = () => {
               city: business.city,
               postcode: business.postcode,
               line1: business.line1,
+              category: business.category,
               averageRating: Math.round(averageRating * 10) / 10,
               reviewCount: ratings.length,
+              openingHours: hoursData || [],
             };
           })
         );
@@ -221,6 +232,41 @@ export const ShopDetail = () => {
   const getDayName = (weekday: number) => {
     const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     return days[weekday];
+  };
+
+  const getProviderStatus = (provider: ShopProvider) => {
+    if (!provider.openingHours || provider.openingHours.length === 0) {
+      return { isOpen: false, message: 'Hours not available' };
+    }
+
+    const now = new Date();
+    const currentDay = now.getDay();
+    const currentTime = now.getHours() * 60 + now.getMinutes();
+
+    const todayHours = provider.openingHours.find(h => h.weekday === currentDay);
+    
+    if (todayHours) {
+      const [startHours, startMinutes] = todayHours.start_time.split(':').map(Number);
+      const [endHours, endMinutes] = todayHours.end_time.split(':').map(Number);
+      const startTime = startHours * 60 + startMinutes;
+      const endTime = endHours * 60 + endMinutes;
+
+      if (currentTime >= startTime && currentTime < endTime) {
+        return { isOpen: true, message: `Open until ${formatTime(todayHours.end_time)}` };
+      }
+    }
+
+    // Find next opening
+    for (let i = 1; i <= 7; i++) {
+      const nextDay = (currentDay + i) % 7;
+      const nextHours = provider.openingHours.find(h => h.weekday === nextDay);
+      if (nextHours) {
+        const dayName = getDayName(nextDay);
+        return { isOpen: false, message: `Opens ${i === 1 ? 'tomorrow' : dayName} at ${formatTime(nextHours.start_time)}` };
+      }
+    }
+
+    return { isOpen: false, message: 'Closed' };
   };
 
   const handleServiceBook = (serviceId: string) => {
@@ -315,7 +361,7 @@ export const ShopDetail = () => {
                     <MapPin className="w-5 h-5 mr-3 flex-shrink-0 mt-0.5 text-primary" />
                     <div>
                       <h3 className="font-semibold mb-1">Address</h3>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-sm text-muted-foreground whitespace-nowrap">
                         {[shop.line1, shop.line2, shop.city, shop.postcode].filter(Boolean).join(", ")}
                       </p>
                     </div>
@@ -323,10 +369,27 @@ export const ShopDetail = () => {
                   <div className="flex items-center">
                     <Users className="w-5 h-5 mr-3 text-primary" />
                     <div>
-                      <h3 className="font-semibold mb-1">Providers</h3>
-                      <p className="text-sm text-muted-foreground">
-                        {providers.length} service provider{providers.length !== 1 ? 's' : ''} available
-                      </p>
+                      <h3 className="font-semibold mb-1">Service Providers</h3>
+                      <div className="flex gap-2 mt-2">
+                        {providers.slice(0, 5).map((provider, index) => {
+                          const placeholderImages = [provider1, provider2, provider3];
+                          const providerImage = placeholderImages[index % placeholderImages.length];
+                          return (
+                            <div key={provider.id} className="w-10 h-10 rounded-full overflow-hidden border-2 border-gray-200">
+                              <img 
+                                src={providerImage}
+                                alt={provider.name}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                          );
+                        })}
+                        {providers.length > 5 && (
+                          <div className="w-10 h-10 rounded-full bg-gray-200 border-2 border-gray-300 flex items-center justify-center">
+                            <span className="text-xs font-semibold text-gray-600">+{providers.length - 5}</span>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -376,14 +439,15 @@ export const ShopDetail = () => {
                   const placeholderImages = [provider1, provider2, provider3];
                   const providerImage = placeholderImages[index % placeholderImages.length];
                   const isSelected = selectedProvider?.id === provider.id;
+                  const status = getProviderStatus(provider);
                   
                   return (
                     <div
                       key={provider.id}
-                      className={`cursor-pointer transition-all duration-300 p-5 rounded-xl border-0 shadow-md ${
+                      className={`cursor-pointer transition-all duration-300 p-5 rounded-xl bg-white border ${
                         isSelected 
-                          ? 'ring-2 ring-primary shadow-lg bg-primary/5' 
-                          : 'bg-white hover:shadow-xl'
+                          ? 'ring-2 ring-primary border-primary' 
+                          : 'border-gray-200 hover:border-gray-300'
                       }`}
                       onClick={() => handleProviderSelection(provider)}
                     >
@@ -397,19 +461,26 @@ export const ShopDetail = () => {
                             className="w-full h-full object-cover"
                           />
                         </div>
-                        <div className="w-full">
-                          <p className="font-semibold text-gray-900 mb-2">{provider.name}</p>
-                          {provider.description && (
-                            <p className="text-xs text-muted-foreground mb-2 line-clamp-2">{provider.description}</p>
+                        <div className="w-full space-y-2">
+                          <p className="font-semibold text-gray-900">{provider.name}</p>
+                          
+                          {provider.category && (
+                            <Badge variant="outline" className="text-xs border-gray-300 text-gray-600">
+                              {provider.category}
+                            </Badge>
                           )}
+                          
+                          <p className={`text-xs font-medium ${status.isOpen ? 'text-green-600' : 'text-gray-500'}`}>
+                            {status.message}
+                          </p>
+                          
                           {provider.averageRating > 0 && (
-                            <div className="flex items-center justify-center gap-1 text-sm mb-2">
+                            <div className="flex items-center justify-center gap-1 text-sm">
                               <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                               <span className="font-medium">{provider.averageRating}</span>
                               <span className="text-muted-foreground text-xs">({provider.reviewCount})</span>
                             </div>
                           )}
-                          <p className="text-xs text-muted-foreground">{provider.city}</p>
                         </div>
                       </div>
                     </div>
