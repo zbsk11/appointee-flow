@@ -440,6 +440,7 @@ export const getNewBusinesses = async (limit: number = 12): Promise<BusinessWith
       name,
       slug,
       logo_url,
+      cover_image_url,
       verified,
       subscription_plan,
       category,
