@@ -296,30 +296,42 @@ export const ShopDetail = () => {
 
         {/* Shop Header Section */}
         <div className="mb-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-            {/* Left Side - Shop Details */}
-            <div className="flex gap-6">
-              <div className="w-20 h-20 rounded-full overflow-hidden bg-white flex-shrink-0">
-                <img 
-                  src={shopLogo} 
-                  alt={`${shop.name} logo`}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="flex-1">
-                <h1 className="text-4xl font-bold text-gray-900 mb-4">{shop.name}</h1>
-                <div className="flex items-start text-gray-600 mb-3">
-                  <MapPin className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" />
-                  <span>
-                    {shop.line1}
-                    {shop.line2 && <>, {shop.line2}</>}
-                    <br />
-                    {shop.city}, {shop.postcode}
-                  </span>
+          {/* Shop Name Above */}
+          <h1 className="text-4xl font-bold mb-6">{shop.name}</h1>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+            {/* Left Side - Shop Details in Card Container */}
+            <div className="bg-white rounded-2xl border shadow-sm p-6">
+              <div className="flex gap-6 mb-6">
+                <div className="w-24 h-24 rounded-full overflow-hidden bg-white flex-shrink-0 border-2 border-gray-100">
+                  <img 
+                    src={shopLogo} 
+                    alt={`${shop.name} logo`}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
-                <div className="flex items-center text-gray-600">
-                  <Users className="w-5 h-5 mr-2" />
-                  <span>{providers.length} service provider{providers.length !== 1 ? 's' : ''} available</span>
+                <div className="flex-1 space-y-4">
+                  <div className="flex items-start">
+                    <MapPin className="w-5 h-5 mr-3 flex-shrink-0 mt-0.5 text-primary" />
+                    <div>
+                      <h3 className="font-semibold mb-1">Address</h3>
+                      <p className="text-sm text-muted-foreground">
+                        {shop.line1}
+                        {shop.line2 && <>, {shop.line2}</>}
+                        <br />
+                        {shop.city}, {shop.postcode}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center">
+                    <Users className="w-5 h-5 mr-3 text-primary" />
+                    <div>
+                      <h3 className="font-semibold mb-1">Providers</h3>
+                      <p className="text-sm text-muted-foreground">
+                        {providers.length} service provider{providers.length !== 1 ? 's' : ''} available
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -351,42 +363,54 @@ export const ShopDetail = () => {
 
         {/* Providers Section */}
         <div className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">Choose Your Service Provider</h2>
+          <h2 className="text-3xl font-bold mb-6">Choose Your Service Provider</h2>
           
           {providers.length === 0 ? (
-            <div className="bg-white rounded-2xl border p-8 text-center">
-              <Users className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">No Providers Available</h3>
-              <p className="text-gray-500">This shop doesn't have any active service providers at the moment.</p>
+            <div className="bg-white rounded-2xl border shadow-sm p-12 text-center">
+              <Users className="w-20 h-20 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-2xl font-semibold mb-3">No Providers Available</h3>
+              <p className="text-muted-foreground">This shop doesn't have any active service providers at the moment.</p>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border p-8">
-              {/* Provider Slider */}
-              <div className="flex justify-center gap-4 mb-8 overflow-x-auto pb-4">
+            <div className="bg-white rounded-2xl border shadow-sm p-8">
+              {/* Provider Cards Grid */}
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8">
                 {providers.map((provider, index) => {
                   const placeholderImages = [provider1, provider2, provider3];
                   const providerImage = placeholderImages[index % placeholderImages.length];
+                  const isSelected = selectedProvider?.id === provider.id;
                   
                   return (
                     <div
                       key={provider.id}
-                      className="flex-shrink-0 cursor-pointer transition-all duration-300"
+                      className={`cursor-pointer transition-all duration-300 p-4 rounded-xl border-2 ${
+                        isSelected 
+                          ? 'border-primary shadow-lg bg-primary/5' 
+                          : 'border-gray-200 hover:border-primary/50 hover:shadow-md'
+                      }`}
                       onClick={() => handleProviderSelection(provider)}
                     >
-                      <div className={`w-20 h-20 rounded-full overflow-hidden border-4 transition-all duration-300 ${
-                        selectedProvider?.id === provider.id 
-                          ? 'border-primary shadow-lg' 
-                          : 'border-gray-200 hover:border-primary/50'
-                      }`}>
-                        <img 
-                          src={providerImage}
-                          alt={provider.name}
-                          className="w-full h-full object-cover"
-                        />
+                      <div className="flex flex-col items-center text-center space-y-3">
+                        <div className={`w-20 h-20 rounded-full overflow-hidden border-4 transition-all duration-300 ${
+                          isSelected ? 'border-primary' : 'border-gray-200'
+                        }`}>
+                          <img 
+                            src={providerImage}
+                            alt={provider.name}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div>
+                          <p className="font-semibold text-gray-900 mb-1">{provider.name}</p>
+                          {provider.averageRating > 0 && (
+                            <div className="flex items-center justify-center gap-1 text-sm">
+                              <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                              <span className="font-medium">{provider.averageRating}</span>
+                              <span className="text-muted-foreground">({provider.reviewCount})</span>
+                            </div>
+                          )}
+                        </div>
                       </div>
-                      <p className="text-sm text-center mt-2 font-medium text-gray-700">
-                        {provider.name.split(' ')[0]}
-                      </p>
                     </div>
                   );
                 })}
