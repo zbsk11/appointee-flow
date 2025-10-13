@@ -34,10 +34,10 @@ export function Navigation() {
           
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-2">
-            <Button variant="ghost" className="text-brand-primary hover:text-brand-accent font-medium px-4 py-2 bg-white/10 border border-white/20 backdrop-blur-md hover:bg-white/20 transition-all duration-300" asChild>
+            <Button variant="ghost" className="text-brand-primary hover:text-brand-accent font-medium px-4 py-2 bg-white border border-gray-200 hover:bg-gray-50 transition-all duration-300" asChild>
               <Link to="/business-signin">For business</Link>
             </Button>
-            <Button variant="ghost" className="text-brand-primary hover:text-brand-accent font-medium px-4 py-2 bg-white/10 border border-white/20 backdrop-blur-md hover:bg-white/20 transition-all duration-300">
+            <Button variant="ghost" className="text-brand-primary hover:text-brand-accent font-medium px-4 py-2 bg-white border border-gray-200 hover:bg-gray-50 transition-all duration-300">
               Pricing
             </Button>
           </div>
