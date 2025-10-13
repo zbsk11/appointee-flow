@@ -14,6 +14,7 @@ import {
   getShops, 
   getNewBusinesses 
 } from "@/lib/supabase-queries";
+import { supabase } from "@/integrations/supabase/client";
 
 export function ReservetLanding() {
   const [categories, setCategories] = useState<string[]>([]);
@@ -25,8 +26,56 @@ export function ReservetLanding() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [businessScrollPosition, setBusinessScrollPosition] = useState(0);
   const [shopScrollPosition, setShopScrollPosition] = useState(0);
+  const [todayAppointmentsCount, setTodayAppointmentsCount] = useState(0);
   const businessScrollRef = useRef<HTMLDivElement>(null);
   const shopScrollRef = useRef<HTMLDivElement>(null);
+
+  // Load today's appointments count
+  useEffect(() => {
+    const fetchTodayAppointments = async () => {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const todayISO = today.toISOString();
+
+      const { count, error } = await supabase
+        .from('appointments')
+        .select('*', { count: 'exact', head: true })
+        .gte('created_at', todayISO);
+
+      if (!error && count !== null) {
+        setTodayAppointmentsCount(count);
+      }
+    };
+
+    fetchTodayAppointments();
+
+    // Set up realtime subscription for new appointments
+    const channel = supabase
+      .channel('appointments-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'appointments'
+        },
+        (payload) => {
+          const appointmentDate = new Date(payload.new.created_at);
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          
+          // Only increment if the appointment is from today
+          if (appointmentDate >= today) {
+            setTodayAppointmentsCount(prev => prev + 1);
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
 
   // Load initial data
   useEffect(() => {
@@ -166,7 +215,7 @@ export function ReservetLanding() {
           {/* Live stats below search */}
           <div className="text-center mt-8 md:mt-12">
             <p className="text-sm md:text-lg text-brand-primary">
-              <span className="font-bold">12,847</span> appointments booked today
+              <span className="font-bold">{todayAppointmentsCount.toLocaleString()}</span> appointments booked today
             </p>
           </div>
         </div>
