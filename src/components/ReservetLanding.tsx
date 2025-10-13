@@ -309,6 +309,7 @@ export function ReservetLanding() {
                           reviewsCount={business.reviews_count}
                           imageUrl={business.imageUrl}
                           logoUrl={business.logo_url}
+                          coverImageUrl={business.cover_image_url}
                           onClick={() => handleBusinessClick(business)}
                         />
                       </div>

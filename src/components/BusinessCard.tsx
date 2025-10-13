@@ -18,6 +18,7 @@ interface BusinessCardProps {
   onClick?: () => void;
   imageUrl?: string | null;
   logoUrl?: string | null;
+  coverImageUrl?: string | null;
 }
 
 const categoryColors: Record<string, string> = {
@@ -38,7 +39,8 @@ export function BusinessCard({
   reviewsCount = 0, 
   onClick,
   imageUrl,
-  logoUrl 
+  logoUrl,
+  coverImageUrl 
 }: BusinessCardProps) {
   const formatAddress = (addr: typeof address) => {
     if (!addr) return "";
@@ -82,8 +84,8 @@ export function BusinessCard({
     ? category.charAt(0).toUpperCase() + category.slice(1)
     : null;
 
-  // Use imageUrl if available, otherwise use logo or placeholder
-  const displayImage = imageUrl || logoUrl || "/placeholder-business.png";
+  // Use cover image if available, otherwise use imageUrl, logo, or placeholder
+  const displayImage = coverImageUrl || imageUrl || logoUrl || "/placeholder-business.png";
 
   return (
     <div

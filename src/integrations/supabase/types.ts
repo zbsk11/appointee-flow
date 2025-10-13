@@ -390,6 +390,8 @@ export type Database = {
           category: string | null
           city: string | null
           country: string | null
+          cover_image_path: string | null
+          cover_image_url: string | null
           created_at: string
           deposit_amount: number | null
           deposit_required: boolean
@@ -425,6 +427,8 @@ export type Database = {
           category?: string | null
           city?: string | null
           country?: string | null
+          cover_image_path?: string | null
+          cover_image_url?: string | null
           created_at?: string
           deposit_amount?: number | null
           deposit_required?: boolean
@@ -460,6 +464,8 @@ export type Database = {
           category?: string | null
           city?: string | null
           country?: string | null
+          cover_image_path?: string | null
+          cover_image_url?: string | null
           created_at?: string
           deposit_amount?: number | null
           deposit_required?: boolean

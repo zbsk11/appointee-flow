@@ -34,6 +34,40 @@ export const uploadBusinessLogo = async (businessId: string, file: File) => {
   return publicUrl;
 };
 
+// Upload business cover image
+export const uploadBusinessCoverImage = async (businessId: string, file: File) => {
+  const fileExt = file.name.split('.').pop();
+  const fileName = `${businessId}/cover.${fileExt}`;
+  
+  // Upload to storage (upsert to replace old cover)
+  const { error: uploadError } = await supabase.storage
+    .from('business-images')
+    .upload(fileName, file, { 
+      upsert: true,
+      contentType: file.type 
+    });
+  
+  if (uploadError) throw uploadError;
+  
+  // Get public URL
+  const { data: { publicUrl } } = supabase.storage
+    .from('business-images')
+    .getPublicUrl(fileName);
+  
+  // Update business with cover image URL and path
+  const { error: updateError } = await supabase
+    .from('businesses')
+    .update({ 
+      cover_image_url: publicUrl,
+      cover_image_path: fileName
+    })
+    .eq('id', businessId);
+  
+  if (updateError) throw updateError;
+  
+  return publicUrl;
+};
+
 // Upload business image
 export const uploadBusinessImage = async (businessId: string, file: File) => {
   const fileExt = file.name.split('.').pop();
@@ -104,6 +138,7 @@ export const getUserBusiness = async () => {
         name,
         slug,
         logo_url,
+        cover_image_url,
         description,
         phone,
         email,

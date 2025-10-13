@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { getUserBusiness, uploadBusinessLogo, uploadBusinessImage, getBusinessImages, deleteBusinessImage } from "@/lib/portal-queries";
+import { getUserBusiness, uploadBusinessLogo, uploadBusinessCoverImage, uploadBusinessImage, getBusinessImages, deleteBusinessImage } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import ShopManagement from "@/components/portal/ShopManagement";
@@ -17,10 +17,12 @@ export default function Profile() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [businessImages, setBusinessImages] = useState<any[]>([]);
   
   const logoInputRef = useRef<HTMLInputElement>(null);
+  const coverInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   
   const [formData, setFormData] = useState({
@@ -102,6 +104,38 @@ export default function Profile() {
     } finally {
       setUploadingLogo(false);
       if (logoInputRef.current) logoInputRef.current.value = '';
+    }
+  };
+
+  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !business) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast.error("Please upload an image file");
+      return;
+    }
+
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image size must be less than 5MB");
+      return;
+    }
+
+    setUploadingCover(true);
+    try {
+      const publicUrl = await uploadBusinessCoverImage(business.id, file);
+      // Update local state immediately with cache-busting URL
+      const cacheBustedUrl = `${publicUrl}?t=${Date.now()}`;
+      setBusiness({ ...business, cover_image_url: cacheBustedUrl });
+      toast.success("Cover image uploaded successfully");
+    } catch (error) {
+      console.error('Error uploading cover image:', error);
+      toast.error("Failed to upload cover image");
+    } finally {
+      setUploadingCover(false);
+      if (coverInputRef.current) coverInputRef.current.value = '';
     }
   };
 
@@ -246,6 +280,49 @@ export default function Profile() {
                 </Button>
                 <p className="text-xs text-muted-foreground mt-2">
                   Square image, 200x200px+, max 5MB
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Cover Image Section */}
+        <Card className="bg-card border-0 shadow-none">
+          <CardHeader className="pb-3 px-0">
+            <CardTitle className="text-sm md:text-lg font-semibold">Cover Image</CardTitle>
+          </CardHeader>
+          <CardContent className="px-0">
+            <div className="space-y-4">
+              {business?.cover_image_url && (
+                <div className="relative w-full aspect-[16/9] rounded-lg overflow-hidden border border-border">
+                  <img 
+                    src={business.cover_image_url} 
+                    alt="Cover" 
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
+              <div className="text-center sm:text-left">
+                <input
+                  ref={coverInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleCoverUpload}
+                  className="hidden"
+                />
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  size="sm"
+                  className="w-full sm:w-auto text-sm"
+                  onClick={() => coverInputRef.current?.click()}
+                  disabled={uploadingCover}
+                >
+                  <Upload className="w-3.5 h-3.5 mr-2" />
+                  {uploadingCover ? "Uploading..." : business?.cover_image_url ? "Change Cover" : "Upload Cover"}
+                </Button>
+                <p className="text-xs text-muted-foreground mt-2">
+                  Wide image, 1600x900px recommended, max 5MB
                 </p>
               </div>
             </div>
