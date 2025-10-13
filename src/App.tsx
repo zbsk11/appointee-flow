@@ -29,6 +29,7 @@ import AddBreak from "./pages/portal/AddBreak";
 import Pricing from "./pages/portal/Pricing";
 import Settings from "./pages/portal/Settings";
 import PasswordChange from "./pages/portal/PasswordChange";
+import SetupBusinessUsers from "./pages/SetupBusinessUsers";
 import { AuthProvider } from "./hooks/useAuth";
 
 const queryClient = new QueryClient();
@@ -49,6 +50,7 @@ const App = () => (
             <Route path="/shop/:shopSlug" element={<ShopDetail />} />
             <Route path="/shop/:shopId" element={<ShopDetail />} />
             <Route path="/book/:businessId" element={<BookingPage />} />
+            <Route path="/setup-users" element={<SetupBusinessUsers />} />
             <Route path="/portal/loading" element={<BusinessPortalLoading />} />
             <Route path="/portal/password-change" element={<PasswordChange />} />
             <Route path="/portal" element={<PortalLayout />}>
