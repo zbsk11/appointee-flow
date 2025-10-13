@@ -280,7 +280,7 @@ export const ShopDetail = () => {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen lg:bg-background" style={{ background: 'linear-gradient(rgb(220, 238, 255) 0%, white 20%)' }}>
       <Navigation />
       
       <main className="container mx-auto px-4 pt-24 pb-16">
@@ -302,7 +302,7 @@ export const ShopDetail = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
             {/* Left Side - Shop Details in Card Container */}
             <div className="bg-white rounded-2xl border shadow-sm p-6">
-              <div className="flex gap-6 mb-6">
+              <div className="flex gap-6">
                 <div className="w-24 h-24 rounded-full overflow-hidden bg-white flex-shrink-0 border-2 border-gray-100">
                   <img 
                     src={shopLogo} 
@@ -310,16 +310,13 @@ export const ShopDetail = () => {
                     className="w-full h-full object-cover"
                   />
                 </div>
-                <div className="flex-1 space-y-4">
+                <div className="flex-1 space-y-3">
                   <div className="flex items-start">
                     <MapPin className="w-5 h-5 mr-3 flex-shrink-0 mt-0.5 text-primary" />
                     <div>
                       <h3 className="font-semibold mb-1">Address</h3>
                       <p className="text-sm text-muted-foreground">
-                        {shop.line1}
-                        {shop.line2 && <>, {shop.line2}</>}
-                        <br />
-                        {shop.city}, {shop.postcode}
+                        {[shop.line1, shop.line2, shop.city, shop.postcode].filter(Boolean).join(", ")}
                       </p>
                     </div>
                   </div>
@@ -372,7 +369,7 @@ export const ShopDetail = () => {
               <p className="text-muted-foreground">This shop doesn't have any active service providers at the moment.</p>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border shadow-sm p-8">
+            <div className="p-8">
               {/* Provider Cards Grid */}
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8">
                 {providers.map((provider, index) => {
@@ -383,15 +380,15 @@ export const ShopDetail = () => {
                   return (
                     <div
                       key={provider.id}
-                      className={`cursor-pointer transition-all duration-300 p-4 rounded-xl border-2 ${
+                      className={`cursor-pointer transition-all duration-300 p-5 rounded-xl border-0 shadow-md ${
                         isSelected 
-                          ? 'border-primary shadow-lg bg-primary/5' 
-                          : 'border-gray-200 hover:border-primary/50 hover:shadow-md'
+                          ? 'ring-2 ring-primary shadow-lg bg-primary/5' 
+                          : 'bg-white hover:shadow-xl'
                       }`}
                       onClick={() => handleProviderSelection(provider)}
                     >
                       <div className="flex flex-col items-center text-center space-y-3">
-                        <div className={`w-20 h-20 rounded-full overflow-hidden border-4 transition-all duration-300 ${
+                        <div className={`w-24 h-24 rounded-full overflow-hidden border-4 transition-all duration-300 ${
                           isSelected ? 'border-primary' : 'border-gray-200'
                         }`}>
                           <img 
@@ -400,15 +397,19 @@ export const ShopDetail = () => {
                             className="w-full h-full object-cover"
                           />
                         </div>
-                        <div>
-                          <p className="font-semibold text-gray-900 mb-1">{provider.name}</p>
+                        <div className="w-full">
+                          <p className="font-semibold text-gray-900 mb-2">{provider.name}</p>
+                          {provider.description && (
+                            <p className="text-xs text-muted-foreground mb-2 line-clamp-2">{provider.description}</p>
+                          )}
                           {provider.averageRating > 0 && (
-                            <div className="flex items-center justify-center gap-1 text-sm">
+                            <div className="flex items-center justify-center gap-1 text-sm mb-2">
                               <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                               <span className="font-medium">{provider.averageRating}</span>
-                              <span className="text-muted-foreground">({provider.reviewCount})</span>
+                              <span className="text-muted-foreground text-xs">({provider.reviewCount})</span>
                             </div>
                           )}
+                          <p className="text-xs text-muted-foreground">{provider.city}</p>
                         </div>
                       </div>
                     </div>
