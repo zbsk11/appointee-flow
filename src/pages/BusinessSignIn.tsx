@@ -6,14 +6,21 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { ArrowLeft } from "lucide-react";
 import beautyProfessionalsImage from "@/assets/beauty-professionals.jpg";
+
+type ViewMode = "signin" | "forgot-email" | "forgot-verify" | "forgot-reset";
 
 export default function BusinessSignIn() {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [viewMode, setViewMode] = useState<ViewMode>("signin");
   const [formData, setFormData] = useState({
     email: "",
     password: "",
+    newPassword: "",
+    confirmPassword: "",
+    verificationCode: "",
   });
   const [isLoading, setIsLoading] = useState(false);
 
@@ -62,6 +69,139 @@ export default function BusinessSignIn() {
     }
   };
 
+  const handleSendResetCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    try {
+      // Use Supabase's built-in OTP for email
+      const { error } = await supabase.auth.signInWithOtp({
+        email: formData.email,
+        options: {
+          shouldCreateUser: false,
+        },
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "Code Sent",
+        description: "Check your email for the verification code.",
+      });
+
+      setViewMode("forgot-verify");
+    } catch (error: any) {
+      console.error("Reset code error:", error);
+      toast({
+        title: "Error",
+        description: error.message || "Failed to send verification code. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleVerifyCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    
+    try {
+      // Verify the OTP code from email
+      const { error } = await supabase.auth.verifyOtp({
+        email: formData.email,
+        token: formData.verificationCode,
+        type: 'email',
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "Code Verified",
+        description: "Please enter your new password.",
+      });
+
+      setViewMode("forgot-reset");
+    } catch (error: any) {
+      console.error("Verification error:", error);
+      toast({
+        title: "Invalid Code",
+        description: error.message || "The verification code you entered is incorrect.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (formData.newPassword !== formData.confirmPassword) {
+      toast({
+        title: "Passwords Don't Match",
+        description: "Please make sure your passwords match.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (formData.newPassword.length < 6) {
+      toast({
+        title: "Password Too Short",
+        description: "Password must be at least 6 characters.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      // First sign in with the email to get session, then update password
+      const { error: updateError } = await supabase.auth.updateUser({
+        password: formData.newPassword,
+      });
+
+      if (updateError) throw updateError;
+
+      toast({
+        title: "Password Reset Successful",
+        description: "Your password has been updated. Please sign in.",
+      });
+
+      // Reset form and go back to sign in
+      setFormData({
+        email: formData.email,
+        password: "",
+        newPassword: "",
+        confirmPassword: "",
+        verificationCode: "",
+      });
+      setViewMode("signin");
+    } catch (error: any) {
+      console.error("Password reset error:", error);
+      toast({
+        title: "Error",
+        description: "Failed to reset password. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const resetToSignIn = () => {
+    setFormData({
+      email: "",
+      password: "",
+      newPassword: "",
+      confirmPassword: "",
+      verificationCode: "",
+    });
+    setViewMode("signin");
+  };
+
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
       {/* Image Section - Top on mobile, Right on desktop */}
@@ -89,62 +229,192 @@ export default function BusinessSignIn() {
 
           {/* Form Header */}
           <div className="space-y-2">
+            {viewMode !== "signin" && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={resetToSignIn}
+                className="mb-2 -ml-2"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to sign in
+              </Button>
+            )}
             <h1 className="text-2xl lg:text-3xl font-bold text-foreground">
-              Sign in to your account
+              {viewMode === "signin" && "Sign in to your account"}
+              {viewMode === "forgot-email" && "Reset your password"}
+              {viewMode === "forgot-verify" && "Enter verification code"}
+              {viewMode === "forgot-reset" && "Set new password"}
             </h1>
             <p className="text-muted-foreground">
-              Welcome back! Please sign in to continue.
+              {viewMode === "signin" && "Welcome back! Please sign in to continue."}
+              {viewMode === "forgot-email" && "Enter your email to receive a verification code."}
+              {viewMode === "forgot-verify" && "Check your email for the 6-digit code."}
+              {viewMode === "forgot-reset" && "Enter your new password below."}
             </p>
           </div>
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                placeholder="Enter your email"
-                value={formData.email}
-                onChange={handleInputChange}
-                required
+          {/* Sign In Form */}
+          {viewMode === "signin" && (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="Enter your email"
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  required
+                  className="w-full"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="password">Password</Label>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("forgot-email")}
+                    className="text-sm text-primary hover:underline"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+                <Input
+                  id="password"
+                  name="password"
+                  type="password"
+                  placeholder="Enter your password"
+                  value={formData.password}
+                  onChange={handleInputChange}
+                  required
+                  className="w-full"
+                />
+              </div>
+
+              <Button type="submit" className="w-full" disabled={isLoading}>
+                {isLoading ? "Signing in..." : "Sign in"}
+              </Button>
+            </form>
+          )}
+
+          {/* Forgot Password - Email Form */}
+          {viewMode === "forgot-email" && (
+            <form onSubmit={handleSendResetCode} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="reset-email">Email</Label>
+                <Input
+                  id="reset-email"
+                  name="email"
+                  type="email"
+                  placeholder="Enter your email"
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  required
+                  className="w-full"
+                />
+              </div>
+
+              <Button type="submit" className="w-full" disabled={isLoading}>
+                {isLoading ? "Sending code..." : "Send verification code"}
+              </Button>
+            </form>
+          )}
+
+          {/* Forgot Password - Verify Code Form */}
+          {viewMode === "forgot-verify" && (
+            <form onSubmit={handleVerifyCode} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="verification-code">Verification Code</Label>
+                <Input
+                  id="verification-code"
+                  name="verificationCode"
+                  type="text"
+                  placeholder="Enter 6-digit code"
+                  value={formData.verificationCode}
+                  onChange={handleInputChange}
+                  required
+                  maxLength={6}
+                  className="w-full text-center text-2xl font-mono tracking-widest"
+                />
+                <p className="text-xs text-muted-foreground text-center">
+                  Sent to {formData.email}
+                </p>
+              </div>
+
+              <Button type="submit" className="w-full">
+                Verify code
+              </Button>
+
+              <Button
+                type="button"
+                variant="ghost"
                 className="w-full"
-              />
+                onClick={handleSendResetCode}
+                disabled={isLoading}
+              >
+                {isLoading ? "Sending..." : "Resend code"}
+              </Button>
+            </form>
+          )}
+
+          {/* Forgot Password - Reset Form */}
+          {viewMode === "forgot-reset" && (
+            <form onSubmit={handleResetPassword} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="new-password">New Password</Label>
+                <Input
+                  id="new-password"
+                  name="newPassword"
+                  type="password"
+                  placeholder="Enter new password"
+                  value={formData.newPassword}
+                  onChange={handleInputChange}
+                  required
+                  minLength={6}
+                  className="w-full"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="confirm-password">Confirm Password</Label>
+                <Input
+                  id="confirm-password"
+                  name="confirmPassword"
+                  type="password"
+                  placeholder="Confirm new password"
+                  value={formData.confirmPassword}
+                  onChange={handleInputChange}
+                  required
+                  minLength={6}
+                  className="w-full"
+                />
+              </div>
+
+              <Button type="submit" className="w-full" disabled={isLoading}>
+                {isLoading ? "Resetting..." : "Reset password"}
+              </Button>
+            </form>
+          )}
+
+          {/* Sign Up Link - Only show on sign in view */}
+          {viewMode === "signin" && (
+            <div className="text-center">
+              <span className="text-muted-foreground">
+                Don't have an account? 
+              </span>
+              <button
+                type="button"
+                onClick={() => navigate("/enroll/basics")}
+                className="text-primary hover:underline font-medium ml-1"
+              >
+                Enroll your business
+              </button>
             </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                name="password"
-                type="password"
-                placeholder="Enter your password"
-                value={formData.password}
-                onChange={handleInputChange}
-                required
-                className="w-full"
-              />
-            </div>
-
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? "Signing in..." : "Sign in"}
-            </Button>
-          </form>
-
-          {/* Sign Up Link */}
-          <div className="text-center">
-            <span className="text-muted-foreground">
-              Don't have an account? 
-            </span>
-            <button
-              type="button"
-              onClick={() => navigate("/enroll/basics")}
-              className="text-primary hover:underline font-medium ml-1"
-            >
-              Enroll your business
-            </button>
-          </div>
+          )}
 
           {/* Back to main site */}
           <div className="text-center">
