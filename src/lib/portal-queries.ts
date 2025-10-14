@@ -690,10 +690,17 @@ export const createShop = async (businessId: string, shopData: {
   return data;
 };
 
+// Get public URL for shop images
+export const getShopImageUrl = (path: string | null): string | null => {
+  if (!path) return null;
+  const { data } = supabase.storage.from('shop-images').getPublicUrl(path);
+  return data.publicUrl;
+};
+
 // Upload shop logo
 export const uploadShopLogo = async (shopId: string, file: File) => {
   const fileExt = file.name.split('.').pop();
-  const fileName = `${shopId}/logo.${fileExt}`;
+  const fileName = `${shopId}/logo-${Date.now()}.${fileExt}`;
   
   const { error: uploadError } = await supabase.storage
     .from('shop-images')
@@ -712,7 +719,32 @@ export const uploadShopLogo = async (shopId: string, file: File) => {
   
   if (updateError) throw updateError;
   
-  return fileName;
+  return getShopImageUrl(fileName);
+};
+
+// Upload shop cover image
+export const uploadShopCoverImage = async (shopId: string, file: File) => {
+  const fileExt = file.name.split('.').pop();
+  const fileName = `${shopId}/cover-${Date.now()}.${fileExt}`;
+  
+  const { error: uploadError } = await supabase.storage
+    .from('shop-images')
+    .upload(fileName, file, { 
+      upsert: true,
+      contentType: file.type 
+    });
+  
+  if (uploadError) throw uploadError;
+  
+  // Update shop with cover image path
+  const { error: updateError } = await supabase
+    .from('shops')
+    .update({ cover_image_path: fileName })
+    .eq('id', shopId);
+  
+  if (updateError) throw updateError;
+  
+  return getShopImageUrl(fileName);
 };
 
 // Search businesses for shop invites (excluding those already in shops)
@@ -820,4 +852,64 @@ export const respondToShopInvite = async (memberId: string, accept: boolean) => 
     p_member_id: memberId,
     p_accept: accept
   });
+};
+
+// Get shop member permissions
+export const getShopMemberPermissions = async (shopId: string, businessId: string) => {
+  const { data, error } = await supabase
+    .from('shop_member_permissions')
+    .select('*')
+    .eq('shop_id', shopId)
+    .eq('business_id', businessId)
+    .maybeSingle();
+  
+  if (error) throw error;
+  return data;
+};
+
+// Update shop member permissions
+export const updateShopMemberPermissions = async (
+  shopId: string,
+  businessId: string,
+  permissions: {
+    can_edit_logo: boolean;
+    can_edit_images: boolean;
+    can_edit_details: boolean;
+  }
+) => {
+  const { data, error } = await supabase
+    .from('shop_member_permissions')
+    .upsert({
+      shop_id: shopId,
+      business_id: businessId,
+      ...permissions
+    })
+    .select()
+    .single();
+  
+  if (error) throw error;
+  return data;
+};
+
+// Update shop details
+export const updateShopDetails = async (
+  shopId: string,
+  details: {
+    name?: string;
+    line1?: string;
+    line2?: string;
+    city?: string;
+    postcode?: string;
+    country?: string;
+  }
+) => {
+  const { data, error } = await supabase
+    .from('shops')
+    .update(details)
+    .eq('id', shopId)
+    .select()
+    .single();
+  
+  if (error) throw error;
+  return data;
 };

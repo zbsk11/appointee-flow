@@ -17,6 +17,8 @@ interface ShopCardProps {
   slug: string;
   locations: ShopLocation[];
   category?: string;
+  logoUrl?: string | null;
+  coverImageUrl?: string | null;
   onClick?: () => void;
 }
 
@@ -28,7 +30,16 @@ const categoryColors: Record<string, string> = {
   "beauty": "bg-[#fff4e8] text-black border-[#fff4e8]",
 };
 
-export function ShopCard({ id, name, slug, locations, category = "nails", onClick }: ShopCardProps) {
+export function ShopCard({ 
+  id, 
+  name, 
+  slug, 
+  locations, 
+  category = "nails", 
+  logoUrl, 
+  coverImageUrl, 
+  onClick 
+}: ShopCardProps) {
   const primaryLocation = locations[0];
   const totalProviders = locations.reduce((sum, loc) => sum + loc.providersCount, 0);
 
@@ -44,47 +55,59 @@ export function ShopCard({ id, name, slug, locations, category = "nails", onClic
     ? category.charAt(0).toUpperCase() + category.slice(1)
     : "Shop";
 
-  // Hardcoded placeholder images for popular shops
-  const placeholderImages = [
-    "https://images.unsplash.com/photo-1560066984-138dadb4c035?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
-    "https://images.unsplash.com/photo-1633681926022-84c23e8cb2d6?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
-    "https://images.unsplash.com/photo-1562322140-8baeececf3df?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80"
-  ];
-  
-  const randomImage = placeholderImages[Math.floor(Math.random() * placeholderImages.length)];
+  // Fallback placeholder image
+  const defaultCover = "https://images.unsplash.com/photo-1560066984-138dadb4c035?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80";
 
   return (
     <div
-      className="group rounded-xl overflow-hidden cursor-pointer border border-border hover:border-border/80 transition-colors flex flex-col h-full bg-white"
+      className="group rounded-xl overflow-hidden cursor-pointer border border-border hover:border-primary/50 transition-all flex flex-col h-full bg-white shadow-sm hover:shadow-md"
       onClick={onClick}
     >
       <div className="relative w-full aspect-[3.5/2] overflow-hidden">
-        {/* Shop Image */}
+        {/* Cover Image */}
         <img
-          src={randomImage}
+          src={coverImageUrl || defaultCover}
           alt={name}
           loading="lazy"
-          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
+        
+        {/* Logo in corner */}
+        {logoUrl && (
+          <div className="absolute top-3 right-3 w-16 h-16 rounded-full border-2 border-white shadow-lg overflow-hidden bg-white">
+            <img
+              src={logoUrl}
+              alt={`${name} logo`}
+              className="w-full h-full object-cover"
+            />
+          </div>
+        )}
+        
+        {/* Shop badge overlay */}
+        <div className="absolute bottom-3 left-3">
+          <Badge className="bg-white/95 text-primary border-0 shadow-sm font-semibold">
+            SHOP
+          </Badge>
+        </div>
       </div>
 
       {/* White Content Section */}
       <div className="bg-white p-4 flex-1 flex flex-col">
-        <h3 className="font-bold text-sm text-foreground mb-1.5 group-hover:text-primary transition-colors">
+        <h3 className="font-bold text-base text-foreground mb-2 group-hover:text-primary transition-colors">
           {name}
         </h3>
 
-        {/* Providers Count as "Rating" */}
+        {/* Providers Count */}
         <div className="flex items-center space-x-2 mb-2">
-          <Users className="h-3.5 w-3.5 text-muted-foreground" />
-          <span className="text-xs text-muted-foreground">
+          <Users className="h-4 w-4 text-muted-foreground" />
+          <span className="text-sm text-muted-foreground">
             {totalProviders} {totalProviders === 1 ? 'provider' : 'providers'}
           </span>
         </div>
 
         {/* Primary Location */}
-        <div className="flex items-start space-x-2 text-xs text-muted-foreground mb-3">
-          <MapPin className="h-3.5 w-3.5 flex-shrink-0 mt-0.5" />
+        <div className="flex items-start space-x-2 text-sm text-muted-foreground mb-3">
+          <MapPin className="h-4 w-4 flex-shrink-0 mt-0.5" />
           <span className="line-clamp-2">{formatAddress(primaryLocation)}</span>
         </div>
 

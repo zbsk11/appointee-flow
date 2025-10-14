@@ -403,6 +403,8 @@ export function ReservetLanding() {
                           name={shop.name}
                           slug={shop.slug || ''}
                           locations={shop.locations}
+                          logoUrl={shop.logo_url}
+                          coverImageUrl={shop.cover_image_url}
                           onClick={() => handleShopClick(shop)}
                         />
                       </div>

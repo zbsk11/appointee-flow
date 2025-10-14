@@ -359,6 +359,9 @@ export const getShops = async (
       id,
       name,
       slug,
+      owner_business_id,
+      logo_path,
+      cover_image_path,
       shop_locations (
         id,
         shop_id,
@@ -409,11 +412,22 @@ export const getShops = async (
       };
     });
 
+    // Get public URLs for logo and cover
+    const logo_url = shop.logo_path 
+      ? supabase.storage.from('shop-images').getPublicUrl(shop.logo_path).data.publicUrl
+      : null;
+    const cover_image_url = shop.cover_image_path
+      ? supabase.storage.from('shop-images').getPublicUrl(shop.cover_image_path).data.publicUrl
+      : null;
+
     return {
       id: shop.id,
       name: shop.name,
       slug: shop.slug,
       approved_by_admin: true,
+      owner_business_id: shop.owner_business_id,
+      logo_url,
+      cover_image_url,
       locations
     };
   });

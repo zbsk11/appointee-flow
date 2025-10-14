@@ -52,6 +52,17 @@ export interface Shop {
   name: string;
   slug: string | null;
   approved_by_admin: boolean;
+  logo_url?: string | null;
+  cover_image_url?: string | null;
+  owner_business_id: string;
+}
+
+export interface ShopMemberPermissions {
+  shop_id: string;
+  business_id: string;
+  can_edit_logo: boolean;
+  can_edit_images: boolean;
+  can_edit_details: boolean;
 }
 
 export interface ShopLocation {

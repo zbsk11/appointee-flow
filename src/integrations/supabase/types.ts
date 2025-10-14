@@ -1112,6 +1112,62 @@ export type Database = {
           },
         ]
       }
+      shop_member_permissions: {
+        Row: {
+          business_id: string
+          can_edit_details: boolean
+          can_edit_images: boolean
+          can_edit_logo: boolean
+          shop_id: string
+          updated_at: string
+        }
+        Insert: {
+          business_id: string
+          can_edit_details?: boolean
+          can_edit_images?: boolean
+          can_edit_logo?: boolean
+          shop_id: string
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          can_edit_details?: boolean
+          can_edit_images?: boolean
+          can_edit_logo?: boolean
+          shop_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_member_permissions_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_member_permissions_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "v_public_businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_member_permissions_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_member_permissions_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "v_public_shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shop_members: {
         Row: {
           business_id: string
@@ -1183,6 +1239,7 @@ export type Database = {
           approved_by_admin: boolean
           city: string
           country: string
+          cover_image_path: string | null
           created_at: string
           created_by_business_id: string
           id: string
@@ -1199,6 +1256,7 @@ export type Database = {
           approved_by_admin?: boolean
           city: string
           country?: string
+          cover_image_path?: string | null
           created_at?: string
           created_by_business_id: string
           id?: string
@@ -1215,6 +1273,7 @@ export type Database = {
           approved_by_admin?: boolean
           city?: string
           country?: string
+          cover_image_path?: string | null
           created_at?: string
           created_by_business_id?: string
           id?: string
