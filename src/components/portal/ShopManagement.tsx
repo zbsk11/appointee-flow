@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Building2, Upload, Search, Crown, Settings, Camera } from "lucide-react";
+import { Building2, Upload, Search, Crown, Settings, Camera, X } from "lucide-react";
 import {
   getUserShop,
   createShop,
@@ -24,7 +24,8 @@ import {
   getShopMemberPermissions,
   updateShopMemberPermissions,
   updateShopDetails,
-  getShopPendingOutgoingInvites
+  getShopPendingOutgoingInvites,
+  removeShopMember
 } from "@/lib/portal-queries";
 
 // Category color mappings matching the landing page
@@ -439,6 +440,19 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
     }
   };
 
+  const handleRemoveMember = async (businessId: string, businessName: string) => {
+    if (!shop?.id || !window.confirm(`Are you sure you want to remove ${businessName} from the shop?`)) return;
+    
+    try {
+      await removeShopMember(shop.id, businessId);
+      toast.success('Member removed successfully');
+      loadShopData();
+    } catch (error) {
+      console.error('Error removing member:', error);
+      toast.error('Failed to remove member');
+    }
+  };
+
   if (loading) {
     return (
       <Card className="bg-card border-0 shadow-none">
@@ -644,7 +658,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                   <Card key={memberBusiness?.id}>
                     <CardContent className="pt-6">
                       <div className="flex items-start justify-between">
-                        <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-4 flex-1">
                           {memberBusiness?.logo_url && (
                             <img
                               src={memberBusiness.logo_url}
@@ -711,6 +725,15 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                                 }
                               />
                             </div>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleRemoveMember(memberBusiness.id, memberBusiness.name)}
+                              className="text-destructive hover:text-destructive mt-2"
+                            >
+                              <X className="h-4 w-4 mr-1" />
+                              Remove
+                            </Button>
                           </div>
                         )}
                       </div>

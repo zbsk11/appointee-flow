@@ -937,3 +937,14 @@ export const updateShopDetails = async (
   if (error) throw error;
   return data;
 };
+
+// Remove shop member
+export const removeShopMember = async (shopId: string, businessId: string) => {
+  const { error } = await supabase
+    .from('shop_members')
+    .delete()
+    .eq('shop_id', shopId)
+    .eq('business_id', businessId);
+  
+  if (error) throw error;
+};

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Save, Building2, Phone, Mail, Globe, MapPin, Camera, X, Upload, Image as ImageIcon } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +14,7 @@ import { toast } from "sonner";
 import ShopManagement from "@/components/portal/ShopManagement";
 
 export default function Profile() {
+  const navigate = useNavigate();
   const [business, setBusiness] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -22,6 +24,7 @@ export default function Profile() {
   const [businessImages, setBusinessImages] = useState<any[]>([]);
   const [userShop, setUserShop] = useState<any>(null);
   const [isShopMember, setIsShopMember] = useState(false);
+  const [pendingInvites, setPendingInvites] = useState<any[]>([]);
   
   const logoInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
@@ -87,6 +90,15 @@ export default function Profile() {
           setIsShopMember(true);
         }
 
+        // Load pending invites
+        const { data: invites } = await supabase
+          .from('shop_members')
+          .select('*, shops(*)')
+          .eq('business_id', businessData.id)
+          .eq('status', 'pending');
+        
+        setPendingInvites(invites || []);
+
         setFormData({
           name: businessData.name || "",
           description: businessData.description || "",
@@ -109,6 +121,40 @@ export default function Profile() {
       toast.error("Failed to load business profile");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleRespondToInvite = async (shopId: string, businessId: string, accept: boolean) => {
+    if (accept) {
+      // Check if business has premium plan
+      const isPremium = business?.subscription_plan?.toLowerCase().includes('premium') || 
+                        business?.subscription_plan?.toLowerCase().includes('advanced');
+      
+      if (!isPremium) {
+        toast.error('You need to upgrade to a Premium plan to join a shop');
+        navigate('/portal/pricing');
+        return;
+      }
+    }
+
+    try {
+      const { error } = await supabase.rpc('respond_to_shop_invite' as any, {
+        p_shop_id: shopId,
+        p_business_id: businessId,
+        p_accept: accept
+      });
+      
+      if (error) throw error;
+      
+      toast.success(accept ? 'Invitation accepted' : 'Invitation declined');
+      await loadData();
+      
+      if (accept) {
+        window.location.reload();
+      }
+    } catch (error: any) {
+      console.error('Error responding to invite:', error);
+      toast.error(error.message || 'Failed to respond to invitation');
     }
   };
 
@@ -595,6 +641,54 @@ export default function Profile() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Pending Shop Invitations */}
+        {pendingInvites.length > 0 && !isShopMember && (
+          <Card className="bg-card border-0 shadow-none">
+            <CardHeader className="pb-3 px-0">
+              <CardTitle className="text-sm md:text-lg flex items-center gap-2">
+                <Building2 className="w-5 h-5" />
+                Shop Invitations
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4 px-0">
+              {pendingInvites.map((invite) => (
+                <div 
+                  key={invite.shop_id} 
+                  className="relative flex items-center justify-between p-5 border border-orange-100 bg-orange-50/30 rounded-lg transition-all hover:shadow-sm"
+                >
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-2">
+                      <h4 className="font-semibold text-base">{invite.shops?.name}</h4>
+                      <Badge className="bg-orange-100 text-orange-700 border-orange-200 hover:bg-orange-100 text-xs px-2.5 py-0.5">
+                        Awaiting Response
+                      </Badge>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      {invite.shops?.line1}, {invite.shops?.city}
+                    </p>
+                  </div>
+                  <div className="flex gap-2 ml-4">
+                    <Button
+                      onClick={() => handleRespondToInvite(invite.shop_id, business.id, true)}
+                      size="sm"
+                      className="bg-green-600 hover:bg-green-700"
+                    >
+                      Accept
+                    </Button>
+                    <Button
+                      onClick={() => handleRespondToInvite(invite.shop_id, business.id, false)}
+                      variant="outline"
+                      size="sm"
+                    >
+                      Decline
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        )}
 
         {/* Shop Management */}
         <ShopManagement business={business} onShopCreated={loadData} />
