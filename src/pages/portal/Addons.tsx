@@ -87,26 +87,66 @@ export default function Addons() {
   }
 
   const renderAddonCard = (addon: any) => (
-    <Card key={addon.id} className="border-0 shadow-none hover:shadow-sm transition-all duration-200">
-      <CardContent className={isMobile ? "p-4" : "p-5"}>
-        <div className="space-y-3">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex-1 min-w-0">
-              <h3 className={`font-bold mb-2 truncate ${isMobile ? 'text-base' : 'text-lg'}`}>{addon.name}</h3>
-              <div className="flex items-center gap-1.5 flex-wrap">
+    <Card key={addon.id} className="border-border hover:shadow-md transition-shadow">
+      <CardContent className={isMobile ? "p-4" : "p-6"}>
+        <div className="flex items-start justify-between gap-4">
+          {/* Left: Addon Info */}
+          <div className="flex-1 min-w-0 space-y-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-3 flex-wrap">
+                <h3 className={isMobile ? "text-base font-bold" : "text-xl font-bold"}>
+                  {addon.name}
+                </h3>
                 {addon.apply_to_all ? (
-                  <Badge variant="outline" className="gap-1 text-xs">
-                    <Tag className="w-3 h-3" />
+                  <Badge variant="outline" className="text-xs font-normal">
                     All Services
                   </Badge>
                 ) : (
-                  <Badge variant="outline" className="gap-1 text-xs">
-                    <Tag className="w-3 h-3" />
+                  <Badge variant="outline" className="text-xs font-normal">
                     {addon.service_addons?.length || 0} Service{addon.service_addons?.length !== 1 ? 's' : ''}
                   </Badge>
                 )}
               </div>
+              {addon.description && (
+                <p className="text-sm text-muted-foreground">
+                  {addon.description}
+                </p>
+              )}
             </div>
+            
+            <div className="flex items-center gap-4 flex-wrap text-sm">
+              <div className="flex items-center gap-1.5">
+                <span className="text-muted-foreground">Price:</span>
+                <span className="font-bold">£{addon.price}</span>
+              </div>
+              {addon.duration_min > 0 && (
+                <div className="flex items-center gap-1.5">
+                  <span className="text-muted-foreground">Duration:</span>
+                  <span className="font-semibold">+{addon.duration_min} min</span>
+                </div>
+              )}
+              {addon.service_addons && addon.service_addons.length > 0 && !addon.apply_to_all && (
+                <div className="flex items-center gap-1.5">
+                  <span className="text-muted-foreground">Services:</span>
+                  <span className="font-medium">
+                    {addon.service_addons.slice(0, 2).map((sa: any) => sa.services?.name).join(', ')}
+                    {addon.service_addons.length > 2 && ` +${addon.service_addons.length - 2} more`}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Right: Actions */}
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate(`/portal/addons/add?id=${addon.id}`)}
+              className="h-9"
+            >
+              Edit
+            </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="ghost" size="sm" className="h-9 w-9 p-0 text-destructive hover:text-destructive hover:bg-destructive/10">
@@ -128,51 +168,6 @@ export default function Addons() {
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
-          </div>
-          
-          {addon.description && (
-            <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">{addon.description}</p>
-          )}
-          
-          {addon.service_addons && addon.service_addons.length > 0 && !addon.apply_to_all && (
-            <div className="space-y-1.5 pt-2">
-              <p className="text-xs font-medium text-muted-foreground">Applies to:</p>
-              <div className="flex flex-wrap gap-1">
-                {addon.service_addons.slice(0, isMobile ? 2 : 3).map((sa: any) => (
-                  <Badge key={sa.service_id} variant="secondary" className="text-xs font-normal">
-                    {sa.services?.name}
-                  </Badge>
-                ))}
-                {addon.service_addons.length > (isMobile ? 2 : 3) && (
-                  <Badge variant="secondary" className="text-xs font-medium">
-                    +{addon.service_addons.length - (isMobile ? 2 : 3)}
-                  </Badge>
-                )}
-              </div>
-            </div>
-          )}
-          
-          <div className="flex items-center justify-between gap-3 pt-3 border-t border-border">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <div className="flex items-center gap-1 px-2 py-1 bg-muted rounded-md">
-                <DollarSign className="w-3.5 h-3.5 text-foreground" />
-                <span className="font-bold text-sm text-foreground">£{addon.price}</span>
-              </div>
-              {addon.duration_min > 0 && (
-                <div className="flex items-center gap-1 px-2 py-1 bg-muted rounded-md">
-                  <Clock className="w-3.5 h-3.5 text-foreground" />
-                  <span className="font-semibold text-sm text-foreground">+{addon.duration_min}min</span>
-                </div>
-              )}
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => navigate(`/portal/addons/add?id=${addon.id}`)}
-              className={isMobile ? "h-8 text-xs shrink-0" : "h-9"}
-            >
-              Edit
-            </Button>
           </div>
         </div>
       </CardContent>
@@ -276,7 +271,7 @@ export default function Addons() {
 
           <TabsContent value="all" className={isMobile ? "mt-4" : "mt-6"}>
             {filteredAddons.length > 0 ? (
-              <div className={`grid gap-3 ${isMobile ? '' : 'md:grid-cols-2 lg:grid-cols-3'}`}>
+              <div className="space-y-3">
                 {filteredAddons.map(renderAddonCard)}
               </div>
             ) : (
@@ -302,7 +297,7 @@ export default function Addons() {
 
           <TabsContent value="apply-to-all" className={isMobile ? "mt-4" : "mt-6"}>
             {applyToAllAddons.length > 0 ? (
-              <div className={`grid gap-3 ${isMobile ? '' : 'md:grid-cols-2 lg:grid-cols-3'}`}>
+              <div className="space-y-3">
                 {applyToAllAddons.map(renderAddonCard)}
               </div>
             ) : (
@@ -316,7 +311,7 @@ export default function Addons() {
 
           <TabsContent value="service-specific" className={isMobile ? "mt-4" : "mt-6"}>
             {serviceSpecificAddons.length > 0 ? (
-              <div className={`grid gap-3 ${isMobile ? '' : 'md:grid-cols-2 lg:grid-cols-3'}`}>
+              <div className="space-y-3">
                 {serviceSpecificAddons.map(renderAddonCard)}
               </div>
             ) : (

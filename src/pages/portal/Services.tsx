@@ -362,89 +362,90 @@ export default function Services() {
 
         {/* Services List */}
         {filteredServices.length > 0 ? (
-          <div className={isMobile ? "space-y-3" : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"}>
+          <div className="space-y-3">
             {filteredServices.map((service) => (
-              <Card key={service.id} className="border-border hover:shadow-lg transition-all duration-200 hover:-translate-y-1">
-                <CardContent className={isMobile ? "p-4" : "p-5"}>
-                  <div className="space-y-3">
-                    {/* Header Row */}
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex-1 min-w-0">
-                        <h3 className={isMobile ? "text-base font-bold mb-2" : "text-lg font-bold mb-2 truncate"}>
-                          {service.name}
-                        </h3>
-                        {service.service_categories && (
-                          <Badge variant="category" className={isMobile ? "text-[10px] px-2 py-0.5" : "text-xs"}>
-                            {service.service_categories.name}
-                          </Badge>
+              <Card key={service.id} className="border-border hover:shadow-md transition-shadow">
+                <CardContent className={isMobile ? "p-4" : "p-6"}>
+                  <div className="flex items-start justify-between gap-4">
+                    {/* Left: Service Info */}
+                    <div className="flex-1 min-w-0 space-y-3">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-3 flex-wrap">
+                          <h3 className={isMobile ? "text-base font-bold" : "text-xl font-bold"}>
+                            {service.name}
+                          </h3>
+                          {service.service_categories && (
+                            <Badge variant="outline" className="text-xs font-normal">
+                              {service.service_categories.name}
+                            </Badge>
+                          )}
+                        </div>
+                        {service.description && (
+                          <p className="text-sm text-muted-foreground">
+                            {service.description}
+                          </p>
                         )}
                       </div>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm" className={isMobile ? "h-8 w-8 p-0" : "h-9 w-9 p-0"}>
-                            <MoreVertical className="w-4 h-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-44 bg-background">
-                          <DropdownMenuItem onClick={() => navigate(`/portal/services/add?id=${service.id}`)}>
-                            <Edit className="w-4 h-4 mr-2" />
-                            Edit Service
-                          </DropdownMenuItem>
-                          {service.service_categories && (
-                            <DropdownMenuItem onClick={() => handleDetachCategory(service.id)}>
-                              <Link2 className="w-4 h-4 mr-2" />
-                              Detach Category
-                            </DropdownMenuItem>
-                          )}
-                          <DropdownMenuItem 
-                            onClick={() => handleDeleteClick('service', service.id, service.name)}
-                            className="text-destructive"
-                          >
-                            <Trash2 className="w-4 h-4 mr-2" />
-                            Delete Service
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
                       
-                      {service.description && (
-                        <p className="text-muted-foreground text-sm leading-relaxed line-clamp-2 mb-3">
-                          {service.description}
-                        </p>
-                      )}
-                      
-                      <div className="flex items-center justify-between pt-3 border-t border-border">
-                        <div className="flex items-center gap-2">
-                          <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-emerald-50 dark:bg-emerald-950/30 rounded-md">
-                            <DollarSign className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                            <span className="font-bold text-emerald-700 dark:text-emerald-300">
-                              £{service.price}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-blue-50 dark:bg-blue-950/30 rounded-md">
-                            <Clock className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                            <span className="font-semibold text-blue-700 dark:text-blue-300">
-                              {service.duration_min}min
-                            </span>
-                          </div>
+                      <div className="flex items-center gap-4 flex-wrap text-sm">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-muted-foreground">Price:</span>
+                          <span className="font-bold">£{service.price}</span>
                         </div>
-                        
-                        <Switch
-                          checked={service.active}
-                          onCheckedChange={() => toggleServiceStatus(service)}
-                          className="data-[state=checked]:bg-emerald-500"
-                        />
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-muted-foreground">Duration:</span>
+                          <span className="font-semibold">{service.duration_min} min</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-muted-foreground">Status:</span>
+                          <Switch
+                            checked={service.active}
+                            onCheckedChange={() => toggleServiceStatus(service)}
+                          />
+                          <span className={`text-xs font-medium ${service.active ? '' : 'text-muted-foreground'}`}>
+                            {service.active ? 'Active' : 'Inactive'}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </CardContent>
+
+                    {/* Right: Actions */}
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="sm" className="h-9 w-9 p-0 shrink-0">
+                          <MoreVertical className="w-4 h-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-44 bg-background">
+                        <DropdownMenuItem onClick={() => navigate(`/portal/services/add?id=${service.id}`)}>
+                          <Edit className="w-4 h-4 mr-2" />
+                          Edit Service
+                        </DropdownMenuItem>
+                        {service.service_categories && (
+                          <DropdownMenuItem onClick={() => handleDetachCategory(service.id)}>
+                            <Link2 className="w-4 h-4 mr-2" />
+                            Detach Category
+                          </DropdownMenuItem>
+                        )}
+                        <DropdownMenuItem 
+                          onClick={() => handleDeleteClick('service', service.id, service.name)}
+                          className="text-destructive"
+                        >
+                          <Trash2 className="w-4 h-4 mr-2" />
+                          Delete Service
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </CardContent>
               </Card>
             ))}
           </div>
         ) : (
           <Card className="border-dashed">
             <CardContent className="p-12 text-center">
-              <div className="w-16 h-16 mx-auto mb-4 bg-blue-50 dark:bg-blue-950/30 rounded-full flex items-center justify-center">
-                <Wrench className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+              <div className="w-16 h-16 mx-auto mb-4 bg-muted rounded-full flex items-center justify-center">
+                <Wrench className="w-8 h-8 text-muted-foreground" />
               </div>
               <h3 className="text-lg font-medium mb-2">
                 No services found
