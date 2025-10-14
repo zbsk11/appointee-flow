@@ -13,6 +13,8 @@ import { Building2, Upload, Search, Crown, Settings, Camera, X } from "lucide-re
 import { ShopGalleryImageSelector } from "./ShopGalleryImageSelector";
 import {
   getUserShop,
+  getShopMembership,
+  leaveShop,
   createShop,
   uploadShopLogo,
   uploadShopCoverImage,
@@ -59,6 +61,7 @@ interface ShopManagementProps {
 
 export default function ShopManagement({ business, onShopCreated }: ShopManagementProps) {
   const [shop, setShop] = useState<any>(null);
+  const [memberShop, setMemberShop] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [pendingInvites, setPendingInvites] = useState<any[]>([]);
@@ -100,6 +103,8 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                     business?.subscription_plan?.toLowerCase().includes('advanced');
   const isOwner = shop?.owner_business_id === business?.id;
   const isCurrentUserOwner = isOwner && shop;
+  const isMember = !!memberShop && !shop; // Member of a shop but not the owner
+  const displayShop = shop || memberShop; // Show either owned shop or member shop
 
   // Load businesses when shop is approved
   useEffect(() => {
@@ -213,12 +218,14 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
     
     try {
       setLoading(true);
-      const [shopData, invites] = await Promise.all([
+      const [shopData, membershipData, invites] = await Promise.all([
         getUserShop(business.id),
+        getShopMembership(business.id),
         getPendingShopInvites(business.id)
       ]);
       
       setShop(shopData);
+      setMemberShop(membershipData);
       setPendingInvites(invites);
       
       // Load pending outgoing invites if user owns a shop
@@ -515,8 +522,27 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
     );
   }
 
-  // Show create shop form if no shop exists
-  if (!shop) {
+  // Handle leave shop
+  const handleLeaveShop = async () => {
+    if (!memberShop?.id || !business?.id) return;
+    
+    if (!confirm('Are you sure you want to leave this shop?')) return;
+    
+    try {
+      setSaving(true);
+      await leaveShop(memberShop.id, business.id);
+      toast.success('Left shop successfully');
+      loadShopData();
+    } catch (error) {
+      console.error('Error leaving shop:', error);
+      toast.error('Failed to leave shop');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Show create shop form if no shop exists and not a member
+  if (!shop && !memberShop) {
     return (
       <Card className="bg-card border-0 shadow-none">
         <CardHeader className="px-0">
@@ -616,7 +642,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
     );
   }
 
-  // Show shop management interface
+  // Show shop interface (owner or member view)
   return (
     <div className="space-y-6">
       <Card className="bg-card border-0 shadow-none">
@@ -625,19 +651,24 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
             <div>
               <CardTitle className="flex items-center gap-2 text-sm md:text-lg">
                 <Building2 className="h-5 w-5" />
-                {shop.name}
+                {displayShop.name}
                 {isCurrentUserOwner && (
                   <Badge variant="owner" className="ml-2">
                     <Crown className="h-3 w-3 mr-1" />
                     Owner
                   </Badge>
                 )}
+                {isMember && (
+                  <Badge variant="outline" className="ml-2">
+                    Member
+                  </Badge>
+                )}
               </CardTitle>
               <CardDescription className="text-xs md:text-sm">
-                {shop.line1}, {shop.city}, {shop.postcode}
+                {displayShop.line1}, {displayShop.city}, {displayShop.postcode}
               </CardDescription>
             </div>
-            {!shop.approved_by_admin && (
+            {!displayShop.approved_by_admin && (
               <Badge variant="outline" className="bg-yellow-50 text-xs">
                 Pending Approval
               </Badge>
@@ -646,18 +677,30 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
         </CardHeader>
         <CardContent className="px-0">
           <Tabs defaultValue="members" className="space-y-4">
-              <TabsList className="grid w-full grid-cols-4">
+            <TabsList className={`grid w-full ${isMember ? 'grid-cols-1' : 'grid-cols-4'}`}>
               <TabsTrigger value="members" type="button">Members</TabsTrigger>
-              <TabsTrigger value="images" type="button">Images</TabsTrigger>
-              <TabsTrigger value="invite" type="button">Invite</TabsTrigger>
+              {!isMember && <TabsTrigger value="images" type="button">Images</TabsTrigger>}
+              {!isMember && <TabsTrigger value="invite" type="button">Invite</TabsTrigger>}
               {isCurrentUserOwner && <TabsTrigger value="settings" type="button">Settings</TabsTrigger>}
             </TabsList>
 
             {/* Members Tab */}
             <TabsContent value="members" className="space-y-4">
-              {((shop as any)?.shop_members || []).filter((m: any) => m.status === 'approved').map((member: any) => {
+              {isMember && (
+                <div className="flex justify-end mb-4">
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={handleLeaveShop}
+                    disabled={saving}
+                  >
+                    Leave Shop
+                  </Button>
+                </div>
+              )}
+              {((displayShop as any)?.shop_members || []).filter((m: any) => m.status === 'approved').map((member: any) => {
                 const memberBusiness = member.businesses;
-                const isShopOwner = shop.owner_business_id === memberBusiness?.id;
+                const isShopOwner = displayShop.owner_business_id === memberBusiness?.id;
                 const perms = memberPermissions[memberBusiness?.id] || {};
                 const isLoggedInUser = memberBusiness?.id === business?.id;
                 
@@ -686,7 +729,8 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                                 </div>
                               )}
                             </div>
-                            {(isLoggedInUser || isCurrentUserOwner) && (
+                            {/* Allow logged-in user to upload their own image, and shop owner to upload any member's image */}
+                            {(isLoggedInUser || (isCurrentUserOwner && !isMember)) && (
                               <>
                                 <input
                                   type="file"
@@ -800,8 +844,8 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
               })}
             </TabsContent>
 
-            {/* Images Tab */}
-            <TabsContent value="images" className="space-y-4">
+            {/* Images Tab - Only for shop owners */}
+            {!isMember && <TabsContent value="images" className="space-y-4">
               <div className="grid md:grid-cols-2 gap-4">
                 {/* Logo Upload */}
                 <Card>
@@ -959,11 +1003,11 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                 onImageSelected={loadShopData}
                 canEdit={isCurrentUserOwner || !!memberPermissions[business?.id]?.can_edit_images}
               />
-            </TabsContent>
+            </TabsContent>}
 
-            {/* Invite Tab */}
-            <TabsContent value="invite" className="space-y-4">
-              {!shop.approved_by_admin ? (
+            {/* Invite Tab - Only for shop owners */}
+            {!isMember && <TabsContent value="invite" className="space-y-4">
+              {!displayShop.approved_by_admin ? (
                 <Alert>
                   <AlertDescription className="text-xs">
                     Your shop must be approved by an admin before you can invite members.
@@ -1132,7 +1176,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                   </div>
                 </>
               )}
-            </TabsContent>
+            </TabsContent>}
 
             {/* Settings Tab (Owner Only) */}
             {isCurrentUserOwner && (

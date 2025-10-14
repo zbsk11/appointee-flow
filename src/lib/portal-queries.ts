@@ -711,7 +711,7 @@ export const deleteAddon = async (addonId: string) => {
 
 // Shop Management Functions
 
-// Get user's shop
+// Get user's shop (where they are the owner)
 export const getUserShop = async (businessId: string) => {
   const { data, error } = await supabase
     .from('shops')
@@ -742,6 +742,65 @@ export const getUserShop = async (businessId: string) => {
   }
   
   return data;
+};
+
+// Get shop where user is a member (not owner)
+export const getShopMembership = async (businessId: string) => {
+  const { data: membership, error } = await supabase
+    .from('shop_members')
+    .select(`
+      *,
+      shop:shop_id (
+        id,
+        name,
+        line1,
+        line2,
+        city,
+        postcode,
+        country,
+        logo_path,
+        cover_image_path,
+        owner_business_id,
+        approved_by_admin
+      )
+    `)
+    .eq('business_id', businessId)
+    .eq('status', 'approved')
+    .maybeSingle();
+
+  if (error) throw error;
+  
+  if (!membership?.shop) return null;
+  
+  // Get all shop members
+  const { data: members } = await supabase
+    .from('shop_members')
+    .select(`
+      *,
+      businesses:business_id (
+        id,
+        name,
+        email,
+        logo_url,
+        profile_image_path,
+        category
+      )
+    `)
+    .eq('shop_id', membership.shop.id)
+    .eq('status', 'approved');
+  
+  return { ...membership.shop, shop_members: members || [] };
+};
+
+// Leave shop
+export const leaveShop = async (shopId: string, businessId: string) => {
+  const { error } = await supabase
+    .from('shop_members')
+    .delete()
+    .eq('shop_id', shopId)
+    .eq('business_id', businessId);
+
+  if (error) throw error;
 };
 
 // Create shop
