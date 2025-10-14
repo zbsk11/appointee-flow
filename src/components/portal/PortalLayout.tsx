@@ -85,7 +85,13 @@ const sidebarGroups = [
     label: "BUSINESS",
     items: [
       { id: "payments", label: "Payments", icon: CreditCard, path: "/portal/payments" },
-      { id: "reviews", label: "Reviews", icon: Star, path: "/portal/reviews" },
+      { 
+        id: "reviews", 
+        label: "Reviews", 
+        icon: Star, 
+        path: "/portal/reviews",
+        badge: { text: "Beta", variant: "default" as const, className: "bg-green-100 text-green-800 border-green-200" }
+      },
       { id: "profile", label: "Profile", icon: Building2, path: "/portal/profile" },
       { id: "settings", label: "Settings", icon: Settings, path: "/portal/settings" },
     ]
@@ -101,11 +107,6 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
   const currentPath = location.pathname;
   
   const handleNavigation = (path: string) => {
-    // Block reviews page
-    if (path === "/portal/reviews") {
-      toast.info("Reviews feature coming soon!");
-      return;
-    }
     navigate(path);
   };
 
@@ -154,9 +155,6 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
                             <Badge className={(item as any).badge.className}>
                               {(item as any).badge.text}
                             </Badge>
-                          )}
-                          {item.id === "reviews" && !isCollapsed && (
-                            <Badge className="ml-2 bg-amber-500/10 text-amber-600 border-amber-500/20 text-xs">Soon</Badge>
                           )}
                         </button>
                       </SidebarMenuButton>

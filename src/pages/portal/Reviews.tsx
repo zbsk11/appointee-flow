@@ -121,69 +121,88 @@ export default function Reviews() {
   return (
     <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-brand-primary">Reviews</h1>
-        <p className="text-muted-foreground">Manage customer feedback and ratings</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-brand-primary flex items-center gap-2">
+            Customer Reviews
+            <Badge className="bg-green-100 text-green-800 border-green-200">Beta</Badge>
+          </h1>
+          <p className="text-muted-foreground mt-1">Manage and approve customer reviews for your business profile</p>
+        </div>
       </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="border-0 shadow-none">
-          <CardContent className="p-4 md:p-6 px-0 md:px-4 text-center">
-            <div className="text-3xl font-bold text-yellow-600 mb-1">
-              {avgRating.toFixed(1)}
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">Average Rating</p>
+                <div className="flex items-center gap-2 mt-2">
+                  <p className="text-2xl font-bold text-brand-primary">{avgRating.toFixed(1)}</p>
+                  <div className="flex items-center">
+                    {renderStars(Math.round(avgRating))}
+                  </div>
+                </div>
+              </div>
+              <Star className="h-8 w-8 text-yellow-500 fill-yellow-500" />
             </div>
-            <div className="flex justify-center mb-1">
-              {renderStars(Math.round(avgRating))}
-            </div>
-            <div className="text-sm text-muted-foreground">Average Rating</div>
           </CardContent>
         </Card>
 
-        <Card className="border-0 shadow-none">
-          <CardContent className="p-4 md:p-6 px-0 md:px-4 text-center">
-            <div className="text-3xl font-bold text-card-foreground mb-1">
-              {reviews.length}
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">Total Reviews</p>
+                <p className="text-2xl font-bold text-brand-primary mt-2">{reviews.length}</p>
+              </div>
+              <MessageSquare className="h-8 w-8 text-blue-500" />
             </div>
-            <div className="text-sm text-muted-foreground">Total Reviews</div>
           </CardContent>
         </Card>
 
-        <Card className="border-0 shadow-none">
-          <CardContent className="p-4 md:p-6 px-0 md:px-4 text-center">
-            <div className="text-3xl font-bold text-green-600 mb-1">
-              {reviews.filter(r => r.approved).length}
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">Approved</p>
+                <p className="text-2xl font-bold text-brand-primary mt-2">{reviews.filter(r => r.approved).length}</p>
+              </div>
+              <Check className="h-8 w-8 text-green-500" />
             </div>
-            <div className="text-sm text-muted-foreground">Approved</div>
           </CardContent>
         </Card>
 
-        <Card className="border-0 shadow-none">
-          <CardContent className="p-4 md:p-6 px-0 md:px-4 text-center">
-            <div className="text-3xl font-bold text-pending-foreground mb-1">
-              {reviews.filter(r => !r.approved).length}
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">Pending</p>
+                <p className="text-2xl font-bold text-brand-primary mt-2">{reviews.filter(r => !r.approved).length}</p>
+              </div>
+              <Filter className="h-8 w-8 text-amber-500" />
             </div>
-            <div className="text-sm text-muted-foreground">Pending</div>
           </CardContent>
         </Card>
       </div>
 
       {/* Rating Distribution */}
-      <Card className="border-0 shadow-none">
-        <CardHeader className="px-0 md:px-6">
+      <Card>
+        <CardHeader>
           <CardTitle>Rating Distribution</CardTitle>
         </CardHeader>
-        <CardContent className="px-0 md:px-6">
-          <div className="space-y-2">
+        <CardContent>
+          <div className="space-y-3">
             {[5, 4, 3, 2, 1].map(rating => (
               <div key={rating} className="flex items-center space-x-3">
-                <div className="flex items-center space-x-1 w-12">
-                  <span className="text-sm">{rating}</span>
-                  <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                <div className="flex items-center space-x-1 w-16">
+                  <span className="text-sm font-medium">{rating}</span>
+                  <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                 </div>
-                <div className="flex-1 bg-muted rounded-full h-2">
+                <div className="flex-1 bg-muted rounded-full h-3">
                   <div
-                    className="bg-yellow-400 h-2 rounded-full"
+                    className="bg-yellow-400 h-3 rounded-full transition-all"
                     style={{
                       width: reviews.length > 0 
                         ? `${(distribution[rating as keyof typeof distribution] / reviews.length) * 100}%`
@@ -191,7 +210,7 @@ export default function Reviews() {
                     }}
                   />
                 </div>
-                <div className="text-sm text-muted-foreground w-8">
+                <div className="text-sm text-muted-foreground w-12 text-right">
                   {distribution[rating as keyof typeof distribution]}
                 </div>
               </div>
@@ -201,116 +220,135 @@ export default function Reviews() {
       </Card>
 
       {/* Filters */}
-      <Card className="border-0 shadow-none">
-        <CardContent className="p-4 px-0 md:px-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Filter Reviews</CardTitle>
+        </CardHeader>
+        <CardContent>
           <div className="flex flex-col md:flex-row gap-4">
-            <Select value={ratingFilter} onValueChange={setRatingFilter}>
-              <SelectTrigger className="w-full md:w-48">
-                <SelectValue placeholder="Filter by rating" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Ratings</SelectItem>
-                <SelectItem value="5">5 Stars</SelectItem>
-                <SelectItem value="4">4 Stars</SelectItem>
-                <SelectItem value="3">3 Stars</SelectItem>
-                <SelectItem value="2">2 Stars</SelectItem>
-                <SelectItem value="1">1 Star</SelectItem>
-              </SelectContent>
-            </Select>
-
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full md:w-48">
-                <SelectValue placeholder="Filter by status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Reviews</SelectItem>
-                <SelectItem value="approved">Approved</SelectItem>
-                <SelectItem value="pending">Pending</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="flex-1">
+              <label className="text-sm font-medium mb-2 block">Filter by Rating</label>
+              <Select value={ratingFilter} onValueChange={setRatingFilter}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Ratings</SelectItem>
+                  <SelectItem value="5">⭐⭐⭐⭐⭐ 5 Stars</SelectItem>
+                  <SelectItem value="4">⭐⭐⭐⭐ 4 Stars</SelectItem>
+                  <SelectItem value="3">⭐⭐⭐ 3 Stars</SelectItem>
+                  <SelectItem value="2">⭐⭐ 2 Stars</SelectItem>
+                  <SelectItem value="1">⭐ 1 Star</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="flex-1">
+              <label className="text-sm font-medium mb-2 block">Filter by Status</label>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Reviews</SelectItem>
+                  <SelectItem value="approved">✓ Approved (Visible on Profile)</SelectItem>
+                  <SelectItem value="pending">⏳ Pending Approval</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
+          <p className="text-xs text-muted-foreground mt-3">
+            💡 <strong>Note:</strong> All reviews affect your average rating, but only approved reviews are displayed on your public profile.
+          </p>
         </CardContent>
       </Card>
 
       {/* Reviews List */}
-      {filteredReviews.length > 0 ? (
-        <div className="space-y-4">
-          {filteredReviews.map((review) => (
-            <Card key={review.id} className="border-0 shadow-none">
-              <CardContent className="p-6 px-0 md:px-6">
-                <div className="flex items-start justify-between">
+      <div className="space-y-4">
+        {filteredReviews.length === 0 ? (
+          <Card>
+            <CardContent className="p-12 text-center">
+              <Star className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-lg font-semibold mb-2">No reviews yet</h3>
+              <p className="text-muted-foreground max-w-md mx-auto">
+                When customers leave reviews for your business, they will appear here. You can approve or reject reviews to control what appears on your public profile.
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          filteredReviews.map((review) => (
+            <Card key={review.id} className={review.approved ? "border-green-200" : ""}>
+              <CardContent className="p-6">
+                <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
-                    <div className="flex items-center space-x-3 mb-3">
-                      <Avatar className="w-10 h-10">
-                        <AvatarImage src="" />
-                        <AvatarFallback className="bg-primary text-primary-foreground text-sm">
-                          {review.full_name?.charAt(0) || 'A'}
-                        </AvatarFallback>
-                      </Avatar>
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                        <span className="text-lg font-semibold text-primary">
+                          {review.full_name?.charAt(0)?.toUpperCase() || 'U'}
+                        </span>
+                      </div>
                       <div>
-                        <div className="font-medium text-card-foreground">
-                          {review.full_name || 'Anonymous'}
-                        </div>
-                        <div className="flex items-center space-x-2">
+                        <p className="font-semibold text-lg">{review.full_name || 'Anonymous'}</p>
+                        <div className="flex items-center gap-2 mt-1">
                           <div className="flex">
                             {renderStars(review.rating)}
                           </div>
                           <span className="text-sm text-muted-foreground">
-                            {new Date(review.created_at).toLocaleDateString()}
+                            • {new Date(review.created_at).toLocaleDateString('en-GB', { 
+                              day: 'numeric', 
+                              month: 'short', 
+                              year: 'numeric' 
+                            })}
                           </span>
                         </div>
                       </div>
                     </div>
-
+                    
                     {review.review_text && (
-                      <p className="text-muted-foreground mb-3">
-                        {review.review_text}
+                      <p className="text-muted-foreground leading-relaxed pl-15 mt-2">
+                        "{review.review_text}"
                       </p>
                     )}
-
-                    <Badge className={review.approved ? "bg-accent/20 text-accent-foreground" : "bg-pending/20 text-pending-foreground"}>
-                      {review.approved ? "Approved" : "Pending"}
-                    </Badge>
-                  </div>
-
-                  {!review.approved && (
-                    <div className="flex space-x-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => updateReviewStatus(review.id, true)}
+                    
+                    <div className="flex items-center gap-2 mt-4 pl-15">
+                      <Badge 
+                        variant={review.approved ? "default" : "secondary"}
+                        className={review.approved 
+                          ? "bg-green-100 text-green-800 border-green-200" 
+                          : "bg-amber-100 text-amber-800 border-amber-200"
+                        }
                       >
-                        <Check className="w-4 h-4 text-green-600" />
+                        {review.approved ? '✓ Visible on Profile' : '⏳ Pending Approval'}
+                      </Badge>
+                    </div>
+                  </div>
+                  
+                  {!review.approved && (
+                    <div className="flex flex-col gap-2">
+                      <Button
+                        size="sm"
+                        variant="default"
+                        onClick={() => updateReviewStatus(review.id, true)}
+                        className="bg-green-600 hover:bg-green-700"
+                      >
+                        ✓ Approve
                       </Button>
                       <Button
-                        variant="ghost"
                         size="sm"
+                        variant="outline"
                         onClick={() => updateReviewStatus(review.id, false)}
+                        className="border-red-200 text-red-600 hover:bg-red-50"
                       >
-                        <X className="w-4 h-4 text-red-600" />
+                        ✕ Reject
                       </Button>
                     </div>
                   )}
                 </div>
               </CardContent>
             </Card>
-          ))}
-        </div>
-      ) : (
-        <Card className="bg-card border-card-border shadow-sm">
-          <CardContent className="p-12 text-center">
-            <div className="w-16 h-16 mx-auto mb-4 bg-muted rounded-full flex items-center justify-center">
-              <MessageSquare className="w-8 h-8 text-muted-foreground" />
-            </div>
-            <h3 className="text-lg font-medium text-card-foreground mb-2">
-              No reviews found
-            </h3>
-            <p className="text-muted-foreground">
-              Customer reviews will appear here once you start receiving feedback.
-            </p>
-          </CardContent>
-        </Card>
-      )}
+          ))
+        )}
+      </div>
     </div>
   );
 }

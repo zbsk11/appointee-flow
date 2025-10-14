@@ -336,14 +336,20 @@ export const getBusinessDetail = async (identifier: string): Promise<any> => {
     .eq('business_id', business.id)
     .order('weekday');
 
-  // Get reviews
+  // Get reviews for display (approved only)
   const { data: reviews } = await supabase
     .from('reviews')
-    .select('id, rating, review_text, full_name, created_at')
+    .select('id, rating, review_text, full_name, created_at, approved')
     .eq('business_id', business.id)
     .eq('approved', true)
     .order('created_at', { ascending: false })
     .limit(10);
+
+  // Get ALL reviews for calculating average rating (including unapproved)
+  const { data: allReviews } = await supabase
+    .from('reviews')
+    .select('rating')
+    .eq('business_id', business.id);
 
   // Get business images
   const { data: businessImages } = await supabase
@@ -352,9 +358,9 @@ export const getBusinessDetail = async (identifier: string): Promise<any> => {
     .eq('business_id', business.id)
     .order('created_at', { ascending: true });
 
-  // Calculate average rating
-  const avgRating = reviews && reviews.length > 0 
-    ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
+  // Calculate average rating from ALL reviews (approved and unapproved)
+  const avgRating = allReviews && allReviews.length > 0 
+    ? allReviews.reduce((sum, r) => sum + r.rating, 0) / allReviews.length
     : 0;
 
   // Get categories
@@ -372,7 +378,7 @@ export const getBusinessDetail = async (identifier: string): Promise<any> => {
   return {
     ...business,
     avg_rating: avgRating,
-    reviews_count: reviews?.length || 0,
+    reviews_count: allReviews?.length || 0,
     categories,
     services: services?.map(s => ({
       ...s,
