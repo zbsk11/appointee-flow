@@ -6,6 +6,10 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 interface TimeSlot {
   time: string;
   available: boolean;
+  smartPricing?: {
+    modifier: number;
+    type: 'percentage' | 'fixed';
+  };
 }
 
 interface BookingDateTimeProps {
@@ -17,7 +21,7 @@ interface BookingDateTimeProps {
     duration_min: number;
   }>;
   selectedDateTime: Date | null;
-  onDateTimeChange: (dateTime: Date) => void;
+  onDateTimeChange: (dateTime: Date, smartPricingModifier?: { modifier: number; type: 'percentage' | 'fixed' }) => void;
 }
 
 export const BookingDateTime = ({ 
@@ -80,7 +84,15 @@ export const BookingDateTime = ({
         .lt('start_at', startOfDay(addDays(date, 1)).toISOString())
         .in('status', ['confirmed', 'pending']);
 
+      // Get smart pricing rules for this business
+      const { data: pricingRules } = await supabase
+        .from('pricing_rules')
+        .select('*')
+        .eq('business_id', business.id)
+        .eq('active', true);
+
       console.log('Existing appointments (pending + confirmed):', appointments);
+      console.log('Smart pricing rules:', pricingRules);
 
       const slots: TimeSlot[] = [];
       const now = new Date();
@@ -111,6 +123,52 @@ export const BookingDateTime = ({
             if (slotEndTime <= endTime) {
               const timeString = format(currentTime, 'HH:mm');
               let available = true;
+              let smartPricing: { modifier: number; type: 'percentage' | 'fixed' } | undefined;
+
+              // Check for applicable smart pricing rules
+              if (pricingRules) {
+                for (const rule of pricingRules) {
+                  let ruleApplies = false;
+
+                  // Check if rule applies to selected services (null service_id means applies to all)
+                  const appliesToServices = !rule.service_id || selectedServices.some(s => s.id === rule.service_id);
+                  
+                  if (appliesToServices) {
+                    // Check day of week
+                    if (rule.day_of_week !== null && rule.day_of_week !== weekday) {
+                      continue;
+                    }
+
+                    // Check time window
+                    if (rule.start_time && rule.end_time) {
+                      const slotTime = format(currentTime, 'HH:mm:ss');
+                      if (slotTime >= rule.start_time && slotTime < rule.end_time) {
+                        ruleApplies = true;
+                      }
+                    } else if (rule.day_of_week !== null) {
+                      // Day-of-week rule without time restriction
+                      ruleApplies = true;
+                    }
+
+                    // Check date range for non-recurring rules
+                    if (rule.start_date && !ruleApplies) {
+                      const slotDate = format(date, 'yyyy-MM-dd');
+                      const endDate = rule.end_date || rule.start_date;
+                      if (slotDate >= rule.start_date && slotDate <= endDate) {
+                        ruleApplies = true;
+                      }
+                    }
+
+                    if (ruleApplies) {
+                      smartPricing = {
+                        modifier: rule.price_modifier_value,
+                        type: rule.price_modifier_type as 'percentage' | 'fixed'
+                      };
+                      break; // Use first matching rule
+                    }
+                  }
+                }
+              }
               
               // Check if slot is in the past or within booking notice (only for today)
               if (isToday && isBefore(currentTime, minBookingTime)) {
@@ -141,10 +199,11 @@ export const BookingDateTime = ({
                 }
               }
               
-              console.log('Adding slot:', timeString, 'available:', available);
+              console.log('Adding slot:', timeString, 'available:', available, 'smartPricing:', smartPricing);
               slots.push({
                 time: timeString,
-                available
+                available,
+                smartPricing
               });
             } else {
               console.log('Slot would end after business hours, skipping');
@@ -198,11 +257,11 @@ export const BookingDateTime = ({
     return days;
   };
 
-  const handleTimeSelect = (timeString: string) => {
+  const handleTimeSelect = (timeString: string, smartPricing?: { modifier: number; type: 'percentage' | 'fixed' }) => {
     const [hours, minutes] = timeString.split(':').map(Number);
     const dateTime = new Date(selectedDate);
     dateTime.setHours(hours, minutes, 0, 0);
-    onDateTimeChange(dateTime);
+    onDateTimeChange(dateTime, smartPricing);
   };
 
   const formatSelectedDateTime = () => {
@@ -289,17 +348,29 @@ export const BookingDateTime = ({
               {timeSlots.map((slot) => (
                 <button
                   key={slot.time}
-                  onClick={() => slot.available && handleTimeSelect(slot.time)}
+                  onClick={() => slot.available && handleTimeSelect(slot.time, slot.smartPricing)}
                   disabled={!slot.available}
                   className={`p-3 rounded-lg text-sm font-medium transition-all relative ${
                     selectedDateTime && format(selectedDateTime, 'HH:mm') === slot.time
                       ? 'bg-primary text-primary-foreground shadow-md'
                       : slot.available
-                        ? 'bg-muted hover:bg-muted/80 text-foreground border border-border hover:border-primary/50'
+                        ? `bg-muted hover:bg-muted/80 text-foreground border ${
+                            slot.smartPricing 
+                              ? 'border-orange-500 border-2' 
+                              : 'border-border hover:border-primary/50'
+                          }`
                         : 'bg-muted/30 text-muted-foreground/40 border border-border/30 cursor-not-allowed line-through'
                   }`}
                 >
                   {slot.time}
+                  {slot.smartPricing && slot.available && (
+                    <span className="absolute top-0 right-0 bg-orange-500 text-white text-[9px] font-bold px-1 rounded-bl rounded-tr">
+                      {slot.smartPricing.modifier > 0 ? '+' : ''}
+                      {slot.smartPricing.type === 'percentage' 
+                        ? `${slot.smartPricing.modifier}%` 
+                        : `£${slot.smartPricing.modifier}`}
+                    </span>
+                  )}
                   {!slot.available && (
                     <span className="absolute inset-0 flex items-center justify-center text-[10px] font-normal opacity-60">
                       Booked

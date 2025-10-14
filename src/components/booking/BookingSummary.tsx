@@ -1,6 +1,6 @@
 import React from 'react';
 import { format } from 'date-fns';
-import { Clock, MapPin, Star } from 'lucide-react';
+import { Clock, MapPin, Star, TrendingUp, TrendingDown } from 'lucide-react';
 import { BookingData } from '../../pages/BookingPage';
 import businessPlaceholder from '@/assets/business-placeholder.png';
 
@@ -16,7 +16,19 @@ interface BookingSummaryProps {
 export const BookingSummary = ({ business, bookingData, onNext, canProceed, currentStep, bookingComplete }: BookingSummaryProps) => {
   const servicesTotal = bookingData.selectedServices.reduce((sum, service) => sum + Number(service.price), 0);
   const addonsTotal = (bookingData.selectedAddons || []).reduce((sum, addon) => sum + Number(addon.price || 0), 0);
-  const totalPrice = servicesTotal + addonsTotal;
+  
+  // Calculate smart pricing adjustment
+  let smartPricingAdjustment = 0;
+  if (bookingData.smartPricing) {
+    const subtotal = servicesTotal + addonsTotal;
+    if (bookingData.smartPricing.type === 'percentage') {
+      smartPricingAdjustment = (subtotal * bookingData.smartPricing.modifier) / 100;
+    } else {
+      smartPricingAdjustment = bookingData.smartPricing.modifier;
+    }
+  }
+  
+  const totalPrice = servicesTotal + addonsTotal + smartPricingAdjustment;
   const servicesDuration = bookingData.selectedServices.reduce((sum, service) => sum + Number(service.duration_min || 0), 0);
   const addonsDuration = (bookingData.selectedAddons || []).reduce((sum, addon) => sum + Number(addon.duration_min || 0), 0);
   const totalDuration = servicesDuration + addonsDuration;
@@ -92,10 +104,21 @@ export const BookingSummary = ({ business, bookingData, onNext, canProceed, curr
                       </div>
                     )}
 
-                    <div className="border-t border-border pt-4 mt-4">
+                    <div className="border-t border-border pt-4 mt-4 space-y-2">
+                      {bookingData.smartPricing && (
+                        <div className={`flex justify-between items-center text-sm ${smartPricingAdjustment >= 0 ? 'text-orange-600' : 'text-green-600'}`}>
+                          <div className="flex items-center gap-2">
+                            {smartPricingAdjustment >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
+                            <span>Smart Pricing</span>
+                          </div>
+                          <span className="font-semibold">
+                            {smartPricingAdjustment >= 0 ? '+' : ''}£{Math.abs(smartPricingAdjustment).toFixed(2)}
+                          </span>
+                        </div>
+                      )}
                       <div className="flex justify-between items-center text-lg font-bold">
                         <span>Total</span>
-                        <span>£{totalPrice}</span>
+                        <span>£{totalPrice.toFixed(2)}</span>
                       </div>
                       <div className="flex items-center gap-1 text-sm text-muted-foreground mt-1">
                         <Clock className="w-3 h-3" />
@@ -154,7 +177,7 @@ export const BookingSummary = ({ business, bookingData, onNext, canProceed, curr
                 </div>
               </div>
               <div className="text-lg font-bold">
-                £{totalPrice}
+                £{totalPrice.toFixed(2)}
               </div>
             </div>
 

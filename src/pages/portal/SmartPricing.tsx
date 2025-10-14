@@ -6,6 +6,16 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { getUserBusiness } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -84,6 +94,8 @@ export default function SmartPricing() {
   const [loading, setLoading] = useState(true);
   const [rules, setRules] = useState<PricingRule[]>([]);
   const [smartPricingEnabled, setSmartPricingEnabled] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [ruleToDelete, setRuleToDelete] = useState<string | null>(null);
 
   useEffect(() => {
     loadData();
@@ -139,22 +151,30 @@ export default function SmartPricing() {
     }
   };
 
-  const deleteRule = async (ruleId: string) => {
-    if (!confirm('Are you sure you want to delete this pricing rule?')) return;
+  const handleDeleteClick = (ruleId: string) => {
+    setRuleToDelete(ruleId);
+    setDeleteDialogOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!ruleToDelete) return;
 
     try {
       const { error } = await supabase
         .from('pricing_rules')
         .delete()
-        .eq('id', ruleId);
+        .eq('id', ruleToDelete);
 
       if (error) throw error;
 
-      setRules(rules.filter(r => r.id !== ruleId));
+      setRules(rules.filter(r => r.id !== ruleToDelete));
       toast.success("Rule deleted successfully");
     } catch (error) {
       console.error('Error deleting rule:', error);
       toast.error("Failed to delete rule");
+    } finally {
+      setDeleteDialogOpen(false);
+      setRuleToDelete(null);
     }
   };
 
@@ -356,7 +376,7 @@ export default function SmartPricing() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => deleteRule(rule.id)}
+                          onClick={() => handleDeleteClick(rule.id)}
                         >
                           <Trash2 className="w-4 h-4 text-muted-foreground" />
                         </Button>
@@ -401,6 +421,23 @@ export default function SmartPricing() {
           })}
         </div>
       )}
+
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Pricing Rule</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this pricing rule? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -25,6 +25,10 @@ export interface BookingData {
     duration_min?: number;
   }>;
   selectedDateTime: Date | null;
+  smartPricing?: {
+    modifier: number;
+    type: 'percentage' | 'fixed';
+  };
   customerDetails: {
     name: string;
     email: string;
@@ -277,7 +281,7 @@ const BookingPage = () => {
                   business={business}
                   selectedServices={bookingData.selectedServices}
                   selectedDateTime={bookingData.selectedDateTime}
-                  onDateTimeChange={(dateTime) => updateBookingData({ selectedDateTime: dateTime })}
+                  onDateTimeChange={(dateTime, smartPricing) => updateBookingData({ selectedDateTime: dateTime, smartPricing })}
                 />
               )}
               {currentStep === 4 && (

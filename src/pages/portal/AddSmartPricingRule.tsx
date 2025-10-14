@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Save, Clock, Calendar, Zap, TrendingUp, CloudRain } from "lucide-react";
+import { ArrowLeft, Save, Clock, Calendar, Zap, TrendingUp, CloudRain, AlertCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { getUserBusiness } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -48,6 +49,8 @@ export default function AddSmartPricingRule() {
   });
 
   const [selectAllServices, setSelectAllServices] = useState(false);
+  const [overlapError, setOverlapError] = useState<string | null>(null);
+  const [existingRules, setExistingRules] = useState<any[]>([]);
 
   useEffect(() => {
     loadData();
@@ -66,6 +69,14 @@ export default function AddSmartPricingRule() {
         .order('name');
       
       setServices(servicesData || []);
+
+      // Load existing rules for overlap checking
+      const { data: rulesData } = await supabase
+        .from('pricing_rules')
+        .select('*')
+        .eq('business_id', businessData.id);
+      
+      setExistingRules(rulesData || []);
 
       if (ruleId) {
         const { data: ruleData } = await supabase
@@ -105,12 +116,84 @@ export default function AddSmartPricingRule() {
     }
   };
 
+  const checkForOverlaps = () => {
+    // Check if the current rule would overlap with existing rules
+    const rulesToCheck = existingRules.filter(r => r.id !== ruleId); // Exclude current rule if editing
+
+    for (const existingRule of rulesToCheck) {
+      // Check if they apply to the same services
+      const appliesToSameServices = 
+        (selectAllServices && !existingRule.service_id) || // Both apply to all services
+        (!selectAllServices && !existingRule.service_id) || // New applies to specific, existing to all
+        (selectAllServices && existingRule.service_id) || // New applies to all, existing to specific
+        (!selectAllServices && existingRule.service_id && formData.service_ids.includes(existingRule.service_id));
+
+      if (!appliesToSameServices) continue;
+
+      // Check for time/date overlaps
+      if (formData.type === 'time_based' || formData.type === 'off_peak') {
+        if (existingRule.start_time && existingRule.end_time) {
+          // Check if days overlap
+          const daysOverlap = 
+            (formData.days.length === 0 && !existingRule.day_of_week) || // Both apply to all days
+            (formData.days.length === 0 && existingRule.day_of_week !== null) || // New applies to all days
+            (formData.days.length > 0 && !existingRule.day_of_week) || // Existing applies to all days
+            (formData.days.includes(existingRule.day_of_week));
+
+          if (daysOverlap) {
+            // Check if times overlap
+            const newStart = formData.start_time;
+            const newEnd = formData.end_time;
+            const existingStart = existingRule.start_time;
+            const existingEnd = existingRule.end_time;
+
+            if (newStart < existingEnd && newEnd > existingStart) {
+              const dayName = existingRule.day_of_week !== null 
+                ? DAYS_OF_WEEK.find(d => d.value === existingRule.day_of_week)?.label
+                : 'all days';
+              return `This rule overlaps with an existing rule on ${dayName} from ${existingStart} to ${existingEnd}`;
+            }
+          }
+        }
+      }
+
+      if (formData.type === 'day_of_week') {
+        if (existingRule.day_of_week !== null && formData.days.includes(existingRule.day_of_week)) {
+          const dayName = DAYS_OF_WEEK.find(d => d.value === existingRule.day_of_week)?.label;
+          return `This rule overlaps with an existing rule for ${dayName}`;
+        }
+      }
+
+      // Check for date range overlaps if not recurring
+      if (!formData.is_recurring && formData.start_date && existingRule.start_date) {
+        const newStart = new Date(formData.start_date);
+        const newEnd = formData.end_date ? new Date(formData.end_date) : newStart;
+        const existingStart = new Date(existingRule.start_date);
+        const existingEnd = existingRule.end_date ? new Date(existingRule.end_date) : existingStart;
+
+        if (newStart <= existingEnd && newEnd >= existingStart) {
+          return `This rule overlaps with an existing rule from ${existingRule.start_date} to ${existingRule.end_date || existingRule.start_date}`;
+        }
+      }
+    }
+
+    return null;
+  };
+
   const saveRule = async () => {
     if (formData.service_ids.length === 0 && !selectAllServices) {
       toast.error("Please select at least one service or 'All Services'");
       return;
     }
 
+    // Check for overlaps
+    const overlap = checkForOverlaps();
+    if (overlap) {
+      setOverlapError(overlap);
+      return;
+    }
+
+    setOverlapError(null);
     setSaving(true);
     try {
       const finalModifierValue = formData.modifier_direction === 'decrease' 
@@ -194,6 +277,15 @@ export default function AddSmartPricingRule() {
           <p className="text-muted-foreground">Configure dynamic pricing for your services</p>
         </div>
       </div>
+
+      {overlapError && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>
+            <strong>Overlap Detected:</strong> {overlapError}
+          </AlertDescription>
+        </Alert>
+      )}
 
       <Card className="border-0 shadow-none">
         <CardHeader className="px-0 md:px-6">
