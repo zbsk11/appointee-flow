@@ -112,6 +112,39 @@ export const uploadBusinessCoverImage = async (businessId: string, file: File) =
   return publicUrl;
 };
 
+// Upload business profile image for shop members
+export const uploadBusinessProfileImage = async (businessId: string, file: File) => {
+  const fileExt = file.name.split('.').pop();
+  const fileName = `${businessId}/profile.${fileExt}`;
+  
+  // Upload to storage (upsert to replace old profile image)
+  const { error: uploadError } = await supabase.storage
+    .from('business-images')
+    .upload(fileName, file, { 
+      upsert: true,
+      contentType: file.type 
+    });
+  
+  if (uploadError) throw uploadError;
+  
+  // Get public URL
+  const { data: { publicUrl } } = supabase.storage
+    .from('business-images')
+    .getPublicUrl(fileName);
+  
+  // Update business with profile image path
+  const { error: updateError } = await supabase
+    .from('businesses')
+    .update({ 
+      profile_image_path: fileName
+    })
+    .eq('id', businessId);
+  
+  if (updateError) throw updateError;
+  
+  return publicUrl;
+};
+
 // Upload business image
 export const uploadBusinessImage = async (businessId: string, file: File) => {
   const fileExt = file.name.split('.').pop();
@@ -699,6 +732,7 @@ export const getUserShop = async (businessId: string) => {
           name,
           email,
           logo_url,
+          profile_image_path,
           category
         )
       `)
@@ -999,6 +1033,7 @@ export const getShopPendingOutgoingInvites = async (shopId: string) => {
         name,
         email,
         logo_url,
+        profile_image_path,
         category
       )
     `)

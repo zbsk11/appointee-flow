@@ -20,6 +20,7 @@ interface ShopProvider {
   name: string;
   description?: string;
   logo_url?: string;
+  profile_image_url?: string;
   city: string;
   postcode: string;
   line1: string;
@@ -108,7 +109,7 @@ export const ShopDetail = () => {
         const businessIds = (providersData || []).map((p: any) => p.provider_id);
         const { data: businessData, error: businessError } = await supabase
           .from('businesses')
-          .select('*')
+          .select('id, name, description, logo_url, profile_image_path, city, postcode, line1, category')
           .in('id', businessIds);
 
         if (businessError) throw businessError;
@@ -135,11 +136,17 @@ export const ShopDetail = () => {
               .eq('business_id', business.id)
               .order('weekday', { ascending: true });
 
+            // Get profile image URL if path exists
+            const profileImageUrl = business.profile_image_path
+              ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/business-images/${business.profile_image_path}`
+              : null;
+
             return {
               id: business.id,
               name: business.name,
               description: business.description,
               logo_url: business.logo_url,
+              profile_image_url: profileImageUrl,
               city: business.city,
               postcode: business.postcode,
               line1: business.line1,
@@ -378,7 +385,7 @@ export const ShopDetail = () => {
                       <div className="flex gap-2 mt-2">
                         {providers.slice(0, 5).map((provider, index) => {
                           const placeholderImages = [provider1, provider2, provider3];
-                          const providerImage = placeholderImages[index % placeholderImages.length];
+                          const providerImage = provider.profile_image_url || placeholderImages[index % placeholderImages.length];
                           return (
                             <div key={provider.id} className="w-10 h-10 rounded-full overflow-hidden border-2 border-gray-200">
                               <img 
@@ -466,7 +473,7 @@ export const ShopDetail = () => {
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8">
                 {providers.map((provider, index) => {
                   const placeholderImages = [provider1, provider2, provider3];
-                  const providerImage = placeholderImages[index % placeholderImages.length];
+                  const providerImage = provider.profile_image_url || placeholderImages[index % placeholderImages.length];
                   const isSelected = selectedProvider?.id === provider.id;
                   const status = getProviderStatus(provider);
                   

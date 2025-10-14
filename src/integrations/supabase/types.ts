@@ -484,6 +484,7 @@ export type Database = {
           payment_method: string | null
           phone: string | null
           postcode: string | null
+          profile_image_path: string | null
           recommended_rank: number | null
           reschedule_deadline_min: number | null
           slug: string | null
@@ -521,6 +522,7 @@ export type Database = {
           payment_method?: string | null
           phone?: string | null
           postcode?: string | null
+          profile_image_path?: string | null
           recommended_rank?: number | null
           reschedule_deadline_min?: number | null
           slug?: string | null
@@ -558,6 +560,7 @@ export type Database = {
           payment_method?: string | null
           phone?: string | null
           postcode?: string | null
+          profile_image_path?: string | null
           recommended_rank?: number | null
           reschedule_deadline_min?: number | null
           slug?: string | null

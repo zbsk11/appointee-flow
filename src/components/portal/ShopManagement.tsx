@@ -28,7 +28,8 @@ import {
   updateShopMemberPermissions,
   updateShopDetails,
   getShopPendingOutgoingInvites,
-  removeShopMember
+  removeShopMember,
+  uploadBusinessProfileImage
 } from "@/lib/portal-queries";
 
 // Category color mappings matching the landing page
@@ -660,18 +661,67 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                 const perms = memberPermissions[memberBusiness?.id] || {};
                 const isLoggedInUser = memberBusiness?.id === business?.id;
                 
+                const profileImageUrl = memberBusiness?.profile_image_path 
+                  ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/business-images/${memberBusiness.profile_image_path}`
+                  : null;
+                
                 return (
                   <Card key={memberBusiness?.id} className="relative">
                     <CardContent className="pt-6">
                        <div className="flex items-start gap-4">
                         <div className="flex items-center gap-4 flex-1">
-                          {memberBusiness?.logo_url && (
-                            <img
-                              src={memberBusiness.logo_url}
-                              alt={memberBusiness.name}
-                              className="w-12 h-12 rounded-full object-cover border"
-                            />
-                          )}
+                          <div className="relative group">
+                            <div className="w-16 h-16 rounded-full overflow-hidden border-2">
+                              {profileImageUrl ? (
+                                <img
+                                  src={profileImageUrl}
+                                  alt={memberBusiness.name}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <div className="w-full h-full bg-gradient-to-br from-primary/20 via-primary/10 to-accent/20 flex items-center justify-center">
+                                  <span className="text-lg font-bold text-primary/60">
+                                    {memberBusiness?.name?.charAt(0) || '?'}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                            {(isLoggedInUser || isCurrentUserOwner) && (
+                              <>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  onChange={async (e) => {
+                                    const file = e.target.files?.[0];
+                                    if (!file) return;
+                                    
+                                    if (file.size > 2 * 1024 * 1024) {
+                                      toast.error('Image must be smaller than 2MB');
+                                      return;
+                                    }
+                                    
+                                    try {
+                                      await uploadBusinessProfileImage(memberBusiness.id, file);
+                                      toast.success('Profile image uploaded successfully');
+                                      loadShopData();
+                                    } catch (error) {
+                                      console.error('Error uploading profile image:', error);
+                                      toast.error('Failed to upload profile image');
+                                    }
+                                  }}
+                                  className="hidden"
+                                  id={`profile-upload-${memberBusiness.id}`}
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => document.getElementById(`profile-upload-${memberBusiness.id}`)?.click()}
+                                  className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-full flex items-center justify-center"
+                                >
+                                  <Camera className="w-6 h-6 text-white" />
+                                </button>
+                              </>
+                            )}
+                          </div>
                           <div>
                             <div className="flex items-center gap-2">
                               <h4 className="font-semibold">{memberBusiness?.name}</h4>
