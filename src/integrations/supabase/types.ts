@@ -587,6 +587,57 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          business_id: string | null
+          created_at: string
+          id: string
+          message: string
+          metadata: Json | null
+          read: boolean
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          business_id?: string | null
+          created_at?: string
+          id?: string
+          message: string
+          metadata?: Json | null
+          read?: boolean
+          title: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          business_id?: string | null
+          created_at?: string
+          id?: string
+          message?: string
+          metadata?: Json | null
+          read?: boolean
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "v_public_businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payments: {
         Row: {
           amount: number
@@ -1243,6 +1294,9 @@ export type Database = {
           created_at: string
           created_by_business_id: string
           id: string
+          image_1_path: string | null
+          image_2_path: string | null
+          image_3_path: string | null
           line1: string
           line2: string | null
           logo_path: string | null
@@ -1260,6 +1314,9 @@ export type Database = {
           created_at?: string
           created_by_business_id: string
           id?: string
+          image_1_path?: string | null
+          image_2_path?: string | null
+          image_3_path?: string | null
           line1: string
           line2?: string | null
           logo_path?: string | null
@@ -1277,6 +1334,9 @@ export type Database = {
           created_at?: string
           created_by_business_id?: string
           id?: string
+          image_1_path?: string | null
+          image_2_path?: string | null
+          image_3_path?: string | null
           line1?: string
           line2?: string | null
           logo_path?: string | null
@@ -1504,6 +1564,16 @@ export type Database = {
       cleanup_old_booking_verifications: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      create_notification: {
+        Args: {
+          p_business_id: string
+          p_message: string
+          p_metadata?: Json
+          p_title: string
+          p_type: string
+        }
+        Returns: string
       }
       is_advanced_plan: {
         Args: { biz_id: string }

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, MapPin, Users, Clock, Star, Phone, Mail, Globe } from 'lucide-react';
+import { ArrowLeft, MapPin, Users, Clock, Star, Phone, Mail, Globe, Building2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -11,7 +11,6 @@ import { Footer } from './Footer';
 import provider1 from '@/assets/provider-1.jpg';
 import provider2 from '@/assets/provider-2.jpg';
 import provider3 from '@/assets/provider-3.jpg';
-import shopLogo from '@/assets/shop-logo.jpg';
 import shopImage1 from '@/assets/shop-image-1.jpg';
 import shopImage2 from '@/assets/shop-image-2.jpg';
 import shopImage3 from '@/assets/shop-image-3.jpg';
@@ -350,11 +349,17 @@ export const ShopDetail = () => {
             <div className="bg-white rounded-2xl border shadow-sm p-6">
               <div className="flex gap-6">
                 <div className="w-24 h-24 rounded-full overflow-hidden bg-white flex-shrink-0 border-2 border-gray-100">
-                  <img 
-                    src={shopLogo} 
-                    alt={`${shop.name} logo`}
-                    className="w-full h-full object-cover"
-                  />
+                  {shop.logo_path ? (
+                    <img 
+                      src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${shop.logo_path}`}
+                      alt={`${shop.name} logo`}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-primary/20 via-primary/10 to-accent/20 flex items-center justify-center">
+                      <Building2 className="w-8 h-8 text-primary/60" />
+                    </div>
+                  )}
                 </div>
                 <div className="flex-1 space-y-3">
                   <div className="flex items-start">
@@ -400,23 +405,47 @@ export const ShopDetail = () => {
             <div className="grid grid-cols-2 gap-3">
               {/* Large image on top spanning full width */}
               <div className="col-span-2">
-                <img 
-                  src={shopImage1} 
-                  alt="Shop interior"
-                  className="w-full h-48 object-cover rounded-lg"
-                />
+                {(shop as any).image_1_path ? (
+                  <img 
+                    src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_1_path}`}
+                    alt="Shop interior"
+                    className="w-full h-48 object-cover rounded-lg"
+                  />
+                ) : (
+                  <img 
+                    src={shopImage1} 
+                    alt="Shop interior"
+                    className="w-full h-48 object-cover rounded-lg"
+                  />
+                )}
               </div>
               {/* Two smaller images on bottom row */}
-              <img 
-                src={shopImage2} 
-                alt="Shop services"
-                className="w-full h-32 object-cover rounded-lg"
-              />
-              <img 
-                src={shopImage3} 
-                alt="Shop atmosphere"
-                className="w-full h-32 object-cover rounded-lg"
-              />
+              {(shop as any).image_2_path ? (
+                <img 
+                  src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_2_path}`}
+                  alt="Shop services"
+                  className="w-full h-32 object-cover rounded-lg"
+                />
+              ) : (
+                <img 
+                  src={shopImage2} 
+                  alt="Shop services"
+                  className="w-full h-32 object-cover rounded-lg"
+                />
+              )}
+              {(shop as any).image_3_path ? (
+                <img 
+                  src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_3_path}`}
+                  alt="Shop atmosphere"
+                  className="w-full h-32 object-cover rounded-lg"
+                />
+              ) : (
+                <img 
+                  src={shopImage3} 
+                  alt="Shop atmosphere"
+                  className="w-full h-32 object-cover rounded-lg"
+                />
+              )}
             </div>
           </div>
         </div>

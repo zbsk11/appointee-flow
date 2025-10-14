@@ -1,5 +1,49 @@
 import { supabase } from "@/integrations/supabase/client";
 
+// Notifications
+export const getUnreadNotifications = async (businessId: string) => {
+  const { data, error } = await supabase
+    .from('notifications')
+    .select('*')
+    .eq('business_id', businessId)
+    .eq('read', false)
+    .order('created_at', { ascending: false });
+  
+  if (error) throw error;
+  return data || [];
+};
+
+export const getAllNotifications = async (businessId: string) => {
+  const { data, error } = await supabase
+    .from('notifications')
+    .select('*')
+    .eq('business_id', businessId)
+    .order('created_at', { ascending: false })
+    .limit(50);
+  
+  if (error) throw error;
+  return data || [];
+};
+
+export const markNotificationAsRead = async (notificationId: string) => {
+  const { error } = await supabase
+    .from('notifications')
+    .update({ read: true })
+    .eq('id', notificationId);
+  
+  if (error) throw error;
+};
+
+export const markAllNotificationsAsRead = async (businessId: string) => {
+  const { error } = await supabase
+    .from('notifications')
+    .update({ read: true })
+    .eq('business_id', businessId)
+    .eq('read', false);
+  
+  if (error) throw error;
+};
+
 // Upload business logo
 export const uploadBusinessLogo = async (businessId: string, file: File) => {
   const fileExt = file.name.split('.').pop();
@@ -740,6 +784,32 @@ export const uploadShopCoverImage = async (shopId: string, file: File) => {
   const { error: updateError } = await supabase
     .from('shops')
     .update({ cover_image_path: fileName })
+    .eq('id', shopId);
+  
+  if (updateError) throw updateError;
+  
+  return getShopImageUrl(fileName);
+};
+
+// Upload shop gallery image (images 1-3)
+export const uploadShopGalleryImage = async (shopId: string, file: File, imageNumber: number) => {
+  const fileExt = file.name.split('.').pop();
+  const fileName = `${shopId}/gallery-${imageNumber}-${Date.now()}.${fileExt}`;
+  
+  const { error: uploadError } = await supabase.storage
+    .from('shop-images')
+    .upload(fileName, file, { 
+      upsert: true,
+      contentType: file.type 
+    });
+  
+  if (uploadError) throw uploadError;
+  
+  // Update shop with gallery image path
+  const columnName = `image_${imageNumber}_path`;
+  const { error: updateError } = await supabase
+    .from('shops')
+    .update({ [columnName]: fileName })
     .eq('id', shopId);
   
   if (updateError) throw updateError;

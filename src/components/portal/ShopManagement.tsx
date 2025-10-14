@@ -15,6 +15,7 @@ import {
   createShop,
   uploadShopLogo,
   uploadShopCoverImage,
+  uploadShopGalleryImage,
   searchBusinessesForShop,
   getBusinessCategories,
   getAllBusinessesWithShopStatus,
@@ -80,6 +81,9 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
   // Image upload states
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
+  const [uploadingImage1, setUploadingImage1] = useState(false);
+  const [uploadingImage2, setUploadingImage2] = useState(false);
+  const [uploadingImage3, setUploadingImage3] = useState(false);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
 
@@ -759,8 +763,8 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                           className="w-32 h-32 rounded-full object-cover border-2"
                         />
                       ) : (
-                        <div className="w-32 h-32 rounded-full bg-gradient-to-br from-blue-100 to-purple-100 border-2 border-border flex items-center justify-center">
-                          <Building2 className="w-12 h-12 text-muted-foreground" />
+                        <div className="w-32 h-32 rounded-full bg-gradient-to-br from-primary/20 via-primary/10 to-accent/20 border-2 border-border flex items-center justify-center">
+                          <Building2 className="w-12 h-12 text-primary/60" />
                         </div>
                       )}
                     </div>
@@ -781,7 +785,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                         className="w-full"
                       >
                         <Upload className="w-4 h-4 mr-2" />
-                        {uploadingLogo ? "Uploading..." : logoUrl ? "Change Logo" : "Upload Logo"}
+                        {uploadingLogo ? "Uploading..." : "Change Logo"}
                       </Button>
                       <p className="text-xs text-muted-foreground text-center">
                         Max 2MB. Recommended: Square, 500x500px
@@ -805,8 +809,8 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <div className="w-full h-full bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50 flex items-center justify-center">
-                          <Camera className="w-12 h-12 text-muted-foreground" />
+                        <div className="w-full h-full bg-gradient-to-r from-primary/10 via-accent/10 to-primary/5 flex items-center justify-center">
+                          <Camera className="w-12 h-12 text-primary/60" />
                         </div>
                       )}
                     </div>
@@ -827,7 +831,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                         className="w-full"
                       >
                         <Upload className="w-4 h-4 mr-2" />
-                        {uploadingCover ? "Uploading..." : coverUrl ? "Change Cover" : "Upload Cover"}
+                        {uploadingCover ? "Uploading..." : "Upload Cover"}
                       </Button>
                       <p className="text-xs text-muted-foreground text-center">
                         Max 5MB. Recommended: 1200x400px landscape
@@ -836,6 +840,81 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                   </CardContent>
                 </Card>
               </div>
+
+              {/* Shop Gallery - 3 Additional Images */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Shop Gallery</CardTitle>
+                  <CardDescription className="text-xs">Showcase your shop with additional images</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {[1, 2, 3].map((index) => {
+                      const imageKey = `image_${index}_path`;
+                      const imageUrl = (shop as any)[imageKey] ? getShopImageUrl((shop as any)[imageKey]) : null;
+                      const isUploading = index === 1 ? uploadingImage1 : index === 2 ? uploadingImage2 : uploadingImage3;
+                      const setUploading = index === 1 ? setUploadingImage1 : index === 2 ? setUploadingImage2 : setUploadingImage3;
+                      
+                      return (
+                        <div key={index} className="space-y-2">
+                          <div className="aspect-video rounded-lg overflow-hidden border-2 border-border">
+                            {imageUrl ? (
+                              <img
+                                src={imageUrl}
+                                alt={`Shop image ${index}`}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <div className="w-full h-full bg-gradient-to-br from-primary/5 via-accent/5 to-primary/10 flex items-center justify-center">
+                                <Camera className="w-8 h-8 text-primary/40" />
+                              </div>
+                            )}
+                          </div>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              const input = document.createElement('input');
+                              input.type = 'file';
+                              input.accept = 'image/*';
+                              input.onchange = async (e: any) => {
+                                const file = e.target?.files?.[0];
+                                if (file && shop?.id) {
+                                  if (file.size > 5 * 1024 * 1024) {
+                                    toast.error('Image must be smaller than 5MB');
+                                    return;
+                                  }
+                                  try {
+                                    setUploading(true);
+                                    await uploadShopGalleryImage(shop.id, file, index);
+                                    await loadShopData();
+                                    toast.success(`Image ${index} uploaded successfully`);
+                                  } catch (error) {
+                                    console.error('Error uploading image:', error);
+                                    toast.error(`Failed to upload image ${index}`);
+                                  } finally {
+                                    setUploading(false);
+                                  }
+                                }
+                              };
+                              input.click();
+                            }}
+                            disabled={isUploading || (!isCurrentUserOwner && !memberPermissions[business?.id]?.can_edit_images)}
+                            className="w-full"
+                          >
+                            <Upload className="w-3 h-3 mr-2" />
+                            {isUploading ? 'Uploading...' : imageUrl ? 'Change' : 'Upload'}
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-4">
+                    Max 5MB per image. These images will appear on your shop profile.
+                  </p>
+                </CardContent>
+              </Card>
             </TabsContent>
 
             {/* Invite Tab */}

@@ -48,6 +48,7 @@ import { Separator } from "@/components/ui/separator";
 import { supabase } from "@/integrations/supabase/client";
 import PlanBadge from "./PlanBadge";
 import QuickBookingDialog from "./QuickBookingDialog";
+import { NotificationBell } from "./NotificationBell";
 import { toast } from "sonner";
 
 const sidebarGroups = [
@@ -308,111 +309,8 @@ export default function PortalLayout() {
               </div>
 
               <div className="flex items-center space-x-2 md:space-x-3">
-                {/* Notifications Dropdown */}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="relative">
-                      <Bell className="w-5 h-5" />
-                      {totalNotifications > 0 && (
-                        <Badge className="absolute -top-1 -right-1 w-5 h-5 p-0 flex items-center justify-center text-xs bg-destructive text-destructive-foreground">
-                          {totalNotifications > 9 ? '9+' : totalNotifications}
-                        </Badge>
-                      )}
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-80 bg-background">
-                    <div className="p-4 border-b">
-                      <h3 className="font-semibold text-sm">Notifications</h3>
-                    </div>
-                    <div className="max-h-96 overflow-y-auto">
-                      {(recentBookings.length > 0 || pendingShopInvites.length > 0) ? (
-                        <>
-                          {/* Shop Invitations */}
-                          {pendingShopInvites.length > 0 && (
-                            <>
-                              <div className="p-2">
-                                <p className="text-xs font-medium text-muted-foreground px-2 py-1">Shop Invitations</p>
-                                {pendingShopInvites.map((invite: any) => (
-                                  <DropdownMenuItem 
-                                    key={invite.shop_id} 
-                                    className="flex items-start p-3 cursor-pointer hover:bg-orange-50/50"
-                                    onClick={() => navigate("/portal/profile")}
-                                  >
-                                    <Avatar className="w-8 h-8 mr-3">
-                                      <AvatarFallback className="bg-orange-100 text-orange-700 text-xs">
-                                        {invite.shops?.name?.charAt(0) || 'S'}
-                                      </AvatarFallback>
-                                    </Avatar>
-                                    <div className="flex-1 min-w-0">
-                                      <p className="text-sm font-medium truncate">
-                                        {invite.shops?.name}
-                                      </p>
-                                      <p className="text-xs text-muted-foreground truncate">
-                                        Invited you to join their shop
-                                      </p>
-                                      <p className="text-xs text-muted-foreground">
-                                        {invite.shops?.city}
-                                      </p>
-                                    </div>
-                                    <Badge className="bg-orange-100 text-orange-700 border-orange-200 text-xs">
-                                      Pending
-                                    </Badge>
-                                  </DropdownMenuItem>
-                                ))}
-                              </div>
-                              {recentBookings.length > 0 && <DropdownMenuSeparator />}
-                            </>
-                          )}
-
-                          {/* Recent Bookings */}
-                          {recentBookings.length > 0 && (
-                            <>
-                              <div className="p-2">
-                                <p className="text-xs font-medium text-muted-foreground px-2 py-1">Recent Bookings</p>
-                                {recentBookings.slice(0, 5).map((booking: any) => (
-                                  <DropdownMenuItem key={booking.id} className="flex items-start p-3 cursor-pointer">
-                                    <Avatar className="w-8 h-8 mr-3">
-                                      <AvatarFallback className="bg-primary/10 text-primary text-xs">
-                                        {booking.customers?.full_name?.charAt(0) || 'C'}
-                                      </AvatarFallback>
-                                    </Avatar>
-                                    <div className="flex-1 min-w-0">
-                                      <p className="text-sm font-medium truncate">
-                                        {booking.customers?.full_name || 'Unknown Customer'}
-                                      </p>
-                                      <p className="text-xs text-muted-foreground truncate">
-                                        {booking.services?.name}
-                                      </p>
-                                      <p className="text-xs text-muted-foreground">
-                                        {new Date(booking.start_at).toLocaleDateString()}
-                                      </p>
-                                    </div>
-                                    <Badge className={`text-xs ${
-                                      booking.status === 'confirmed' ? 'bg-green-100 text-green-800' :
-                                      booking.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                                      'bg-gray-100 text-gray-800'
-                                    }`}>
-                                      {booking.status}
-                                    </Badge>
-                                  </DropdownMenuItem>
-                                ))}
-                              </div>
-                              <DropdownMenuSeparator />
-                              <DropdownMenuItem className="justify-center text-primary" onClick={() => navigate("/portal/bookings")}>
-                                View all bookings
-                              </DropdownMenuItem>
-                            </>
-                          )}
-                        </>
-                      ) : (
-                        <div className="p-8 text-center">
-                          <Bell className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-                          <p className="text-sm text-muted-foreground">No notifications</p>
-                        </div>
-                      )}
-                    </div>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                {/* Notifications Bell - Combined shop invites, bookings, and permission changes */}
+                {business?.id && <NotificationBell businessId={business.id} />}
 
                 {/* Profile Dropdown */}
                 <DropdownMenu>
