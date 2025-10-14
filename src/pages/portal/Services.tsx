@@ -227,60 +227,60 @@ export default function Services() {
 
         {/* Stats Cards */}
         <div className={isMobile ? "grid grid-cols-3 gap-2" : "grid grid-cols-1 md:grid-cols-3 gap-4"}>
-          <Card className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950/20 dark:to-blue-900/20 border-blue-200 dark:border-blue-900">
+          <Card className="border-border hover:shadow-md transition-shadow">
             <CardContent className={isMobile ? "p-3" : "p-4"}>
               <div className={isMobile ? "text-center" : "flex items-center justify-between"}>
                 <div>
-                  <div className={isMobile ? "text-xl font-bold text-blue-700 dark:text-blue-300" : "text-3xl font-bold text-blue-700 dark:text-blue-300"}>
+                  <div className={isMobile ? "text-xl font-bold text-foreground" : "text-3xl font-bold text-foreground"}>
                     {services.length}
                   </div>
-                  <div className={isMobile ? "text-[10px] font-medium text-blue-600 dark:text-blue-400" : "text-sm font-medium text-blue-600 dark:text-blue-400"}>
+                  <div className={isMobile ? "text-[10px] font-medium text-muted-foreground" : "text-sm font-medium text-muted-foreground"}>
                     {isMobile ? "Services" : "Total Services"}
                   </div>
                 </div>
                 {!isMobile && (
-                  <div className="w-12 h-12 rounded-full bg-blue-200 dark:bg-blue-800 flex items-center justify-center">
-                    <Wrench className="w-6 h-6 text-blue-700 dark:text-blue-300" />
+                  <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
+                    <Wrench className="w-6 h-6 text-foreground" />
                   </div>
                 )}
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-950/20 dark:to-emerald-900/20 border-emerald-200 dark:border-emerald-900">
+          <Card className="border-border hover:shadow-md transition-shadow">
             <CardContent className={isMobile ? "p-3" : "p-4"}>
               <div className={isMobile ? "text-center" : "flex items-center justify-between"}>
                 <div>
-                  <div className={isMobile ? "text-xl font-bold text-emerald-700 dark:text-emerald-300" : "text-3xl font-bold text-emerald-700 dark:text-emerald-300"}>
+                  <div className={isMobile ? "text-xl font-bold text-foreground" : "text-3xl font-bold text-foreground"}>
                     {activeServices.length}
                   </div>
-                  <div className={isMobile ? "text-[10px] font-medium text-emerald-600 dark:text-emerald-400" : "text-sm font-medium text-emerald-600 dark:text-emerald-400"}>
+                  <div className={isMobile ? "text-[10px] font-medium text-muted-foreground" : "text-sm font-medium text-muted-foreground"}>
                     Active
                   </div>
                 </div>
                 {!isMobile && (
-                  <div className="w-12 h-12 rounded-full bg-emerald-200 dark:bg-emerald-800 flex items-center justify-center">
-                    <DollarSign className="w-6 h-6 text-emerald-700 dark:text-emerald-300" />
+                  <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
+                    <DollarSign className="w-6 h-6 text-foreground" />
                   </div>
                 )}
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-violet-50 to-violet-100 dark:from-violet-950/20 dark:to-violet-900/20 border-violet-200 dark:border-violet-900">
+          <Card className="border-border hover:shadow-md transition-shadow">
             <CardContent className={isMobile ? "p-3" : "p-4"}>
               <div className={isMobile ? "text-center" : "flex items-center justify-between"}>
                 <div>
-                  <div className={isMobile ? "text-xl font-bold text-violet-700 dark:text-violet-300" : "text-3xl font-bold text-violet-700 dark:text-violet-300"}>
+                  <div className={isMobile ? "text-xl font-bold text-foreground" : "text-3xl font-bold text-foreground"}>
                     {categories.length}
                   </div>
-                  <div className={isMobile ? "text-[10px] font-medium text-violet-600 dark:text-violet-400" : "text-sm font-medium text-violet-600 dark:text-violet-400"}>
+                  <div className={isMobile ? "text-[10px] font-medium text-muted-foreground" : "text-sm font-medium text-muted-foreground"}>
                     {isMobile ? "Categories" : "Categories"}
                   </div>
                 </div>
                 {!isMobile && (
-                  <div className="w-12 h-12 rounded-full bg-violet-200 dark:bg-violet-800 flex items-center justify-center">
-                    <Tag className="w-6 h-6 text-violet-700 dark:text-violet-300" />
+                  <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
+                    <Tag className="w-6 h-6 text-foreground" />
                   </div>
                 )}
               </div>
@@ -295,7 +295,7 @@ export default function Services() {
               {/* Add Category Button */}
               <div className="flex items-center justify-between">
                 <h3 className={isMobile ? "text-sm font-semibold flex items-center" : "text-base font-semibold flex items-center"}>
-                  <Tag className={isMobile ? "w-3 h-3 mr-1.5 text-blue-600 dark:text-blue-400" : "w-4 h-4 mr-2 text-blue-600 dark:text-blue-400"} />
+                  <Tag className={isMobile ? "w-3 h-3 mr-1.5 text-muted-foreground" : "w-4 h-4 mr-2 text-muted-foreground"} />
                   Filter by Category
                 </h3>
                 <Button onClick={handleCreateCategory} size={isMobile ? "sm" : "sm"} variant="outline">
@@ -337,7 +337,7 @@ export default function Services() {
 
               {/* Category Management Info for Desktop */}
               {!isMobile && categoryFilter !== "all" && categoryFilter !== "uncategorized" && (
-                <div className="flex items-center justify-between p-2 bg-blue-50 dark:bg-blue-950/30 rounded-md">
+                <div className="flex items-center justify-between p-2 bg-muted rounded-md">
                   <span className="text-sm text-muted-foreground">
                     Viewing: <span className="font-semibold text-foreground">{categories.find(c => c.id === categoryFilter)?.name}</span>
                   </span>
