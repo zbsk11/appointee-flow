@@ -96,23 +96,25 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
     // Set up real-time subscriptions
     const channels: any[] = [];
 
-    // Subscribe to changes for invites the business receives
-    const inviteChannel = supabase
-      .channel(`business-${business?.id}-invites`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'shop_members',
-          filter: `business_id=eq.${business?.id}`
-        },
-        () => {
-          loadShopData();
-        }
-      )
-      .subscribe();
-    channels.push(inviteChannel);
+    // Subscribe to changes for invites the business receives (only when business id is available)
+    if (business?.id) {
+      const inviteChannel = supabase
+        .channel(`business-${business.id}-invites`)
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'shop_members',
+            filter: `business_id=eq.${business.id}`
+          },
+          () => {
+            loadShopData();
+          }
+        )
+        .subscribe();
+      channels.push(inviteChannel);
+    }
 
     // If user owns a shop, subscribe to member changes
     if (shop?.id) {
@@ -143,8 +145,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
   useEffect(() => {
     if (!business?.id) return;
 
-    const channel = supabase
-      .channel('shop-members-changes')
+    const channel = supabase.channel('shop-members-changes')
       .on(
         'postgres_changes',
         {
@@ -156,20 +157,25 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
         () => {
           loadShopData();
         }
-      )
-      .on(
+      );
+
+    // Also listen for changes within the current shop when available
+    if (shop?.id) {
+      channel.on(
         'postgres_changes',
         {
           event: '*',
           schema: 'public',
           table: 'shop_members',
-          filter: `shop_id=eq.${shop?.id}`
+          filter: `shop_id=eq.${shop.id}`
         },
         () => {
           loadShopData();
         }
-      )
-      .subscribe();
+      );
+    }
+
+    channel.subscribe();
 
     return () => {
       supabase.removeChannel(channel);
