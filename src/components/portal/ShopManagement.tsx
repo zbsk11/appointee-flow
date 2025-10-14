@@ -345,17 +345,26 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
         </CardHeader>
         <CardContent className="space-y-4 px-0">
           {pendingInvites.map((invite) => (
-            <div key={invite.shop_id} className="flex items-center justify-between p-4 border rounded-lg">
-              <div>
-                <h4 className="font-semibold">{invite.shops?.name}</h4>
+            <div 
+              key={invite.shop_id} 
+              className="relative flex items-center justify-between p-5 border border-orange-100 bg-orange-50/30 rounded-lg transition-all hover:shadow-sm"
+            >
+              <div className="flex-1">
+                <div className="flex items-center gap-3 mb-2">
+                  <h4 className="font-semibold text-base">{invite.shops?.name}</h4>
+                  <Badge className="bg-orange-100 text-orange-700 border-orange-200 hover:bg-orange-100 text-xs px-2.5 py-0.5">
+                    Awaiting Response
+                  </Badge>
+                </div>
                 <p className="text-sm text-muted-foreground">
                   {invite.shops?.line1}, {invite.shops?.city}
                 </p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-2 ml-4">
                 <Button
                   onClick={() => handleRespondToInvite(invite.shop_id + invite.business_id, true)}
                   size="sm"
+                  className="bg-green-600 hover:bg-green-700"
                 >
                   Accept
                 </Button>
