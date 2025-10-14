@@ -223,6 +223,34 @@ export default function PortalLayout() {
     loadBusinessData();
   }, [user, needsPasswordChange]);
 
+  // Real-time subscription for shop member changes
+  useEffect(() => {
+    if (!business?.id) return;
+
+    const channel = supabase
+      .channel('portal-shop-members')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'shop_members',
+          filter: `business_id=eq.${business.id}`
+        },
+        async () => {
+          // Reload pending invites when shop_members changes
+          const { getPendingShopInvites } = await import("@/lib/portal-queries");
+          const invites = await getPendingShopInvites(business.id);
+          setPendingShopInvites(invites);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [business?.id]);
+
   // Redirect to password change if needed
   useEffect(() => {
     if (!loading && needsPasswordChange && currentPath !== "/portal/password-change") {

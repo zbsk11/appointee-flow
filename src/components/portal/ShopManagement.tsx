@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -92,6 +93,43 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
     loadShopData();
     loadCategories();
   }, [business?.id]);
+
+  // Real-time subscription for shop member changes
+  useEffect(() => {
+    if (!business?.id) return;
+
+    const channel = supabase
+      .channel('shop-members-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'shop_members',
+          filter: `business_id=eq.${business.id}`
+        },
+        () => {
+          loadShopData();
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'shop_members',
+          filter: `shop_id=eq.${shop?.id}`
+        },
+        () => {
+          loadShopData();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [business?.id, shop?.id]);
 
   const loadShopData = async () => {
     if (!business?.id) return;
@@ -285,9 +323,9 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
     }
   };
 
-  const handleRespondToInvite = async (memberId: string, accept: boolean) => {
+  const handleRespondToInvite = async (shopId: string, businessId: string, accept: boolean) => {
     try {
-      await respondToShopInvite(memberId, accept);
+      await respondToShopInvite(shopId, businessId, accept);
       toast.success(accept ? 'Invitation accepted' : 'Invitation declined');
       await loadShopData();
       
@@ -395,14 +433,14 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
               </div>
               <div className="flex gap-2 ml-4">
                 <Button
-                  onClick={() => handleRespondToInvite(invite.shop_id + invite.business_id, true)}
+                  onClick={() => handleRespondToInvite(invite.shop_id, business.id, true)}
                   size="sm"
                   className="bg-green-600 hover:bg-green-700"
                 >
                   Accept
                 </Button>
                 <Button
-                  onClick={() => handleRespondToInvite(invite.shop_id + invite.business_id, false)}
+                  onClick={() => handleRespondToInvite(invite.shop_id, business.id, false)}
                   variant="outline"
                   size="sm"
                 >

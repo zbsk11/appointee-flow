@@ -1517,6 +1517,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      respond_to_shop_invite: {
+        Args: { p_accept: boolean; p_business_id: string; p_shop_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       booking_status:

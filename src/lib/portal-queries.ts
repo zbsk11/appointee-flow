@@ -847,11 +847,14 @@ export const getPendingShopInvites = async (businessId: string) => {
 };
 
 // Respond to shop invite
-export const respondToShopInvite = async (memberId: string, accept: boolean) => {
-  await supabase.rpc('respond_to_shop_invite' as any, {
-    p_member_id: memberId,
+export const respondToShopInvite = async (shopId: string, businessId: string, accept: boolean) => {
+  const { error } = await supabase.rpc('respond_to_shop_invite' as any, {
+    p_shop_id: shopId,
+    p_business_id: businessId,
     p_accept: accept
   });
+  
+  if (error) throw error;
 };
 
 // Get pending outgoing shop invites for shop owner
