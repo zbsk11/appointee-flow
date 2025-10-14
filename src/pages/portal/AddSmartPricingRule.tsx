@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Save } from "lucide-react";
+import { ArrowLeft, Save, Clock, Calendar, Zap, TrendingUp, CloudRain } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { getUserBusiness } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -31,17 +33,21 @@ export default function AddSmartPricingRule() {
   
   const [formData, setFormData] = useState({
     type: 'time_based',
-    service_id: 'all',
+    service_ids: [] as string[],
+    modifier_direction: 'increase',
     modifier_type: 'percentage',
     modifier_value: 0,
     start_time: '09:00',
     end_time: '17:00',
     days: [] as number[],
+    is_recurring: true,
     start_date: '',
     end_date: '',
     last_minute_hours: 2,
     demand_threshold: 80,
   });
+
+  const [selectAllServices, setSelectAllServices] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -69,19 +75,26 @@ export default function AddSmartPricingRule() {
           .single();
 
         if (ruleData) {
+          const modifierValue = Math.abs(ruleData.price_modifier_value);
+          const modifierDirection = ruleData.price_modifier_value < 0 ? 'decrease' : 'increase';
+          
           setFormData({
             type: 'time_based',
-            service_id: ruleData.service_id || 'all',
+            service_ids: ruleData.service_id ? [ruleData.service_id] : [],
+            modifier_direction: modifierDirection,
             modifier_type: ruleData.price_modifier_type,
-            modifier_value: ruleData.price_modifier_value,
+            modifier_value: modifierValue,
             start_time: ruleData.start_time || '09:00',
             end_time: ruleData.end_time || '17:00',
             days: ruleData.day_of_week !== null ? [ruleData.day_of_week] : [],
+            is_recurring: true,
             start_date: ruleData.start_date || '',
             end_date: ruleData.end_date || '',
             last_minute_hours: 2,
             demand_threshold: 80,
           });
+          
+          setSelectAllServices(!ruleData.service_id);
         }
       }
     } catch (error) {
@@ -93,13 +106,22 @@ export default function AddSmartPricingRule() {
   };
 
   const saveRule = async () => {
+    if (formData.service_ids.length === 0 && !selectAllServices) {
+      toast.error("Please select at least one service or 'All Services'");
+      return;
+    }
+
     setSaving(true);
     try {
+      const finalModifierValue = formData.modifier_direction === 'decrease' 
+        ? -Math.abs(formData.modifier_value)
+        : Math.abs(formData.modifier_value);
+
       const ruleData: any = {
         business_id: business.id,
-        service_id: formData.service_id === 'all' ? null : formData.service_id,
+        service_id: selectAllServices ? null : (formData.service_ids[0] || null),
         price_modifier_type: formData.modifier_type,
-        price_modifier_value: formData.modifier_value,
+        price_modifier_value: finalModifierValue,
         active: true,
       };
 
@@ -115,6 +137,11 @@ export default function AddSmartPricingRule() {
         if (formData.days.length > 0) {
           ruleData.day_of_week = formData.days[0];
         }
+      }
+
+      if (!formData.is_recurring && formData.start_date) {
+        ruleData.start_date = formData.start_date;
+        ruleData.end_date = formData.end_date || formData.start_date;
       }
 
       if (ruleId) {
@@ -175,106 +202,289 @@ export default function AddSmartPricingRule() {
         <CardContent className="space-y-6 px-0 md:px-6">
           <div>
             <Label>Rule Type</Label>
+            <p className="text-sm text-muted-foreground mb-2">Choose the type of dynamic pricing rule</p>
             <Select value={formData.type} onValueChange={(value: any) => setFormData({ ...formData, type: value })}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="time_based">🕒 Time-Based Pricing</SelectItem>
-                <SelectItem value="day_of_week">📅 Day-of-Week Pricing</SelectItem>
-                <SelectItem value="last_minute">⏱ Last-Minute Pricing</SelectItem>
-                <SelectItem value="demand_based">📈 Demand-Based (Auto Surge)</SelectItem>
-                <SelectItem value="off_peak">🌧 Off-Peak Discounts</SelectItem>
+                <SelectItem value="time_based">
+                  <div className="flex items-center gap-2">
+                    <Clock className="w-4 h-4" />
+                    <span>Time-Based Pricing</span>
+                  </div>
+                </SelectItem>
+                <SelectItem value="day_of_week">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="w-4 h-4" />
+                    <span>Day-of-Week Pricing</span>
+                  </div>
+                </SelectItem>
+                <SelectItem value="last_minute">
+                  <div className="flex items-center gap-2">
+                    <Zap className="w-4 h-4" />
+                    <span>Last-Minute Pricing</span>
+                  </div>
+                </SelectItem>
+                <SelectItem value="demand_based">
+                  <div className="flex items-center gap-2">
+                    <TrendingUp className="w-4 h-4" />
+                    <span>Demand-Based (Auto Surge)</span>
+                  </div>
+                </SelectItem>
+                <SelectItem value="off_peak">
+                  <div className="flex items-center gap-2">
+                    <CloudRain className="w-4 h-4" />
+                    <span>Off-Peak Discounts</span>
+                  </div>
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div>
-            <Label>Apply To</Label>
-            <Select value={formData.service_id} onValueChange={(value) => setFormData({ ...formData, service_id: value })}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Services</SelectItem>
-                {services.map(service => (
-                  <SelectItem key={service.id} value={service.id}>{service.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Label>Apply To Services</Label>
+            <p className="text-sm text-muted-foreground mb-3">Select which services this rule applies to</p>
+            <div className="space-y-2 border rounded-lg p-4 max-h-64 overflow-y-auto">
+              <div className="flex items-start space-x-3 pb-3 border-b">
+                <Checkbox
+                  id="all-services"
+                  checked={selectAllServices}
+                  onCheckedChange={(checked) => {
+                    setSelectAllServices(!!checked);
+                    if (checked) {
+                      setFormData({ ...formData, service_ids: [] });
+                    }
+                  }}
+                />
+                <div className="grid gap-1.5 leading-none flex-1">
+                  <label
+                    htmlFor="all-services"
+                    className="font-semibold text-sm cursor-pointer"
+                  >
+                    All Services
+                  </label>
+                  <p className="text-xs text-muted-foreground">
+                    Apply this rule to all current and future services
+                  </p>
+                </div>
+              </div>
+
+              {services.map((service) => (
+                <div key={service.id} className="flex items-start space-x-3 py-2">
+                  <Checkbox
+                    id={service.id}
+                    checked={formData.service_ids.includes(service.id)}
+                    disabled={selectAllServices}
+                    onCheckedChange={(checked) => {
+                      if (checked) {
+                        setFormData({
+                          ...formData,
+                          service_ids: [...formData.service_ids, service.id]
+                        });
+                      } else {
+                        setFormData({
+                          ...formData,
+                          service_ids: formData.service_ids.filter(id => id !== service.id)
+                        });
+                      }
+                    }}
+                  />
+                  <div className="grid gap-1 leading-none flex-1">
+                    <label
+                      htmlFor={service.id}
+                      className={`text-sm font-medium cursor-pointer ${selectAllServices ? 'opacity-50' : ''}`}
+                    >
+                      {service.name}
+                    </label>
+                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                      <span>£{parseFloat(service.price).toFixed(2)}</span>
+                      <span>•</span>
+                      <span>{service.duration_min} min</span>
+                      {service.description && (
+                        <>
+                          <span>•</span>
+                          <span className="line-clamp-1">{service.description}</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+
+              {services.length === 0 && (
+                <p className="text-sm text-muted-foreground text-center py-4">
+                  No services available. Please create services first.
+                </p>
+              )}
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label>Modifier Type</Label>
-              <Select value={formData.modifier_type} onValueChange={(value: any) => setFormData({ ...formData, modifier_type: value })}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="percentage">Percentage (%)</SelectItem>
-                  <SelectItem value="fixed">Fixed Amount (£)</SelectItem>
-                </SelectContent>
-              </Select>
+          <div>
+            <Label>Pricing Adjustment</Label>
+            <p className="text-sm text-muted-foreground mb-3">
+              Choose whether to increase or decrease prices
+            </p>
+            <RadioGroup
+              value={formData.modifier_direction}
+              onValueChange={(value) => setFormData({ ...formData, modifier_direction: value })}
+              className="grid grid-cols-2 gap-4 mb-4"
+            >
+              <div className="flex items-center space-x-2 border rounded-lg p-3">
+                <RadioGroupItem value="increase" id="increase" />
+                <label htmlFor="increase" className="text-sm font-medium cursor-pointer flex-1">
+                  Increase Price
+                </label>
+              </div>
+              <div className="flex items-center space-x-2 border rounded-lg p-3">
+                <RadioGroupItem value="decrease" id="decrease" />
+                <label htmlFor="decrease" className="text-sm font-medium cursor-pointer flex-1">
+                  Decrease Price
+                </label>
+              </div>
+            </RadioGroup>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>Modifier Type</Label>
+                <Select value={formData.modifier_type} onValueChange={(value: any) => setFormData({ ...formData, modifier_type: value })}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="percentage">Percentage (%)</SelectItem>
+                    <SelectItem value="fixed">Fixed Amount (£)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label>Value</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  step={formData.modifier_type === 'percentage' ? '1' : '0.01'}
+                  value={formData.modifier_value}
+                  onChange={(e) => setFormData({ ...formData, modifier_value: parseFloat(e.target.value) || 0 })}
+                  placeholder={formData.modifier_type === 'percentage' ? 'e.g. 10' : 'e.g. 5.00'}
+                />
+              </div>
             </div>
-            <div>
-              <Label>Value</Label>
-              <Input
-                type="number"
-                value={formData.modifier_value}
-                onChange={(e) => setFormData({ ...formData, modifier_value: parseFloat(e.target.value) })}
-                placeholder={formData.modifier_type === 'percentage' ? 'e.g. 10' : 'e.g. 5.00'}
-              />
-            </div>
+          </div>
+
+          <div>
+            <Label>Schedule</Label>
+            <p className="text-sm text-muted-foreground mb-3">
+              Set if this rule repeats or applies to specific dates only
+            </p>
+            <RadioGroup
+              value={formData.is_recurring ? 'recurring' : 'single'}
+              onValueChange={(value) => setFormData({ ...formData, is_recurring: value === 'recurring' })}
+              className="grid grid-cols-2 gap-4"
+            >
+              <div className="flex items-center space-x-2 border rounded-lg p-3">
+                <RadioGroupItem value="recurring" id="recurring" />
+                <div>
+                  <label htmlFor="recurring" className="text-sm font-medium cursor-pointer block">
+                    Recurring
+                  </label>
+                  <p className="text-xs text-muted-foreground">Repeats weekly</p>
+                </div>
+              </div>
+              <div className="flex items-center space-x-2 border rounded-lg p-3">
+                <RadioGroupItem value="single" id="single" />
+                <div>
+                  <label htmlFor="single" className="text-sm font-medium cursor-pointer block">
+                    Specific Dates
+                  </label>
+                  <p className="text-xs text-muted-foreground">One-time only</p>
+                </div>
+              </div>
+            </RadioGroup>
+
+            {!formData.is_recurring && (
+              <div className="grid grid-cols-2 gap-4 mt-4">
+                <div>
+                  <Label>Start Date</Label>
+                  <Input
+                    type="date"
+                    value={formData.start_date}
+                    onChange={(e) => setFormData({ ...formData, start_date: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>End Date (Optional)</Label>
+                  <Input
+                    type="date"
+                    value={formData.end_date}
+                    onChange={(e) => setFormData({ ...formData, end_date: e.target.value })}
+                    min={formData.start_date}
+                  />
+                </div>
+              </div>
+            )}
           </div>
 
           {(formData.type === 'time_based' || formData.type === 'off_peak') && (
             <>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label>Start Time</Label>
-                  <Input
-                    type="time"
-                    value={formData.start_time}
-                    onChange={(e) => setFormData({ ...formData, start_time: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <Label>End Time</Label>
-                  <Input
-                    type="time"
-                    value={formData.end_time}
-                    onChange={(e) => setFormData({ ...formData, end_time: e.target.value })}
-                  />
-                </div>
-              </div>
               <div>
-                <Label>Days (optional - leave empty for all days)</Label>
-                <div className="flex flex-wrap gap-2 mt-2">
-                  {DAYS_OF_WEEK.map(day => (
-                    <Button
-                      key={day.value}
-                      type="button"
-                      size="sm"
-                      variant={formData.days.includes(day.value) ? "default" : "outline"}
-                      onClick={() => {
-                        const newDays = formData.days.includes(day.value)
-                          ? formData.days.filter(d => d !== day.value)
-                          : [...formData.days, day.value];
-                        setFormData({ ...formData, days: newDays });
-                      }}
-                    >
-                      {day.label.substring(0, 3)}
-                    </Button>
-                  ))}
+                <Label>Time Window</Label>
+                <p className="text-sm text-muted-foreground mb-3">
+                  Define the time period when this rule applies
+                </p>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>Start Time</Label>
+                    <Input
+                      type="time"
+                      value={formData.start_time}
+                      onChange={(e) => setFormData({ ...formData, start_time: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <Label>End Time</Label>
+                    <Input
+                      type="time"
+                      value={formData.end_time}
+                      onChange={(e) => setFormData({ ...formData, end_time: e.target.value })}
+                    />
+                  </div>
                 </div>
               </div>
+              {formData.is_recurring && (
+                <div>
+                  <Label>Active Days</Label>
+                  <p className="text-sm text-muted-foreground mb-2">
+                    Select which days this rule applies to (leave empty for all days)
+                  </p>
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {DAYS_OF_WEEK.map(day => (
+                      <Button
+                        key={day.value}
+                        type="button"
+                        size="sm"
+                        variant={formData.days.includes(day.value) ? "default" : "outline"}
+                        onClick={() => {
+                          const newDays = formData.days.includes(day.value)
+                            ? formData.days.filter(d => d !== day.value)
+                            : [...formData.days, day.value];
+                          setFormData({ ...formData, days: newDays });
+                        }}
+                      >
+                        {day.label.substring(0, 3)}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </>
           )}
 
-          {formData.type === 'day_of_week' && (
+          {formData.type === 'day_of_week' && formData.is_recurring && (
             <div>
-              <Label>Days</Label>
+              <Label>Active Days</Label>
+              <p className="text-sm text-muted-foreground mb-2">
+                Select which days of the week this pricing applies to
+              </p>
               <div className="flex flex-wrap gap-2 mt-2">
                 {DAYS_OF_WEEK.map(day => (
                   <Button
