@@ -17,6 +17,7 @@ import {
   uploadShopCoverImage,
   searchBusinessesForShop,
   getBusinessCategories,
+  getAllBusinessesWithShopStatus,
   sendShopInvite,
   getPendingShopInvites,
   respondToShopInvite,
@@ -62,10 +63,10 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
   
   // Search states
   const [searchTerm, setSearchTerm] = useState("");
-  const [searchResults, setSearchResults] = useState<any[]>([]);
-  const [searching, setSearching] = useState(false);
+  const [allBusinesses, setAllBusinesses] = useState<any[]>([]);
+  const [loadingBusinesses, setLoadingBusinesses] = useState(false);
   const [categories, setCategories] = useState<string[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [excludedBusinessIds, setExcludedBusinessIds] = useState<string[]>([]);
 
   // Form states
@@ -93,6 +94,9 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
   useEffect(() => {
     loadShopData();
     loadCategories();
+    if (shop?.approved_by_admin) {
+      loadAllBusinesses();
+    }
 
     // Set up real-time subscriptions
     const channels: any[] = [];
@@ -131,6 +135,9 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
           },
           () => {
             loadShopData();
+            if (shop?.approved_by_admin) {
+              loadAllBusinesses();
+            }
           }
         )
         .subscribe();
@@ -140,7 +147,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
     return () => {
       channels.forEach(channel => supabase.removeChannel(channel));
     };
-  }, [business?.id, shop?.id]);
+  }, [business?.id, shop?.id, shop?.approved_by_admin]);
 
   // Real-time subscription for shop member changes
   useEffect(() => {
@@ -252,6 +259,21 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
     }
   };
 
+  const loadAllBusinesses = async () => {
+    if (!business?.id) return;
+    
+    try {
+      setLoadingBusinesses(true);
+      const businesses = await getAllBusinessesWithShopStatus(business.id);
+      setAllBusinesses(businesses);
+    } catch (error) {
+      console.error('Error loading businesses:', error);
+      toast.error('Failed to load businesses');
+    } finally {
+      setLoadingBusinesses(false);
+    }
+  };
+
   const handleCreateShop = async () => {
     if (!isPremium) {
       toast.error('Only premium plan businesses can create shops');
@@ -339,25 +361,10 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
     }
   };
 
-  const handleSearch = async () => {
-    if (!searchTerm.trim() || !shop?.id) return;
-    
-    try {
-      setSearching(true);
-      const results = await searchBusinessesForShop(searchTerm, business.id);
-      setSearchResults(results);
-    } catch (error) {
-      console.error('Error searching:', error);
-      toast.error('Failed to search businesses');
-    } finally {
-      setSearching(false);
-    }
-  };
-
-  const filteredResults = searchResults.filter(result => {
-    const matchesSearch = result.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = !selectedCategory || result.category === selectedCategory;
-    const notExcluded = !excludedBusinessIds.includes(result.id);
+  const filteredBusinesses = allBusinesses.filter(business => {
+    const matchesSearch = searchTerm === "" || business.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = selectedCategory === "all" || business.category === selectedCategory;
+    const notExcluded = !excludedBusinessIds.includes(business.id);
     return matchesSearch && matchesCategory && notExcluded;
   });
 
@@ -369,6 +376,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
       toast.success('Invitation sent successfully');
       setExcludedBusinessIds(prev => [...prev, businessId]);
       loadShopData();
+      loadAllBusinesses();
     } catch (error: any) {
       console.error('Error sending invite:', error);
       toast.error(error.message || 'Failed to send invitation');
@@ -668,7 +676,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                 return (
                   <Card key={memberBusiness?.id} className="relative">
                     <CardContent className="pt-6">
-                      <div className="flex items-start justify-between">
+                       <div className="flex items-start gap-4">
                         <div className="flex items-center gap-4 flex-1">
                           {memberBusiness?.logo_url && (
                             <img
@@ -708,7 +716,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                         </div>
 
                         {isCurrentUserOwner && !isShopOwner && (
-                          <div className="space-y-2 min-w-[140px]">
+                          <div className="space-y-2 min-w-[140px] mr-8">
                             <div className="flex items-center justify-between gap-2 text-sm">
                               <Label className="cursor-pointer text-xs">Edit Logo</Label>
                               <Switch
@@ -867,25 +875,21 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                       placeholder="Search businesses..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                       className="text-sm"
                     />
-                    <Button onClick={handleSearch} disabled={searching} size="sm">
-                      <Search className="h-4 w-4" />
-                    </Button>
                   </div>
 
                   {categories.length > 0 && (
                     <div className="flex gap-2 flex-wrap">
                       <Button
                         type="button"
-                        variant={selectedCategory === "" ? "default" : "outline"}
+                        variant={selectedCategory === "all" ? "default" : "outline"}
                         size="sm"
-                        onClick={() => setSelectedCategory("")}
+                        onClick={() => setSelectedCategory("all")}
                       >
                         All
                       </Button>
-                      {categories.slice(0, 5).map((cat) => (
+                      {categories.map((cat) => (
                         <Button
                           key={cat}
                           type="button"
@@ -947,41 +951,78 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                     </div>
                   )}
 
-                  {/* Search Results */}
+                  {/* All Businesses */}
                   <div className="space-y-2">
-                    {searchTerm && filteredResults.length === 0 ? (
+                    <h3 className="text-sm font-medium text-muted-foreground">
+                      {selectedCategory === "all" ? "All Businesses" : `${selectedCategory} Businesses`}
+                    </h3>
+                    {loadingBusinesses ? (
                       <div className="text-center py-8 text-muted-foreground text-sm">
-                        No businesses found matching your search.
+                        Loading businesses...
+                      </div>
+                    ) : filteredBusinesses.length === 0 ? (
+                      <div className="text-center py-8 text-muted-foreground text-sm">
+                        No businesses found in this category.
                       </div>
                     ) : (
-                      filteredResults.map((result) => (
+                      filteredBusinesses.map((result) => (
                         <Card key={result.id}>
-                          <CardContent className="pt-6">
+                          <CardContent className="pt-4 pb-4">
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-3">
                                 {result.logo_url ? (
                                   <img
                                     src={result.logo_url}
                                     alt={result.name}
-                                    className="w-10 h-10 rounded-full object-cover"
+                                    className="w-10 h-10 rounded-full object-cover border"
                                   />
                                 ) : (
                                   <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center">
                                     <Building2 className="w-5 h-5 text-muted-foreground" />
                                   </div>
                                 )}
-                                <div>
+                                <div className="flex-1">
                                   <h4 className="font-medium text-sm">{result.name}</h4>
                                   <p className="text-xs text-muted-foreground">{result.email}</p>
+                                  {result.category && (
+                                    <Badge 
+                                      variant="category" 
+                                      className="mt-1 text-xs"
+                                      style={{
+                                        backgroundColor: getCategoryBgColor(result.category),
+                                        color: getCategoryTextColor(result.category),
+                                        borderColor: getCategoryBorderColor(result.category)
+                                      }}
+                                    >
+                                      {result.category}
+                                    </Badge>
+                                  )}
                                 </div>
                               </div>
-                              <Button
-                                type="button"
-                                onClick={() => handleSendInvite(result.id)}
-                                size="sm"
-                              >
-                                Invite
-                              </Button>
+                              {result.inShop ? (
+                                <div className="text-right">
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    disabled
+                                    className="opacity-50 cursor-not-allowed"
+                                  >
+                                    Invite
+                                  </Button>
+                                  <p className="text-xs text-muted-foreground mt-1">
+                                    In {result.shopName}
+                                  </p>
+                                </div>
+                              ) : (
+                                <Button
+                                  type="button"
+                                  onClick={() => handleSendInvite(result.id)}
+                                  size="sm"
+                                >
+                                  Invite
+                                </Button>
+                              )}
                             </div>
                           </CardContent>
                         </Card>

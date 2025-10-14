@@ -788,6 +788,40 @@ export const getBusinessCategories = async () => {
   return uniqueCategories.sort();
 };
 
+// Get all businesses with their shop membership status
+export const getAllBusinessesWithShopStatus = async (currentBusinessId: string) => {
+  // Get all businesses
+  const { data: businesses, error: bizError } = await supabase
+    .from('businesses')
+    .select('id, name, email, logo_url, category, subscription_plan')
+    .neq('id', currentBusinessId);
+
+  if (bizError) throw bizError;
+
+  // Get all shop roster data
+  const { data: roster, error: rosterError } = await supabase
+    .from('v_shop_roster')
+    .select('provider_id, shop_id, shop_name, status');
+
+  if (rosterError) throw rosterError;
+
+  // Map businesses with their shop status
+  return (businesses || []).map(business => {
+    const shopMembership = roster?.find((r: any) => 
+      r.provider_id === business.id && 
+      ['pending', 'approved'].includes(r.status)
+    );
+
+    return {
+      ...business,
+      inShop: !!shopMembership,
+      shopName: shopMembership?.shop_name || null,
+      shopId: shopMembership?.shop_id || null,
+      membershipStatus: shopMembership?.status || null
+    };
+  });
+};
+
 // Send shop join request
 export const sendShopInvite = async (shopId: string, businessId: string) => {
   const { data, error } = await supabase
