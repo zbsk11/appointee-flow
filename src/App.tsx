@@ -26,7 +26,8 @@ import Reviews from "./pages/portal/Reviews";
 import Payments from "./pages/portal/Payments";
 import Breaks from "./pages/portal/Breaks";
 import AddBreak from "./pages/portal/AddBreak";
-import Pricing from "./pages/portal/Pricing";
+import SmartPricing from "./pages/portal/SmartPricing";
+import SubscriptionPricing from "./pages/portal/SubscriptionPricing";
 import Settings from "./pages/portal/Settings";
 import PasswordChange from "./pages/portal/PasswordChange";
 import SetupBusinessUsers from "./pages/SetupBusinessUsers";
@@ -67,7 +68,8 @@ const App = () => (
               <Route path="services/add-category" element={<AddCategory />} />
               <Route path="addons" element={<Addons />} />
               <Route path="addons/add" element={<AddAddon />} />
-              <Route path="pricing" element={<Pricing />} />
+              <Route path="pricing" element={<SmartPricing />} />
+              <Route path="subscription" element={<SubscriptionPricing />} />
               <Route path="timings" element={<Timings />} />
               <Route path="breaks" element={<Breaks />} />
               <Route path="breaks/add" element={<AddBreak />} />
