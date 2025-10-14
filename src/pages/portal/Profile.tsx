@@ -650,6 +650,9 @@ export default function Profile() {
                 <Building2 className="w-5 h-5" />
                 Shop Invitations
               </CardTitle>
+              <p className="text-xs md:text-sm text-muted-foreground mt-1">
+                You have pending invitations to join shops
+              </p>
             </CardHeader>
             <CardContent className="space-y-4 px-0">
               {pendingInvites.map((invite) => {
@@ -659,7 +662,7 @@ export default function Profile() {
                 return (
                   <div 
                     key={invite.shop_id} 
-                    className="relative flex items-center justify-between p-5 border border-orange-100 bg-orange-50/30 rounded-lg transition-all hover:shadow-sm"
+                    className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between p-5 border border-orange-100 bg-orange-50/30 rounded-lg transition-all hover:shadow-sm gap-4"
                   >
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
@@ -668,11 +671,22 @@ export default function Profile() {
                           Awaiting Response
                         </Badge>
                       </div>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-sm text-muted-foreground mb-2">
                         {invite.shops?.line1}, {invite.shops?.city}
                       </p>
+                      {!isPremium && (
+                        <div className="flex items-start gap-2 p-3 bg-amber-50 border border-amber-200 rounded-md">
+                          <div className="text-amber-600 mt-0.5">
+                            <Building2 className="w-4 h-4" />
+                          </div>
+                          <p className="text-xs text-amber-800">
+                            <strong>Premium Feature:</strong> Owning or joining a shop requires a Premium subscription. 
+                            Upgrade your plan to accept this invitation and collaborate with other providers.
+                          </p>
+                        </div>
+                      )}
                     </div>
-                    <div className="flex gap-2 ml-4">
+                    <div className="flex gap-2 sm:ml-4">
                       {isPremium ? (
                         <>
                           <Button
@@ -694,7 +708,7 @@ export default function Profile() {
                         <Button
                           onClick={() => navigate('/portal/pricing')}
                           size="sm"
-                          className="bg-amber-600 hover:bg-amber-700"
+                          className="bg-amber-600 hover:bg-amber-700 text-white w-full sm:w-auto"
                         >
                           Upgrade to Accept
                         </Button>

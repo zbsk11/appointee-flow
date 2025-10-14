@@ -505,59 +505,6 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
     );
   }
 
-  // Show pending invitations if user has no shop
-  if (!shop && pendingInvites.length > 0) {
-    return (
-      <Card className="bg-card border-0 shadow-none">
-        <CardHeader className="px-0">
-          <CardTitle className="flex items-center gap-2 text-sm md:text-lg">
-            <Building2 className="h-5 w-5" />
-            Shop Invitations
-          </CardTitle>
-          <CardDescription className="text-xs md:text-sm">
-            You have pending invitations to join shops
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4 px-0">
-          {pendingInvites.map((invite) => (
-            <div 
-              key={invite.shop_id} 
-              className="relative flex items-center justify-between p-5 border border-orange-100 bg-orange-50/30 rounded-lg transition-all hover:shadow-sm"
-            >
-              <div className="flex-1">
-                <div className="flex items-center gap-3 mb-2">
-                  <h4 className="font-semibold text-base">{invite.shops?.name}</h4>
-                  <Badge className="bg-orange-100 text-orange-700 border-orange-200 hover:bg-orange-100 text-xs px-2.5 py-0.5">
-                    Awaiting Response
-                  </Badge>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  {invite.shops?.line1}, {invite.shops?.city}
-                </p>
-              </div>
-              <div className="flex gap-2 ml-4">
-                <Button
-                  onClick={() => handleRespondToInvite(invite.shop_id, business.id, true)}
-                  size="sm"
-                  className="bg-green-600 hover:bg-green-700"
-                >
-                  Accept
-                </Button>
-                <Button
-                  onClick={() => handleRespondToInvite(invite.shop_id, business.id, false)}
-                  variant="outline"
-                  size="sm"
-                >
-                  Decline
-                </Button>
-              </div>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
-    );
-  }
-
   // Show create shop form if no shop exists
   if (!shop) {
     return (
