@@ -14,6 +14,83 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_log: {
+        Row: {
+          action: string
+          activity_type: string
+          business_id: string | null
+          created_at: string
+          description: string
+          entity_id: string | null
+          entity_type: string
+          error_message: string | null
+          id: string
+          metadata: Json | null
+          shop_id: string | null
+          success: boolean
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          activity_type: string
+          business_id?: string | null
+          created_at?: string
+          description: string
+          entity_id?: string | null
+          entity_type: string
+          error_message?: string | null
+          id?: string
+          metadata?: Json | null
+          shop_id?: string | null
+          success?: boolean
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          activity_type?: string
+          business_id?: string | null
+          created_at?: string
+          description?: string
+          entity_id?: string | null
+          entity_type?: string
+          error_message?: string | null
+          id?: string
+          metadata?: Json | null
+          shop_id?: string | null
+          success?: boolean
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_log_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "activity_log_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "v_public_businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "activity_log_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "activity_log_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "v_public_shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       addons: {
         Row: {
           active: boolean
@@ -1385,6 +1462,7 @@ export type Database = {
           id: string
           position: number
           shop_id: string | null
+          slider_group_id: string | null
           slider_type: string
           updated_at: string
         }
@@ -1395,6 +1473,7 @@ export type Database = {
           id?: string
           position?: number
           shop_id?: string | null
+          slider_group_id?: string | null
           slider_type: string
           updated_at?: string
         }
@@ -1405,6 +1484,7 @@ export type Database = {
           id?: string
           position?: number
           shop_id?: string | null
+          slider_group_id?: string | null
           slider_type?: string
           updated_at?: string
         }
@@ -1437,7 +1517,44 @@ export type Database = {
             referencedRelation: "v_public_shops"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "slider_config_slider_group_id_fkey"
+            columns: ["slider_group_id"]
+            isOneToOne: false
+            referencedRelation: "slider_groups"
+            referencedColumns: ["id"]
+          },
         ]
+      }
+      slider_groups: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          position: number
+          slug: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          position?: number
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          position?: number
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       verification_attempts: {
         Row: {

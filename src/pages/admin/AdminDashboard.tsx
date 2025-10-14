@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getAdminStats } from "@/lib/admin-queries";
 import { supabase } from "@/integrations/supabase/client";
+import { ActivityFeed } from "@/components/admin/ActivityFeed";
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
@@ -176,48 +177,54 @@ export default function AdminDashboard() {
         })}
       </div>
 
-      {/* Quick Actions */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base md:text-lg">Quick Actions</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Button 
-              onClick={() => navigate("/admin/businesses")}
-              variant="outline"
-              className="w-full justify-start"
-            >
-              <Building2 className="w-4 h-4 mr-2" />
-              Manage Businesses
-            </Button>
-            <Button 
-              onClick={() => navigate("/admin/shops")}
-              variant="outline"
-              className="w-full justify-start"
-            >
-              <Store className="w-4 h-4 mr-2" />
-              Approve Shops
-            </Button>
-            <Button 
-              onClick={() => navigate("/admin/sliders")}
-              variant="outline"
-              className="w-full justify-start"
-            >
-              <TrendingUp className="w-4 h-4 mr-2" />
-              Featured Content
-            </Button>
-            <Button 
-              onClick={() => navigate("/")}
-              variant="outline"
-              className="w-full justify-start"
-            >
-              <Activity className="w-4 h-4 mr-2" />
-              View Live Site
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      {/* Quick Actions & Activity Feed */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-1">
+          <CardHeader>
+            <CardTitle className="text-base md:text-lg">Quick Actions</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-col gap-3">
+              <Button 
+                onClick={() => navigate("/admin/businesses")}
+                variant="outline"
+                className="w-full justify-start"
+              >
+                <Building2 className="w-4 h-4 mr-2" />
+                Manage Businesses
+              </Button>
+              <Button 
+                onClick={() => navigate("/admin/shops")}
+                variant="outline"
+                className="w-full justify-start"
+              >
+                <Store className="w-4 h-4 mr-2" />
+                Approve Shops
+              </Button>
+              <Button 
+                onClick={() => navigate("/admin/sliders")}
+                variant="outline"
+                className="w-full justify-start"
+              >
+                <TrendingUp className="w-4 h-4 mr-2" />
+                Featured Content
+              </Button>
+              <Button 
+                onClick={() => navigate("/")}
+                variant="outline"
+                className="w-full justify-start"
+              >
+                <Activity className="w-4 h-4 mr-2" />
+                View Live Site
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="lg:col-span-2">
+          <ActivityFeed />
+        </div>
+      </div>
     </div>
   );
 }

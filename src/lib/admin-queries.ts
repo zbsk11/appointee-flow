@@ -102,33 +102,72 @@ export async function getAdminStats() {
   };
 }
 
-export async function getSliderConfig() {
+export async function getSliderGroups() {
   const { data, error } = await supabase
-    .from('slider_config')
-    .select(`
-      *,
-      businesses(id, name, logo_url, slug),
-      shops(id, name, logo_path, slug)
-    `)
-    .order('slider_type')
+    .from('slider_groups')
+    .select('*')
     .order('position');
 
   if (error) throw error;
   return data || [];
 }
 
+export async function getSliderConfig() {
+  const { data, error } = await supabase
+    .from('slider_config')
+    .select(`
+      *,
+      slider_groups(id, title, slug),
+      businesses(id, name, logo_url, slug),
+      shops(id, name, logo_path, slug)
+    `)
+    .order('position');
+
+  if (error) throw error;
+  return data || [];
+}
+
+export async function createSliderGroup(title: string, slug: string) {
+  const { data, error } = await supabase
+    .from('slider_groups')
+    .insert({ title, slug })
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function updateSliderGroup(id: string, title: string) {
+  const { error } = await supabase
+    .from('slider_groups')
+    .update({ title })
+    .eq('id', id);
+
+  if (error) throw error;
+}
+
+export async function deleteSliderGroup(id: string) {
+  const { error } = await supabase
+    .from('slider_groups')
+    .delete()
+    .eq('id', id);
+
+  if (error) throw error;
+}
+
 export async function addToSlider(
   itemId: string, 
   itemType: 'business' | 'shop',
-  sliderType: 'recommended' | 'popular' | 'near_you'
+  sliderGroupId: string
 ) {
   const { error } = await supabase
     .from('slider_config')
     .insert({
       [itemType === 'business' ? 'business_id' : 'shop_id']: itemId,
-      slider_type: sliderType,
+      slider_group_id: sliderGroupId,
       active: true
-    });
+    } as any);
 
   if (error) throw error;
 }
@@ -149,4 +188,55 @@ export async function updateSliderPosition(configId: string, position: number) {
     .eq('id', configId);
 
   if (error) throw error;
+}
+
+export async function getActivityLog(limit: number = 50) {
+  const { data, error } = await supabase
+    .from('activity_log')
+    .select(`
+      *,
+      businesses(id, name),
+      shops(id, name)
+    `)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+
+  if (error) throw error;
+  return data || [];
+}
+
+export async function getShopMembers(shopId: string) {
+  const { data, error } = await supabase
+    .from('shop_members')
+    .select(`
+      *,
+      businesses(id, name, logo_url),
+      shop_locations(label)
+    `)
+    .eq('shop_id', shopId);
+
+  if (error) throw error;
+  return data || [];
+}
+
+export async function getShopImages(shopId: string) {
+  const { data, error } = await supabase
+    .from('shop_images')
+    .select('*')
+    .eq('shop_id', shopId)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+export async function getBusinessImages(businessId: string) {
+  const { data, error } = await supabase
+    .from('business_images')
+    .select('*')
+    .eq('business_id', businessId)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return data || [];
 }
