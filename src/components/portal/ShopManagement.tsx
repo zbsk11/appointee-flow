@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Building2, Upload, Search, Crown, Settings, Camera, X } from "lucide-react";
+import { ShopGalleryImageSelector } from "./ShopGalleryImageSelector";
 import {
   getUserShop,
   createShop,
@@ -86,6 +87,10 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
   const [uploadingImage3, setUploadingImage3] = useState(false);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
+  
+  // Gallery image selector state
+  const [galleryImageSelectorOpen, setGalleryImageSelectorOpen] = useState(false);
+  const [selectedGalleryImageNumber, setSelectedGalleryImageNumber] = useState(1);
 
   // Permissions state
   const [memberPermissions, setMemberPermissions] = useState<Record<string, any>>({});
@@ -853,7 +858,6 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                       const imageKey = `image_${index}_path`;
                       const imageUrl = (shop as any)[imageKey] ? getShopImageUrl((shop as any)[imageKey]) : null;
                       const isUploading = index === 1 ? uploadingImage1 : index === 2 ? uploadingImage2 : uploadingImage3;
-                      const setUploading = index === 1 ? setUploadingImage1 : index === 2 ? setUploadingImage2 : setUploadingImage3;
                       
                       return (
                         <div key={index} className="space-y-2">
@@ -875,46 +879,36 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                             variant="outline"
                             size="sm"
                             onClick={() => {
-                              const input = document.createElement('input');
-                              input.type = 'file';
-                              input.accept = 'image/*';
-                              input.onchange = async (e: any) => {
-                                const file = e.target?.files?.[0];
-                                if (file && shop?.id) {
-                                  if (file.size > 5 * 1024 * 1024) {
-                                    toast.error('Image must be smaller than 5MB');
-                                    return;
-                                  }
-                                  try {
-                                    setUploading(true);
-                                    await uploadShopGalleryImage(shop.id, file, index);
-                                    await loadShopData();
-                                    toast.success(`Image ${index} uploaded successfully`);
-                                  } catch (error) {
-                                    console.error('Error uploading image:', error);
-                                    toast.error(`Failed to upload image ${index}`);
-                                  } finally {
-                                    setUploading(false);
-                                  }
-                                }
-                              };
-                              input.click();
+                              setSelectedGalleryImageNumber(index);
+                              setGalleryImageSelectorOpen(true);
                             }}
                             disabled={isUploading || (!isCurrentUserOwner && !memberPermissions[business?.id]?.can_edit_images)}
                             className="w-full"
                           >
-                            <Upload className="w-3 h-3 mr-2" />
-                            {isUploading ? 'Uploading...' : imageUrl ? 'Change' : 'Upload'}
+                            <Camera className="w-3 h-3 mr-2" />
+                            {imageUrl ? 'Change Image' : 'Add Image'}
                           </Button>
                         </div>
                       );
                     })}
                   </div>
                   <p className="text-xs text-muted-foreground mt-4">
-                    Max 5MB per image. These images will appear on your shop profile.
+                    Select from your members' images or upload new ones (max 5MB each)
                   </p>
                 </CardContent>
               </Card>
+
+              {/* Gallery Image Selector Dialog */}
+              <ShopGalleryImageSelector
+                open={galleryImageSelectorOpen}
+                onOpenChange={setGalleryImageSelectorOpen}
+                shopId={shop.id}
+                imageNumber={selectedGalleryImageNumber}
+                shopMembers={(shop as any)?.shop_members || []}
+                currentImagePath={(shop as any)[`image_${selectedGalleryImageNumber}_path`]}
+                onImageSelected={loadShopData}
+                canEdit={isCurrentUserOwner || !!memberPermissions[business?.id]?.can_edit_images}
+              />
             </TabsContent>
 
             {/* Invite Tab */}
