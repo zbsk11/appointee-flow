@@ -839,17 +839,29 @@ export const getAllBusinessesWithShopStatus = async (currentBusinessId: string) 
 
 // Send shop join request
 export const sendShopInvite = async (shopId: string, businessId: string) => {
+  console.log('[portal-queries] sendShopInvite: Sending invite', { shopId, businessId });
+  
+  // Use upsert to handle cases where an invite was previously rejected
   const { data, error } = await supabase
     .from('shop_members')
-    .insert({
+    .upsert({
       shop_id: shopId,
       business_id: businessId,
-      status: 'pending'
-    } as any)
+      status: 'pending',
+      requested_at: new Date().toISOString()
+    }, {
+      onConflict: 'shop_id,business_id',
+      ignoreDuplicates: false
+    })
     .select('*')
     .single();
 
-  if (error) throw error;
+  if (error) {
+    console.error('[portal-queries] Error sending invite:', error);
+    throw error;
+  }
+  
+  console.log('[portal-queries] Invite sent successfully:', data);
   return data;
 };
 
