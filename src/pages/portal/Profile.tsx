@@ -42,7 +42,28 @@ export default function Profile() {
 
   useEffect(() => {
     loadData();
-  }, []);
+
+    // Set up real-time subscription for shop membership changes
+    const channel = supabase
+      .channel('profile-shop-updates')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'shop_members',
+          filter: `business_id=eq.${business?.id}`
+        },
+        () => {
+          loadData();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [business?.id]);
 
   const loadData = async () => {
     try {

@@ -10,6 +10,22 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Building2, Upload, Search, Crown, Settings, Camera } from "lucide-react";
+import {
+  getUserShop,
+  createShop,
+  uploadShopLogo,
+  uploadShopCoverImage,
+  searchBusinessesForShop,
+  getBusinessCategories,
+  sendShopInvite,
+  getPendingShopInvites,
+  respondToShopInvite,
+  getShopImageUrl,
+  getShopMemberPermissions,
+  updateShopMemberPermissions,
+  updateShopDetails,
+  getShopPendingOutgoingInvites
+} from "@/lib/portal-queries";
 
 // Category color mappings matching the landing page
 const getCategoryBgColor = (category?: string) => {
@@ -30,22 +46,6 @@ const getCategoryTextColor = (category?: string) => {
 const getCategoryBorderColor = (category?: string) => {
   return getCategoryBgColor(category);
 };
-import {
-  getUserShop,
-  createShop,
-  uploadShopLogo,
-  uploadShopCoverImage,
-  searchBusinessesForShop,
-  getBusinessCategories,
-  sendShopInvite,
-  getPendingShopInvites,
-  respondToShopInvite,
-  getShopImageUrl,
-  getShopMemberPermissions,
-  updateShopMemberPermissions,
-  updateShopDetails,
-  getShopPendingOutgoingInvites
-} from "@/lib/portal-queries";
 
 interface ShopManagementProps {
   business: any;
@@ -92,7 +92,52 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
   useEffect(() => {
     loadShopData();
     loadCategories();
-  }, [business?.id]);
+
+    // Set up real-time subscriptions
+    const channels: any[] = [];
+
+    // Subscribe to changes for invites the business receives
+    const inviteChannel = supabase
+      .channel(`business-${business?.id}-invites`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'shop_members',
+          filter: `business_id=eq.${business?.id}`
+        },
+        () => {
+          loadShopData();
+        }
+      )
+      .subscribe();
+    channels.push(inviteChannel);
+
+    // If user owns a shop, subscribe to member changes
+    if (shop?.id) {
+      const ownerChannel = supabase
+        .channel(`shop-${shop.id}-members`)
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'shop_members',
+            filter: `shop_id=eq.${shop.id}`
+          },
+          () => {
+            loadShopData();
+          }
+        )
+        .subscribe();
+      channels.push(ownerChannel);
+    }
+
+    return () => {
+      channels.forEach(channel => supabase.removeChannel(channel));
+    };
+  }, [business?.id, shop?.id]);
 
   // Real-time subscription for shop member changes
   useEffect(() => {
