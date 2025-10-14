@@ -790,23 +790,35 @@ export const getBusinessCategories = async () => {
 
 // Get all businesses with their shop membership status
 export const getAllBusinessesWithShopStatus = async (currentBusinessId: string) => {
+  console.log('[portal-queries] getAllBusinessesWithShopStatus: Loading for business', currentBusinessId);
+  
   // Get all businesses
   const { data: businesses, error: bizError } = await supabase
     .from('businesses')
     .select('id, name, email, logo_url, category, subscription_plan')
     .neq('id', currentBusinessId);
 
-  if (bizError) throw bizError;
+  if (bizError) {
+    console.error('[portal-queries] Error loading businesses:', bizError);
+    throw bizError;
+  }
+
+  console.log('[portal-queries] Loaded businesses:', businesses?.length);
 
   // Get all shop roster data
   const { data: roster, error: rosterError } = await supabase
     .from('v_shop_roster')
     .select('provider_id, shop_id, shop_name, status');
 
-  if (rosterError) throw rosterError;
+  if (rosterError) {
+    console.error('[portal-queries] Error loading roster:', rosterError);
+    throw rosterError;
+  }
+
+  console.log('[portal-queries] Loaded roster:', roster?.length);
 
   // Map businesses with their shop status
-  return (businesses || []).map(business => {
+  const result = (businesses || []).map(business => {
     const shopMembership = roster?.find((r: any) => 
       r.provider_id === business.id && 
       ['pending', 'approved'].includes(r.status)
@@ -820,6 +832,9 @@ export const getAllBusinessesWithShopStatus = async (currentBusinessId: string) 
       membershipStatus: shopMembership?.status || null
     };
   });
+
+  console.log('[portal-queries] Mapped businesses with shop status:', result.length);
+  return result;
 };
 
 // Send shop join request

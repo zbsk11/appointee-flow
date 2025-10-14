@@ -91,12 +91,23 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
   const isOwner = shop?.owner_business_id === business?.id;
   const isCurrentUserOwner = isOwner && shop;
 
+  // Load businesses when shop is approved
+  useEffect(() => {
+    console.log('[ShopManagement] Effect: shop approved status changed', {
+      shopId: shop?.id,
+      approved: shop?.approved_by_admin,
+      businessId: business?.id
+    });
+    
+    if (shop?.id && shop?.approved_by_admin && business?.id) {
+      console.log('[ShopManagement] Effect: Calling loadAllBusinesses');
+      loadAllBusinesses();
+    }
+  }, [shop?.id, shop?.approved_by_admin, business?.id]);
+
   useEffect(() => {
     loadShopData();
     loadCategories();
-    if (shop?.approved_by_admin) {
-      loadAllBusinesses();
-    }
 
     // Set up real-time subscriptions
     const channels: any[] = [];
@@ -135,9 +146,6 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
           },
           () => {
             loadShopData();
-            if (shop?.approved_by_admin) {
-              loadAllBusinesses();
-            }
           }
         )
         .subscribe();
@@ -147,7 +155,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
     return () => {
       channels.forEach(channel => supabase.removeChannel(channel));
     };
-  }, [business?.id, shop?.id, shop?.approved_by_admin]);
+  }, [business?.id, shop?.id]);
 
   // Real-time subscription for shop member changes
   useEffect(() => {
@@ -260,14 +268,20 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
   };
 
   const loadAllBusinesses = async () => {
-    if (!business?.id) return;
+    if (!business?.id) {
+      console.log('[ShopManagement] loadAllBusinesses: No business ID available');
+      return;
+    }
+    
+    console.log('[ShopManagement] loadAllBusinesses: Starting to load businesses for', business.id);
     
     try {
       setLoadingBusinesses(true);
       const businesses = await getAllBusinessesWithShopStatus(business.id);
+      console.log('[ShopManagement] loadAllBusinesses: Loaded businesses:', businesses.length, businesses);
       setAllBusinesses(businesses);
     } catch (error) {
-      console.error('Error loading businesses:', error);
+      console.error('[ShopManagement] Error loading businesses:', error);
       toast.error('Failed to load businesses');
     } finally {
       setLoadingBusinesses(false);
@@ -365,7 +379,24 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
     const matchesSearch = searchTerm === "" || business.name.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = selectedCategory === "all" || business.category === selectedCategory;
     const notExcluded = !excludedBusinessIds.includes(business.id);
+    
+    console.log('[ShopManagement] Filtering business:', {
+      name: business.name,
+      matchesSearch,
+      matchesCategory,
+      notExcluded,
+      category: business.category,
+      selectedCategory
+    });
+    
     return matchesSearch && matchesCategory && notExcluded;
+  });
+
+  console.log('[ShopManagement] Filtered businesses:', {
+    total: allBusinesses.length,
+    filtered: filteredBusinesses.length,
+    searchTerm,
+    selectedCategory
   });
 
   const handleSendInvite = async (businessId: string) => {
