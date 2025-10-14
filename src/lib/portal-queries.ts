@@ -738,7 +738,14 @@ export const getUserShop = async (businessId: string) => {
       `)
       .eq('shop_id', data.id);
     
-    return { ...data, shop_members: members || [] };
+    // Get owner business details
+    const { data: ownerBusiness } = await supabase
+      .from('businesses')
+      .select('id, name, email, logo_url, profile_image_path, category')
+      .eq('id', data.owner_business_id)
+      .single();
+    
+    return { ...data, shop_members: members || [], owner_business: ownerBusiness };
   }
   
   return data;
@@ -789,7 +796,14 @@ export const getShopMembership = async (businessId: string) => {
     .eq('shop_id', membership.shop.id)
     .eq('status', 'approved');
   
-  return { ...membership.shop, shop_members: members || [] };
+  // Get owner business details
+  const { data: ownerBusiness } = await supabase
+    .from('businesses')
+    .select('id, name, email, logo_url, profile_image_path, category')
+    .eq('id', membership.shop.owner_business_id)
+    .single();
+  
+  return { ...membership.shop, shop_members: members || [], owner_business: ownerBusiness };
 };
 
 // Leave shop

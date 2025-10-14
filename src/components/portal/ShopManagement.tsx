@@ -698,6 +698,108 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                   </Button>
                 </div>
               )}
+              
+              {/* Show owner first */}
+              {(displayShop as any)?.owner_business && (() => {
+                const ownerBusiness = (displayShop as any).owner_business;
+                const isLoggedInUser = ownerBusiness.id === business?.id;
+                
+                const profileImageUrl = ownerBusiness.profile_image_path 
+                  ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/business-images/${ownerBusiness.profile_image_path}`
+                  : null;
+                
+                return (
+                  <Card key={ownerBusiness.id} className="relative">
+                    <CardContent className="pt-6">
+                      <div className="flex items-start gap-4">
+                        <div className="flex items-center gap-4 flex-1">
+                          <div className="relative group">
+                            <div className="w-16 h-16 rounded-full overflow-hidden border-2">
+                              {profileImageUrl ? (
+                                <img
+                                  src={profileImageUrl}
+                                  alt={ownerBusiness.name}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <div className="w-full h-full bg-gradient-to-br from-primary/20 via-primary/10 to-accent/20 flex items-center justify-center">
+                                  <span className="text-lg font-bold text-primary/60">
+                                    {ownerBusiness.name?.charAt(0) || '?'}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                            {/* Allow logged-in user (owner) to upload their own image */}
+                            {isLoggedInUser && (
+                              <>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  onChange={async (e) => {
+                                    const file = e.target.files?.[0];
+                                    if (!file) return;
+                                    
+                                    if (file.size > 2 * 1024 * 1024) {
+                                      toast.error('Image must be smaller than 2MB');
+                                      return;
+                                    }
+                                    
+                                    try {
+                                      await uploadBusinessProfileImage(ownerBusiness.id, file);
+                                      toast.success('Profile image uploaded successfully');
+                                      loadShopData();
+                                    } catch (error) {
+                                      console.error('Error uploading profile image:', error);
+                                      toast.error('Failed to upload profile image');
+                                    }
+                                  }}
+                                  className="hidden"
+                                  id={`profile-upload-owner-${ownerBusiness.id}`}
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => document.getElementById(`profile-upload-owner-${ownerBusiness.id}`)?.click()}
+                                  className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-full flex items-center justify-center"
+                                >
+                                  <Camera className="w-6 h-6 text-white" />
+                                </button>
+                              </>
+                            )}
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h4 className="font-semibold">{ownerBusiness.name}</h4>
+                              <Badge variant="owner" className="text-xs">
+                                <Crown className="h-3 w-3 mr-1" />
+                                Owner
+                              </Badge>
+                              {isLoggedInUser && (
+                                <Badge variant="outline" className="text-xs">
+                                  You
+                                </Badge>
+                              )}
+                            </div>
+                            <p className="text-sm text-muted-foreground">{ownerBusiness.email}</p>
+                            <Badge 
+                              variant="category" 
+                              className="mt-1 text-xs"
+                              style={{
+                                backgroundColor: getCategoryBgColor(ownerBusiness.category),
+                                color: getCategoryTextColor(ownerBusiness.category),
+                                borderColor: getCategoryBorderColor(ownerBusiness.category)
+                              }}
+                            >
+                              {ownerBusiness.category || 'Uncategorized'}
+                            </Badge>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })()}
+              
+              {/* Show all other members */}
               {((displayShop as any)?.shop_members || []).filter((m: any) => m.status === 'approved').map((member: any) => {
                 const memberBusiness = member.businesses;
                 const isShopOwner = displayShop.owner_business_id === memberBusiness?.id;
