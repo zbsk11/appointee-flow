@@ -70,7 +70,13 @@ const sidebarGroups = [
   {
     label: "SCHEDULING",
     items: [
-      { id: "pricing", label: "Smart Pricing", icon: DollarSign, path: "/portal/pricing" },
+      { 
+        id: "pricing", 
+        label: "Smart Pricing", 
+        icon: DollarSign, 
+        path: "/portal/pricing",
+        badge: { text: "Beta", variant: "default" as const, className: "bg-green-100 text-green-800 border-green-200" }
+      },
       { id: "timings", label: "Opening Hours", icon: Clock, path: "/portal/timings" },
       { id: "breaks", label: "Holidays & Days Off", icon: Coffee, path: "/portal/breaks" },
     ]
@@ -144,6 +150,11 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
                             <Icon className={`w-4 h-4 ${isActive ? "text-primary" : ""}`} />
                             <span className={isActive ? "text-primary font-medium" : ""}>{item.label}</span>
                           </div>
+                          {!isCollapsed && (item as any).badge && (
+                            <Badge className={(item as any).badge.className}>
+                              {(item as any).badge.text}
+                            </Badge>
+                          )}
                           {item.id === "reviews" && !isCollapsed && (
                             <Badge className="ml-2 bg-amber-500/10 text-amber-600 border-amber-500/20 text-xs">Soon</Badge>
                           )}

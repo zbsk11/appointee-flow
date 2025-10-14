@@ -1,13 +1,10 @@
 import { useState, useEffect } from "react";
-import { Plus, Trash2, Clock, Calendar, Zap, TrendingDown, TrendingUp, AlertCircle } from "lucide-react";
+import { Plus, Trash2, Clock, Calendar, Zap, TrendingDown, TrendingUp, AlertCircle, Edit } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { getUserBusiness } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,20 +26,6 @@ interface PricingRule {
   created_at: string;
 }
 
-interface RuleFormData {
-  type: 'time_based' | 'day_of_week' | 'last_minute' | 'demand_based' | 'off_peak';
-  service_id: string | null;
-  modifier_type: 'percentage' | 'fixed';
-  modifier_value: number;
-  start_time: string;
-  end_time: string;
-  days: number[];
-  start_date: string;
-  end_date: string;
-  last_minute_hours: number;
-  demand_threshold: number;
-}
-
 const DAYS_OF_WEEK = [
   { value: 0, label: 'Sunday' },
   { value: 1, label: 'Monday' },
@@ -53,29 +36,54 @@ const DAYS_OF_WEEK = [
   { value: 6, label: 'Saturday' },
 ];
 
+const formatTime = (time: string): string => {
+  const [hours, minutes] = time.split(':').map(Number);
+  const period = hours >= 12 ? 'pm' : 'am';
+  const displayHours = hours % 12 || 12;
+  return `${displayHours}:${minutes.toString().padStart(2, '0')} ${period}`;
+};
+
+const generateDemoSlots = (rule: PricingRule) => {
+  const slots = [];
+  const basePrice = 50;
+  
+  for (let hour = 9; hour <= 17; hour++) {
+    const time = `${hour.toString().padStart(2, '0')}:00`;
+    let isAffected = false;
+    
+    if (rule.start_time && rule.end_time) {
+      const slotHour = hour;
+      const startHour = parseInt(rule.start_time.split(':')[0]);
+      const endHour = parseInt(rule.end_time.split(':')[0]);
+      isAffected = slotHour >= startHour && slotHour < endHour;
+    }
+    
+    let price = basePrice;
+    if (isAffected) {
+      if (rule.price_modifier_type === 'percentage') {
+        price = basePrice + (basePrice * rule.price_modifier_value / 100);
+      } else {
+        price = basePrice + rule.price_modifier_value;
+      }
+    }
+    
+    slots.push({
+      time,
+      price: price.toFixed(2),
+      isAffected,
+      originalPrice: basePrice.toFixed(2)
+    });
+  }
+  
+  return slots;
+};
+
 export default function SmartPricing() {
   const navigate = useNavigate();
   const [business, setBusiness] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [rules, setRules] = useState<PricingRule[]>([]);
-  const [services, setServices] = useState<any[]>([]);
   const [smartPricingEnabled, setSmartPricingEnabled] = useState(false);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editingRule, setEditingRule] = useState<PricingRule | null>(null);
-  
-  const [formData, setFormData] = useState<RuleFormData>({
-    type: 'time_based',
-    service_id: null,
-    modifier_type: 'percentage',
-    modifier_value: 0,
-    start_time: '09:00',
-    end_time: '17:00',
-    days: [],
-    start_date: '',
-    end_date: '',
-    last_minute_hours: 2,
-    demand_threshold: 80,
-  });
 
   useEffect(() => {
     loadData();
@@ -86,25 +94,14 @@ export default function SmartPricing() {
       const { business: businessData } = await getUserBusiness();
       setBusiness(businessData);
 
-      // Check if user has access to Smart Pricing
       const plan = businessData?.subscription_plan?.toLowerCase() || 'basic';
       const hasAccess = plan.includes('standard') || plan.includes('premium') || plan.includes('advanced');
       
       if (!hasAccess) {
-        return; // Will show upgrade notice
+        setLoading(false);
+        return;
       }
 
-      // Load services
-      const { data: servicesData } = await supabase
-        .from('services')
-        .select('*')
-        .eq('business_id', businessData.id)
-        .eq('active', true)
-        .order('name');
-      
-      setServices(servicesData || []);
-
-      // Load pricing rules
       const { data: rulesData } = await supabase
         .from('pricing_rules')
         .select('*')
@@ -161,57 +158,6 @@ export default function SmartPricing() {
     }
   };
 
-  const saveRule = async () => {
-    try {
-      const ruleData: any = {
-        business_id: business.id,
-        service_id: formData.service_id === 'all' ? null : formData.service_id,
-        price_modifier_type: formData.modifier_type,
-        price_modifier_value: formData.modifier_value,
-        active: true,
-      };
-
-      // Add type-specific fields
-      if (formData.type === 'time_based' || formData.type === 'off_peak') {
-        ruleData.start_time = formData.start_time;
-        ruleData.end_time = formData.end_time;
-        if (formData.days.length > 0) {
-          ruleData.day_of_week = formData.days[0]; // Store first day for simplicity
-        }
-      }
-
-      if (formData.type === 'day_of_week') {
-        if (formData.days.length > 0) {
-          ruleData.day_of_week = formData.days[0];
-        }
-      }
-
-      if (editingRule) {
-        const { error } = await supabase
-          .from('pricing_rules')
-          .update(ruleData)
-          .eq('id', editingRule.id);
-
-        if (error) throw error;
-        toast.success("Rule updated successfully");
-      } else {
-        const { error } = await supabase
-          .from('pricing_rules')
-          .insert(ruleData);
-
-        if (error) throw error;
-        toast.success("Rule created successfully");
-      }
-
-      setDialogOpen(false);
-      setEditingRule(null);
-      loadData();
-    } catch (error) {
-      console.error('Error saving rule:', error);
-      toast.error("Failed to save rule");
-    }
-  };
-
   const getRuleIcon = (rule: PricingRule) => {
     if (rule.start_time && rule.end_time) return Clock;
     if (rule.day_of_week !== null) return Calendar;
@@ -225,7 +171,7 @@ export default function SmartPricing() {
 
     if (rule.start_time && rule.end_time) {
       const day = rule.day_of_week !== null ? DAYS_OF_WEEK.find(d => d.value === rule.day_of_week)?.label : 'Every day';
-      return `${day}: ${rule.start_time} - ${rule.end_time} → ${modifier}`;
+      return `${day}: ${formatTime(rule.start_time)} - ${formatTime(rule.end_time)} → ${modifier}`;
     }
 
     if (rule.day_of_week !== null) {
@@ -251,7 +197,6 @@ export default function SmartPricing() {
     );
   }
 
-  // Check if user has access
   const plan = business?.subscription_plan?.toLowerCase() || 'basic';
   const hasAccess = plan.includes('standard') || plan.includes('premium') || plan.includes('advanced');
 
@@ -263,7 +208,7 @@ export default function SmartPricing() {
             <h1 className="text-3xl font-bold text-foreground">Smart Pricing</h1>
             <p className="text-muted-foreground">Dynamic pricing rules for your services</p>
           </div>
-          <Badge variant="outline" className="bg-muted text-foreground font-medium">
+          <Badge variant="outline" className="bg-green-100 text-green-800 border-green-200 font-medium">
             Beta
           </Badge>
         </div>
@@ -321,206 +266,23 @@ export default function SmartPricing() {
   }
 
   return (
-    <div className="p-6 md:p-8 space-y-6 max-w-5xl mx-auto">
-      {/* Header */}
+    <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto">
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-3">
             <h1 className="text-3xl font-bold text-foreground">Smart Pricing</h1>
-            <Badge variant="outline" className="bg-muted text-foreground font-medium">
+            <Badge variant="outline" className="bg-green-100 text-green-800 border-green-200 font-medium">
               Beta
             </Badge>
           </div>
           <p className="text-muted-foreground mt-1">Manage dynamic pricing rules for your services</p>
         </div>
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button onClick={() => setEditingRule(null)}>
-              <Plus className="w-4 h-4 mr-2" />
-              Add Rule
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>{editingRule ? 'Edit' : 'Create'} Pricing Rule</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-6 py-4">
-              {/* Rule Type */}
-              <div>
-                <Label>Rule Type</Label>
-                <Select value={formData.type} onValueChange={(value: any) => setFormData({ ...formData, type: value })}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="time_based">🕒 Time-Based Pricing</SelectItem>
-                    <SelectItem value="day_of_week">📅 Day-of-Week Pricing</SelectItem>
-                    <SelectItem value="last_minute">⏱ Last-Minute Pricing</SelectItem>
-                    <SelectItem value="demand_based">📈 Demand-Based (Auto Surge)</SelectItem>
-                    <SelectItem value="off_peak">🌧 Off-Peak Discounts</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Service Selection */}
-              <div>
-                <Label>Apply To</Label>
-                <Select value={formData.service_id || 'all'} onValueChange={(value) => setFormData({ ...formData, service_id: value === 'all' ? null : value })}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Services</SelectItem>
-                    {services.map(service => (
-                      <SelectItem key={service.id} value={service.id}>{service.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Modifier Type & Value */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label>Modifier Type</Label>
-                  <Select value={formData.modifier_type} onValueChange={(value: any) => setFormData({ ...formData, modifier_type: value })}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="percentage">Percentage (%)</SelectItem>
-                      <SelectItem value="fixed">Fixed Amount (£)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label>Value</Label>
-                  <Input
-                    type="number"
-                    value={formData.modifier_value}
-                    onChange={(e) => setFormData({ ...formData, modifier_value: parseFloat(e.target.value) })}
-                    placeholder={formData.modifier_type === 'percentage' ? 'e.g. 10' : 'e.g. 5.00'}
-                  />
-                </div>
-              </div>
-
-              {/* Time-Based & Off-Peak Fields */}
-              {(formData.type === 'time_based' || formData.type === 'off_peak') && (
-                <>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label>Start Time</Label>
-                      <Input
-                        type="time"
-                        value={formData.start_time}
-                        onChange={(e) => setFormData({ ...formData, start_time: e.target.value })}
-                      />
-                    </div>
-                    <div>
-                      <Label>End Time</Label>
-                      <Input
-                        type="time"
-                        value={formData.end_time}
-                        onChange={(e) => setFormData({ ...formData, end_time: e.target.value })}
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <Label>Days (optional)</Label>
-                    <div className="flex flex-wrap gap-2 mt-2">
-                      {DAYS_OF_WEEK.map(day => (
-                        <Button
-                          key={day.value}
-                          type="button"
-                          size="sm"
-                          variant={formData.days.includes(day.value) ? "default" : "outline"}
-                          onClick={() => {
-                            const newDays = formData.days.includes(day.value)
-                              ? formData.days.filter(d => d !== day.value)
-                              : [...formData.days, day.value];
-                            setFormData({ ...formData, days: newDays });
-                          }}
-                        >
-                          {day.label.substring(0, 3)}
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {/* Day-of-Week Fields */}
-              {formData.type === 'day_of_week' && (
-                <div>
-                  <Label>Days</Label>
-                  <div className="flex flex-wrap gap-2 mt-2">
-                    {DAYS_OF_WEEK.map(day => (
-                      <Button
-                        key={day.value}
-                        type="button"
-                        size="sm"
-                        variant={formData.days.includes(day.value) ? "default" : "outline"}
-                        onClick={() => {
-                          const newDays = formData.days.includes(day.value)
-                            ? formData.days.filter(d => d !== day.value)
-                            : [...formData.days, day.value];
-                          setFormData({ ...formData, days: newDays });
-                        }}
-                      >
-                        {day.label}
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Last-Minute Fields */}
-              {formData.type === 'last_minute' && (
-                <div>
-                  <Label>Hours Before Appointment</Label>
-                  <Input
-                    type="number"
-                    value={formData.last_minute_hours}
-                    onChange={(e) => setFormData({ ...formData, last_minute_hours: parseInt(e.target.value) })}
-                    placeholder="e.g. 2"
-                  />
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Apply discount when booking within this many hours
-                  </p>
-                </div>
-              )}
-
-              {/* Demand-Based Fields */}
-              {formData.type === 'demand_based' && (
-                <div>
-                  <Label>Demand Threshold (%)</Label>
-                  <Input
-                    type="number"
-                    value={formData.demand_threshold}
-                    onChange={(e) => setFormData({ ...formData, demand_threshold: parseInt(e.target.value) })}
-                    placeholder="e.g. 80"
-                    min="0"
-                    max="100"
-                  />
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Apply surge pricing when this % of daily slots are booked
-                  </p>
-                </div>
-              )}
-
-              <div className="flex justify-end gap-3">
-                <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
-                  Cancel
-                </Button>
-                <Button type="button" onClick={saveRule}>
-                  {editingRule ? 'Update' : 'Create'} Rule
-                </Button>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
+        <Button onClick={() => navigate('/portal/pricing/add')}>
+          <Plus className="w-4 h-4 mr-2" />
+          Add Rule
+        </Button>
       </div>
 
-      {/* Global Toggle */}
       <Card className="border-0 shadow-none">
         <CardContent className="pt-6">
           <div className="flex items-center justify-between">
@@ -535,62 +297,110 @@ export default function SmartPricing() {
         </CardContent>
       </Card>
 
-      {/* Rules List */}
-      <div className="space-y-3">
-        <h2 className="text-xl font-bold text-foreground">Active Rules</h2>
-        {rules.length === 0 ? (
-          <Card className="border-0 shadow-none bg-muted/30">
-            <CardContent className="py-12 text-center">
-              <Zap className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
-              <h3 className="text-lg font-semibold text-foreground mb-2">No pricing rules yet</h3>
-              <p className="text-muted-foreground mb-4">
-                Create your first dynamic pricing rule to optimize your revenue
-              </p>
-            </CardContent>
-          </Card>
-        ) : (
-          rules.map((rule) => {
+      {rules.length === 0 ? (
+        <Card className="border-0 shadow-none bg-muted/30">
+          <CardContent className="py-16 text-center">
+            <div className="w-20 h-20 rounded-full bg-muted mx-auto mb-4 flex items-center justify-center">
+              <Zap className="w-10 h-10 text-muted-foreground" />
+            </div>
+            <h3 className="text-xl font-bold text-foreground mb-2">No pricing rules yet</h3>
+            <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+              Create your first dynamic pricing rule to optimize revenue. Set up time-based pricing, day-of-week surcharges, last-minute discounts, and more.
+            </p>
+            <Button onClick={() => navigate('/portal/pricing/add')}>
+              <Plus className="w-4 h-4 mr-2" />
+              Create Your First Rule
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-4">
+          <h2 className="text-xl font-bold text-foreground">Active Rules</h2>
+          {rules.map((rule) => {
             const Icon = getRuleIcon(rule);
+            const demoSlots = generateDemoSlots(rule);
+            
             return (
               <Card key={rule.id} className="border-0 shadow-none">
-                <CardContent className="py-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4 flex-1">
-                      <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center">
-                        <Icon className="w-5 h-5 text-foreground" />
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2">
-                          <p className="font-semibold text-foreground">{getRuleDescription(rule)}</p>
-                          <Badge variant={rule.active ? "default" : "outline"} className="text-xs">
-                            {rule.active ? 'Active' : 'Inactive'}
-                          </Badge>
+                <CardContent className="py-6">
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4 flex-1">
+                        <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center">
+                          <Icon className="w-5 h-5 text-foreground" />
                         </div>
-                        <p className="text-sm text-muted-foreground">
-                          {rule.service_id ? 'Applied to specific service' : 'Applied to all services'}
-                        </p>
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2">
+                            <p className="font-bold text-foreground">{getRuleDescription(rule)}</p>
+                            <Badge variant={rule.active ? "default" : "outline"} className="text-xs">
+                              {rule.active ? 'Active' : 'Inactive'}
+                            </Badge>
+                          </div>
+                          <p className="text-sm text-muted-foreground">
+                            {rule.service_id ? 'Applied to specific service' : 'Applied to all services'}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Switch
+                          checked={rule.active}
+                          onCheckedChange={() => toggleRuleActive(rule.id, rule.active)}
+                        />
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => navigate(`/portal/pricing/add?id=${rule.id}`)}
+                        >
+                          <Edit className="w-4 h-4 text-muted-foreground" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => deleteRule(rule.id)}
+                        >
+                          <Trash2 className="w-4 h-4 text-muted-foreground" />
+                        </Button>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Switch
-                        checked={rule.active}
-                        onCheckedChange={() => toggleRuleActive(rule.id, rule.active)}
-                      />
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => deleteRule(rule.id)}
-                      >
-                        <Trash2 className="w-4 h-4 text-muted-foreground" />
-                      </Button>
-                    </div>
+
+                    {rule.start_time && rule.end_time && (
+                      <div className="bg-muted/30 rounded-lg p-4">
+                        <p className="text-xs font-semibold text-muted-foreground mb-3">PREVIEW - How this rule affects pricing</p>
+                        <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-9 gap-2">
+                          {demoSlots.map((slot, idx) => (
+                            <div
+                              key={idx}
+                              className={`text-center p-2 rounded border ${
+                                slot.isAffected
+                                  ? 'bg-primary/10 border-primary/20'
+                                  : 'bg-background border-border'
+                              }`}
+                            >
+                              <div className="text-xs font-semibold text-foreground">
+                                {formatTime(slot.time)}
+                              </div>
+                              <div className={`text-xs font-bold mt-1 ${
+                                slot.isAffected ? 'text-primary' : 'text-muted-foreground'
+                              }`}>
+                                £{slot.price}
+                              </div>
+                              {slot.isAffected && (
+                                <div className="text-xs text-muted-foreground line-through">
+                                  £{slot.originalPrice}
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>
             );
-          })
-        )}
-      </div>
+          })}
+        </div>
+      )}
     </div>
   );
 }
