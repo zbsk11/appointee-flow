@@ -185,6 +185,7 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
 export default function PortalLayout() {
   const [business, setBusiness] = useState<any>(null);
   const [recentBookings, setRecentBookings] = useState<any[]>([]);
+  const [pendingShopInvites, setPendingShopInvites] = useState<any[]>([]);
   const [showBookingDialog, setShowBookingDialog] = useState(false);
   const [bookingDate, setBookingDate] = useState<Date>(new Date());
   const [bookingTime, setBookingTime] = useState<string>("09:00");
@@ -193,19 +194,24 @@ export default function PortalLayout() {
   const { user, loading, needsPasswordChange } = useAuth();
 
   const currentPath = location.pathname;
+  const totalNotifications = recentBookings.length + pendingShopInvites.length;
 
-  // Load business data and recent bookings
+  // Load business data, recent bookings, and shop invites
   useEffect(() => {
     const loadBusinessData = async () => {
       if (user && !needsPasswordChange) {
         try {
-          const { getUserBusiness, getBusinessAppointments } = await import("@/lib/portal-queries");
+          const { getUserBusiness, getBusinessAppointments, getPendingShopInvites } = await import("@/lib/portal-queries");
           const { business: businessData } = await getUserBusiness();
           setBusiness(businessData);
           
           if (businessData) {
-            const appointments = await getBusinessAppointments(businessData.id, 5);
+            const [appointments, invites] = await Promise.all([
+              getBusinessAppointments(businessData.id, 5),
+              getPendingShopInvites(businessData.id)
+            ]);
             setRecentBookings(appointments);
+            setPendingShopInvites(invites);
           }
         } catch (error) {
           console.error('Error loading business:', error);
@@ -272,63 +278,107 @@ export default function PortalLayout() {
                 </div>
               </div>
 
-              <div className="flex items-center space-x-3">
+              <div className="flex items-center space-x-2 md:space-x-3">
                 {/* Notifications Dropdown */}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="icon" className="relative">
                       <Bell className="w-5 h-5" />
-                      <Badge className="absolute -top-1 -right-1 w-5 h-5 p-0 flex items-center justify-center text-xs bg-destructive text-destructive-foreground">
-                        {recentBookings.slice(0, 9).length}
-                      </Badge>
+                      {totalNotifications > 0 && (
+                        <Badge className="absolute -top-1 -right-1 w-5 h-5 p-0 flex items-center justify-center text-xs bg-destructive text-destructive-foreground">
+                          {totalNotifications > 9 ? '9+' : totalNotifications}
+                        </Badge>
+                      )}
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-80 bg-background">
                     <div className="p-4 border-b">
-                      <h3 className="font-semibold text-sm">Recent Activity</h3>
+                      <h3 className="font-semibold text-sm">Notifications</h3>
                     </div>
                     <div className="max-h-96 overflow-y-auto">
-                      {recentBookings.length > 0 ? (
+                      {(recentBookings.length > 0 || pendingShopInvites.length > 0) ? (
                         <>
-                          <div className="p-2">
-                            <p className="text-xs font-medium text-muted-foreground px-2 py-1">Recent Bookings</p>
-                            {recentBookings.slice(0, 5).map((booking: any) => (
-                              <DropdownMenuItem key={booking.id} className="flex items-start p-3 cursor-pointer">
-                                <Avatar className="w-8 h-8 mr-3">
-                                  <AvatarFallback className="bg-primary/10 text-primary text-xs">
-                                    {booking.customers?.full_name?.charAt(0) || 'C'}
-                                  </AvatarFallback>
-                                </Avatar>
-                                <div className="flex-1 min-w-0">
-                                  <p className="text-sm font-medium truncate">
-                                    {booking.customers?.full_name || 'Unknown Customer'}
-                                  </p>
-                                  <p className="text-xs text-muted-foreground truncate">
-                                    {booking.services?.name}
-                                  </p>
-                                  <p className="text-xs text-muted-foreground">
-                                    {new Date(booking.start_at).toLocaleDateString()}
-                                  </p>
-                                </div>
-                                <Badge className={`text-xs ${
-                                  booking.status === 'confirmed' ? 'bg-green-100 text-green-800' :
-                                  booking.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                                  'bg-gray-100 text-gray-800'
-                                }`}>
-                                  {booking.status}
-                                </Badge>
+                          {/* Shop Invitations */}
+                          {pendingShopInvites.length > 0 && (
+                            <>
+                              <div className="p-2">
+                                <p className="text-xs font-medium text-muted-foreground px-2 py-1">Shop Invitations</p>
+                                {pendingShopInvites.map((invite: any) => (
+                                  <DropdownMenuItem 
+                                    key={invite.shop_id} 
+                                    className="flex items-start p-3 cursor-pointer hover:bg-orange-50/50"
+                                    onClick={() => navigate("/portal/profile")}
+                                  >
+                                    <Avatar className="w-8 h-8 mr-3">
+                                      <AvatarFallback className="bg-orange-100 text-orange-700 text-xs">
+                                        {invite.shops?.name?.charAt(0) || 'S'}
+                                      </AvatarFallback>
+                                    </Avatar>
+                                    <div className="flex-1 min-w-0">
+                                      <p className="text-sm font-medium truncate">
+                                        {invite.shops?.name}
+                                      </p>
+                                      <p className="text-xs text-muted-foreground truncate">
+                                        Invited you to join their shop
+                                      </p>
+                                      <p className="text-xs text-muted-foreground">
+                                        {invite.shops?.city}
+                                      </p>
+                                    </div>
+                                    <Badge className="bg-orange-100 text-orange-700 border-orange-200 text-xs">
+                                      Pending
+                                    </Badge>
+                                  </DropdownMenuItem>
+                                ))}
+                              </div>
+                              {recentBookings.length > 0 && <DropdownMenuSeparator />}
+                            </>
+                          )}
+
+                          {/* Recent Bookings */}
+                          {recentBookings.length > 0 && (
+                            <>
+                              <div className="p-2">
+                                <p className="text-xs font-medium text-muted-foreground px-2 py-1">Recent Bookings</p>
+                                {recentBookings.slice(0, 5).map((booking: any) => (
+                                  <DropdownMenuItem key={booking.id} className="flex items-start p-3 cursor-pointer">
+                                    <Avatar className="w-8 h-8 mr-3">
+                                      <AvatarFallback className="bg-primary/10 text-primary text-xs">
+                                        {booking.customers?.full_name?.charAt(0) || 'C'}
+                                      </AvatarFallback>
+                                    </Avatar>
+                                    <div className="flex-1 min-w-0">
+                                      <p className="text-sm font-medium truncate">
+                                        {booking.customers?.full_name || 'Unknown Customer'}
+                                      </p>
+                                      <p className="text-xs text-muted-foreground truncate">
+                                        {booking.services?.name}
+                                      </p>
+                                      <p className="text-xs text-muted-foreground">
+                                        {new Date(booking.start_at).toLocaleDateString()}
+                                      </p>
+                                    </div>
+                                    <Badge className={`text-xs ${
+                                      booking.status === 'confirmed' ? 'bg-green-100 text-green-800' :
+                                      booking.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                                      'bg-gray-100 text-gray-800'
+                                    }`}>
+                                      {booking.status}
+                                    </Badge>
+                                  </DropdownMenuItem>
+                                ))}
+                              </div>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem className="justify-center text-primary" onClick={() => navigate("/portal/bookings")}>
+                                View all bookings
                               </DropdownMenuItem>
-                            ))}
-                          </div>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem className="justify-center text-primary" onClick={() => navigate("/portal/bookings")}>
-                            View all bookings
-                          </DropdownMenuItem>
+                            </>
+                          )}
                         </>
                       ) : (
                         <div className="p-8 text-center">
                           <Bell className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-                          <p className="text-sm text-muted-foreground">No recent activity</p>
+                          <p className="text-sm text-muted-foreground">No notifications</p>
                         </div>
                       )}
                     </div>
@@ -338,24 +388,28 @@ export default function PortalLayout() {
                 {/* Profile Dropdown */}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="flex items-center space-x-2 hover:bg-sidebar-accent h-auto py-2">
-                      <Avatar className="w-9 h-9 border-2 border-border">
+                    <Button variant="ghost" className="flex items-center space-x-2 hover:bg-sidebar-accent h-auto py-2 px-2 md:px-3">
+                      <Avatar className="w-8 h-8 md:w-9 md:h-9 border-2 border-border">
                         <AvatarImage 
                           src={business?.logo_url ? `${business.logo_url}?t=${Date.now()}` : ''} 
                           alt={business?.name || "Business logo"} 
                         />
-                        <AvatarFallback className="bg-primary text-primary-foreground text-sm font-semibold">
+                        <AvatarFallback className="bg-primary text-primary-foreground text-xs md:text-sm font-semibold">
                           {business?.name?.charAt(0) || 'B'}
                         </AvatarFallback>
                       </Avatar>
-                      <div className="hidden md:block text-left">
-                        <p className="text-sm font-medium leading-tight">{business?.name || 'Business'}</p>
-                        <p className="text-xs text-muted-foreground leading-tight">Business Owner</p>
+                      <div className="text-left max-w-[120px] sm:max-w-[140px] md:max-w-none">
+                        <p className="text-xs md:text-sm font-medium leading-tight truncate">{business?.name || 'Business'}</p>
+                        <p className="text-[10px] md:text-xs text-muted-foreground leading-tight truncate">{user?.email}</p>
                       </div>
-                      <ChevronDown className="w-4 h-4 text-muted-foreground hidden md:block" />
+                      <ChevronDown className="w-3 h-3 md:w-4 md:h-4 text-muted-foreground hidden sm:block" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56 bg-background">
+                    <div className="px-2 py-2 border-b">
+                      <p className="text-sm font-medium">{business?.name || 'Business'}</p>
+                      <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
+                    </div>
                     <DropdownMenuItem onClick={() => navigate("/portal/profile")}>
                       <User className="mr-2 h-4 w-4" />
                       Profile
