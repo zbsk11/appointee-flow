@@ -40,7 +40,7 @@ export function ShopCard({
   coverImageUrl, 
   onClick 
 }: ShopCardProps) {
-  const primaryLocation = locations[0];
+  const primaryLocation = locations.length > 0 ? locations[0] : null;
   const totalProviders = locations.reduce((sum, loc) => sum + loc.providersCount, 0);
 
   const formatAddress = (location: ShopLocation) => {
@@ -106,10 +106,12 @@ export function ShopCard({
         </div>
 
         {/* Primary Location */}
-        <div className="flex items-start space-x-2 text-sm text-muted-foreground mb-3">
-          <MapPin className="h-4 w-4 flex-shrink-0 mt-0.5" />
-          <span className="line-clamp-2">{formatAddress(primaryLocation)}</span>
-        </div>
+        {primaryLocation && (
+          <div className="flex items-start space-x-2 text-sm text-muted-foreground mb-3">
+            <MapPin className="h-4 w-4 flex-shrink-0 mt-0.5" />
+            <span className="line-clamp-2">{formatAddress(primaryLocation)}</span>
+          </div>
+        )}
 
         {/* Category Badge */}
         <div className="mt-auto">
