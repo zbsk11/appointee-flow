@@ -31,6 +31,11 @@ import Settings from "./pages/portal/Settings";
 import PasswordChange from "./pages/portal/PasswordChange";
 import SetupBusinessUsers from "./pages/SetupBusinessUsers";
 import { AuthProvider } from "./hooks/useAuth";
+import AdminPortalLayout from "./components/admin/AdminPortalLayout";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminBusinesses from "./pages/admin/AdminBusinesses";
+import AdminShops from "./pages/admin/AdminShops";
+import AdminSliders from "./pages/admin/AdminSliders";
 
 const queryClient = new QueryClient();
 
@@ -71,6 +76,13 @@ const App = () => (
               <Route path="profile" element={<Profile />} />
               <Route path="settings" element={<Settings />} />
               <Route index element={<Dashboard />} />
+            </Route>
+            <Route path="/admin" element={<AdminPortalLayout />}>
+              <Route path="dashboard" element={<AdminDashboard />} />
+              <Route path="businesses" element={<AdminBusinesses />} />
+              <Route path="shops" element={<AdminShops />} />
+              <Route path="sliders" element={<AdminSliders />} />
+              <Route index element={<AdminDashboard />} />
             </Route>
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
