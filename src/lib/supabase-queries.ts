@@ -87,6 +87,27 @@ export const searchBusinesses = async (
   // Get business IDs for additional queries
   const businessIds = businesses.map(b => b.id);
 
+  // Check if businesses are part of shops
+  const { data: shopMemberships } = await supabase
+    .from('shop_members')
+    .select('business_id, shops(line1, line2, city, postcode, country)')
+    .in('business_id', businessIds)
+    .eq('status', 'approved');
+
+  // Create a map of business_id to shop address
+  const shopAddressMap = new Map();
+  shopMemberships?.forEach((membership: any) => {
+    if (membership.shops) {
+      shopAddressMap.set(membership.business_id, {
+        line1: membership.shops.line1,
+        line2: membership.shops.line2,
+        city: membership.shops.city,
+        postcode: membership.shops.postcode,
+        country: membership.shops.country
+      });
+    }
+  });
+
   // Get reviews for rating calculation
   const { data: reviews } = await supabase
     .from('reviews')
@@ -135,8 +156,23 @@ export const searchBusinesses = async (
       ? supabase.storage.from('business-images').getPublicUrl(firstImage.path).data.publicUrl
       : null;
 
+    // Use shop address if business is part of a shop, otherwise use business address
+    const shopAddress = shopAddressMap.get(business.id);
+    const finalAddress = shopAddress || {
+      line1: business.line1,
+      line2: business.line2,
+      city: business.city,
+      postcode: business.postcode,
+      country: business.country
+    };
+
     return {
       ...business,
+      line1: finalAddress.line1,
+      line2: finalAddress.line2,
+      city: finalAddress.city,
+      postcode: finalAddress.postcode,
+      country: finalAddress.country,
       avg_rating: avgRating,
       reviews_count: businessReviews.length,
       categories,
@@ -478,49 +514,74 @@ export const getNewBusinesses = async (limit: number = 12): Promise<BusinessWith
     return [];
   }
 
-  // Get business IDs for additional queries
   const businessIds = businesses.map(b => b.id);
 
-  // Get reviews for rating calculation
+  // Check if businesses are part of shops
+  const { data: shopMemberships } = await supabase
+    .from('shop_members')
+    .select('business_id, shops(line1, line2, city, postcode, country)')
+    .in('business_id', businessIds)
+    .eq('status', 'approved');
+
+  // Create a map of business_id to shop address
+  const shopAddressMap = new Map();
+  shopMemberships?.forEach((membership: any) => {
+    if (membership.shops) {
+      shopAddressMap.set(membership.business_id, {
+        line1: membership.shops.line1,
+        line2: membership.shops.line2,
+        city: membership.shops.city,
+        postcode: membership.shops.postcode,
+        country: membership.shops.country
+      });
+    }
+  });
+
+  // Get reviews
   const { data: reviews } = await supabase
     .from('reviews')
     .select('business_id, rating')
     .in('business_id', businessIds);
 
-  // Get services and categories
-  const { data: services } = await supabase
-    .from('services')
-    .select(`
-      business_id,
-      name,
-      service_categories!inner (
-        name
-      )
-    `)
+  // Get images
+  const { data: businessImages } = await supabase
+    .from('business_images')
+    .select('business_id, path')
     .in('business_id', businessIds)
-    .eq('active', true);
+    .order('created_at', { ascending: true });
 
-  // Process results
   return businesses.map(business => {
-    // Calculate average rating and count
     const businessReviews = reviews?.filter(r => r.business_id === business.id) || [];
-    const avgRating = businessReviews.length > 0 
+    const avgRating = businessReviews.length > 0
       ? businessReviews.reduce((sum, r) => sum + r.rating, 0) / businessReviews.length
       : 0;
 
-    // Get categories for this business
-    const businessServices = services?.filter(s => s.business_id === business.id) || [];
-    const categories = [...new Set(
-      businessServices
-        .map(s => s.service_categories?.name)
-        .filter(Boolean)
-    )] as string[];
+    const firstImage = businessImages?.find(img => img.business_id === business.id);
+    const imageUrl = firstImage
+      ? supabase.storage.from('business-images').getPublicUrl(firstImage.path).data.publicUrl
+      : null;
+
+    // Use shop address if business is part of a shop
+    const shopAddress = shopAddressMap.get(business.id);
+    const finalAddress = shopAddress || {
+      line1: business.line1,
+      line2: business.line2,
+      city: business.city,
+      postcode: business.postcode,
+      country: business.country
+    };
 
     return {
       ...business,
+      line1: finalAddress.line1,
+      line2: finalAddress.line2,
+      city: finalAddress.city,
+      postcode: finalAddress.postcode,
+      country: finalAddress.country,
       avg_rating: avgRating,
       reviews_count: businessReviews.length,
-      categories
+      categories: [],
+      imageUrl,
     };
   });
 };
