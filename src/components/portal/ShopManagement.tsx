@@ -9,6 +9,26 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Building2, Upload, Search, Crown, Settings, Camera } from "lucide-react";
+
+// Category color mappings matching the landing page
+const getCategoryBgColor = (category?: string) => {
+  const colors: Record<string, string> = {
+    "barber": "#e8f4f8",
+    "hair": "#f3e8f8",
+    "nails": "#fce8f3",
+    "lashes": "#f8e8eb",
+    "beauty": "#fff4e8",
+  };
+  return colors[category?.toLowerCase() || ""] || "#f5f5f5";
+};
+
+const getCategoryTextColor = (category?: string) => {
+  return "#000000";
+};
+
+const getCategoryBorderColor = (category?: string) => {
+  return getCategoryBgColor(category);
+};
 import {
   getUserShop,
   createShop,
@@ -484,7 +504,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                 <Building2 className="h-5 w-5" />
                 {shop.name}
                 {isCurrentUserOwner && (
-                  <Badge variant="secondary" className="ml-2">
+                  <Badge variant="purple" className="ml-2">
                     <Crown className="h-3 w-3 mr-1" />
                     Owner
                   </Badge>
@@ -503,11 +523,11 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
         </CardHeader>
         <CardContent className="px-0">
           <Tabs defaultValue="members" className="space-y-4">
-            <TabsList className="grid w-full grid-cols-4">
-              <TabsTrigger value="members">Members</TabsTrigger>
-              <TabsTrigger value="images">Images</TabsTrigger>
-              <TabsTrigger value="invite">Invite</TabsTrigger>
-              {isCurrentUserOwner && <TabsTrigger value="settings">Settings</TabsTrigger>}
+              <TabsList className="grid w-full grid-cols-4">
+              <TabsTrigger value="members" type="button">Members</TabsTrigger>
+              <TabsTrigger value="images" type="button">Images</TabsTrigger>
+              <TabsTrigger value="invite" type="button">Invite</TabsTrigger>
+              {isCurrentUserOwner && <TabsTrigger value="settings" type="button">Settings</TabsTrigger>}
             </TabsList>
 
             {/* Members Tab */}
@@ -534,7 +554,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                             <div className="flex items-center gap-2">
                               <h4 className="font-semibold">{memberBusiness?.name}</h4>
                               {isShopOwner && (
-                                <Badge variant="secondary" className="text-xs">
+                                <Badge variant="purple" className="text-xs">
                                   <Crown className="h-3 w-3 mr-1" />
                                   Owner
                                 </Badge>
@@ -546,7 +566,15 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                               )}
                             </div>
                             <p className="text-sm text-muted-foreground">{memberBusiness?.email}</p>
-                            <Badge variant="outline" className="mt-1 text-xs">
+                            <Badge 
+                              variant="category" 
+                              className="mt-1 text-xs"
+                              style={{
+                                backgroundColor: getCategoryBgColor(memberBusiness?.category),
+                                color: getCategoryTextColor(memberBusiness?.category),
+                                borderColor: getCategoryBorderColor(memberBusiness?.category)
+                              }}
+                            >
                               {memberBusiness?.category || 'Uncategorized'}
                             </Badge>
                           </div>
@@ -600,24 +628,39 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                     <CardDescription className="text-xs">Circular logo for your shop</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    {logoUrl && (
-                      <div className="flex justify-center">
+                    <div className="flex justify-center">
+                      {logoUrl ? (
                         <img
                           src={logoUrl}
                           alt="Shop logo"
                           className="w-32 h-32 rounded-full object-cover border-2"
                         />
-                      </div>
-                    )}
-                    <div>
-                      <Input
+                      ) : (
+                        <div className="w-32 h-32 rounded-full bg-gradient-to-br from-blue-100 to-purple-100 border-2 border-border flex items-center justify-center">
+                          <Building2 className="w-12 h-12 text-muted-foreground" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="space-y-2">
+                      <input
                         type="file"
                         accept="image/*"
                         onChange={handleLogoUpload}
                         disabled={uploadingLogo || (!isCurrentUserOwner && !memberPermissions[business?.id]?.can_edit_logo)}
-                        className="text-sm"
+                        className="hidden"
+                        id="shop-logo-upload"
                       />
-                      <p className="text-xs text-muted-foreground mt-1">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => document.getElementById('shop-logo-upload')?.click()}
+                        disabled={uploadingLogo || (!isCurrentUserOwner && !memberPermissions[business?.id]?.can_edit_logo)}
+                        className="w-full"
+                      >
+                        <Upload className="w-4 h-4 mr-2" />
+                        {uploadingLogo ? "Uploading..." : logoUrl ? "Change Logo" : "Upload Logo"}
+                      </Button>
+                      <p className="text-xs text-muted-foreground text-center">
                         Max 2MB. Recommended: Square, 500x500px
                       </p>
                     </div>
@@ -631,24 +674,39 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                     <CardDescription className="text-xs">Banner image for your shop</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    {coverUrl && (
-                      <div className="aspect-video rounded-lg overflow-hidden">
+                    <div className="aspect-video rounded-lg overflow-hidden border-2 border-border">
+                      {coverUrl ? (
                         <img
                           src={coverUrl}
                           alt="Shop cover"
                           className="w-full h-full object-cover"
                         />
-                      </div>
-                    )}
-                    <div>
-                      <Input
+                      ) : (
+                        <div className="w-full h-full bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50 flex items-center justify-center">
+                          <Camera className="w-12 h-12 text-muted-foreground" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="space-y-2">
+                      <input
                         type="file"
                         accept="image/*"
                         onChange={handleCoverUpload}
                         disabled={uploadingCover || (!isCurrentUserOwner && !memberPermissions[business?.id]?.can_edit_images)}
-                        className="text-sm"
+                        className="hidden"
+                        id="shop-cover-upload"
                       />
-                      <p className="text-xs text-muted-foreground mt-1">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => document.getElementById('shop-cover-upload')?.click()}
+                        disabled={uploadingCover || (!isCurrentUserOwner && !memberPermissions[business?.id]?.can_edit_images)}
+                        className="w-full"
+                      >
+                        <Upload className="w-4 h-4 mr-2" />
+                        {uploadingCover ? "Uploading..." : coverUrl ? "Change Cover" : "Upload Cover"}
+                      </Button>
+                      <p className="text-xs text-muted-foreground text-center">
                         Max 5MB. Recommended: 1200x400px landscape
                       </p>
                     </div>
