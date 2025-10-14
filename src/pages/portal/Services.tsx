@@ -247,40 +247,40 @@ export default function Services() {
             </CardContent>
           </Card>
 
-          <Card className="border-border hover:shadow-md transition-shadow">
+          <Card className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950/20 dark:to-blue-900/20 border-blue-200 dark:border-blue-800 hover:shadow-md transition-shadow">
             <CardContent className={isMobile ? "p-3" : "p-4"}>
               <div className={isMobile ? "text-center" : "flex items-center justify-between"}>
                 <div>
-                  <div className={isMobile ? "text-xl font-bold text-foreground" : "text-3xl font-bold text-foreground"}>
+                  <div className={isMobile ? "text-xl font-bold text-blue-700 dark:text-blue-300" : "text-3xl font-bold text-blue-700 dark:text-blue-300"}>
                     {activeServices.length}
                   </div>
-                  <div className={isMobile ? "text-[10px] font-medium text-muted-foreground" : "text-sm font-medium text-muted-foreground"}>
+                  <div className={isMobile ? "text-[10px] font-medium text-blue-600 dark:text-blue-400" : "text-sm font-medium text-blue-600 dark:text-blue-400"}>
                     Active
                   </div>
                 </div>
                 {!isMobile && (
-                  <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
-                    <DollarSign className="w-6 h-6 text-foreground" />
+                  <div className="w-12 h-12 rounded-full bg-blue-200 dark:bg-blue-800 flex items-center justify-center">
+                    <DollarSign className="w-6 h-6 text-blue-700 dark:text-blue-300" />
                   </div>
                 )}
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-border hover:shadow-md transition-shadow">
+          <Card className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950/20 dark:to-blue-900/20 border-blue-200 dark:border-blue-800 hover:shadow-md transition-shadow">
             <CardContent className={isMobile ? "p-3" : "p-4"}>
               <div className={isMobile ? "text-center" : "flex items-center justify-between"}>
                 <div>
-                  <div className={isMobile ? "text-xl font-bold text-foreground" : "text-3xl font-bold text-foreground"}>
+                  <div className={isMobile ? "text-xl font-bold text-blue-700 dark:text-blue-300" : "text-3xl font-bold text-blue-700 dark:text-blue-300"}>
                     {categories.length}
                   </div>
-                  <div className={isMobile ? "text-[10px] font-medium text-muted-foreground" : "text-sm font-medium text-muted-foreground"}>
+                  <div className={isMobile ? "text-[10px] font-medium text-blue-600 dark:text-blue-400" : "text-sm font-medium text-blue-600 dark:text-blue-400"}>
                     {isMobile ? "Categories" : "Categories"}
                   </div>
                 </div>
                 {!isMobile && (
-                  <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
-                    <Tag className="w-6 h-6 text-foreground" />
+                  <div className="w-12 h-12 rounded-full bg-blue-200 dark:bg-blue-800 flex items-center justify-center">
+                    <Tag className="w-6 h-6 text-blue-700 dark:text-blue-300" />
                   </div>
                 )}
               </div>

@@ -95,12 +95,12 @@ export default function Addons() {
               <h3 className={`font-bold mb-2 truncate ${isMobile ? 'text-base' : 'text-lg'}`}>{addon.name}</h3>
               <div className="flex items-center gap-1.5 flex-wrap">
                 {addon.apply_to_all ? (
-                  <Badge variant="outline" className="gap-1 text-xs border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300">
+                  <Badge variant="outline" className="gap-1 text-xs">
                     <Tag className="w-3 h-3" />
                     All Services
                   </Badge>
                 ) : (
-                  <Badge variant="outline" className="gap-1 text-xs border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300">
+                  <Badge variant="outline" className="gap-1 text-xs">
                     <Tag className="w-3 h-3" />
                     {addon.service_addons?.length || 0} Service{addon.service_addons?.length !== 1 ? 's' : ''}
                   </Badge>
@@ -154,14 +154,14 @@ export default function Addons() {
           
           <div className="flex items-center justify-between gap-3 pt-3 border-t border-border">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <div className="flex items-center gap-1 px-2 py-1 bg-emerald-50 dark:bg-emerald-950/30 rounded-md">
-                <DollarSign className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span className="font-bold text-sm text-emerald-700 dark:text-emerald-300">£{addon.price}</span>
+              <div className="flex items-center gap-1 px-2 py-1 bg-muted rounded-md">
+                <DollarSign className="w-3.5 h-3.5 text-foreground" />
+                <span className="font-bold text-sm text-foreground">£{addon.price}</span>
               </div>
               {addon.duration_min > 0 && (
-                <div className="flex items-center gap-1 px-2 py-1 bg-blue-50 dark:bg-blue-950/30 rounded-md">
-                  <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                  <span className="font-semibold text-sm text-blue-700 dark:text-blue-300">+{addon.duration_min}min</span>
+                <div className="flex items-center gap-1 px-2 py-1 bg-muted rounded-md">
+                  <Clock className="w-3.5 h-3.5 text-foreground" />
+                  <span className="font-semibold text-sm text-foreground">+{addon.duration_min}min</span>
                 </div>
               )}
             </div>
@@ -196,55 +196,55 @@ export default function Addons() {
 
         {/* Stats Cards */}
         <div className={`grid grid-cols-1 md:grid-cols-3 gap-3 ${isMobile ? 'px-4' : ''}`}>
-          <Card className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950/20 dark:to-blue-900/20 border-blue-200 dark:border-blue-900">
+          <Card className="border-border hover:shadow-md transition-shadow">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-3xl font-bold text-foreground">
+                    {addons.length}
+                  </div>
+                  <div className="text-sm font-medium text-muted-foreground">
+                    Total Add-ons
+                  </div>
+                </div>
+                <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
+                  <Package className="w-6 h-6 text-foreground" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950/20 dark:to-blue-900/20 border-blue-200 dark:border-blue-800 hover:shadow-md transition-shadow">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-3xl font-bold text-blue-700 dark:text-blue-300">
-                    {addons.length}
-                  </div>
-                  <div className="text-sm font-medium text-blue-600 dark:text-blue-400">
-                    Total Add-ons
-                  </div>
-                </div>
-                <div className="w-12 h-12 rounded-full bg-blue-200 dark:bg-blue-800 flex items-center justify-center">
-                  <Package className="w-6 h-6 text-blue-700 dark:text-blue-300" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-950/20 dark:to-emerald-900/20 border-emerald-200 dark:border-emerald-900">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-3xl font-bold text-emerald-700 dark:text-emerald-300">
                     {activeAddons.length}
                   </div>
-                  <div className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
+                  <div className="text-sm font-medium text-blue-600 dark:text-blue-400">
                     Active Add-ons
                   </div>
                 </div>
-                <div className="w-12 h-12 rounded-full bg-emerald-200 dark:bg-emerald-800 flex items-center justify-center">
-                  <DollarSign className="w-6 h-6 text-emerald-700 dark:text-emerald-300" />
+                <div className="w-12 h-12 rounded-full bg-blue-200 dark:bg-blue-800 flex items-center justify-center">
+                  <DollarSign className="w-6 h-6 text-blue-700 dark:text-blue-300" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-violet-50 to-violet-100 dark:from-violet-950/20 dark:to-violet-900/20 border-violet-200 dark:border-violet-900">
+          <Card className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950/20 dark:to-blue-900/20 border-blue-200 dark:border-blue-800 hover:shadow-md transition-shadow">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-3xl font-bold text-violet-700 dark:text-violet-300">
+                  <div className="text-3xl font-bold text-blue-700 dark:text-blue-300">
                     {applyToAllAddons.length}
                   </div>
-                  <div className="text-sm font-medium text-violet-600 dark:text-violet-400">
+                  <div className="text-sm font-medium text-blue-600 dark:text-blue-400">
                     Apply to All
                   </div>
                 </div>
-                <div className="w-12 h-12 rounded-full bg-violet-200 dark:bg-violet-800 flex items-center justify-center">
-                  <Tag className="w-6 h-6 text-violet-700 dark:text-violet-300" />
+                <div className="w-12 h-12 rounded-full bg-blue-200 dark:bg-blue-800 flex items-center justify-center">
+                  <Tag className="w-6 h-6 text-blue-700 dark:text-blue-300" />
                 </div>
               </div>
             </CardContent>
@@ -282,8 +282,8 @@ export default function Addons() {
             ) : (
               <Card className="border-dashed">
                 <CardContent className="p-12 text-center">
-                  <div className="w-16 h-16 mx-auto mb-4 bg-blue-50 dark:bg-blue-950/30 rounded-full flex items-center justify-center">
-                    <Package className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+                  <div className="w-16 h-16 mx-auto mb-4 bg-muted rounded-full flex items-center justify-center">
+                    <Package className="w-8 h-8 text-muted-foreground" />
                   </div>
                   <h3 className="text-lg font-medium mb-2">No add-ons found</h3>
                   <p className="text-muted-foreground mb-4">
