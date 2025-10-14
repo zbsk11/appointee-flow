@@ -42,7 +42,8 @@ import {
   getShopImageUrl,
   getShopMemberPermissions,
   updateShopMemberPermissions,
-  updateShopDetails
+  updateShopDetails,
+  getShopPendingOutgoingInvites
 } from "@/lib/portal-queries";
 
 interface ShopManagementProps {
@@ -55,6 +56,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [pendingInvites, setPendingInvites] = useState<any[]>([]);
+  const [pendingOutgoingInvites, setPendingOutgoingInvites] = useState<any[]>([]);
   
   // Search states
   const [searchTerm, setSearchTerm] = useState("");
@@ -103,6 +105,12 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
       
       setShop(shopData);
       setPendingInvites(invites);
+      
+      // Load pending outgoing invites if user owns a shop
+      if (shopData?.id) {
+        const outgoing = await getShopPendingOutgoingInvites(shopData.id);
+        setPendingOutgoingInvites(outgoing);
+      }
       
       if (shopData) {
         setShopName(shopData.name || "");
@@ -281,7 +289,12 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
     try {
       await respondToShopInvite(memberId, accept);
       toast.success(accept ? 'Invitation accepted' : 'Invitation declined');
-      loadShopData();
+      await loadShopData();
+      
+      // If accepted, reload the entire page to show the shop UI
+      if (accept) {
+        window.location.reload();
+      }
     } catch (error: any) {
       console.error('Error responding to invite:', error);
       toast.error(error.message || 'Failed to respond to invitation');
@@ -741,6 +754,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                   {categories.length > 0 && (
                     <div className="flex gap-2 flex-wrap">
                       <Button
+                        type="button"
                         variant={selectedCategory === "" ? "default" : "outline"}
                         size="sm"
                         onClick={() => setSelectedCategory("")}
@@ -750,6 +764,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                       {categories.slice(0, 5).map((cat) => (
                         <Button
                           key={cat}
+                          type="button"
                           variant={selectedCategory === cat ? "default" : "outline"}
                           size="sm"
                           onClick={() => setSelectedCategory(cat)}
@@ -760,34 +775,94 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                     </div>
                   )}
 
-                  <div className="space-y-2">
-                    {filteredResults.map((result) => (
-                      <Card key={result.id}>
-                        <CardContent className="pt-6">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                              {result.logo_url && (
-                                <img
-                                  src={result.logo_url}
-                                  alt={result.name}
-                                  className="w-10 h-10 rounded-full object-cover"
-                                />
-                              )}
-                              <div>
-                                <h4 className="font-medium text-sm">{result.name}</h4>
-                                <p className="text-xs text-muted-foreground">{result.email}</p>
+                  {/* Pending Outgoing Invites */}
+                  {pendingOutgoingInvites.length > 0 && (
+                    <div className="space-y-2">
+                      <h3 className="text-sm font-medium text-muted-foreground">Pending Invitations</h3>
+                      {pendingOutgoingInvites.map((invite) => (
+                        <Card key={invite.business_id} className="border-orange-100 bg-orange-50/30">
+                          <CardContent className="pt-4 pb-4">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-3">
+                                {invite.businesses?.logo_url ? (
+                                  <img
+                                    src={invite.businesses.logo_url}
+                                    alt={invite.businesses.name}
+                                    className="w-10 h-10 rounded-full object-cover border"
+                                  />
+                                ) : (
+                                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-100 to-purple-100 border flex items-center justify-center">
+                                    <Building2 className="w-5 h-5 text-muted-foreground" />
+                                  </div>
+                                )}
+                                <div className="flex-1">
+                                  <h4 className="font-medium text-sm">{invite.businesses?.name}</h4>
+                                  <p className="text-xs text-muted-foreground">{invite.businesses?.email}</p>
+                                  {invite.businesses?.category && (
+                                    <Badge 
+                                      variant="category" 
+                                      className="mt-1 text-xs"
+                                      style={{
+                                        backgroundColor: getCategoryBgColor(invite.businesses?.category),
+                                        color: getCategoryTextColor(invite.businesses?.category),
+                                        borderColor: getCategoryBorderColor(invite.businesses?.category)
+                                      }}
+                                    >
+                                      {invite.businesses.category}
+                                    </Badge>
+                                  )}
+                                </div>
                               </div>
+                              <Badge className="bg-orange-100 text-orange-700 border-orange-200 hover:bg-orange-100 text-xs px-2.5 py-0.5">
+                                Awaiting Response
+                              </Badge>
                             </div>
-                            <Button
-                              onClick={() => handleSendInvite(result.id)}
-                              size="sm"
-                            >
-                              Invite
-                            </Button>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))}
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Search Results */}
+                  <div className="space-y-2">
+                    {searchTerm && filteredResults.length === 0 ? (
+                      <div className="text-center py-8 text-muted-foreground text-sm">
+                        No businesses found matching your search.
+                      </div>
+                    ) : (
+                      filteredResults.map((result) => (
+                        <Card key={result.id}>
+                          <CardContent className="pt-6">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-3">
+                                {result.logo_url ? (
+                                  <img
+                                    src={result.logo_url}
+                                    alt={result.name}
+                                    className="w-10 h-10 rounded-full object-cover"
+                                  />
+                                ) : (
+                                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center">
+                                    <Building2 className="w-5 h-5 text-muted-foreground" />
+                                  </div>
+                                )}
+                                <div>
+                                  <h4 className="font-medium text-sm">{result.name}</h4>
+                                  <p className="text-xs text-muted-foreground">{result.email}</p>
+                                </div>
+                              </div>
+                              <Button
+                                type="button"
+                                onClick={() => handleSendInvite(result.id)}
+                                size="sm"
+                              >
+                                Invite
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))
+                    )}
                   </div>
                 </>
               )}

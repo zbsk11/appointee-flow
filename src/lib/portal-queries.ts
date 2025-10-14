@@ -854,6 +854,27 @@ export const respondToShopInvite = async (memberId: string, accept: boolean) => 
   });
 };
 
+// Get pending outgoing shop invites for shop owner
+export const getShopPendingOutgoingInvites = async (shopId: string) => {
+  const { data, error } = await supabase
+    .from('shop_members')
+    .select(`
+      *,
+      businesses:business_id (
+        id,
+        name,
+        email,
+        logo_url,
+        category
+      )
+    `)
+    .eq('shop_id', shopId)
+    .eq('status', 'pending');
+  
+  if (error) throw error;
+  return data || [];
+};
+
 // Get shop member permissions
 export const getShopMemberPermissions = async (shopId: string, businessId: string) => {
   const { data, error } = await supabase
