@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getUserBusiness, getBusinessStats, getBusinessAppointments } from "@/lib/portal-queries";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -49,6 +50,37 @@ export default function Dashboard() {
 
     loadDashboardData();
   }, []);
+
+  // Real-time updates for appointments
+  useEffect(() => {
+    if (!business?.id) return;
+
+    const channel = supabase
+      .channel('dashboard-appointments')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'appointments',
+          filter: `business_id=eq.${business.id}`
+        },
+        async () => {
+          // Reload stats and appointments when changes occur
+          const [statsData, appointmentsData] = await Promise.all([
+            getBusinessStats(business.id),
+            getBusinessAppointments(business.id, 4)
+          ]);
+          setStats(statsData);
+          setRecentBookings(appointmentsData);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [business?.id]);
 
   const quickActions = [
     { 
@@ -91,7 +123,7 @@ export default function Dashboard() {
       changeType: stats.bookingChange >= 0 ? "increase" as const : "decrease" as const,
       period: "vs last month",
       icon: Calendar,
-      gradient: "from-blue-500 to-blue-600"
+      color: "bg-accent/10 text-accent-foreground"
     },
     {
       title: "Revenue",
@@ -100,7 +132,7 @@ export default function Dashboard() {
       changeType: stats.revenueChange >= 0 ? "increase" as const : "decrease" as const,
       period: "vs last month",
       icon: DollarSign,
-      gradient: "from-green-500 to-green-600"
+      color: "bg-brand-primary/10 text-brand-primary"
     },
     {
       title: "New Customers",
@@ -109,7 +141,7 @@ export default function Dashboard() {
       changeType: stats.customerChange >= 0 ? "increase" as const : "decrease" as const,
       period: "vs last month",
       icon: Users,
-      gradient: "from-purple-500 to-purple-600"
+      color: "bg-accent/10 text-accent-foreground"
     },
     {
       title: "Average Rating",
@@ -118,7 +150,7 @@ export default function Dashboard() {
       changeType: "increase" as const,
       period: "total reviews",
       icon: Star,
-      gradient: "from-yellow-500 to-orange-500"
+      color: "bg-brand-primary/10 text-brand-primary"
     }
   ] : [];
 
@@ -168,23 +200,29 @@ export default function Dashboard() {
 
       {/* Welcome Header */}
       <div className="space-y-2">
-        <div className="flex items-start justify-between">
+        <div className="flex flex-col md:flex-row items-start justify-between gap-4">
           <div className="flex-1">
             <div className="flex items-center space-x-3 mb-2">
-              <h1 className="text-3xl font-bold text-brand-primary">
+              <h1 className="text-2xl md:text-3xl font-bold text-brand-primary">
                 Good morning{business?.name ? `, ${business.name}` : ''}!
               </h1>
             </div>
-            <p className="text-muted-foreground">
+            <p className="text-muted-foreground text-sm md:text-base">
               Here's what's happening with your business today.
             </p>
           </div>
-          <div className="flex items-center space-x-2">
-            <Button variant="outline" size="sm">
+          <div className="flex items-center gap-2 w-full md:w-auto">
+            <Button 
+              variant="outline" 
+              size="sm"
+              className="flex-1 md:flex-none"
+              onClick={() => navigate("/portal/payments")}
+            >
               Export Data
             </Button>
             <Button 
-              className="bg-primary text-primary-foreground"
+              size="sm"
+              className="flex-1 md:flex-none bg-brand-primary text-background hover:bg-brand-primary/90"
               onClick={() => navigate("/portal/bookings")}
             >
               <Plus className="w-4 h-4 mr-2" />
@@ -195,31 +233,31 @@ export default function Dashboard() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
         {statsCards.map((stat, index) => {
           const Icon = stat.icon;
           const isIncrease = stat.changeType === "increase";
           
           return (
-            <Card key={index} className="border-0 shadow-none bg-background">
-              <CardContent className="p-6 md:p-8">
-                <div className="flex items-center justify-between">
-                  <div className="space-y-2">
-                    <p className="text-sm font-medium text-muted-foreground">
+            <Card key={index} className="border border-border/50 shadow-sm bg-card hover:shadow-md transition-shadow">
+              <CardContent className="p-4 md:p-6">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-2 flex-1 min-w-0">
+                    <p className="text-xs md:text-sm font-medium text-muted-foreground">
                       {stat.title}
                     </p>
                     <div className="space-y-1">
-                      <p className="text-2xl font-bold text-card-foreground">
+                      <p className="text-xl md:text-2xl font-bold text-card-foreground truncate">
                         {stat.value}
                       </p>
-                      <div className="flex items-center space-x-1">
+                      <div className="flex items-center space-x-1 flex-wrap">
                         {isIncrease ? (
-                          <ArrowUp className="w-3 h-3 text-green-500" />
+                          <ArrowUp className="w-3 h-3 text-accent-foreground shrink-0" />
                         ) : (
-                          <ArrowDown className="w-3 h-3 text-red-500" />
+                          <ArrowDown className="w-3 h-3 text-destructive shrink-0" />
                         )}
                         <span className={`text-xs font-medium ${
-                          isIncrease ? "text-green-600" : "text-red-600"
+                          isIncrease ? "text-accent-foreground" : "text-destructive"
                         }`}>
                           {stat.change}
                         </span>
@@ -229,8 +267,8 @@ export default function Dashboard() {
                       </div>
                     </div>
                   </div>
-                  <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${stat.gradient} flex items-center justify-center`}>
-                    <Icon className="w-6 h-6 text-white" />
+                  <div className={`w-10 h-10 md:w-12 md:h-12 rounded-lg ${stat.color} flex items-center justify-center shrink-0`}>
+                    <Icon className="w-5 h-5 md:w-6 md:h-6" />
                   </div>
                 </div>
               </CardContent>
@@ -239,42 +277,46 @@ export default function Dashboard() {
         })}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
         {/* Recent Bookings */}
-        <Card className="lg:col-span-2 border-0 shadow-none">
-          <CardHeader className="pb-4 px-0 md:px-6">
+        <Card className="lg:col-span-2 border border-border/50 shadow-sm">
+          <CardHeader className="pb-3 md:pb-4">
             <div className="flex items-center justify-between">
-              <CardTitle className="text-xl font-semibold text-card-foreground">
+              <CardTitle className="text-lg md:text-xl font-semibold text-card-foreground">
                 Recent Bookings
               </CardTitle>
-              <Button variant="ghost" size="sm">
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => navigate("/portal/bookings")}
+              >
                 View All
               </Button>
             </div>
           </CardHeader>
-          <CardContent className="space-y-4 px-0 md:px-6">
+          <CardContent className="space-y-3">
             {recentBookings.length > 0 ? (
               recentBookings.map((booking) => (
-                <div key={booking.id} className="flex items-center justify-between p-4 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors">
-                  <div className="flex items-center space-x-4">
-                    <Avatar className="w-10 h-10">
+                <div key={booking.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 md:p-4 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors cursor-pointer" onClick={() => navigate("/portal/bookings")}>
+                  <div className="flex items-center space-x-3 min-w-0 flex-1">
+                    <Avatar className="w-9 h-9 md:w-10 md:h-10 shrink-0">
                       <AvatarImage src="" />
-                      <AvatarFallback className="bg-primary text-primary-foreground text-sm">
+                      <AvatarFallback className="bg-brand-primary text-background text-xs md:text-sm">
                         {booking.customers?.full_name?.split(' ').map((n: string) => n[0]).join('') || 'C'}
                       </AvatarFallback>
                     </Avatar>
-                    <div>
-                      <p className="font-medium text-card-foreground">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-card-foreground text-sm md:text-base truncate">
                         {booking.customers?.full_name || 'Unknown Customer'}
                       </p>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-xs md:text-sm text-muted-foreground truncate">
                         {booking.services?.name || 'Service'}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center space-x-4">
-                    <div className="text-right">
-                      <p className="text-sm font-medium text-card-foreground">
+                  <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3">
+                    <div className="text-left sm:text-right">
+                      <p className="text-xs md:text-sm font-medium text-card-foreground">
                         {new Date(booking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </p>
                       <p className="text-xs text-muted-foreground">
@@ -284,7 +326,7 @@ export default function Dashboard() {
                     <Badge className={getStatusColor(booking.status)}>
                       {booking.status}
                     </Badge>
-                    <Button variant="ghost" size="sm">
+                    <Button variant="ghost" size="sm" className="shrink-0">
                       <MoreHorizontal className="w-4 h-4" />
                     </Button>
                   </div>
@@ -292,10 +334,10 @@ export default function Dashboard() {
               ))
             ) : (
               <div className="text-center py-8">
-                <Calendar className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-card-foreground mb-2">No recent bookings</h3>
-                <p className="text-muted-foreground mb-4">Your recent appointments will appear here.</p>
-                <Button onClick={() => navigate("/portal/bookings")}>
+                <Calendar className="w-10 h-10 md:w-12 md:h-12 text-muted-foreground mx-auto mb-3 md:mb-4" />
+                <h3 className="text-base md:text-lg font-medium text-card-foreground mb-2">No recent bookings</h3>
+                <p className="text-sm md:text-base text-muted-foreground mb-3 md:mb-4">Your recent appointments will appear here.</p>
+                <Button size="sm" onClick={() => navigate("/portal/bookings")} className="bg-brand-primary text-background hover:bg-brand-primary/90">
                   View All Bookings
                 </Button>
               </div>
@@ -304,27 +346,27 @@ export default function Dashboard() {
         </Card>
 
         {/* Quick Actions */}
-        <Card className="border-0 shadow-none">
-          <CardHeader className="pb-4 px-0 md:px-6">
-            <CardTitle className="text-xl font-semibold text-card-foreground">
+        <Card className="border border-border/50 shadow-sm">
+          <CardHeader className="pb-3 md:pb-4">
+            <CardTitle className="text-lg md:text-xl font-semibold text-card-foreground">
               Quick Actions
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3 px-0 md:px-6">
+          <CardContent className="space-y-2">
             {quickActions.map((action, index) => {
               const Icon = action.icon;
               return (
                 <Button
                   key={index}
                   variant="ghost"
-                  className="w-full justify-start h-auto p-4 hover:bg-muted/50"
+                  className="w-full justify-start h-auto p-3 md:p-4 hover:bg-muted/50 transition-colors"
                   onClick={action.action}
                 >
                   <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                      <Icon className="w-5 h-5 text-primary" />
+                    <div className="w-9 h-9 md:w-10 md:h-10 rounded-lg bg-brand-primary/10 flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4 md:w-5 md:h-5 text-brand-primary" />
                     </div>
-                    <span className="font-medium">{action.label}</span>
+                    <span className="font-medium text-sm md:text-base">{action.label}</span>
                   </div>
                 </Button>
               );
@@ -334,20 +376,25 @@ export default function Dashboard() {
       </div>
 
           {/* Popular Services */}
-          <Card className="border-0 shadow-none">
-            <CardHeader className="pb-4 px-0 md:px-6">
-              <CardTitle className="text-xl font-semibold text-card-foreground">
+          <Card className="border border-border/50 shadow-sm">
+            <CardHeader className="pb-3 md:pb-4">
+              <CardTitle className="text-lg md:text-xl font-semibold text-card-foreground">
                 Popular Services This Month
               </CardTitle>
             </CardHeader>
-            <CardContent className="px-0 md:px-6">
-              <div className="text-center py-8">
-                <TrendingUp className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-card-foreground mb-2">Service Analytics Coming Soon</h3>
-                <p className="text-muted-foreground mb-4">
+            <CardContent>
+              <div className="text-center py-6 md:py-8">
+                <TrendingUp className="w-10 h-10 md:w-12 md:h-12 text-muted-foreground mx-auto mb-3 md:mb-4" />
+                <h3 className="text-base md:text-lg font-medium text-card-foreground mb-2">Service Analytics Coming Soon</h3>
+                <p className="text-sm md:text-base text-muted-foreground mb-3 md:mb-4 px-4">
                   Detailed service performance metrics will be available here.
                 </p>
-                <Button variant="outline" onClick={() => navigate("/portal/services")}>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => navigate("/portal/services")}
+                  className="hover:bg-brand-primary/10 hover:text-brand-primary hover:border-brand-primary"
+                >
                   Manage Services
                 </Button>
               </div>
