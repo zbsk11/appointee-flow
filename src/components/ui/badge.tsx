@@ -16,6 +16,7 @@ const badgeVariants = cva(
         warning: "border-transparent bg-amber-500 dark:bg-amber-600 text-white hover:bg-amber-600 dark:hover:bg-amber-700",
         info: "border-transparent bg-blue-500 dark:bg-blue-600 text-white hover:bg-blue-600 dark:hover:bg-blue-700",
         purple: "border-transparent bg-purple-500 dark:bg-purple-600 text-white hover:bg-purple-600 dark:hover:bg-purple-700",
+        owner: "bg-purple-100 text-purple-700 border-purple-100 hover:bg-purple-100",
         category: "border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-950/70",
       },
     },

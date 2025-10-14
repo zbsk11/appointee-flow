@@ -504,7 +504,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                 <Building2 className="h-5 w-5" />
                 {shop.name}
                 {isCurrentUserOwner && (
-                  <Badge variant="purple" className="ml-2">
+                  <Badge variant="owner" className="ml-2">
                     <Crown className="h-3 w-3 mr-1" />
                     Owner
                   </Badge>
@@ -554,7 +554,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                             <div className="flex items-center gap-2">
                               <h4 className="font-semibold">{memberBusiness?.name}</h4>
                               {isShopOwner && (
-                                <Badge variant="purple" className="text-xs">
+                                <Badge variant="owner" className="text-xs">
                                   <Crown className="h-3 w-3 mr-1" />
                                   Owner
                                 </Badge>

@@ -164,6 +164,7 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
             <SidebarMenuButton
               asChild
               tooltip={isCollapsed ? "Logout" : undefined}
+              className="text-destructive hover:text-destructive hover:bg-destructive/10"
             >
               <button 
                 onClick={async () => {
@@ -171,7 +172,7 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
                   navigate("/");
                 }}
               >
-                <LogOut />
+                <LogOut className="text-destructive" />
                 <span>Logout</span>
               </button>
             </SidebarMenuButton>
@@ -419,10 +420,13 @@ export default function PortalLayout() {
                       Settings
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={async () => {
-                      await supabase.auth.signOut();
-                      navigate("/");
-                    }}>
+                    <DropdownMenuItem 
+                      onClick={async () => {
+                        await supabase.auth.signOut();
+                        navigate("/");
+                      }}
+                      className="text-destructive focus:text-destructive focus:bg-destructive/10"
+                    >
                       <LogOut className="mr-2 h-4 w-4" />
                       Logout
                     </DropdownMenuItem>

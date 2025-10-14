@@ -268,12 +268,18 @@ export default function Profile() {
           </CardHeader>
           <CardContent className="px-0">
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
-              <Avatar className="w-16 h-16 md:w-24 md:h-24 mx-auto sm:mx-0">
-                <AvatarImage src={business?.logo_url} alt={business?.name || "Business logo"} />
-                <AvatarFallback className="bg-primary text-primary-foreground text-lg md:text-2xl">
-                  {formData.name?.charAt(0) || "B"}
-                </AvatarFallback>
-              </Avatar>
+              {business?.logo_url ? (
+                <Avatar className="w-16 h-16 md:w-24 md:h-24 mx-auto sm:mx-0">
+                  <AvatarImage src={business.logo_url} alt={business?.name || "Business logo"} />
+                  <AvatarFallback className="bg-primary text-primary-foreground text-lg md:text-2xl">
+                    {formData.name?.charAt(0) || "B"}
+                  </AvatarFallback>
+                </Avatar>
+              ) : (
+                <div className="w-16 h-16 md:w-24 md:h-24 mx-auto sm:mx-0 rounded-full bg-gradient-to-br from-blue-100 to-purple-100 border-2 border-border flex items-center justify-center">
+                  <Building2 className="w-8 h-8 md:w-12 md:h-12 text-muted-foreground" />
+                </div>
+              )}
               <div className="flex-1 text-center sm:text-left">
                 <input
                   ref={logoInputRef}
