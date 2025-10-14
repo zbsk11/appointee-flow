@@ -533,77 +533,88 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 px-0">
-          {!isPremium && (
-            <Alert>
-              <AlertDescription>
-                You need a Premium plan to create a shop. Please upgrade your subscription.
-              </AlertDescription>
-            </Alert>
+          {!isPremium ? (
+            <div className="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-200 rounded-lg p-6">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0">
+                  <Crown className="w-6 h-6 text-amber-600" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-amber-900 mb-2">Premium Feature</h3>
+                  <p className="text-sm text-amber-800 mb-4">
+                    Shop creation is available exclusively on our Premium plan. 
+                    Upgrade to create shops and manage multi-provider locations.
+                  </p>
+                  <Button 
+                    onClick={() => window.location.href = "/portal/pricing"}
+                    className="bg-amber-600 hover:bg-amber-700 text-white"
+                  >
+                    <Crown className="w-4 h-4 mr-2" />
+                    Upgrade to Premium
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="shopName">Shop Name *</Label>
+                <Input
+                  id="shopName"
+                  value={shopName}
+                  onChange={(e) => setShopName(e.target.value)}
+                  placeholder="e.g., Beauty Hub London"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="line1">Address Line 1 *</Label>
+                <Input
+                  id="line1"
+                  value={line1}
+                  onChange={(e) => setLine1(e.target.value)}
+                  placeholder="Street address"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="line2">Address Line 2</Label>
+                <Input
+                  id="line2"
+                  value={line2}
+                  onChange={(e) => setLine2(e.target.value)}
+                  placeholder="Apartment, suite, etc."
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="city">City *</Label>
+                  <Input
+                    id="city"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="postcode">Postcode *</Label>
+                  <Input
+                    id="postcode"
+                    value={postcode}
+                    onChange={(e) => setPostcode(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <Button
+                onClick={handleCreateShop}
+                disabled={saving}
+                className="w-full"
+              >
+                {saving ? 'Creating...' : 'Create Shop'}
+              </Button>
+            </div>
           )}
-          
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="shopName">Shop Name *</Label>
-              <Input
-                id="shopName"
-                value={shopName}
-                onChange={(e) => setShopName(e.target.value)}
-                placeholder="e.g., Beauty Hub London"
-                disabled={!isPremium}
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="line1">Address Line 1 *</Label>
-              <Input
-                id="line1"
-                value={line1}
-                onChange={(e) => setLine1(e.target.value)}
-                placeholder="Street address"
-                disabled={!isPremium}
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="line2">Address Line 2</Label>
-              <Input
-                id="line2"
-                value={line2}
-                onChange={(e) => setLine2(e.target.value)}
-                placeholder="Apartment, suite, etc."
-                disabled={!isPremium}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="city">City *</Label>
-                <Input
-                  id="city"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  disabled={!isPremium}
-                />
-              </div>
-              <div>
-                <Label htmlFor="postcode">Postcode *</Label>
-                <Input
-                  id="postcode"
-                  value={postcode}
-                  onChange={(e) => setPostcode(e.target.value)}
-                  disabled={!isPremium}
-                />
-              </div>
-            </div>
-
-            <Button
-              onClick={handleCreateShop}
-              disabled={!isPremium || saving}
-              className="w-full"
-            >
-              {saving ? 'Creating...' : 'Create Shop'}
-            </Button>
-          </div>
         </CardContent>
       </Card>
     );
@@ -655,7 +666,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                 const isLoggedInUser = memberBusiness?.id === business?.id;
                 
                 return (
-                  <Card key={memberBusiness?.id}>
+                  <Card key={memberBusiness?.id} className="relative">
                     <CardContent className="pt-6">
                       <div className="flex items-start justify-between">
                         <div className="flex items-center gap-4 flex-1">
@@ -725,18 +736,19 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                                 }
                               />
                             </div>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleRemoveMember(memberBusiness.id, memberBusiness.name)}
-                              className="text-destructive hover:text-destructive mt-2"
-                            >
-                              <X className="h-4 w-4 mr-1" />
-                              Remove
-                            </Button>
                           </div>
                         )}
                       </div>
+                      {isCurrentUserOwner && !isShopOwner && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleRemoveMember(memberBusiness.id, memberBusiness.name)}
+                          className="absolute top-2 right-2 h-7 w-7 text-destructive hover:text-destructive hover:bg-destructive/10"
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      )}
                     </CardContent>
                   </Card>
                 );

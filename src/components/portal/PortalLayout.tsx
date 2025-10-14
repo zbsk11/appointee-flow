@@ -79,7 +79,7 @@ const sidebarGroups = [
     items: [
       { id: "payments", label: "Payments", icon: CreditCard, path: "/portal/payments" },
       { id: "reviews", label: "Reviews", icon: Star, path: "/portal/reviews" },
-      { id: "profile", label: "Business Profile", icon: Building2, path: "/portal/profile" },
+      { id: "profile", label: "Profile", icon: Building2, path: "/portal/profile" },
       { id: "settings", label: "Settings", icon: Settings, path: "/portal/settings" },
     ]
   }

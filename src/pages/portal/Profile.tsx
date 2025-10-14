@@ -652,40 +652,57 @@ export default function Profile() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 px-0">
-              {pendingInvites.map((invite) => (
-                <div 
-                  key={invite.shop_id} 
-                  className="relative flex items-center justify-between p-5 border border-orange-100 bg-orange-50/30 rounded-lg transition-all hover:shadow-sm"
-                >
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
-                      <h4 className="font-semibold text-base">{invite.shops?.name}</h4>
-                      <Badge className="bg-orange-100 text-orange-700 border-orange-200 hover:bg-orange-100 text-xs px-2.5 py-0.5">
-                        Awaiting Response
-                      </Badge>
+              {pendingInvites.map((invite) => {
+                const isPremium = business?.subscription_plan?.toLowerCase().includes('premium') || 
+                                business?.subscription_plan?.toLowerCase().includes('advanced');
+                
+                return (
+                  <div 
+                    key={invite.shop_id} 
+                    className="relative flex items-center justify-between p-5 border border-orange-100 bg-orange-50/30 rounded-lg transition-all hover:shadow-sm"
+                  >
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-2">
+                        <h4 className="font-semibold text-base">{invite.shops?.name}</h4>
+                        <Badge className="bg-orange-100 text-orange-700 border-orange-200 hover:bg-orange-100 text-xs px-2.5 py-0.5">
+                          Awaiting Response
+                        </Badge>
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        {invite.shops?.line1}, {invite.shops?.city}
+                      </p>
                     </div>
-                    <p className="text-sm text-muted-foreground">
-                      {invite.shops?.line1}, {invite.shops?.city}
-                    </p>
+                    <div className="flex gap-2 ml-4">
+                      {isPremium ? (
+                        <>
+                          <Button
+                            onClick={() => handleRespondToInvite(invite.shop_id, business.id, true)}
+                            size="sm"
+                            className="bg-green-600 hover:bg-green-700"
+                          >
+                            Accept
+                          </Button>
+                          <Button
+                            onClick={() => handleRespondToInvite(invite.shop_id, business.id, false)}
+                            variant="outline"
+                            size="sm"
+                          >
+                            Decline
+                          </Button>
+                        </>
+                      ) : (
+                        <Button
+                          onClick={() => navigate('/portal/pricing')}
+                          size="sm"
+                          className="bg-amber-600 hover:bg-amber-700"
+                        >
+                          Upgrade to Accept
+                        </Button>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex gap-2 ml-4">
-                    <Button
-                      onClick={() => handleRespondToInvite(invite.shop_id, business.id, true)}
-                      size="sm"
-                      className="bg-green-600 hover:bg-green-700"
-                    >
-                      Accept
-                    </Button>
-                    <Button
-                      onClick={() => handleRespondToInvite(invite.shop_id, business.id, false)}
-                      variant="outline"
-                      size="sm"
-                    >
-                      Decline
-                    </Button>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </CardContent>
           </Card>
         )}
