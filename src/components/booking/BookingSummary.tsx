@@ -164,7 +164,7 @@ export const BookingSummary = ({ business, bookingData, onNext, canProceed, curr
       {/* Mobile Sticky Footer */}
       {!bookingComplete && (
         <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-border shadow-lg z-50">
-          <div className="px-4 py-4 space-y-3">
+          <div className="px-4 py-6 space-y-3">
             {/* Summary Info */}
             <div className="flex items-center justify-between text-sm">
               <div className="flex items-center gap-4">

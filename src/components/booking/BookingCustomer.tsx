@@ -2,11 +2,19 @@ import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Mail, Phone, User, Check, Loader2, AlertCircle, CheckCircle2, Clock } from 'lucide-react';
+import { Mail, Phone, User, Check, Loader2, AlertCircle, CheckCircle2, Clock, Info } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { BookingPayment } from './BookingPayment';
 import { format } from 'date-fns';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 
 interface BookingCustomerProps {
   business: any;
@@ -458,13 +466,98 @@ export const BookingCustomer = ({
         )}
 
         {/* Terms and Conditions */}
-        <div className="text-sm text-muted-foreground glass-card p-4">
-          <p className="mb-2">By proceeding with this booking, you agree to:</p>
-          <ul className="list-disc list-inside space-y-1">
-            <li>Our cancellation policy</li>
-            <li>Terms and conditions</li>
-            <li>Privacy policy</li>
-          </ul>
+        <div className="border border-border rounded-lg p-4 bg-white">
+          <div className="flex items-start justify-between gap-3 mb-3">
+            <p className="text-sm text-muted-foreground">By proceeding with this booking, you agree to our terms and conditions</p>
+            <Dialog>
+              <DialogTrigger asChild>
+                <button className="flex-shrink-0 p-1 hover:bg-muted rounded-full transition-colors">
+                  <Info className="h-5 w-5 text-muted-foreground" />
+                </button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>Terms and Conditions</DialogTitle>
+                  <DialogDescription>
+                    Please read these terms carefully before booking
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-6 text-sm">
+                  <div>
+                    <h3 className="font-semibold text-foreground mb-2">1. Booking and Confirmation</h3>
+                    <p className="text-muted-foreground">
+                      All bookings are subject to availability. You will receive a confirmation email once your booking is confirmed. 
+                      Please ensure all details provided are accurate.
+                    </p>
+                  </div>
+                  
+                  <div>
+                    <h3 className="font-semibold text-foreground mb-2">2. Cancellation Policy</h3>
+                    <p className="text-muted-foreground mb-2">
+                      Cancellations must be made at least 24 hours before your scheduled appointment. Late cancellations or no-shows 
+                      may result in charges.
+                    </p>
+                    <ul className="list-disc list-inside space-y-1 text-muted-foreground ml-4">
+                      <li>Free cancellation up to 24 hours before appointment</li>
+                      <li>50% charge for cancellations within 24 hours</li>
+                      <li>100% charge for no-shows</li>
+                    </ul>
+                  </div>
+                  
+                  <div>
+                    <h3 className="font-semibold text-foreground mb-2">3. Payment Terms</h3>
+                    <p className="text-muted-foreground">
+                      Payment is required at the time of booking. All prices are inclusive of applicable taxes. 
+                      Deposits are non-refundable unless the service provider cancels your appointment.
+                    </p>
+                  </div>
+                  
+                  <div>
+                    <h3 className="font-semibold text-foreground mb-2">4. Service Changes</h3>
+                    <p className="text-muted-foreground">
+                      The service provider reserves the right to modify, reschedule, or cancel appointments due to unforeseen circumstances. 
+                      You will be notified promptly and offered alternative arrangements or a full refund.
+                    </p>
+                  </div>
+                  
+                  <div>
+                    <h3 className="font-semibold text-foreground mb-2">5. Privacy Policy</h3>
+                    <p className="text-muted-foreground">
+                      Your personal information will be used solely for booking purposes and will not be shared with third parties 
+                      without your consent. We comply with all applicable data protection regulations.
+                    </p>
+                  </div>
+                  
+                  <div>
+                    <h3 className="font-semibold text-foreground mb-2">6. Liability</h3>
+                    <p className="text-muted-foreground">
+                      The service provider will take all reasonable care during the provision of services. However, they are not 
+                      liable for any indirect or consequential losses arising from the service.
+                    </p>
+                  </div>
+                  
+                  <div>
+                    <h3 className="font-semibold text-foreground mb-2">7. Customer Responsibilities</h3>
+                    <p className="text-muted-foreground mb-2">
+                      As a customer, you agree to:
+                    </p>
+                    <ul className="list-disc list-inside space-y-1 text-muted-foreground ml-4">
+                      <li>Arrive on time for your appointment</li>
+                      <li>Provide accurate contact and health information</li>
+                      <li>Inform us of any allergies or medical conditions</li>
+                      <li>Respect the service provider's policies and staff</li>
+                    </ul>
+                  </div>
+                  
+                  <div className="pt-4 border-t border-border">
+                    <p className="text-xs text-muted-foreground italic">
+                      By proceeding with your booking, you acknowledge that you have read, understood, and agree to be bound by these terms and conditions.
+                    </p>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
       </div>
     </div>
