@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Star, MapPin, Clock, CheckCircle, Phone, Globe, ArrowLeft, Instagram } from "lucide-react";
+import { Star, MapPin, Clock, CheckCircle, Phone, ArrowLeft, Instagram } from "lucide-react";
 import { Music2 } from "lucide-react"; // TikTok icon
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -487,19 +487,6 @@ export function BusinessDetail() {
                       <span className="text-muted-foreground">
                         ({business.reviews_count} reviews)
                       </span>
-                    </div>
-                  </div>
-                )}
-
-                {/* Website */}
-                {business.website && (
-                  <div className="flex items-start space-x-3">
-                    <Globe className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
-                    <div>
-                      <h3 className="font-semibold text-brand-primary mb-1">Website</h3>
-                      <a href={business.website} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-brand-primary">
-                        {business.website}
-                      </a>
                     </div>
                   </div>
                 )}

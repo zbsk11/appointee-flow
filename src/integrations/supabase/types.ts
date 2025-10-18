@@ -496,7 +496,6 @@ export type Database = {
           updated_at: string
           user_id: string
           verified: boolean
-          website: string | null
         }
         Insert: {
           booking_notice_min?: number | null
@@ -534,7 +533,6 @@ export type Database = {
           updated_at?: string
           user_id: string
           verified?: boolean
-          website?: string | null
         }
         Update: {
           booking_notice_min?: number | null
@@ -572,7 +570,6 @@ export type Database = {
           updated_at?: string
           user_id?: string
           verified?: boolean
-          website?: string | null
         }
         Relationships: []
       }

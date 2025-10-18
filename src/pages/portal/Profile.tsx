@@ -35,7 +35,6 @@ export default function Profile() {
     description: "",
     phone: "",
     email: "",
-    website: "",
     line1: "",
     line2: "",
     city: "",
@@ -104,7 +103,6 @@ export default function Profile() {
           description: businessData.description || "",
           phone: businessData.phone || "",
           email: businessData.email || "",
-          website: businessData.website || "",
           line1: businessData.line1 || "",
           line2: businessData.line2 || "",
           city: businessData.city || "",
@@ -546,17 +544,6 @@ export default function Profile() {
                   className="text-sm"
                 />
               </div>
-            </div>
-            
-            <div>
-              <Label htmlFor="website" className="text-xs md:text-sm">Website</Label>
-              <Input
-                id="website"
-                value={formData.website}
-                onChange={(e) => handleInputChange("website", e.target.value)}
-                placeholder="https://www.yourbusiness.com"
-                className="text-sm"
-              />
             </div>
           </CardContent>
         </Card>
