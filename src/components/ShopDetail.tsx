@@ -529,26 +529,26 @@ export const ShopDetail = () => {
                     {/* Main Content - Services/Opening Times/Reviews */}
                     <div className="lg:col-span-2">
                       {/* Tab Navigation */}
-                      <div className="flex space-x-2 mb-6 bg-gray-100 p-1 rounded-xl">
+                      <div className="sticky top-16 z-10 bg-white lg:bg-transparent lg:static flex justify-between gap-2 px-6 py-3 lg:py-0 lg:mb-8 lg:justify-start lg:space-x-4">
                         <Button
                           onClick={() => setActiveTab('services')}
-                          variant="ghost"
-                          className={`flex-1 text-xs md:text-sm ${activeTab === 'services' ? 'bg-white/50 text-gray-900' : 'hover:bg-white/50 text-gray-700'}`}
+                          variant={activeTab === 'services' ? "default" : "outline"}
+                          className={`flex-1 lg:flex-none text-sm lg:text-base ${activeTab === 'services' ? "bg-black text-white hover:bg-black" : "text-black"}`}
                         >
                           Services
                         </Button>
                         <Button
                           onClick={() => setActiveTab('opening-times')}
-                          variant="ghost"
-                          className={`flex-1 text-xs md:text-sm ${activeTab === 'opening-times' ? 'bg-white/50 text-gray-900' : 'hover:bg-white/50 text-gray-700'}`}
+                          variant={activeTab === 'opening-times' ? "default" : "outline"}
+                          className={`flex-1 lg:flex-none text-sm lg:text-base ${activeTab === 'opening-times' ? "bg-black text-white hover:bg-black" : "text-black"}`}
                         >
                           <span className="hidden md:inline">Opening times</span>
                           <span className="md:hidden">Hours</span>
                         </Button>
                         <Button
                           onClick={() => setActiveTab('reviews')}
-                          variant="ghost"
-                          className={`flex-1 text-xs md:text-sm ${activeTab === 'reviews' ? 'bg-white/50 text-gray-900' : 'hover:bg-white/50 text-gray-700'}`}
+                          variant={activeTab === 'reviews' ? "default" : "outline"}
+                          className={`flex-1 lg:flex-none text-sm lg:text-base ${activeTab === 'reviews' ? "bg-black text-white hover:bg-black" : "text-black"}`}
                         >
                           Reviews
                         </Button>
@@ -556,115 +556,99 @@ export const ShopDetail = () => {
 
                       {/* Tab Content */}
                       {activeTab === 'services' && (
-                        <div>
-                          <h3 className="text-lg md:text-xl font-semibold text-gray-900 mb-4">Services</h3>
-                          <div className="space-y-3">
-                            {selectedProvider.services?.map((service) => (
-                              <div key={service.id} className="p-4 md:p-5 bg-white rounded-2xl border border-gray-200">
-                                {/* Desktop Layout */}
-                                <div className="hidden md:flex items-center justify-between">
-                                  <div className="flex-1">
-                                    <h4 className="font-semibold text-gray-900">{service.name}</h4>
+                        <div className="bg-white lg:border lg:rounded-lg w-full">
+                          <div className="px-6 py-6 lg:p-6">
+                            <h2 className="text-lg lg:text-xl font-semibold text-brand-primary mb-6">Services</h2>
+                            <div className="space-y-4">
+                              {selectedProvider.services?.map((service) => (
+                                <div key={service.id} className="flex justify-between items-center p-4 lg:p-4 bg-white/5 backdrop-blur-sm rounded-xl border">
+                                  <div className="flex-1 pr-3">
+                                    <h4 className="font-semibold text-brand-primary text-sm lg:text-sm mb-1">{service.name}</h4>
                                     {service.description && (
-                                      <p className="text-gray-600 text-sm mt-1">{service.description}</p>
+                                      <p className="text-xs lg:text-sm text-muted-foreground mb-1">{service.description}</p>
                                     )}
-                                    <p className="text-gray-500 text-sm mt-1">{service.duration_min} mins</p>
+                                    <p className="text-xs lg:text-sm text-muted-foreground">{service.duration_min} mins</p>
                                   </div>
-                                  <div className="flex items-center gap-4">
-                                    <span className="text-xl font-bold text-gray-900">£{service.price}</span>
-                                    <Button
+                                  <div className="text-right flex-shrink-0">
+                                    <p className="font-semibold text-brand-primary text-sm lg:text-sm mb-2">£{service.price}</p>
+                                    <Button 
+                                      size="sm" 
+                                      className="min-w-[60px] text-xs lg:text-sm px-3 py-1"
                                       onClick={() => handleServiceBook(service.id)}
-                                      className="bg-primary hover:bg-primary/90 text-white px-6 py-2 rounded-xl"
                                     >
                                       Book
                                     </Button>
                                   </div>
                                 </div>
-                                
-                                {/* Mobile Layout */}
-                                <div className="md:hidden">
-                                  <div className="flex justify-between items-start mb-3">
-                                    <div className="flex-1">
-                                      <h4 className="font-semibold text-gray-900 text-sm">{service.name}</h4>
-                                      {service.description && (
-                                        <p className="text-gray-600 text-xs mt-1">{service.description}</p>
-                                      )}
-                                      <p className="text-gray-500 text-xs mt-1">{service.duration_min} mins</p>
-                                    </div>
-                                  </div>
-                                  <div className="flex flex-col gap-2">
-                                    <span className="text-lg font-bold text-gray-900">£{service.price}</span>
-                                    <Button
-                                      onClick={() => handleServiceBook(service.id)}
-                                      className="w-full bg-primary hover:bg-primary/90 text-white py-2 rounded-xl text-sm"
-                                    >
-                                      Book
-                                    </Button>
-                                  </div>
-                                </div>
-                              </div>
-                            ))}
+                              ))}
+                            </div>
                           </div>
                         </div>
                       )}
 
                       {activeTab === 'opening-times' && (
-                        <div>
-                          <h3 className="text-xl font-semibold text-gray-900 mb-4">Opening Times</h3>
-                          <div className="space-y-3">
-                            {selectedProvider.openingHours?.map((hour) => (
-                              <div key={hour.id} className="flex justify-between py-3 px-5 bg-gray-50 rounded-xl">
-                                <span className="text-gray-700 font-medium">{getDayName(hour.weekday)}</span>
-                                <span className="text-gray-900 font-semibold">
-                                  {formatTime(hour.start_time)} - {formatTime(hour.end_time)}
-                                </span>
-                              </div>
-                            ))}
-                            {(!selectedProvider.openingHours || selectedProvider.openingHours.length === 0) && (
-                              <p className="text-gray-500">No opening hours available</p>
-                            )}
+                        <div className="bg-white lg:border lg:rounded-lg w-full">
+                          <div className="px-6 py-6 lg:p-8">
+                            <h2 className="text-lg lg:text-2xl font-semibold text-brand-primary mb-6">Opening times</h2>
+                            <div className="space-y-3">
+                              {selectedProvider.openingHours?.map((hour) => (
+                                <div key={hour.id} className="flex justify-between py-3 px-5 bg-gray-50 rounded-xl">
+                                  <span className="text-gray-700 font-medium text-sm lg:text-base">{getDayName(hour.weekday)}</span>
+                                  <span className="text-gray-900 font-semibold text-sm lg:text-base">
+                                    {formatTime(hour.start_time)} - {formatTime(hour.end_time)}
+                                  </span>
+                                </div>
+                              ))}
+                              {(!selectedProvider.openingHours || selectedProvider.openingHours.length === 0) && (
+                                <p className="text-gray-500 text-sm">No opening hours available</p>
+                              )}
+                            </div>
                           </div>
                         </div>
                       )}
 
                       {activeTab === 'reviews' && (
-                        <div>
-                          <h3 className="text-xl font-semibold text-gray-900 mb-4">Reviews</h3>
-                          <div className="space-y-4">
-                            {selectedProvider.reviews?.map((review) => (
-                              <div key={review.id} className="p-5 bg-gray-50 rounded-2xl">
-                                <div className="flex items-center justify-between mb-2">
-                                  <span className="font-semibold text-gray-900">{review.full_name || 'Anonymous'}</span>
-                                  <div className="flex items-center">
-                                    {[...Array(5)].map((_, i) => (
-                                      <Star
-                                        key={i}
-                                        className={`w-4 h-4 ${
-                                          i < review.rating 
-                                            ? 'fill-yellow-400 text-yellow-400' 
-                                            : 'text-gray-300'
-                                        }`}
-                                      />
-                                    ))}
+                        <div className="w-full">
+                          <div className="bg-white lg:border lg:rounded-lg">
+                            <div className="px-6 py-6 lg:p-8">
+                              <h2 className="text-lg lg:text-2xl font-semibold text-brand-primary mb-6">Reviews</h2>
+                              <div className="space-y-4">
+                                {selectedProvider.reviews?.map((review) => (
+                                  <div key={review.id} className="p-5 bg-gray-50 rounded-2xl">
+                                    <div className="flex items-center justify-between mb-2">
+                                      <span className="font-semibold text-gray-900">{review.full_name || 'Anonymous'}</span>
+                                      <div className="flex items-center">
+                                        {[...Array(5)].map((_, i) => (
+                                          <Star
+                                            key={i}
+                                            className={`w-4 h-4 ${
+                                              i < review.rating 
+                                                ? 'fill-yellow-400 text-yellow-400' 
+                                                : 'text-gray-300'
+                                            }`}
+                                          />
+                                        ))}
+                                      </div>
+                                    </div>
+                                    {review.review_text && (
+                                      <p className="text-gray-600 mb-2 text-sm">{review.review_text}</p>
+                                    )}
+                                    <p className="text-gray-500 text-xs">
+                                      {new Date(review.created_at).toLocaleDateString()}
+                                    </p>
                                   </div>
-                                </div>
-                                {review.review_text && (
-                                  <p className="text-gray-600 mb-2 text-sm">{review.review_text}</p>
+                                ))}
+                                {(!selectedProvider.reviews || selectedProvider.reviews.length === 0) && (
+                                  <div className="text-center py-12">
+                                    <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted mb-4">
+                                      <Star className="h-8 w-8 text-muted-foreground" />
+                                    </div>
+                                    <h3 className="text-lg font-semibold mb-2">No reviews yet</h3>
+                                    <p className="text-muted-foreground">Be the first to share your experience!</p>
+                                  </div>
                                 )}
-                                <p className="text-gray-500 text-xs">
-                                  {new Date(review.created_at).toLocaleDateString()}
-                                </p>
                               </div>
-                            ))}
-                            {(!selectedProvider.reviews || selectedProvider.reviews.length === 0) && (
-                              <div className="text-center py-12">
-                                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted mb-4">
-                                  <Star className="h-8 w-8 text-muted-foreground" />
-                                </div>
-                                <h3 className="text-lg font-semibold mb-2">No reviews yet</h3>
-                                <p className="text-muted-foreground">Be the first to share your experience!</p>
-                              </div>
-                            )}
+                            </div>
                           </div>
                         </div>
                       )}
