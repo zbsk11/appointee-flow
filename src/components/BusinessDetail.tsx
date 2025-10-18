@@ -577,10 +577,14 @@ export function BusinessDetail() {
                   <div className="space-y-3">
                     {weekDays.map((day, index) => {
                       const hours = business.opening_hours.find(h => h.weekday === index);
+                      const isOpen = !!hours;
                       return (
-                        <div key={day} className="flex justify-between py-3 px-5 bg-gray-50 rounded-xl">
-                          <span className="text-gray-700 font-medium text-sm lg:text-base">{day}</span>
-                          <span className="text-gray-900 font-semibold text-sm lg:text-base">
+                        <div key={day} className="flex justify-between items-center py-3 px-5 bg-gray-50 rounded-xl">
+                          <div className="flex items-center gap-3">
+                            <div className={`w-2 h-2 rounded-full ${isOpen ? 'bg-green-500' : 'bg-gray-400'}`}></div>
+                            <span className="text-gray-700 font-medium text-sm lg:text-base">{day}</span>
+                          </div>
+                          <span className="text-gray-900 text-sm lg:text-base">
                             {hours ? `${formatTime(hours.start_time)} - ${formatTime(hours.end_time)}` : 'Closed'}
                           </span>
                         </div>

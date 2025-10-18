@@ -591,14 +591,21 @@ export const ShopDetail = () => {
                           <div className="py-6 lg:p-0">
                             <h2 className="text-lg lg:text-2xl font-semibold text-brand-primary mb-6">Opening times</h2>
                             <div className="space-y-3">
-                              {selectedProvider.openingHours?.map((hour) => (
-                                <div key={hour.id} className="flex justify-between py-3 px-5 bg-gray-50 rounded-xl">
-                                  <span className="text-gray-700 font-medium text-sm lg:text-base">{getDayName(hour.weekday)}</span>
-                                  <span className="text-gray-900 font-semibold text-sm lg:text-base">
-                                    {formatTime(hour.start_time)} - {formatTime(hour.end_time)}
-                                  </span>
-                                </div>
-                              ))}
+                              {getDayName ? [0, 1, 2, 3, 4, 5, 6].map((dayIndex) => {
+                                const hour = selectedProvider.openingHours?.find(h => h.weekday === dayIndex);
+                                const isOpen = !!hour;
+                                return (
+                                  <div key={dayIndex} className="flex justify-between items-center py-3 px-5 bg-gray-50 rounded-xl">
+                                    <div className="flex items-center gap-3">
+                                      <div className={`w-2 h-2 rounded-full ${isOpen ? 'bg-green-500' : 'bg-gray-400'}`}></div>
+                                      <span className="text-gray-700 font-medium text-sm lg:text-base">{getDayName(dayIndex)}</span>
+                                    </div>
+                                    <span className="text-gray-900 text-sm lg:text-base">
+                                      {hour ? `${formatTime(hour.start_time)} - ${formatTime(hour.end_time)}` : 'Closed'}
+                                    </span>
+                                  </div>
+                                );
+                              }) : null}
                               {(!selectedProvider.openingHours || selectedProvider.openingHours.length === 0) && (
                                 <p className="text-gray-500 text-sm">No opening hours available</p>
                               )}
