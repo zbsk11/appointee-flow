@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Star, MapPin, Clock, CheckCircle, Phone, Globe, ArrowLeft } from "lucide-react";
+import { Star, MapPin, Clock, CheckCircle, Phone, Globe, ArrowLeft, Instagram } from "lucide-react";
+import { Music2 } from "lucide-react"; // TikTok icon
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -39,6 +40,8 @@ interface BusinessDetailData extends BusinessWithReviews {
   phone?: string;
   website?: string;
   description?: string;
+  instagram?: string;
+  tiktok?: string;
   services: Service[];
   opening_hours: OpeningHour[];
   reviews: Review[];
@@ -230,6 +233,28 @@ export function BusinessDetail() {
                 return "Professional beauty services available";
               })()}
             </p>
+            
+            {/* Social Media Buttons */}
+            <div className="flex gap-3 mt-4">
+              <a
+                href={business.instagram || "https://www.instagram.com/reservetuk/"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-600 hover:to-pink-600 transition-all"
+              >
+                <Instagram className="h-4 w-4" />
+                <span className="text-sm font-medium">Instagram</span>
+              </a>
+              <a
+                href={business.tiktok || "https://www.tiktok.com/@reservetuk"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-foreground text-background hover:bg-foreground/90 transition-all"
+              >
+                <Music2 className="h-4 w-4" />
+                <span className="text-sm font-medium">TikTok</span>
+              </a>
+            </div>
           </div>
 
           {/* Contact Info Card - Full Width */}
@@ -424,6 +449,28 @@ export function BusinessDetail() {
                     <p className="text-muted-foreground leading-relaxed">
                       {business.description}
                     </p>
+                    
+                    {/* Social Media Buttons */}
+                    <div className="flex gap-3 mt-4">
+                      <a
+                        href={business.instagram || "https://www.instagram.com/reservetuk/"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-600 hover:to-pink-600 transition-all shadow-sm hover:shadow-md"
+                      >
+                        <Instagram className="h-4 w-4" />
+                        <span className="text-sm font-medium">Instagram</span>
+                      </a>
+                      <a
+                        href={business.tiktok || "https://www.tiktok.com/@reservetuk"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-foreground text-background hover:bg-foreground/90 transition-all shadow-sm hover:shadow-md"
+                      >
+                        <Music2 className="h-4 w-4" />
+                        <span className="text-sm font-medium">TikTok</span>
+                      </a>
+                    </div>
                   </div>
                 )}
 
