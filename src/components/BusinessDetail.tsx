@@ -524,7 +524,7 @@ export function BusinessDetail() {
         <div className="lg:grid lg:grid-cols-3 lg:gap-8 lg:px-4">
           <div className="lg:col-span-2">
             {activeTab === "services" && (
-              <div className="bg-white border-t border-b lg:border lg:rounded-lg">
+              <div className="bg-white lg:border lg:rounded-lg">
                 <div className="px-6 py-6 lg:p-6">
                   <h2 className="text-xl font-semibold text-brand-primary mb-6">Services</h2>
                   <div className="space-y-6">
@@ -579,7 +579,7 @@ export function BusinessDetail() {
             )}
 
             {activeTab === "hours" && (
-              <div className="bg-white border-t border-b lg:border lg:rounded-lg">
+              <div className="bg-white lg:border lg:rounded-lg">
                 <div className="px-6 py-8 lg:p-8">
                   <h2 className="text-2xl font-semibold text-brand-primary mb-6">Opening times</h2>
                   <div className="space-y-4">
