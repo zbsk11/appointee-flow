@@ -207,7 +207,7 @@ export function BusinessDetail() {
 
           {/* Logo and Name Row */}
           <div className="flex items-center justify-between px-6 mb-2">
-            <h1 className="text-2xl font-bold text-brand-primary">{business.name}</h1>
+            <h1 className="text-xl font-bold text-brand-primary">{business.name}</h1>
             {business.logo_url && (
               <img
                 src={business.logo_url}
@@ -222,7 +222,7 @@ export function BusinessDetail() {
 
           {/* Description */}
           <div className="px-6 mb-4">
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {business.description || (() => {
                 const today = new Date().getDay();
                 const todayHours = business.opening_hours?.find(h => h.weekday === today);
@@ -233,26 +233,22 @@ export function BusinessDetail() {
               })()}
             </p>
             
-            {/* Social Media Buttons */}
+            {/* Social Media Buttons - Now Book Actions */}
             <div className="flex gap-3 mt-4">
-              <a
-                href={business.instagram || "https://www.instagram.com/reservetuk/"}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                onClick={() => navigate(`/book/${business.id}`)}
                 className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-600 hover:to-pink-600 transition-all"
               >
                 <Instagram className="h-4 w-4" />
-                <span className="text-sm font-medium">Instagram</span>
-              </a>
-              <a
-                href={business.tiktok || "https://www.tiktok.com/@reservetuk"}
-                target="_blank"
-                rel="noopener noreferrer"
+                <span className="text-sm font-medium">Book Now</span>
+              </button>
+              <button
+                onClick={() => navigate(`/book/${business.id}`)}
                 className="flex items-center gap-2 px-4 py-2 rounded-lg bg-foreground text-background hover:bg-foreground/90 transition-all"
               >
                 <Music2 className="h-4 w-4" />
-                <span className="text-sm font-medium">TikTok</span>
-              </a>
+                <span className="text-sm font-medium">Book Now</span>
+              </button>
             </div>
           </div>
 
@@ -451,24 +447,20 @@ export function BusinessDetail() {
                     
                     {/* Social Media Buttons */}
                     <div className="flex gap-3 mt-4">
-                      <a
-                        href={business.instagram || "https://www.instagram.com/reservetuk/"}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <button
+                        onClick={() => navigate(`/book/${business.id}`)}
                         className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-600 hover:to-pink-600 transition-all shadow-sm hover:shadow-md"
                       >
                         <Instagram className="h-4 w-4" />
-                        <span className="text-sm font-medium">Instagram</span>
-                      </a>
-                      <a
-                        href={business.tiktok || "https://www.tiktok.com/@reservetuk"}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        <span className="text-sm font-medium">Book Now</span>
+                      </button>
+                      <button
+                        onClick={() => navigate(`/book/${business.id}`)}
                         className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-foreground text-background hover:bg-foreground/90 transition-all shadow-sm hover:shadow-md"
                       >
                         <Music2 className="h-4 w-4" />
-                        <span className="text-sm font-medium">TikTok</span>
-                      </a>
+                        <span className="text-sm font-medium">Book Now</span>
+                      </button>
                     </div>
                   </div>
                 )}
@@ -500,21 +492,21 @@ export function BusinessDetail() {
           <Button
             onClick={() => setActiveTab("services")}
             variant={activeTab === "services" ? "default" : "outline"}
-            className={`flex-1 lg:flex-none text-sm lg:text-base ${activeTab === "services" ? "bg-black text-white hover:bg-black/90" : "text-black"}`}
+            className={`flex-1 lg:flex-none text-sm lg:text-base ${activeTab === "services" ? "bg-black text-white hover:bg-black" : "text-black"}`}
           >
             Services
           </Button>
           <Button
             onClick={() => setActiveTab("hours")}
             variant={activeTab === "hours" ? "default" : "outline"}
-            className={`flex-1 lg:flex-none text-sm lg:text-base ${activeTab === "hours" ? "bg-black text-white hover:bg-black/90" : "text-black"}`}
+            className={`flex-1 lg:flex-none text-sm lg:text-base ${activeTab === "hours" ? "bg-black text-white hover:bg-black" : "text-black"}`}
           >
             Opening times
           </Button>
           <Button
             onClick={() => setActiveTab("reviews")}
             variant={activeTab === "reviews" ? "default" : "outline"}
-            className={`flex-1 lg:flex-none text-sm lg:text-base ${activeTab === "reviews" ? "bg-black text-white hover:bg-black/90" : "text-black"}`}
+            className={`flex-1 lg:flex-none text-sm lg:text-base ${activeTab === "reviews" ? "bg-black text-white hover:bg-black" : "text-black"}`}
           >
             Reviews
           </Button>
@@ -524,9 +516,9 @@ export function BusinessDetail() {
         <div className="lg:grid lg:grid-cols-3 lg:gap-8 lg:px-4">
           <div className="lg:col-span-2">
             {activeTab === "services" && (
-              <div className="bg-white lg:border lg:rounded-lg">
+              <div className="bg-white lg:border lg:rounded-lg w-full">
                 <div className="px-6 py-6 lg:p-6">
-                  <h2 className="text-xl font-semibold text-brand-primary mb-6">Services</h2>
+                  <h2 className="text-lg lg:text-xl font-semibold text-brand-primary mb-6">Services</h2>
                   <div className="space-y-6">
                     {(() => {
                       // Group services by category
@@ -541,24 +533,24 @@ export function BusinessDetail() {
 
                       return Object.entries(servicesByCategory).map(([category, services]) => (
                         <div key={category}>
-                          <h3 className="text-sm font-semibold text-brand-primary/70 uppercase tracking-wide mb-4">
+                          <h3 className="text-xs lg:text-sm font-semibold text-brand-primary/70 uppercase tracking-wide mb-4">
                             {category}
                           </h3>
-                          <div className="space-y-5">
+                          <div className="space-y-4">
                             {services.map((service) => (
-                              <div key={service.id} className="flex justify-between items-center p-5 lg:p-4 bg-white/5 backdrop-blur-sm rounded-xl border">
-                                <div className="flex-1 pr-4">
-                                  <h4 className="font-semibold text-brand-primary text-base lg:text-sm mb-2">{service.name}</h4>
+                              <div key={service.id} className="flex justify-between items-center p-4 lg:p-4 bg-white/5 backdrop-blur-sm rounded-xl border">
+                                <div className="flex-1 pr-3">
+                                  <h4 className="font-semibold text-brand-primary text-sm lg:text-sm mb-1">{service.name}</h4>
                                   {service.description && (
-                                    <p className="text-sm text-muted-foreground mb-2">{service.description}</p>
+                                    <p className="text-xs lg:text-sm text-muted-foreground mb-1">{service.description}</p>
                                   )}
-                                  <p className="text-sm text-muted-foreground">{service.duration_min} mins</p>
+                                  <p className="text-xs lg:text-sm text-muted-foreground">{service.duration_min} mins</p>
                                 </div>
                                 <div className="text-right flex-shrink-0">
-                                  <p className="font-semibold text-brand-primary text-base lg:text-sm mb-3">{formatPrice(service.price)}</p>
+                                  <p className="font-semibold text-brand-primary text-sm lg:text-sm mb-2">{formatPrice(service.price)}</p>
                                   <Button 
                                     size="sm" 
-                                    className="min-w-[70px]"
+                                    className="min-w-[60px] text-xs lg:text-sm px-3 py-1"
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       navigate(`/book/${business.id}?serviceId=${service.id}`);
@@ -579,36 +571,38 @@ export function BusinessDetail() {
             )}
 
             {activeTab === "hours" && (
-              <div className="bg-white lg:border lg:rounded-lg">
-                <div className="px-6 py-8 lg:p-8">
-                  <h2 className="text-2xl font-semibold text-brand-primary mb-6">Opening times</h2>
-                  <div className="space-y-4">
+              <div className="bg-white lg:border lg:rounded-lg w-full">
+                <div className="px-6 py-6 lg:p-8">
+                  <h2 className="text-lg lg:text-2xl font-semibold text-brand-primary mb-6">Opening times</h2>
+                  <div className="space-y-3">
                     {weekDays.map((day, index) => {
                       const hours = business.opening_hours.find(h => h.weekday === index);
                       return (
-                        <div key={day} className="flex justify-between items-center py-3 border-b last:border-b-0">
-                          <div className="flex items-center space-x-3">
-                            <div className={`w-3 h-3 rounded-full ${hours ? 'bg-green-500' : 'bg-gray-300'}`}></div>
-                            <span className="font-medium text-base">{day}</span>
-                          </div>
-                          <span className={`text-base ${hours ? 'text-foreground font-medium' : 'text-muted-foreground'}`}>
+                        <div key={day} className="flex justify-between py-3 px-5 bg-gray-50 rounded-xl">
+                          <span className="text-gray-700 font-medium text-sm lg:text-base">{day}</span>
+                          <span className="text-gray-900 font-semibold text-sm lg:text-base">
                             {hours ? `${formatTime(hours.start_time)} - ${formatTime(hours.end_time)}` : 'Closed'}
                           </span>
                         </div>
                       );
                     })}
+                    {business.opening_hours.length === 0 && (
+                      <p className="text-gray-500 text-sm">No opening hours available</p>
+                    )}
                   </div>
                 </div>
               </div>
             )}
 
             {activeTab === "reviews" && (
-              <ReviewsSection
-                businessId={business.id}
-                businessName={business.name}
-                reviews={business.reviews}
-                onReviewSubmitted={loadBusinessData}
-              />
+              <div className="w-full">
+                <ReviewsSection
+                  businessId={business.id}
+                  businessName={business.name}
+                  reviews={business.reviews}
+                  onReviewSubmitted={loadBusinessData}
+                />
+              </div>
             )}
           </div>
 
