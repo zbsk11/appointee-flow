@@ -346,129 +346,106 @@ export const ShopDetail = () => {
           Back to Home
         </Button>
 
-        {/* Shop Header Section */}
+        {/* Shop Images & Info Section */}
         <div className="mb-8">
-          {/* Shop Name Above */}
-          <h1 className="text-4xl font-bold mb-6">{shop.name}</h1>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-            {/* Left Side - Shop Details in Card Container */}
-            <div className="bg-white rounded-2xl border shadow-sm p-6">
-              <div className="flex gap-6">
-                <div className="w-24 h-24 rounded-full overflow-hidden bg-white flex-shrink-0 border-2 border-gray-100">
-                  {shop.logo_path ? (
-                    <img 
-                      src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${shop.logo_path}`}
-                      alt={`${shop.name} logo`}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-primary/20 via-primary/10 to-accent/20 flex items-center justify-center">
-                      <Building2 className="w-8 h-8 text-primary/60" />
-                    </div>
-                  )}
-                </div>
-                <div className="flex-1 space-y-3">
-                  <div className="flex items-start">
-                    <MapPin className="w-5 h-5 mr-3 flex-shrink-0 mt-0.5 text-primary" />
-                    <div>
-                      <h3 className="font-semibold mb-1">Address</h3>
-                      <p className="text-sm text-muted-foreground whitespace-nowrap">
-                        {[shop.line1, shop.line2, shop.city, shop.postcode].filter(Boolean).join(", ")}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center">
-                    <Users className="w-5 h-5 mr-3 text-primary" />
-                    <div>
-                      <h3 className="font-semibold mb-1">Service Providers</h3>
-                      <div className="flex gap-2 mt-2">
-                        {providers.slice(0, 5).map((provider, index) => {
-                          const placeholderImages = [provider1, provider2, provider3];
-                          const providerImage = provider.profile_image_url || placeholderImages[index % placeholderImages.length];
-                          return (
-                            <div key={provider.id} className="w-10 h-10 rounded-full overflow-hidden border-2 border-gray-200">
-                              <img 
-                                src={providerImage}
-                                alt={provider.name}
-                                className="w-full h-full object-cover"
-                              />
-                            </div>
-                          );
-                        })}
-                        {providers.length > 5 && (
-                          <div className="w-10 h-10 rounded-full bg-gray-200 border-2 border-gray-300 flex items-center justify-center">
-                            <span className="text-xs font-semibold text-gray-600">+{providers.length - 5}</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+          {/* Modern Image Grid Layout - inspired by reference */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+            {/* Large Image - Left Side */}
+            <div className="lg:col-span-2 rounded-3xl overflow-hidden">
+              {(shop as any).image_1_path ? (
+                <img 
+                  src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_1_path}`}
+                  alt="Shop interior"
+                  className="w-full h-[400px] object-cover"
+                />
+              ) : (
+                <img 
+                  src={shopImage1} 
+                  alt="Shop interior"
+                  className="w-full h-[400px] object-cover"
+                />
+              )}
             </div>
             
-            {/* Right Side - Shop Images Gallery */}
-            <div className="grid grid-cols-2 gap-3">
-              {/* Large image on top spanning full width */}
-              <div className="col-span-2">
-                {(shop as any).image_1_path ? (
+            {/* Smaller Images Grid - Right Side */}
+            <div className="grid grid-cols-2 lg:grid-cols-1 gap-4">
+              <div className="rounded-3xl overflow-hidden">
+                {(shop as any).image_2_path ? (
                   <img 
-                    src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_1_path}`}
-                    alt="Shop interior"
-                    className="w-full h-48 object-cover rounded-lg"
+                    src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_2_path}`}
+                    alt="Shop services"
+                    className="w-full h-[192px] object-cover"
                   />
                 ) : (
                   <img 
-                    src={shopImage1} 
-                    alt="Shop interior"
-                    className="w-full h-48 object-cover rounded-lg"
+                    src={shopImage2} 
+                    alt="Shop services"
+                    className="w-full h-[192px] object-cover"
                   />
                 )}
               </div>
-              {/* Two smaller images on bottom row */}
-              {(shop as any).image_2_path ? (
-                <img 
-                  src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_2_path}`}
-                  alt="Shop services"
-                  className="w-full h-32 object-cover rounded-lg"
-                />
-              ) : (
-                <img 
-                  src={shopImage2} 
-                  alt="Shop services"
-                  className="w-full h-32 object-cover rounded-lg"
-                />
-              )}
-              {(shop as any).image_3_path ? (
-                <img 
-                  src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_3_path}`}
-                  alt="Shop atmosphere"
-                  className="w-full h-32 object-cover rounded-lg"
-                />
-              ) : (
-                <img 
-                  src={shopImage3} 
-                  alt="Shop atmosphere"
-                  className="w-full h-32 object-cover rounded-lg"
-                />
-              )}
+              <div className="rounded-3xl overflow-hidden">
+                {(shop as any).image_3_path ? (
+                  <img 
+                    src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_3_path}`}
+                    alt="Shop atmosphere"
+                    className="w-full h-[192px] object-cover"
+                  />
+                ) : (
+                  <img 
+                    src={shopImage3} 
+                    alt="Shop atmosphere"
+                    className="w-full h-[192px] object-cover"
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Shop Info Card Below Images */}
+          <div className="bg-white rounded-3xl p-6 shadow-sm">
+            <div className="flex items-start gap-6">
+              {/* Shop Logo */}
+              <div className="w-20 h-20 rounded-2xl overflow-hidden bg-white flex-shrink-0 border-2 border-gray-100">
+                {shop.logo_path ? (
+                  <img 
+                    src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${shop.logo_path}`}
+                    alt={`${shop.name} logo`}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-primary/20 via-primary/10 to-accent/20 flex items-center justify-center">
+                    <Building2 className="w-8 h-8 text-primary/60" />
+                  </div>
+                )}
+              </div>
+
+              {/* Shop Name and Address */}
+              <div className="flex-1">
+                <h1 className="text-3xl font-bold text-gray-900 mb-2">{shop.name}</h1>
+                <div className="flex items-center text-gray-600">
+                  <MapPin className="w-4 h-4 mr-2" />
+                  <span className="text-sm">
+                    {[shop.line1, shop.line2, shop.city, shop.postcode].filter(Boolean).join(", ")}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Providers Section */}
         <div className="mb-8">
-          <h2 className="text-3xl font-bold mb-6">Choose Your Service Provider</h2>
+          <h2 className="text-2xl font-bold mb-6 text-gray-900">Service Providers</h2>
           
           {providers.length === 0 ? (
-            <div className="bg-white rounded-2xl border shadow-sm p-12 text-center">
+            <div className="bg-white rounded-3xl shadow-sm p-12 text-center">
               <Users className="w-20 h-20 text-gray-400 mx-auto mb-4" />
               <h3 className="text-2xl font-semibold mb-3">No Providers Available</h3>
               <p className="text-muted-foreground">This shop doesn't have any active service providers at the moment.</p>
             </div>
           ) : (
-            <div className="p-8">
+            <div className="bg-white rounded-3xl shadow-sm p-8">
               {/* Provider Cards Grid */}
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8">
                 {providers.map((provider, index) => {
@@ -480,16 +457,16 @@ export const ShopDetail = () => {
                   return (
                     <div
                       key={provider.id}
-                      className={`cursor-pointer transition-all duration-300 p-5 rounded-xl bg-white border ${
+                      className={`cursor-pointer transition-all duration-300 p-5 rounded-2xl border-2 ${
                         isSelected 
-                          ? 'ring-2 ring-primary border-primary' 
-                          : 'border-gray-200 hover:border-gray-300'
+                          ? 'bg-primary/5 border-primary shadow-sm' 
+                          : 'bg-gray-50 border-transparent hover:border-gray-200 hover:bg-white'
                       }`}
                       onClick={() => handleProviderSelection(provider)}
                     >
                       <div className="flex flex-col items-center text-center space-y-3">
-                        <div className={`w-24 h-24 rounded-full overflow-hidden border-4 transition-all duration-300 ${
-                          isSelected ? 'border-primary' : 'border-gray-200'
+                        <div className={`w-20 h-20 rounded-full overflow-hidden border-3 transition-all duration-300 ${
+                          isSelected ? 'border-primary ring-2 ring-primary/20' : 'border-gray-200'
                         }`}>
                           <img 
                             src={providerImage}
@@ -498,17 +475,7 @@ export const ShopDetail = () => {
                           />
                         </div>
                         <div className="w-full space-y-2">
-                          <p className="font-semibold text-gray-900">{provider.name}</p>
-                          
-                          {provider.category && (
-                            <Badge variant="outline" className="text-xs border-gray-300 text-gray-600">
-                              {provider.category}
-                            </Badge>
-                          )}
-                          
-                          <p className={`text-xs font-medium ${status.isOpen ? 'text-green-600' : 'text-gray-500'}`}>
-                            {status.message}
-                          </p>
+                          <p className="font-semibold text-gray-900 text-sm">{provider.name}</p>
                           
                           {provider.averageRating > 0 && (
                             <div className="flex items-center justify-center gap-1 text-sm">
@@ -526,30 +493,30 @@ export const ShopDetail = () => {
 
               {/* Selected Provider Details */}
               {selectedProvider ? (
-                <div className="border-t pt-8">
+                <div className="border-t border-gray-200 pt-8 mt-8">
                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {/* Main Content - Services/Opening Times/Reviews */}
                     <div className="lg:col-span-2">
                       {/* Tab Navigation */}
-                      <div className="flex space-x-4 mb-6">
+                      <div className="flex space-x-2 mb-6 bg-gray-100 p-1 rounded-xl">
                         <Button
                           onClick={() => setActiveTab('services')}
-                          variant={activeTab === 'services' ? 'default' : 'outline'}
-                          className={activeTab === 'services' ? 'bg-black text-white hover:bg-black/90' : 'text-black'}
+                          variant={activeTab === 'services' ? 'default' : 'ghost'}
+                          className={`flex-1 ${activeTab === 'services' ? 'bg-white shadow-sm' : 'hover:bg-white/50'}`}
                         >
                           Services
                         </Button>
                         <Button
                           onClick={() => setActiveTab('opening-times')}
-                          variant={activeTab === 'opening-times' ? 'default' : 'outline'}
-                          className={activeTab === 'opening-times' ? 'bg-black text-white hover:bg-black/90' : 'text-black'}
+                          variant={activeTab === 'opening-times' ? 'default' : 'ghost'}
+                          className={`flex-1 ${activeTab === 'opening-times' ? 'bg-white shadow-sm' : 'hover:bg-white/50'}`}
                         >
                           Opening times
                         </Button>
                         <Button
                           onClick={() => setActiveTab('reviews')}
-                          variant={activeTab === 'reviews' ? 'default' : 'outline'}
-                          className={activeTab === 'reviews' ? 'bg-black text-white hover:bg-black/90' : 'text-black'}
+                          variant={activeTab === 'reviews' ? 'default' : 'ghost'}
+                          className={`flex-1 ${activeTab === 'reviews' ? 'bg-white shadow-sm' : 'hover:bg-white/50'}`}
                         >
                           Reviews
                         </Button>
@@ -557,11 +524,11 @@ export const ShopDetail = () => {
 
                       {/* Tab Content */}
                       {activeTab === 'services' && (
-                        <div className="bg-white rounded-xl border p-6">
+                        <div>
                           <h3 className="text-xl font-semibold text-gray-900 mb-4">Services</h3>
-                          <div className="space-y-4">
+                          <div className="space-y-3">
                             {selectedProvider.services?.map((service) => (
-                              <div key={service.id} className="flex items-center justify-between p-4 bg-white/5 backdrop-blur-sm rounded-xl border">
+                              <div key={service.id} className="flex items-center justify-between p-5 bg-gray-50 rounded-2xl border border-gray-200">
                                 <div className="flex-1">
                                   <h4 className="font-semibold text-gray-900">{service.name}</h4>
                                   {service.description && (
@@ -573,7 +540,7 @@ export const ShopDetail = () => {
                                   <span className="text-xl font-bold text-gray-900">£{service.price}</span>
                                   <Button
                                     onClick={() => handleServiceBook(service.id)}
-                                    className="bg-gray-900 hover:bg-gray-800 text-white px-6 py-2 rounded-lg"
+                                    className="bg-primary hover:bg-primary/90 text-white px-6 py-2 rounded-xl"
                                   >
                                     Book
                                   </Button>
@@ -585,13 +552,13 @@ export const ShopDetail = () => {
                       )}
 
                       {activeTab === 'opening-times' && (
-                        <div className="bg-white rounded-xl border p-6">
+                        <div>
                           <h3 className="text-xl font-semibold text-gray-900 mb-4">Opening Times</h3>
                           <div className="space-y-3">
                             {selectedProvider.openingHours?.map((hour) => (
-                              <div key={hour.id} className="flex justify-between py-2 border-b border-gray-200 last:border-0">
-                                <span className="text-gray-700">{getDayName(hour.weekday)}</span>
-                                <span className="text-gray-900 font-medium">
+                              <div key={hour.id} className="flex justify-between py-3 px-5 bg-gray-50 rounded-xl">
+                                <span className="text-gray-700 font-medium">{getDayName(hour.weekday)}</span>
+                                <span className="text-gray-900 font-semibold">
                                   {formatTime(hour.start_time)} - {formatTime(hour.end_time)}
                                 </span>
                               </div>
@@ -604,13 +571,13 @@ export const ShopDetail = () => {
                       )}
 
                       {activeTab === 'reviews' && (
-                        <div className="bg-white rounded-xl border p-6">
+                        <div>
                           <h3 className="text-xl font-semibold text-gray-900 mb-4">Reviews</h3>
-                          <div className="space-y-6">
+                          <div className="space-y-4">
                             {selectedProvider.reviews?.map((review) => (
-                              <div key={review.id} className="border-b border-gray-200 pb-6 last:border-0">
+                              <div key={review.id} className="p-5 bg-gray-50 rounded-2xl">
                                 <div className="flex items-center justify-between mb-2">
-                                  <span className="font-medium text-gray-900">{review.full_name || 'Anonymous'}</span>
+                                  <span className="font-semibold text-gray-900">{review.full_name || 'Anonymous'}</span>
                                   <div className="flex items-center">
                                     {[...Array(5)].map((_, i) => (
                                       <Star
@@ -625,9 +592,9 @@ export const ShopDetail = () => {
                                   </div>
                                 </div>
                                 {review.review_text && (
-                                  <p className="text-gray-600 mb-2">{review.review_text}</p>
+                                  <p className="text-gray-600 mb-2 text-sm">{review.review_text}</p>
                                 )}
-                                <p className="text-gray-500 text-sm">
+                                <p className="text-gray-500 text-xs">
                                   {new Date(review.created_at).toLocaleDateString()}
                                 </p>
                               </div>
@@ -642,16 +609,16 @@ export const ShopDetail = () => {
 
                     {/* Sidebar - Provider Info & Booking */}
                     <div className="lg:col-span-1">
-                      <div className="bg-white rounded-xl border p-6 sticky top-4">
+                      <div className="bg-gray-50 rounded-2xl p-6 sticky top-4 border-2 border-gray-200">
                         <h3 className="text-xl font-bold text-gray-900 mb-4">{selectedProvider.name}</h3>
                         
                         {selectedProvider.reviewCount > 0 && (
-                          <div className="flex items-center text-gray-600 mb-4">
+                          <div className="flex items-center text-gray-600 mb-6">
                             <div className="flex items-center">
                               {[...Array(5)].map((_, i) => (
                                 <Star
                                   key={i}
-                                  className={`w-4 h-4 ${
+                                  className={`w-5 h-5 ${
                                     i < Math.floor(selectedProvider.averageRating || 0)
                                       ? 'fill-yellow-400 text-yellow-400' 
                                       : 'text-gray-300'
@@ -659,30 +626,29 @@ export const ShopDetail = () => {
                                 />
                               ))}
                             </div>
-                            <span className="ml-2">{selectedProvider.averageRating} ({selectedProvider.reviewCount})</span>
+                            <span className="ml-2 font-semibold">{selectedProvider.averageRating} ({selectedProvider.reviewCount})</span>
                           </div>
                         )}
 
                         <Button
                           onClick={handleMainBook}
-                          className="w-full bg-gray-900 hover:bg-gray-800 text-white py-3 rounded-lg mb-4"
+                          className="w-full bg-primary hover:bg-primary/90 text-white py-4 rounded-xl mb-6 font-semibold text-lg"
                         >
                           Book now
                         </Button>
 
                         <div className="space-y-3 text-sm">
-                          <h4 className="font-semibold text-gray-900">Additional information</h4>
                           <div className="flex items-center text-gray-600">
-                            <div className="w-2 h-2 bg-gray-400 rounded-full mr-2"></div>
-                            <span>Verified business by Reservet</span>
+                            <div className="w-2 h-2 bg-primary rounded-full mr-3"></div>
+                            <span>Verified business</span>
                           </div>
-                          <div className="flex items-center text-green-600">
-                            <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                          <div className="flex items-center text-gray-600">
+                            <div className="w-2 h-2 bg-green-500 rounded-full mr-3"></div>
                             <span>Instant Confirmation</span>
                           </div>
-                          <div className="flex items-center text-blue-600">
-                            <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
-                            <span>Pay by app</span>
+                          <div className="flex items-center text-gray-600">
+                            <div className="w-2 h-2 bg-blue-500 rounded-full mr-3"></div>
+                            <span>Secure Payment</span>
                           </div>
                         </div>
                       </div>
