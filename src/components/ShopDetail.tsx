@@ -425,10 +425,21 @@ export const ShopDetail = () => {
           </div>
 
           {/* Shop Info Card Below Images */}
-          <div className="bg-white rounded-3xl p-6 shadow-sm">
-            <div className="flex items-start gap-6">
+          <div className="bg-white rounded-3xl p-4 md:p-6 shadow-sm">
+            <div className="flex items-start gap-3 md:gap-6">
+              {/* Shop Name and Address */}
+              <div className="flex-1">
+                <h1 className="text-xl md:text-3xl font-bold text-gray-900 mb-2">{shop.name}</h1>
+                <div className="flex items-center text-gray-600">
+                  <MapPin className="w-3 h-3 md:w-4 md:h-4 mr-2" />
+                  <span className="text-xs md:text-sm">
+                    {[shop.line1, shop.line2, shop.city, shop.postcode].filter(Boolean).join(", ")}
+                  </span>
+                </div>
+              </div>
+
               {/* Shop Logo */}
-              <div className="w-20 h-20 rounded-2xl overflow-hidden bg-white flex-shrink-0 border-2 border-gray-100">
+              <div className="w-14 h-14 md:w-20 md:h-20 rounded-full md:rounded-2xl overflow-hidden bg-white flex-shrink-0 border-2 border-gray-100">
                 {shop.logo_path ? (
                   <img 
                     src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${shop.logo_path}`}
@@ -437,20 +448,9 @@ export const ShopDetail = () => {
                   />
                 ) : (
                   <div className="w-full h-full bg-gradient-to-br from-primary/20 via-primary/10 to-accent/20 flex items-center justify-center">
-                    <Building2 className="w-8 h-8 text-primary/60" />
+                    <Building2 className="w-5 h-5 md:w-8 md:h-8 text-primary/60" />
                   </div>
                 )}
-              </div>
-
-              {/* Shop Name and Address */}
-              <div className="flex-1">
-                <h1 className="text-3xl font-bold text-gray-900 mb-2">{shop.name}</h1>
-                <div className="flex items-center text-gray-600">
-                  <MapPin className="w-4 h-4 mr-2" />
-                  <span className="text-sm">
-                    {[shop.line1, shop.line2, shop.city, shop.postcode].filter(Boolean).join(", ")}
-                  </span>
-                </div>
               </div>
             </div>
           </div>
@@ -469,7 +469,7 @@ export const ShopDetail = () => {
           ) : (
             <div className="bg-white rounded-3xl shadow-sm p-8">
               {/* Provider Cards Grid */}
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6 mb-8">
                 {providers.map((provider, index) => {
                   const placeholderImages = [provider1, provider2, provider3];
                   const providerImage = provider.profile_image_url || placeholderImages[index % placeholderImages.length];
@@ -479,15 +479,15 @@ export const ShopDetail = () => {
                   return (
                     <div
                       key={provider.id}
-                      className={`cursor-pointer transition-all duration-300 p-5 rounded-2xl border-2 ${
+                      className={`cursor-pointer transition-all duration-300 p-3 md:p-5 rounded-2xl border-2 ${
                         isSelected 
                           ? 'bg-primary/5 border-primary shadow-sm' 
                           : 'bg-gray-50 border-transparent hover:border-gray-200 hover:bg-white'
                       }`}
                       onClick={() => handleProviderSelection(provider)}
                     >
-                      <div className="flex flex-col items-center text-center space-y-3">
-                        <div className={`w-20 h-20 rounded-full overflow-hidden border-3 transition-all duration-300 ${
+                      <div className="flex flex-col items-center text-center space-y-2 md:space-y-3">
+                        <div className={`w-14 h-14 md:w-20 md:h-20 rounded-full overflow-hidden border-3 transition-all duration-300 ${
                           isSelected ? 'border-primary ring-2 ring-primary/20' : 'border-gray-200'
                         }`}>
                           <img 
@@ -496,20 +496,20 @@ export const ShopDetail = () => {
                             className="w-full h-full object-cover"
                           />
                         </div>
-                        <div className="w-full space-y-2">
-                          <p className="font-semibold text-gray-900 text-sm">{provider.name}</p>
+                        <div className="w-full space-y-1 md:space-y-2">
+                          <p className="font-semibold text-gray-900 text-xs md:text-sm">{provider.name}</p>
                           
                           {provider.averageRating > 0 && (
-                            <div className="flex items-center justify-center gap-1 text-sm">
-                              <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                            <div className="flex items-center justify-center gap-1 text-xs md:text-sm">
+                              <Star className="w-3 h-3 md:w-4 md:h-4 fill-yellow-400 text-yellow-400" />
                               <span className="font-medium">{provider.averageRating}</span>
-                              <span className="text-muted-foreground text-xs">({provider.reviewCount})</span>
+                              <span className="text-muted-foreground text-[10px] md:text-xs">({provider.reviewCount})</span>
                             </div>
                           )}
                           
                           {/* Status indicator */}
-                          <div className="flex items-center justify-center gap-1.5 text-xs">
-                            <div className={`w-2 h-2 rounded-full ${status.isOpen ? 'bg-green-500' : 'bg-gray-400'}`}></div>
+                          <div className="flex items-center justify-center gap-1 md:gap-1.5 text-[10px] md:text-xs">
+                            <div className={`w-1.5 h-1.5 md:w-2 md:h-2 rounded-full ${status.isOpen ? 'bg-green-500' : 'bg-gray-400'}`}></div>
                             <span className={status.isOpen ? 'text-green-700' : 'text-gray-600'}>
                               {status.message}
                             </span>
@@ -555,25 +555,50 @@ export const ShopDetail = () => {
                       {/* Tab Content */}
                       {activeTab === 'services' && (
                         <div>
-                          <h3 className="text-xl font-semibold text-gray-900 mb-4">Services</h3>
+                          <h3 className="text-lg md:text-xl font-semibold text-gray-900 mb-4">Services</h3>
                           <div className="space-y-3">
                             {selectedProvider.services?.map((service) => (
-                              <div key={service.id} className="flex items-center justify-between p-5 bg-gray-50 rounded-2xl border border-gray-200">
-                                <div className="flex-1">
-                                  <h4 className="font-semibold text-gray-900">{service.name}</h4>
-                                  {service.description && (
-                                    <p className="text-gray-600 text-sm mt-1">{service.description}</p>
-                                  )}
-                                  <p className="text-gray-500 text-sm mt-1">{service.duration_min} mins</p>
+                              <div key={service.id} className="p-4 md:p-5 bg-gray-50 rounded-2xl border border-gray-200">
+                                {/* Desktop Layout */}
+                                <div className="hidden md:flex items-center justify-between">
+                                  <div className="flex-1">
+                                    <h4 className="font-semibold text-gray-900">{service.name}</h4>
+                                    {service.description && (
+                                      <p className="text-gray-600 text-sm mt-1">{service.description}</p>
+                                    )}
+                                    <p className="text-gray-500 text-sm mt-1">{service.duration_min} mins</p>
+                                  </div>
+                                  <div className="flex items-center gap-4">
+                                    <span className="text-xl font-bold text-gray-900">£{service.price}</span>
+                                    <Button
+                                      onClick={() => handleServiceBook(service.id)}
+                                      className="bg-primary hover:bg-primary/90 text-white px-6 py-2 rounded-xl"
+                                    >
+                                      Book
+                                    </Button>
+                                  </div>
                                 </div>
-                                <div className="flex items-center gap-4">
-                                  <span className="text-xl font-bold text-gray-900">£{service.price}</span>
-                                  <Button
-                                    onClick={() => handleServiceBook(service.id)}
-                                    className="bg-primary hover:bg-primary/90 text-white px-6 py-2 rounded-xl"
-                                  >
-                                    Book
-                                  </Button>
+                                
+                                {/* Mobile Layout */}
+                                <div className="md:hidden">
+                                  <div className="flex justify-between items-start mb-3">
+                                    <div className="flex-1">
+                                      <h4 className="font-semibold text-gray-900 text-sm">{service.name}</h4>
+                                      {service.description && (
+                                        <p className="text-gray-600 text-xs mt-1">{service.description}</p>
+                                      )}
+                                      <p className="text-gray-500 text-xs mt-1">{service.duration_min} mins</p>
+                                    </div>
+                                  </div>
+                                  <div className="flex flex-col gap-2">
+                                    <span className="text-lg font-bold text-gray-900">£{service.price}</span>
+                                    <Button
+                                      onClick={() => handleServiceBook(service.id)}
+                                      className="w-full bg-primary hover:bg-primary/90 text-white py-2 rounded-xl text-sm"
+                                    >
+                                      Book
+                                    </Button>
+                                  </div>
                                 </div>
                               </div>
                             ))}
