@@ -511,7 +511,8 @@ export const ShopDetail = () => {
                           <div className="flex items-center justify-center gap-1 md:gap-1.5 text-[10px] md:text-xs">
                             <div className={`w-1.5 h-1.5 md:w-2 md:h-2 rounded-full ${status.isOpen ? 'bg-green-500' : 'bg-gray-400'}`}></div>
                             <span className={status.isOpen ? 'text-green-700' : 'text-gray-600'}>
-                              {status.message}
+                              <span className="md:hidden">{status.isOpen ? 'Open' : 'Closed'}</span>
+                              <span className="hidden md:inline">{status.message}</span>
                             </span>
                           </div>
                         </div>
@@ -532,21 +533,22 @@ export const ShopDetail = () => {
                         <Button
                           onClick={() => setActiveTab('services')}
                           variant="ghost"
-                          className={`flex-1 ${activeTab === 'services' ? 'bg-white/50 text-gray-900' : 'hover:bg-white/50 text-gray-700'}`}
+                          className={`flex-1 text-xs md:text-sm ${activeTab === 'services' ? 'bg-white/50 text-gray-900' : 'hover:bg-white/50 text-gray-700'}`}
                         >
                           Services
                         </Button>
                         <Button
                           onClick={() => setActiveTab('opening-times')}
                           variant="ghost"
-                          className={`flex-1 ${activeTab === 'opening-times' ? 'bg-white/50 text-gray-900' : 'hover:bg-white/50 text-gray-700'}`}
+                          className={`flex-1 text-xs md:text-sm ${activeTab === 'opening-times' ? 'bg-white/50 text-gray-900' : 'hover:bg-white/50 text-gray-700'}`}
                         >
-                          Opening times
+                          <span className="hidden md:inline">Opening times</span>
+                          <span className="md:hidden">Hours</span>
                         </Button>
                         <Button
                           onClick={() => setActiveTab('reviews')}
                           variant="ghost"
-                          className={`flex-1 ${activeTab === 'reviews' ? 'bg-white/50 text-gray-900' : 'hover:bg-white/50 text-gray-700'}`}
+                          className={`flex-1 text-xs md:text-sm ${activeTab === 'reviews' ? 'bg-white/50 text-gray-900' : 'hover:bg-white/50 text-gray-700'}`}
                         >
                           Reviews
                         </Button>
@@ -558,7 +560,7 @@ export const ShopDetail = () => {
                           <h3 className="text-lg md:text-xl font-semibold text-gray-900 mb-4">Services</h3>
                           <div className="space-y-3">
                             {selectedProvider.services?.map((service) => (
-                              <div key={service.id} className="p-4 md:p-5 bg-gray-50 rounded-2xl border border-gray-200">
+                              <div key={service.id} className="p-4 md:p-5 bg-white rounded-2xl border border-gray-200">
                                 {/* Desktop Layout */}
                                 <div className="hidden md:flex items-center justify-between">
                                   <div className="flex-1">
@@ -669,7 +671,7 @@ export const ShopDetail = () => {
                     </div>
 
                     {/* Sidebar - Provider Info & Booking */}
-                    <div className="lg:col-span-1">
+                    <div className="hidden lg:block lg:col-span-1">
                       <div className="bg-gray-50 rounded-2xl p-6 sticky top-4 border-2 border-gray-200">
                         <h3 className="text-xl font-bold text-gray-900 mb-4">{selectedProvider.name}</h3>
                         
