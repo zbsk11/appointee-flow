@@ -38,7 +38,6 @@ interface Review {
 
 interface BusinessDetailData extends BusinessWithReviews {
   phone?: string;
-  website?: string;
   description?: string;
   instagram?: string;
   tiktok?: string;

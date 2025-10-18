@@ -341,10 +341,13 @@ export function ReviewsSection({ businessId, businessName, reviews, onReviewSubm
               </Card>
             ))
           ) : (
-            <Card className="p-8 text-center">
-              <p className="text-muted-foreground mb-2">No reviews yet</p>
-              <p className="text-sm text-muted-foreground">Be the first to share your experience!</p>
-            </Card>
+            <div className="text-center py-12">
+              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted mb-4">
+                <Star className="h-8 w-8 text-muted-foreground" />
+              </div>
+              <h3 className="text-lg font-semibold mb-2">No reviews yet</h3>
+              <p className="text-muted-foreground">Be the first to share your experience!</p>
+            </div>
           )}
         </div>
       </div>
