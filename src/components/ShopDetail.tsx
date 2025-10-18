@@ -529,7 +529,7 @@ export const ShopDetail = () => {
                     {/* Main Content - Services/Opening Times/Reviews */}
                     <div className="lg:col-span-2">
                       {/* Tab Navigation */}
-                      <div className="sticky top-16 z-10 bg-white lg:bg-transparent lg:static flex justify-between gap-2 px-6 py-3 lg:py-0 lg:mb-8 lg:justify-start lg:space-x-4">
+                      <div className="sticky top-16 z-10 bg-white lg:bg-transparent lg:static flex justify-center lg:justify-start gap-2 px-6 py-3 lg:py-0 lg:mb-8 lg:space-x-4">
                         <Button
                           onClick={() => setActiveTab('services')}
                           variant={activeTab === 'services' ? "default" : "outline"}
@@ -556,8 +556,8 @@ export const ShopDetail = () => {
 
                       {/* Tab Content */}
                       {activeTab === 'services' && (
-                        <div className="bg-white lg:border lg:rounded-lg w-full">
-                          <div className="px-6 py-6 lg:p-6">
+                        <div className="w-full">
+                          <div className="px-6 py-6 lg:p-0">
                             <h2 className="text-lg lg:text-xl font-semibold text-brand-primary mb-6">Services</h2>
                             <div className="space-y-4">
                               {selectedProvider.services?.map((service) => (
@@ -587,8 +587,8 @@ export const ShopDetail = () => {
                       )}
 
                       {activeTab === 'opening-times' && (
-                        <div className="bg-white lg:border lg:rounded-lg w-full">
-                          <div className="px-6 py-6 lg:p-8">
+                        <div className="w-full">
+                          <div className="px-6 py-6 lg:p-0">
                             <h2 className="text-lg lg:text-2xl font-semibold text-brand-primary mb-6">Opening times</h2>
                             <div className="space-y-3">
                               {selectedProvider.openingHours?.map((hour) => (
@@ -609,45 +609,43 @@ export const ShopDetail = () => {
 
                       {activeTab === 'reviews' && (
                         <div className="w-full">
-                          <div className="bg-white lg:border lg:rounded-lg">
-                            <div className="px-6 py-6 lg:p-8">
-                              <h2 className="text-lg lg:text-2xl font-semibold text-brand-primary mb-6">Reviews</h2>
-                              <div className="space-y-4">
-                                {selectedProvider.reviews?.map((review) => (
-                                  <div key={review.id} className="p-5 bg-gray-50 rounded-2xl">
-                                    <div className="flex items-center justify-between mb-2">
-                                      <span className="font-semibold text-gray-900">{review.full_name || 'Anonymous'}</span>
-                                      <div className="flex items-center">
-                                        {[...Array(5)].map((_, i) => (
-                                          <Star
-                                            key={i}
-                                            className={`w-4 h-4 ${
-                                              i < review.rating 
-                                                ? 'fill-yellow-400 text-yellow-400' 
-                                                : 'text-gray-300'
-                                            }`}
-                                          />
-                                        ))}
-                                      </div>
+                          <div className="px-6 py-6 lg:p-0">
+                            <h2 className="text-lg lg:text-2xl font-semibold text-brand-primary mb-6">Reviews</h2>
+                            <div className="space-y-4">
+                              {selectedProvider.reviews?.map((review) => (
+                                <div key={review.id} className="p-5 bg-gray-50 rounded-2xl">
+                                  <div className="flex items-center justify-between mb-2">
+                                    <span className="font-semibold text-gray-900">{review.full_name || 'Anonymous'}</span>
+                                    <div className="flex items-center">
+                                      {[...Array(5)].map((_, i) => (
+                                        <Star
+                                          key={i}
+                                          className={`w-4 h-4 ${
+                                            i < review.rating 
+                                              ? 'fill-yellow-400 text-yellow-400' 
+                                              : 'text-gray-300'
+                                          }`}
+                                        />
+                                      ))}
                                     </div>
-                                    {review.review_text && (
-                                      <p className="text-gray-600 mb-2 text-sm">{review.review_text}</p>
-                                    )}
-                                    <p className="text-gray-500 text-xs">
-                                      {new Date(review.created_at).toLocaleDateString()}
-                                    </p>
                                   </div>
-                                ))}
-                                {(!selectedProvider.reviews || selectedProvider.reviews.length === 0) && (
-                                  <div className="text-center py-12">
-                                    <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted mb-4">
-                                      <Star className="h-8 w-8 text-muted-foreground" />
-                                    </div>
-                                    <h3 className="text-lg font-semibold mb-2">No reviews yet</h3>
-                                    <p className="text-muted-foreground">Be the first to share your experience!</p>
+                                  {review.review_text && (
+                                    <p className="text-gray-600 mb-2 text-sm">{review.review_text}</p>
+                                  )}
+                                  <p className="text-gray-500 text-xs">
+                                    {new Date(review.created_at).toLocaleDateString()}
+                                  </p>
+                                </div>
+                              ))}
+                              {(!selectedProvider.reviews || selectedProvider.reviews.length === 0) && (
+                                <div className="text-center py-12">
+                                  <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted mb-4">
+                                    <Star className="h-8 w-8 text-muted-foreground" />
                                   </div>
-                                )}
-                              </div>
+                                  <h3 className="text-lg font-semibold mb-2">No reviews yet</h3>
+                                  <p className="text-muted-foreground">Be the first to share your experience!</p>
+                                </div>
+                              )}
                             </div>
                           </div>
                         </div>
