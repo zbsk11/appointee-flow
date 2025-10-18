@@ -467,7 +467,7 @@ export const ShopDetail = () => {
               <p className="text-muted-foreground">This shop doesn't have any active service providers at the moment.</p>
             </div>
           ) : (
-            <div className="bg-white rounded-3xl shadow-sm p-8">
+            <div className="bg-white rounded-3xl shadow-sm p-2">
               {/* Provider Cards Grid */}
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6 mb-8">
                 {providers.map((provider, index) => {
@@ -524,7 +524,7 @@ export const ShopDetail = () => {
 
               {/* Selected Provider Details */}
               {selectedProvider ? (
-                <div className="border-t border-gray-200 pt-8 mt-8">
+                <div className="border-t border-gray-200 pt-2 mt-2">
                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {/* Main Content - Services/Opening Times/Reviews */}
                     <div className="lg:col-span-2">
@@ -557,7 +557,7 @@ export const ShopDetail = () => {
                       {/* Tab Content */}
                       {activeTab === 'services' && (
                         <div className="w-full">
-                          <div className="px-6 py-6 lg:p-0">
+                          <div className="py-6 lg:p-0">
                             <h2 className="text-lg lg:text-xl font-semibold text-brand-primary mb-6">Services</h2>
                             <div className="space-y-4">
                               {selectedProvider.services?.map((service) => (
@@ -588,7 +588,7 @@ export const ShopDetail = () => {
 
                       {activeTab === 'opening-times' && (
                         <div className="w-full">
-                          <div className="px-6 py-6 lg:p-0">
+                          <div className="py-6 lg:p-0">
                             <h2 className="text-lg lg:text-2xl font-semibold text-brand-primary mb-6">Opening times</h2>
                             <div className="space-y-3">
                               {selectedProvider.openingHours?.map((hour) => (
@@ -609,7 +609,7 @@ export const ShopDetail = () => {
 
                       {activeTab === 'reviews' && (
                         <div className="w-full">
-                          <div className="px-6 py-6 lg:p-0">
+                          <div className="py-6 lg:p-0">
                             <h2 className="text-lg lg:text-2xl font-semibold text-brand-primary mb-6">Reviews</h2>
                             <div className="space-y-4">
                               {selectedProvider.reviews?.map((review) => (
