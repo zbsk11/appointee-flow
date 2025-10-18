@@ -348,6 +348,37 @@ export const ShopDetail = () => {
 
         {/* Shop Images & Info Section */}
         <div className="mb-8">
+          {/* Mobile: Logo and Name Above Images */}
+          <div className="lg:hidden mb-4">
+            <div className="bg-white rounded-3xl p-4 shadow-sm flex flex-col items-center">
+              {/* Shop Logo */}
+              <div className="w-20 h-20 rounded-full overflow-hidden bg-white flex-shrink-0 border-2 border-gray-100 mb-3">
+                {shop.logo_path ? (
+                  <img 
+                    src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${shop.logo_path}`}
+                    alt={`${shop.name} logo`}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-primary/20 via-primary/10 to-accent/20 flex items-center justify-center">
+                    <Building2 className="w-5 h-5 text-primary/60" />
+                  </div>
+                )}
+              </div>
+              
+              {/* Shop Name */}
+              <h1 className="text-xl font-bold text-gray-900 mb-2 text-center">{shop.name}</h1>
+              
+              {/* Address - Full Width */}
+              <div className="flex items-center justify-center text-gray-600 w-full">
+                <MapPin className="w-3 h-3 mr-2 flex-shrink-0" />
+                <span className="text-xs text-center">
+                  {[shop.line1, shop.line2, shop.city, shop.postcode].filter(Boolean).join(", ")}
+                </span>
+              </div>
+            </div>
+          </div>
+
           {/* Mobile: Scrollable images with indicator */}
           <div className="lg:hidden relative mb-6">
             <div className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide rounded-3xl">
@@ -424,8 +455,8 @@ export const ShopDetail = () => {
             </div>
           </div>
 
-          {/* Shop Info Card Below Images */}
-          <div className="bg-white rounded-3xl p-4 md:p-6 shadow-sm">
+          {/* Shop Info Card Below Images - Desktop Only */}
+          <div className="hidden lg:block bg-white rounded-3xl p-4 md:p-6 shadow-sm">
             <div className="flex items-start gap-3 md:gap-6">
               {/* Shop Name and Address */}
               <div className="flex-1">
