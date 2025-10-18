@@ -348,8 +348,30 @@ export const ShopDetail = () => {
 
         {/* Shop Images & Info Section */}
         <div className="mb-8">
-          {/* Modern Image Grid Layout - inspired by reference */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+          {/* Mobile: Scrollable images with indicator */}
+          <div className="lg:hidden relative mb-6">
+            <div className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide rounded-3xl">
+              {[
+                (shop as any).image_1_path ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_1_path}` : shopImage1,
+                (shop as any).image_2_path ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_2_path}` : shopImage2,
+                (shop as any).image_3_path ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_3_path}` : shopImage3
+              ].map((src, idx) => (
+                <div key={idx} className="w-full flex-shrink-0 snap-center">
+                  <img 
+                    src={src}
+                    alt={`Shop image ${idx + 1}`}
+                    className="w-full h-[300px] object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="absolute bottom-4 right-4 bg-black/60 text-white px-3 py-1 rounded-full text-sm">
+              1/3
+            </div>
+          </div>
+
+          {/* Desktop: Grid Layout */}
+          <div className="hidden lg:grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
             {/* Large Image - Left Side */}
             <div className="lg:col-span-2 rounded-3xl overflow-hidden">
               {(shop as any).image_1_path ? (
@@ -484,6 +506,14 @@ export const ShopDetail = () => {
                               <span className="text-muted-foreground text-xs">({provider.reviewCount})</span>
                             </div>
                           )}
+                          
+                          {/* Status indicator */}
+                          <div className="flex items-center justify-center gap-1.5 text-xs">
+                            <div className={`w-2 h-2 rounded-full ${status.isOpen ? 'bg-green-500' : 'bg-gray-400'}`}></div>
+                            <span className={status.isOpen ? 'text-green-700' : 'text-gray-600'}>
+                              {status.message}
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -501,22 +531,22 @@ export const ShopDetail = () => {
                       <div className="flex space-x-2 mb-6 bg-gray-100 p-1 rounded-xl">
                         <Button
                           onClick={() => setActiveTab('services')}
-                          variant={activeTab === 'services' ? 'default' : 'ghost'}
-                          className={`flex-1 ${activeTab === 'services' ? 'bg-white shadow-sm' : 'hover:bg-white/50'}`}
+                          variant="ghost"
+                          className={`flex-1 ${activeTab === 'services' ? 'bg-white/50 text-gray-900' : 'hover:bg-white/50 text-gray-700'}`}
                         >
                           Services
                         </Button>
                         <Button
                           onClick={() => setActiveTab('opening-times')}
-                          variant={activeTab === 'opening-times' ? 'default' : 'ghost'}
-                          className={`flex-1 ${activeTab === 'opening-times' ? 'bg-white shadow-sm' : 'hover:bg-white/50'}`}
+                          variant="ghost"
+                          className={`flex-1 ${activeTab === 'opening-times' ? 'bg-white/50 text-gray-900' : 'hover:bg-white/50 text-gray-700'}`}
                         >
                           Opening times
                         </Button>
                         <Button
                           onClick={() => setActiveTab('reviews')}
-                          variant={activeTab === 'reviews' ? 'default' : 'ghost'}
-                          className={`flex-1 ${activeTab === 'reviews' ? 'bg-white shadow-sm' : 'hover:bg-white/50'}`}
+                          variant="ghost"
+                          className={`flex-1 ${activeTab === 'reviews' ? 'bg-white/50 text-gray-900' : 'hover:bg-white/50 text-gray-700'}`}
                         >
                           Reviews
                         </Button>
@@ -600,7 +630,13 @@ export const ShopDetail = () => {
                               </div>
                             ))}
                             {(!selectedProvider.reviews || selectedProvider.reviews.length === 0) && (
-                              <p className="text-gray-500">No reviews available</p>
+                              <div className="text-center py-12">
+                                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted mb-4">
+                                  <Star className="h-8 w-8 text-muted-foreground" />
+                                </div>
+                                <h3 className="text-lg font-semibold mb-2">No reviews yet</h3>
+                                <p className="text-muted-foreground">Be the first to share your experience!</p>
+                              </div>
                             )}
                           </div>
                         </div>
