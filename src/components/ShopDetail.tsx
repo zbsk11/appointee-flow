@@ -228,11 +228,11 @@ export const ShopDetail = () => {
   };
 
   const formatTime = (timeString: string) => {
-    return new Date(`1970-01-01T${timeString}`).toLocaleTimeString('en-US', {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true
-    });
+    const [hours, minutes] = timeString.split(':');
+    const hour = parseInt(hours);
+    const ampm = hour >= 12 ? 'pm' : 'am';
+    const displayHour = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
+    return `${displayHour}:${minutes}${ampm}`;
   };
 
   const getDayName = (weekday: number) => {
@@ -348,37 +348,6 @@ export const ShopDetail = () => {
 
         {/* Shop Images & Info Section */}
         <div className="mb-8">
-          {/* Mobile: Logo and Name Above Images */}
-          <div className="lg:hidden mb-4">
-            <div className="bg-white rounded-3xl p-4 shadow-sm flex flex-col items-center">
-              {/* Shop Logo */}
-              <div className="w-20 h-20 rounded-full overflow-hidden bg-white flex-shrink-0 border-2 border-gray-100 mb-3">
-                {shop.logo_path ? (
-                  <img 
-                    src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${shop.logo_path}`}
-                    alt={`${shop.name} logo`}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-primary/20 via-primary/10 to-accent/20 flex items-center justify-center">
-                    <Building2 className="w-5 h-5 text-primary/60" />
-                  </div>
-                )}
-              </div>
-              
-              {/* Shop Name */}
-              <h1 className="text-xl font-bold text-gray-900 mb-2 text-center">{shop.name}</h1>
-              
-              {/* Address - Full Width */}
-              <div className="flex items-center justify-center text-gray-600 w-full">
-                <MapPin className="w-3 h-3 mr-2 flex-shrink-0" />
-                <span className="text-xs text-center">
-                  {[shop.line1, shop.line2, shop.city, shop.postcode].filter(Boolean).join(", ")}
-                </span>
-              </div>
-            </div>
-          </div>
-
           {/* Mobile: Scrollable images with indicator */}
           <div className="lg:hidden relative mb-6">
             <div className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide rounded-3xl">
@@ -387,16 +356,49 @@ export const ShopDetail = () => {
                 (shop as any).image_2_path ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_2_path}` : shopImage2,
                 (shop as any).image_3_path ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_3_path}` : shopImage3
               ].map((src, idx) => (
-                <div key={idx} className="w-full flex-shrink-0 snap-center">
+                <div key={idx} className="w-full flex-shrink-0 snap-center relative">
                   <img 
                     src={src}
                     alt={`Shop image ${idx + 1}`}
-                    className="w-full h-[300px] object-cover"
+                    className="w-full h-[300px] object-cover rounded-3xl"
                   />
+                  {/* Black gradient fade at bottom */}
+                  <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/70 via-black/30 to-transparent rounded-b-3xl" />
                 </div>
               ))}
             </div>
-            <div className="absolute bottom-4 right-4 bg-black/60 text-white px-3 py-1 rounded-full text-sm">
+            
+            {/* Logo and Address Overlay - Bottom Left */}
+            <div className="absolute bottom-4 left-4 z-10 flex items-start gap-3">
+              {/* Shop Logo */}
+              <div className="w-16 h-16 rounded-full overflow-hidden bg-white flex-shrink-0 border-2 border-white shadow-lg">
+                {shop.logo_path ? (
+                  <img 
+                    src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${shop.logo_path}`}
+                    alt={`${shop.name} logo`}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-primary/20 via-primary/10 to-accent/20 flex items-center justify-center">
+                    <Building2 className="w-4 h-4 text-primary/60" />
+                  </div>
+                )}
+              </div>
+              
+              {/* Shop Name and Address */}
+              <div className="flex flex-col text-white">
+                <h2 className="text-lg font-bold mb-1 drop-shadow-lg">{shop.name}</h2>
+                <div className="flex items-start">
+                  <MapPin className="w-3 h-3 mr-1 flex-shrink-0 mt-0.5 drop-shadow-lg" />
+                  <span className="text-xs drop-shadow-lg">
+                    {[shop.line1, shop.line2, shop.city, shop.postcode].filter(Boolean).join(", ")}
+                  </span>
+                </div>
+              </div>
+            </div>
+            
+            {/* Image counter - Top Right */}
+            <div className="absolute top-4 right-4 bg-black/60 text-white px-3 py-1 rounded-full text-sm">
               1/3
             </div>
           </div>
