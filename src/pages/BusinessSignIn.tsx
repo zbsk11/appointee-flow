@@ -221,8 +221,8 @@ export default function BusinessSignIn() {
       {/* Form Section - Bottom on mobile, Left on desktop */}
       <div className="flex-1 flex items-center justify-center p-6 lg:p-8 bg-background order-2 lg:order-1 -mt-8 lg:mt-0">
         <div className="w-full max-w-[440px] space-y-8">
-          {/* Logo/Brand */}
-          <div className="flex items-center space-x-2">
+          {/* Logo/Brand - Centered */}
+          <div className="flex items-center justify-center space-x-2">
             <div className="w-6 h-6 bg-primary rounded-md flex items-center justify-center">
               <span className="text-primary-foreground font-bold text-xs">R</span>
             </div>
@@ -232,7 +232,7 @@ export default function BusinessSignIn() {
           {/* Form Header */}
           {viewMode === "signin" ? (
             <div className="space-y-3 text-center">
-              <h1 className="text-4xl font-bold text-foreground">Welcome Back</h1>
+              <h1 className="text-4xl font-playfair font-bold text-foreground">Welcome Back</h1>
               <p className="text-sm text-muted-foreground">
                 Enter your email and password to access your account
               </p>
