@@ -151,29 +151,29 @@ export default function Dashboard() {
     <div className="space-y-0 pb-20">
       {/* Sticky Header - Today's and Monthly Stats */}
       <div className="sticky top-0 z-20 bg-background border-b border-border/50 shadow-sm">
-        <div className="p-4 md:p-6">
+        <div className="p-3 md:p-6">
           <div className="max-w-7xl mx-auto">
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center justify-between gap-3 md:gap-4">
               {/* Today Section */}
-              <div>
-                <div className="flex items-baseline gap-2 mb-1">
-                  <p className="text-sm md:text-base font-semibold text-primary">TODAY</p>
-                  <p className="text-xs text-muted-foreground">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-baseline gap-1.5 mb-0.5">
+                  <p className="text-xs md:text-base font-semibold text-primary">TODAY</p>
+                  <p className="text-[10px] md:text-xs text-muted-foreground whitespace-nowrap">
                     {todayBookings.length} {todayBookings.length === 1 ? 'booking' : 'bookings'}
                   </p>
                 </div>
-                <p className="text-2xl md:text-3xl font-bold text-foreground">£{todayRevenue.toFixed(2)}</p>
+                <p className="text-xl md:text-3xl font-bold text-foreground">£{todayRevenue.toFixed(2)}</p>
               </div>
               
               {/* Monthly Section */}
-              <div className="text-right">
-                <div className="flex items-baseline justify-end gap-2 mb-1">
-                  <p className="text-sm md:text-base font-semibold text-primary">{currentMonthName}</p>
-                  <p className="text-xs text-muted-foreground">
+              <div className="flex-1 min-w-0 text-right">
+                <div className="flex items-baseline justify-end gap-1.5 mb-0.5">
+                  <p className="text-xs md:text-base font-semibold text-primary">{currentMonthName}</p>
+                  <p className="text-[10px] md:text-xs text-muted-foreground whitespace-nowrap">
                     {stats?.totalBookings || 0} {stats?.totalBookings === 1 ? 'booking' : 'bookings'}
                   </p>
                 </div>
-                <p className="text-2xl md:text-3xl font-bold text-foreground">£{stats?.revenue.toFixed(2) || '0.00'}</p>
+                <p className="text-xl md:text-3xl font-bold text-foreground">£{stats?.revenue.toFixed(2) || '0.00'}</p>
               </div>
             </div>
           </div>
@@ -184,34 +184,34 @@ export default function Dashboard() {
         {/* Booking Link Banner */}
         <div 
           onClick={copyBookingLink}
-          className="bg-gradient-to-r from-primary/20 via-primary/10 to-accent/20 hover:from-primary/25 hover:via-primary/15 hover:to-accent/25 transition-all rounded-2xl p-4 md:p-6 cursor-pointer border border-primary/30 shadow-sm hover:shadow-md relative overflow-hidden group"
+          className="bg-gradient-to-r from-primary/20 via-primary/10 to-accent/20 hover:from-primary/25 hover:via-primary/15 hover:to-accent/25 transition-all rounded-xl md:rounded-2xl p-3 md:p-6 cursor-pointer border border-primary/30 shadow-sm hover:shadow-md relative overflow-hidden group"
         >
           <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
           <div className="absolute bottom-0 left-0 w-24 h-24 bg-accent/10 rounded-full blur-2xl translate-y-1/2 -translate-x-1/2" />
           
-          <div className="relative flex items-center gap-4">
-            <div className="flex-shrink-0 w-12 h-12 bg-primary/20 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
-              <LinkIcon className="w-6 h-6 text-primary" />
+          <div className="relative flex items-center gap-3">
+            <div className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 bg-primary/20 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+              <LinkIcon className="w-5 h-5 md:w-6 md:h-6 text-primary" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <p className="text-xs md:text-sm text-primary font-semibold">YOUR BOOKING LINK</p>
-                <Sparkles className="w-4 h-4 text-primary" />
+              <div className="flex items-center gap-1.5 mb-0.5">
+                <p className="text-[10px] md:text-sm text-primary font-semibold">YOUR BOOKING LINK</p>
+                <Sparkles className="w-3 h-3 md:w-4 md:h-4 text-primary" />
               </div>
-              <p className="text-sm md:text-base font-medium text-foreground truncate">
+              <p className="text-xs md:text-base font-medium text-foreground truncate">
                 {window.location.origin}/business/{business?.slug || business?.id}
               </p>
             </div>
             <div className="flex-shrink-0">
               {copied ? (
-                <div className="flex items-center gap-2 px-3 py-2 bg-primary/20 rounded-lg">
-                  <Check className="w-5 h-5 text-primary" />
-                  <span className="text-sm font-medium text-primary hidden sm:inline">Copied!</span>
+                <div className="flex items-center gap-1.5 md:gap-2 px-2 py-1.5 md:px-3 md:py-2 bg-primary/20 rounded-lg">
+                  <Check className="w-4 h-4 md:w-5 md:h-5 text-primary" />
+                  <span className="text-xs md:text-sm font-medium text-primary hidden sm:inline">Copied!</span>
                 </div>
               ) : (
-                <div className="flex items-center gap-2 px-3 py-2 bg-background/50 rounded-lg group-hover:bg-primary/20 transition-colors">
-                  <Copy className="w-5 h-5 text-primary" />
-                  <span className="text-sm font-medium text-primary hidden sm:inline">Copy</span>
+                <div className="flex items-center gap-1.5 md:gap-2 px-2 py-1.5 md:px-3 md:py-2 bg-background/50 rounded-lg group-hover:bg-primary/20 transition-colors">
+                  <Copy className="w-4 h-4 md:w-5 md:h-5 text-primary" />
+                  <span className="text-xs md:text-sm font-medium text-primary hidden sm:inline">Copy</span>
                 </div>
               )}
             </div>
@@ -256,10 +256,10 @@ export default function Dashboard() {
 
         {/* My Bookings */}
         <div>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg md:text-xl font-bold text-foreground">MY BOOKINGS</h2>
+          <div className="flex items-center justify-between mb-3 md:mb-4">
+            <h2 className="text-base md:text-xl font-bold text-foreground">MY BOOKINGS</h2>
             {todayBookings.length > 0 && (
-              <div className="flex items-center gap-3 text-sm">
+              <div className="flex items-center gap-2 md:gap-3 text-xs md:text-sm">
                 <span className="text-muted-foreground">{todayBookings.length} today</span>
                 <span className="font-semibold text-foreground">
                   £{todayRevenue.toFixed(2)}
@@ -273,28 +273,28 @@ export default function Dashboard() {
               {todayBookings.map((booking) => (
                 <div 
                   key={booking.id} 
-                  className="bg-card border border-border/50 rounded-xl p-4 hover:shadow-md transition-all cursor-pointer group hover:border-primary/30"
+                  className="bg-card border border-border/50 rounded-lg md:rounded-xl p-3 md:p-4 hover:shadow-md transition-all cursor-pointer group hover:border-primary/30"
                   onClick={() => navigate("/portal/bookings")}
                 >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 flex-1 min-w-0">
-                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
-                        <Calendar className="w-5 h-5 text-primary" />
+                  <div className="flex items-center justify-between gap-2 md:gap-3">
+                    <div className="flex items-center gap-2 md:gap-3 flex-1 min-w-0">
+                      <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
+                        <Calendar className="w-4 h-4 md:w-5 md:h-5 text-primary" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="font-semibold text-foreground text-sm md:text-base truncate">
+                        <p className="font-semibold text-foreground text-xs md:text-base truncate">
                           {booking.customers?.full_name || 'Unknown Customer'}
                         </p>
-                        <p className="text-xs md:text-sm text-muted-foreground">
+                        <p className="text-[10px] md:text-sm text-muted-foreground">
                           {new Date(booking.start_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).toLowerCase().replace(' ', '')} - {new Date(booking.end_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).toLowerCase().replace(' ', '')}
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <p className="font-bold text-foreground text-sm md:text-base shrink-0">
+                    <div className="flex items-center gap-1 md:gap-2">
+                      <p className="font-bold text-foreground text-xs md:text-base shrink-0">
                         £{parseFloat(booking.total_price).toFixed(2)}
                       </p>
-                      <ArrowUpRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                      <ArrowUpRight className="w-3 h-3 md:w-4 md:h-4 text-muted-foreground group-hover:text-primary transition-colors" />
                     </div>
                   </div>
                 </div>
@@ -321,95 +321,95 @@ export default function Dashboard() {
 
         {/* Performance Stats */}
         <div>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg md:text-xl font-bold text-foreground">PERFORMANCE</h2>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3 md:mb-4">
+            <h2 className="text-base md:text-xl font-bold text-foreground">PERFORMANCE</h2>
             <Tabs value={statsPeriod} onValueChange={(v) => setStatsPeriod(v as 'weekly' | 'monthly')}>
-              <TabsList>
-                <TabsTrigger value="weekly" className="text-xs">Weekly</TabsTrigger>
-                <TabsTrigger value="monthly" className="text-xs">Monthly</TabsTrigger>
+              <TabsList className="w-full sm:w-auto">
+                <TabsTrigger value="weekly" className="text-xs flex-1 sm:flex-none">Weekly</TabsTrigger>
+                <TabsTrigger value="monthly" className="text-xs flex-1 sm:flex-none">Monthly</TabsTrigger>
               </TabsList>
             </Tabs>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
             {/* Total Bookings Card */}
             <Card className="border border-border/50 shadow-sm hover:shadow-md transition-shadow">
-              <CardContent className="p-6">
-                <div className="flex items-start justify-between mb-4">
-                  <div className="p-2 bg-primary/10 rounded-lg">
-                    <Calendar className="w-5 h-5 text-primary" />
+              <CardContent className="p-4 md:p-6">
+                <div className="flex items-start justify-between mb-3 md:mb-4">
+                  <div className="p-1.5 md:p-2 bg-primary/10 rounded-lg">
+                    <Calendar className="w-4 h-4 md:w-5 md:h-5 text-primary" />
                   </div>
-                  <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
+                  <div className={`flex items-center gap-0.5 md:gap-1 px-1.5 md:px-2 py-0.5 md:py-1 rounded-full text-[10px] md:text-xs font-medium ${
                     currentChange >= 0 
                       ? 'bg-green-500/10 text-green-600 dark:text-green-400' 
                       : 'bg-red-500/10 text-red-600 dark:text-red-400'
                   }`}>
                     {currentChange >= 0 ? (
-                      <TrendingUp className="w-3 h-3" />
+                      <TrendingUp className="w-2.5 h-2.5 md:w-3 md:h-3" />
                     ) : (
-                      <TrendingDown className="w-3 h-3" />
+                      <TrendingDown className="w-2.5 h-2.5 md:w-3 md:h-3" />
                     )}
                     {Math.abs(currentChange)}%
                   </div>
                 </div>
-                <p className="text-3xl font-bold text-foreground mb-1">
+                <p className="text-2xl md:text-3xl font-bold text-foreground mb-0.5 md:mb-1">
                   {stats?.totalBookings || 0}
                 </p>
-                <p className="text-sm text-muted-foreground">Total Bookings</p>
+                <p className="text-xs md:text-sm text-muted-foreground">Total Bookings</p>
               </CardContent>
             </Card>
 
             {/* Total Revenue Card */}
             <Card className="border border-border/50 shadow-sm hover:shadow-md transition-shadow">
-              <CardContent className="p-6">
-                <div className="flex items-start justify-between mb-4">
-                  <div className="p-2 bg-primary/10 rounded-lg">
-                    <DollarSign className="w-5 h-5 text-primary" />
+              <CardContent className="p-4 md:p-6">
+                <div className="flex items-start justify-between mb-3 md:mb-4">
+                  <div className="p-1.5 md:p-2 bg-primary/10 rounded-lg">
+                    <DollarSign className="w-4 h-4 md:w-5 md:h-5 text-primary" />
                   </div>
-                  <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
+                  <div className={`flex items-center gap-0.5 md:gap-1 px-1.5 md:px-2 py-0.5 md:py-1 rounded-full text-[10px] md:text-xs font-medium ${
                     currentChange >= 0 
                       ? 'bg-green-500/10 text-green-600 dark:text-green-400' 
                       : 'bg-red-500/10 text-red-600 dark:text-red-400'
                   }`}>
                     {currentChange >= 0 ? (
-                      <TrendingUp className="w-3 h-3" />
+                      <TrendingUp className="w-2.5 h-2.5 md:w-3 md:h-3" />
                     ) : (
-                      <TrendingDown className="w-3 h-3" />
+                      <TrendingDown className="w-2.5 h-2.5 md:w-3 md:h-3" />
                     )}
                     {Math.abs(currentChange)}%
                   </div>
                 </div>
-                <p className="text-3xl font-bold text-foreground mb-1">
+                <p className="text-2xl md:text-3xl font-bold text-foreground mb-0.5 md:mb-1">
                   £{stats?.revenue.toFixed(2) || '0.00'}
                 </p>
-                <p className="text-sm text-muted-foreground">Total Revenue</p>
+                <p className="text-xs md:text-sm text-muted-foreground">Total Revenue</p>
               </CardContent>
             </Card>
 
             {/* New Customers Card */}
             <Card className="border border-border/50 shadow-sm hover:shadow-md transition-shadow">
-              <CardContent className="p-6">
-                <div className="flex items-start justify-between mb-4">
-                  <div className="p-2 bg-primary/10 rounded-lg">
-                    <Users className="w-5 h-5 text-primary" />
+              <CardContent className="p-4 md:p-6">
+                <div className="flex items-start justify-between mb-3 md:mb-4">
+                  <div className="p-1.5 md:p-2 bg-primary/10 rounded-lg">
+                    <Users className="w-4 h-4 md:w-5 md:h-5 text-primary" />
                   </div>
-                  <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
+                  <div className={`flex items-center gap-0.5 md:gap-1 px-1.5 md:px-2 py-0.5 md:py-1 rounded-full text-[10px] md:text-xs font-medium ${
                     currentChange >= 0 
                       ? 'bg-green-500/10 text-green-600 dark:text-green-400' 
                       : 'bg-red-500/10 text-red-600 dark:text-red-400'
                   }`}>
                     {currentChange >= 0 ? (
-                      <TrendingUp className="w-3 h-3" />
+                      <TrendingUp className="w-2.5 h-2.5 md:w-3 md:h-3" />
                     ) : (
-                      <TrendingDown className="w-3 h-3" />
+                      <TrendingDown className="w-2.5 h-2.5 md:w-3 md:h-3" />
                     )}
                     {Math.abs(currentChange)}%
                   </div>
                 </div>
-                <p className="text-3xl font-bold text-foreground mb-1">
+                <p className="text-2xl md:text-3xl font-bold text-foreground mb-0.5 md:mb-1">
                   {stats?.newCustomers || 0}
                 </p>
-                <p className="text-sm text-muted-foreground">New Customers</p>
+                <p className="text-xs md:text-sm text-muted-foreground">New Customers</p>
               </CardContent>
             </Card>
           </div>
