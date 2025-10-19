@@ -184,7 +184,7 @@ export default function Dashboard() {
         {/* Booking Link Banner */}
         <div 
           onClick={copyBookingLink}
-          className="bg-gradient-to-br from-primary via-primary/80 to-primary/60 hover:from-primary/90 hover:via-primary/70 hover:to-primary/50 transition-all rounded-lg md:rounded-xl p-2.5 md:p-4 cursor-pointer border border-primary/20 shadow-lg hover:shadow-xl relative overflow-hidden group"
+          className="bg-gradient-to-br from-primary via-primary/80 to-primary/60 hover:from-primary/90 hover:via-primary/70 hover:to-primary/50 transition-all rounded-lg md:rounded-xl p-2.5 md:p-4 cursor-pointer border border-primary/20 shadow-lg hover:shadow-xl relative overflow-hidden group max-w-full"
         >
           {/* Decorative background elements */}
           <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-white/10" />
@@ -194,16 +194,16 @@ export default function Dashboard() {
             <Sparkles className="w-full h-full text-white" />
           </div>
           
-          <div className="relative flex items-center gap-2 md:gap-3">
+          <div className="relative flex items-center gap-2 md:gap-3 min-w-0">
             <div className="flex-shrink-0 w-8 h-8 md:w-10 md:h-10 bg-white/20 backdrop-blur-sm rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
               <LinkIcon className="w-4 h-4 md:w-5 md:h-5 text-white" />
             </div>
-            <div className="flex-1 min-w-0">
+            <div className="flex-1 min-w-0 overflow-hidden">
               <div className="flex items-center gap-1 mb-0.5">
                 <p className="text-[9px] md:text-xs text-white/90 font-semibold tracking-wide">YOUR BOOKING LINK</p>
                 <Sparkles className="w-2.5 h-2.5 md:w-3.5 md:h-3.5 text-white/80" />
               </div>
-              <p className="text-[11px] md:text-sm font-medium text-white truncate">
+              <p className="text-[11px] md:text-sm font-medium text-white truncate overflow-hidden whitespace-nowrap">
                 {window.location.origin}/business/{business?.slug || business?.id}
               </p>
             </div>

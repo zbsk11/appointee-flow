@@ -84,8 +84,8 @@ All colors MUST be HSL.
     --ring: 210 11% 15%;
     --radius: 0.75rem;
 
-    /* Primary theme colors - Professional black/white with light blue accent */
-    --primary: 0 0% 0%; /* Pure black */
+    /* Primary theme colors - Professional blue accent */
+    --primary: 217 91% 60%; /* Vibrant blue */
     --primary-foreground: 0 0% 100%; /* Pure white */
     --secondary: 0 0% 97%; /* Light gray background */
     --secondary-foreground: 0 0% 15%; /* Dark gray text */
