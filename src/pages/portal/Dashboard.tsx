@@ -180,7 +180,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="p-4 md:p-6 space-y-6 max-w-7xl mx-auto">
+      <div className="p-3 md:p-6 space-y-3 md:space-y-6 max-w-7xl mx-auto">
         {/* Booking Link Banner */}
         <div 
           onClick={copyBookingLink}
@@ -219,45 +219,45 @@ export default function Dashboard() {
         </div>
 
         {/* Quick Actions */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-4 gap-2 md:gap-3">
           <Button
             onClick={() => navigate("/portal/bookings")}
-            className="h-auto py-4 flex flex-col items-center gap-2"
+            className="h-auto p-2 md:py-4 flex flex-col items-center gap-1 md:gap-2"
             variant="outline"
           >
-            <Calendar className="w-5 h-5" />
-            <span className="text-xs font-medium">Bookings</span>
+            <Calendar className="w-4 h-4 md:w-5 md:h-5" />
+            <span className="text-[10px] md:text-xs font-medium">Bookings</span>
           </Button>
           <Button
             onClick={() => navigate("/portal/services")}
-            className="h-auto py-4 flex flex-col items-center gap-2"
+            className="h-auto p-2 md:py-4 flex flex-col items-center gap-1 md:gap-2"
             variant="outline"
           >
-            <Plus className="w-5 h-5" />
-            <span className="text-xs font-medium">New Service</span>
+            <Plus className="w-4 h-4 md:w-5 md:h-5" />
+            <span className="text-[10px] md:text-xs font-medium">Service</span>
           </Button>
           <Button
             onClick={() => navigate("/portal/calendar")}
-            className="h-auto py-4 flex flex-col items-center gap-2"
+            className="h-auto p-2 md:py-4 flex flex-col items-center gap-1 md:gap-2"
             variant="outline"
           >
-            <Calendar className="w-5 h-5" />
-            <span className="text-xs font-medium">Calendar</span>
+            <Calendar className="w-4 h-4 md:w-5 md:h-5" />
+            <span className="text-[10px] md:text-xs font-medium">Calendar</span>
           </Button>
           <Button
             onClick={() => navigate("/portal/settings")}
-            className="h-auto py-4 flex flex-col items-center gap-2"
+            className="h-auto p-2 md:py-4 flex flex-col items-center gap-1 md:gap-2"
             variant="outline"
           >
-            <Users className="w-5 h-5" />
-            <span className="text-xs font-medium">Settings</span>
+            <Users className="w-4 h-4 md:w-5 md:h-5" />
+            <span className="text-[10px] md:text-xs font-medium">Settings</span>
           </Button>
         </div>
 
         {/* My Bookings */}
         <div>
-          <div className="flex items-center justify-between mb-3 md:mb-4">
-            <h2 className="text-base md:text-xl font-bold text-foreground">MY BOOKINGS</h2>
+          <div className="flex items-center justify-between mb-2 md:mb-4">
+            <h2 className="text-sm md:text-xl font-bold text-foreground">MY BOOKINGS</h2>
             {todayBookings.length > 0 && (
               <div className="flex items-center gap-2 md:gap-3 text-xs md:text-sm">
                 <span className="text-muted-foreground">{todayBookings.length} today</span>
@@ -269,11 +269,11 @@ export default function Dashboard() {
           </div>
           
           {todayBookings.length > 0 ? (
-            <div className="space-y-2">
+            <div className="space-y-1.5 md:space-y-2">
               {todayBookings.map((booking) => (
                 <div 
                   key={booking.id} 
-                  className="bg-card border border-border/50 rounded-lg md:rounded-xl p-3 md:p-4 hover:shadow-md transition-all cursor-pointer group hover:border-primary/30"
+                  className="bg-card border border-border/50 rounded-lg md:rounded-xl p-2 md:p-4 hover:shadow-md transition-all cursor-pointer group hover:border-primary/30"
                   onClick={() => navigate("/portal/bookings")}
                 >
                   <div className="flex items-center justify-between gap-2 md:gap-3">
@@ -302,16 +302,16 @@ export default function Dashboard() {
             </div>
           ) : (
             <Card className="border-2 border-dashed border-border/50">
-              <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-                <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
-                  <Calendar className="w-8 h-8 text-muted-foreground" />
+              <CardContent className="flex flex-col items-center justify-center py-6 md:py-12 text-center">
+                <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-muted flex items-center justify-center mb-2 md:mb-4">
+                  <Calendar className="w-6 h-6 md:w-8 md:h-8 text-muted-foreground" />
                 </div>
-                <h3 className="text-lg font-semibold text-foreground mb-2">No bookings today</h3>
-                <p className="text-sm text-muted-foreground mb-4 max-w-sm">
-                  You don't have any bookings scheduled for today. Create a new booking to get started.
+                <h3 className="text-sm md:text-lg font-semibold text-foreground mb-1 md:mb-2">No bookings today</h3>
+                <p className="text-xs md:text-sm text-muted-foreground mb-3 md:mb-4 max-w-sm">
+                  You don't have any bookings scheduled for today.
                 </p>
-                <Button onClick={() => navigate("/portal/bookings")} className="gap-2">
-                  <Plus className="w-4 h-4" />
+                <Button onClick={() => navigate("/portal/bookings")} className="gap-2 text-xs md:text-sm h-8 md:h-10">
+                  <Plus className="w-3 h-3 md:w-4 md:h-4" />
                   Create Booking
                 </Button>
               </CardContent>
@@ -321,8 +321,8 @@ export default function Dashboard() {
 
         {/* Performance Stats */}
         <div>
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3 md:mb-4">
-            <h2 className="text-base md:text-xl font-bold text-foreground">PERFORMANCE</h2>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2 md:mb-4">
+            <h2 className="text-sm md:text-xl font-bold text-foreground">PERFORMANCE</h2>
             <Tabs value={statsPeriod} onValueChange={(v) => setStatsPeriod(v as 'weekly' | 'monthly')}>
               <TabsList className="w-full sm:w-auto">
                 <TabsTrigger value="weekly" className="text-xs flex-1 sm:flex-none">Weekly</TabsTrigger>
@@ -331,13 +331,13 @@ export default function Dashboard() {
             </Tabs>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 md:gap-4">
             {/* Total Bookings Card */}
             <Card className="border border-border/50 shadow-sm hover:shadow-md transition-shadow">
-              <CardContent className="p-4 md:p-6">
-                <div className="flex items-start justify-between mb-3 md:mb-4">
-                  <div className="p-1.5 md:p-2 bg-primary/10 rounded-lg">
-                    <Calendar className="w-4 h-4 md:w-5 md:h-5 text-primary" />
+              <CardContent className="p-3 md:p-6">
+                <div className="flex items-start justify-between mb-2 md:mb-4">
+                  <div className="p-1 md:p-2 bg-primary/10 rounded-lg">
+                    <Calendar className="w-3.5 h-3.5 md:w-5 md:h-5 text-primary" />
                   </div>
                   <div className={`flex items-center gap-0.5 md:gap-1 px-1.5 md:px-2 py-0.5 md:py-1 rounded-full text-[10px] md:text-xs font-medium ${
                     currentChange >= 0 
@@ -352,19 +352,19 @@ export default function Dashboard() {
                     {Math.abs(currentChange)}%
                   </div>
                 </div>
-                <p className="text-2xl md:text-3xl font-bold text-foreground mb-0.5 md:mb-1">
+                <p className="text-xl md:text-3xl font-bold text-foreground mb-0 md:mb-1">
                   {stats?.totalBookings || 0}
                 </p>
-                <p className="text-xs md:text-sm text-muted-foreground">Total Bookings</p>
+                <p className="text-[10px] md:text-sm text-muted-foreground">Total Bookings</p>
               </CardContent>
             </Card>
 
             {/* Total Revenue Card */}
             <Card className="border border-border/50 shadow-sm hover:shadow-md transition-shadow">
-              <CardContent className="p-4 md:p-6">
-                <div className="flex items-start justify-between mb-3 md:mb-4">
-                  <div className="p-1.5 md:p-2 bg-primary/10 rounded-lg">
-                    <DollarSign className="w-4 h-4 md:w-5 md:h-5 text-primary" />
+              <CardContent className="p-3 md:p-6">
+                <div className="flex items-start justify-between mb-2 md:mb-4">
+                  <div className="p-1 md:p-2 bg-primary/10 rounded-lg">
+                    <DollarSign className="w-3.5 h-3.5 md:w-5 md:h-5 text-primary" />
                   </div>
                   <div className={`flex items-center gap-0.5 md:gap-1 px-1.5 md:px-2 py-0.5 md:py-1 rounded-full text-[10px] md:text-xs font-medium ${
                     currentChange >= 0 
@@ -379,19 +379,19 @@ export default function Dashboard() {
                     {Math.abs(currentChange)}%
                   </div>
                 </div>
-                <p className="text-2xl md:text-3xl font-bold text-foreground mb-0.5 md:mb-1">
+                <p className="text-xl md:text-3xl font-bold text-foreground mb-0 md:mb-1">
                   £{stats?.revenue.toFixed(2) || '0.00'}
                 </p>
-                <p className="text-xs md:text-sm text-muted-foreground">Total Revenue</p>
+                <p className="text-[10px] md:text-sm text-muted-foreground">Total Revenue</p>
               </CardContent>
             </Card>
 
             {/* New Customers Card */}
             <Card className="border border-border/50 shadow-sm hover:shadow-md transition-shadow">
-              <CardContent className="p-4 md:p-6">
-                <div className="flex items-start justify-between mb-3 md:mb-4">
-                  <div className="p-1.5 md:p-2 bg-primary/10 rounded-lg">
-                    <Users className="w-4 h-4 md:w-5 md:h-5 text-primary" />
+              <CardContent className="p-3 md:p-6">
+                <div className="flex items-start justify-between mb-2 md:mb-4">
+                  <div className="p-1 md:p-2 bg-primary/10 rounded-lg">
+                    <Users className="w-3.5 h-3.5 md:w-5 md:h-5 text-primary" />
                   </div>
                   <div className={`flex items-center gap-0.5 md:gap-1 px-1.5 md:px-2 py-0.5 md:py-1 rounded-full text-[10px] md:text-xs font-medium ${
                     currentChange >= 0 
@@ -406,10 +406,10 @@ export default function Dashboard() {
                     {Math.abs(currentChange)}%
                   </div>
                 </div>
-                <p className="text-2xl md:text-3xl font-bold text-foreground mb-0.5 md:mb-1">
+                <p className="text-xl md:text-3xl font-bold text-foreground mb-0 md:mb-1">
                   {stats?.newCustomers || 0}
                 </p>
-                <p className="text-xs md:text-sm text-muted-foreground">New Customers</p>
+                <p className="text-[10px] md:text-sm text-muted-foreground">New Customers</p>
               </CardContent>
             </Card>
           </div>
