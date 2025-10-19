@@ -184,34 +184,39 @@ export default function Dashboard() {
         {/* Booking Link Banner */}
         <div 
           onClick={copyBookingLink}
-          className="bg-gradient-to-r from-primary/20 via-primary/10 to-accent/20 hover:from-primary/25 hover:via-primary/15 hover:to-accent/25 transition-all rounded-xl md:rounded-2xl p-3 md:p-6 cursor-pointer border border-primary/30 shadow-sm hover:shadow-md relative overflow-hidden group"
+          className="bg-gradient-to-br from-primary via-primary/80 to-primary/60 hover:from-primary/90 hover:via-primary/70 hover:to-primary/50 transition-all rounded-lg md:rounded-xl p-2.5 md:p-4 cursor-pointer border border-primary/20 shadow-lg hover:shadow-xl relative overflow-hidden group"
         >
-          <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-          <div className="absolute bottom-0 left-0 w-24 h-24 bg-accent/10 rounded-full blur-2xl translate-y-1/2 -translate-x-1/2" />
+          {/* Decorative background elements */}
+          <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-white/10" />
+          <div className="absolute top-0 right-0 w-20 h-20 md:w-32 md:h-32 bg-white/5 rounded-full blur-2xl" />
+          <div className="absolute bottom-0 left-0 w-16 h-16 md:w-24 md:h-24 bg-white/5 rounded-full blur-xl" />
+          <div className="absolute -right-4 -top-4 w-24 h-24 md:w-32 md:h-32 opacity-10">
+            <Sparkles className="w-full h-full text-white" />
+          </div>
           
-          <div className="relative flex items-center gap-3">
-            <div className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 bg-primary/20 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
-              <LinkIcon className="w-5 h-5 md:w-6 md:h-6 text-primary" />
+          <div className="relative flex items-center gap-2 md:gap-3">
+            <div className="flex-shrink-0 w-8 h-8 md:w-10 md:h-10 bg-white/20 backdrop-blur-sm rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
+              <LinkIcon className="w-4 h-4 md:w-5 md:h-5 text-white" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5 mb-0.5">
-                <p className="text-[10px] md:text-sm text-primary font-semibold">YOUR BOOKING LINK</p>
-                <Sparkles className="w-3 h-3 md:w-4 md:h-4 text-primary" />
+              <div className="flex items-center gap-1 mb-0.5">
+                <p className="text-[9px] md:text-xs text-white/90 font-semibold tracking-wide">YOUR BOOKING LINK</p>
+                <Sparkles className="w-2.5 h-2.5 md:w-3.5 md:h-3.5 text-white/80" />
               </div>
-              <p className="text-xs md:text-base font-medium text-foreground truncate">
+              <p className="text-[11px] md:text-sm font-medium text-white truncate">
                 {window.location.origin}/business/{business?.slug || business?.id}
               </p>
             </div>
             <div className="flex-shrink-0">
               {copied ? (
-                <div className="flex items-center gap-1.5 md:gap-2 px-2 py-1.5 md:px-3 md:py-2 bg-primary/20 rounded-lg">
-                  <Check className="w-4 h-4 md:w-5 md:h-5 text-primary" />
-                  <span className="text-xs md:text-sm font-medium text-primary hidden sm:inline">Copied!</span>
+                <div className="flex items-center gap-1 md:gap-1.5 px-2 py-1 md:px-2.5 md:py-1.5 bg-white/30 backdrop-blur-sm rounded-md">
+                  <Check className="w-3.5 h-3.5 md:w-4 md:h-4 text-white" />
+                  <span className="text-[10px] md:text-xs font-medium text-white hidden sm:inline">Copied!</span>
                 </div>
               ) : (
-                <div className="flex items-center gap-1.5 md:gap-2 px-2 py-1.5 md:px-3 md:py-2 bg-background/50 rounded-lg group-hover:bg-primary/20 transition-colors">
-                  <Copy className="w-4 h-4 md:w-5 md:h-5 text-primary" />
-                  <span className="text-xs md:text-sm font-medium text-primary hidden sm:inline">Copy</span>
+                <div className="flex items-center gap-1 md:gap-1.5 px-2 py-1 md:px-2.5 md:py-1.5 bg-white/10 backdrop-blur-sm rounded-md group-hover:bg-white/20 transition-colors">
+                  <Copy className="w-3.5 h-3.5 md:w-4 md:h-4 text-white" />
+                  <span className="text-[10px] md:text-xs font-medium text-white hidden sm:inline">Copy</span>
                 </div>
               )}
             </div>
@@ -222,34 +227,34 @@ export default function Dashboard() {
         <div className="grid grid-cols-4 gap-2 md:gap-3">
           <Button
             onClick={() => navigate("/portal/bookings")}
-            className="h-auto p-2 md:py-4 flex flex-col items-center gap-1 md:gap-2"
+            className="h-auto p-2 md:py-4 flex flex-col items-center gap-1 md:gap-2 border-primary/20 hover:bg-primary/5 hover:border-primary/40"
             variant="outline"
           >
-            <Calendar className="w-4 h-4 md:w-5 md:h-5" />
+            <Calendar className="w-4 h-4 md:w-5 md:h-5 text-primary" />
             <span className="text-[10px] md:text-xs font-medium">Bookings</span>
           </Button>
           <Button
             onClick={() => navigate("/portal/services")}
-            className="h-auto p-2 md:py-4 flex flex-col items-center gap-1 md:gap-2"
+            className="h-auto p-2 md:py-4 flex flex-col items-center gap-1 md:gap-2 border-primary/20 hover:bg-primary/5 hover:border-primary/40"
             variant="outline"
           >
-            <Plus className="w-4 h-4 md:w-5 md:h-5" />
+            <Plus className="w-4 h-4 md:w-5 md:h-5 text-primary" />
             <span className="text-[10px] md:text-xs font-medium">Service</span>
           </Button>
           <Button
             onClick={() => navigate("/portal/calendar")}
-            className="h-auto p-2 md:py-4 flex flex-col items-center gap-1 md:gap-2"
+            className="h-auto p-2 md:py-4 flex flex-col items-center gap-1 md:gap-2 border-primary/20 hover:bg-primary/5 hover:border-primary/40"
             variant="outline"
           >
-            <Calendar className="w-4 h-4 md:w-5 md:h-5" />
+            <Calendar className="w-4 h-4 md:w-5 md:h-5 text-primary" />
             <span className="text-[10px] md:text-xs font-medium">Calendar</span>
           </Button>
           <Button
             onClick={() => navigate("/portal/settings")}
-            className="h-auto p-2 md:py-4 flex flex-col items-center gap-1 md:gap-2"
+            className="h-auto p-2 md:py-4 flex flex-col items-center gap-1 md:gap-2 border-primary/20 hover:bg-primary/5 hover:border-primary/40"
             variant="outline"
           >
-            <Users className="w-4 h-4 md:w-5 md:h-5" />
+            <Users className="w-4 h-4 md:w-5 md:h-5 text-primary" />
             <span className="text-[10px] md:text-xs font-medium">Settings</span>
           </Button>
         </div>
@@ -273,12 +278,12 @@ export default function Dashboard() {
               {todayBookings.map((booking) => (
                 <div 
                   key={booking.id} 
-                  className="bg-card border border-border/50 rounded-lg md:rounded-xl p-2 md:p-4 hover:shadow-md transition-all cursor-pointer group hover:border-primary/30"
+                  className="bg-card border border-primary/10 rounded-lg md:rounded-xl p-2 md:p-4 hover:shadow-md transition-all cursor-pointer group hover:border-primary/40 hover:bg-primary/5"
                   onClick={() => navigate("/portal/bookings")}
                 >
                   <div className="flex items-center justify-between gap-2 md:gap-3">
                     <div className="flex items-center gap-2 md:gap-3 flex-1 min-w-0">
-                      <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
+                      <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-primary/15 flex items-center justify-center shrink-0 group-hover:bg-primary/25 transition-colors">
                         <Calendar className="w-4 h-4 md:w-5 md:h-5 text-primary" />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -333,10 +338,10 @@ export default function Dashboard() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2 md:gap-4">
             {/* Total Bookings Card */}
-            <Card className="border border-border/50 shadow-sm hover:shadow-md transition-shadow">
+            <Card className="border border-primary/20 shadow-sm hover:shadow-md transition-shadow hover:border-primary/40">
               <CardContent className="p-3 md:p-6">
                 <div className="flex items-start justify-between mb-2 md:mb-4">
-                  <div className="p-1 md:p-2 bg-primary/10 rounded-lg">
+                  <div className="p-1 md:p-2 bg-primary/15 rounded-lg">
                     <Calendar className="w-3.5 h-3.5 md:w-5 md:h-5 text-primary" />
                   </div>
                   <div className={`flex items-center gap-0.5 md:gap-1 px-1.5 md:px-2 py-0.5 md:py-1 rounded-full text-[10px] md:text-xs font-medium ${
@@ -360,10 +365,10 @@ export default function Dashboard() {
             </Card>
 
             {/* Total Revenue Card */}
-            <Card className="border border-border/50 shadow-sm hover:shadow-md transition-shadow">
+            <Card className="border border-primary/20 shadow-sm hover:shadow-md transition-shadow hover:border-primary/40">
               <CardContent className="p-3 md:p-6">
                 <div className="flex items-start justify-between mb-2 md:mb-4">
-                  <div className="p-1 md:p-2 bg-primary/10 rounded-lg">
+                  <div className="p-1 md:p-2 bg-primary/15 rounded-lg">
                     <DollarSign className="w-3.5 h-3.5 md:w-5 md:h-5 text-primary" />
                   </div>
                   <div className={`flex items-center gap-0.5 md:gap-1 px-1.5 md:px-2 py-0.5 md:py-1 rounded-full text-[10px] md:text-xs font-medium ${
@@ -387,10 +392,10 @@ export default function Dashboard() {
             </Card>
 
             {/* New Customers Card */}
-            <Card className="border border-border/50 shadow-sm hover:shadow-md transition-shadow">
+            <Card className="border border-primary/20 shadow-sm hover:shadow-md transition-shadow hover:border-primary/40">
               <CardContent className="p-3 md:p-6">
                 <div className="flex items-start justify-between mb-2 md:mb-4">
-                  <div className="p-1 md:p-2 bg-primary/10 rounded-lg">
+                  <div className="p-1 md:p-2 bg-primary/15 rounded-lg">
                     <Users className="w-3.5 h-3.5 md:w-5 md:h-5 text-primary" />
                   </div>
                   <div className={`flex items-center gap-0.5 md:gap-1 px-1.5 md:px-2 py-0.5 md:py-1 rounded-full text-[10px] md:text-xs font-medium ${
