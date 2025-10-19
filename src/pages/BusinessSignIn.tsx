@@ -301,7 +301,7 @@ export default function BusinessSignIn() {
                   value={formData.email}
                   onChange={handleInputChange}
                   required
-                  className="w-full h-11 font-light"
+                  className="w-full h-11 font-light placeholder:text-xs lg:placeholder:text-sm"
                 />
               </div>
 
@@ -316,7 +316,7 @@ export default function BusinessSignIn() {
                     value={formData.password}
                     onChange={handleInputChange}
                     required
-                    className="w-full h-11 pr-10 font-light"
+                    className="w-full h-11 pr-10 font-light placeholder:text-xs lg:placeholder:text-sm"
                   />
                   <button
                     type="button"
