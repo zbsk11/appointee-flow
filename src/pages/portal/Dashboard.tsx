@@ -203,7 +203,7 @@ export default function Dashboard() {
                 <p className="text-[9px] md:text-xs text-white/90 font-semibold tracking-wide whitespace-nowrap">YOUR BOOKING LINK</p>
                 <Sparkles className="w-2.5 h-2.5 md:w-3.5 md:h-3.5 text-white/80 flex-shrink-0" />
               </div>
-              <p className="text-[11px] md:text-sm font-medium text-white truncate w-full block">
+              <p className="text-[11px] md:text-sm font-medium text-white w-full block break-words">
                 {window.location.origin}/business/{business?.slug || business?.id}
               </p>
             </div>

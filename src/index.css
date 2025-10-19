@@ -38,8 +38,8 @@ All colors MUST be HSL.
     --hero-gradient-to: 213 32% 94%;
     
     /* Brand colors */
-    --brand-primary: 210 11% 15%; /* Deep blue/slate for headings */
-    --brand-accent: 220 13% 18%; /* Slightly lighter for accents */
+    --brand-primary: 217 91% 60%; /* Vibrant blue for headings */
+    --brand-accent: 210 85% 65%; /* Lighter blue for accents */
     
     /* Search button */
     --search-button: 0 0% 0%; /* Pure black */
