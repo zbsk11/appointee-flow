@@ -15,7 +15,7 @@ export default {
     extend: {
       fontFamily: {
         'playfair': ['Playfair Display', 'serif'],
-        'poppins': ['Poppins', 'sans-serif'],
+        'dm-sans': ['DM Sans', 'sans-serif'],
         'sans': ['Inter', 'sans-serif'],
       },
       colors: {

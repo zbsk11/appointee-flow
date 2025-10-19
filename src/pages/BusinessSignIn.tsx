@@ -245,7 +245,7 @@ export default function BusinessSignIn() {
       </div>
 
       {/* Form Section - Bottom on mobile, Left on desktop */}
-      <div className="flex-1 flex items-center justify-center p-6 lg:p-8 bg-background order-2 lg:order-1 -mt-8 lg:mt-0 font-poppins">
+      <div className="flex-1 flex items-center justify-center p-6 lg:p-8 bg-background order-2 lg:order-1 -mt-8 lg:mt-0 font-dm-sans">
         <div className="w-full max-w-[440px] space-y-6 lg:space-y-8">
           {/* Logo/Brand - Centered */}
           <div className="flex items-center justify-center space-x-2">
