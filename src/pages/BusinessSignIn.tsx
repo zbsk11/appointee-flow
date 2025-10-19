@@ -2,11 +2,11 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import beautyProfessionalsImage from "@/assets/beauty-professionals.jpg";
 
 type ViewMode = "signin" | "forgot-email" | "forgot-verify" | "forgot-reset";
@@ -23,6 +23,8 @@ export default function BusinessSignIn() {
     verificationCode: "",
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
@@ -218,18 +220,25 @@ export default function BusinessSignIn() {
 
       {/* Form Section - Bottom on mobile, Left on desktop */}
       <div className="flex-1 flex items-center justify-center p-6 lg:p-8 bg-background order-2 lg:order-1 -mt-8 lg:mt-0">
-        <div className="w-full max-w-md space-y-6 lg:space-y-8">
+        <div className="w-full max-w-[440px] space-y-8">
           {/* Logo/Brand */}
           <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-primary rounded-md flex items-center justify-center">
-              <span className="text-primary-foreground font-bold text-sm">R</span>
+            <div className="w-6 h-6 bg-primary rounded-md flex items-center justify-center">
+              <span className="text-primary-foreground font-bold text-xs">R</span>
             </div>
-            <span className="text-xl font-bold text-foreground">Reservet Business</span>
+            <span className="text-sm font-semibold text-foreground">Reservet</span>
           </div>
 
           {/* Form Header */}
-          <div className="space-y-2">
-            {viewMode !== "signin" && (
+          {viewMode === "signin" ? (
+            <div className="space-y-3 text-center">
+              <h1 className="text-4xl font-bold text-foreground">Welcome Back</h1>
+              <p className="text-sm text-muted-foreground">
+                Enter your email and password to access your account
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2">
               <Button
                 type="button"
                 variant="ghost"
@@ -240,26 +249,24 @@ export default function BusinessSignIn() {
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Back to sign in
               </Button>
-            )}
-            <h1 className="text-2xl lg:text-3xl font-bold text-foreground">
-              {viewMode === "signin" && "Sign in to your account"}
-              {viewMode === "forgot-email" && "Reset your password"}
-              {viewMode === "forgot-verify" && "Enter verification code"}
-              {viewMode === "forgot-reset" && "Set new password"}
-            </h1>
-            <p className="text-muted-foreground">
-              {viewMode === "signin" && "Welcome back! Please sign in to continue."}
-              {viewMode === "forgot-email" && "Enter your email to receive a verification code."}
-              {viewMode === "forgot-verify" && "Check your email for the 6-digit code."}
-              {viewMode === "forgot-reset" && "Enter your new password below."}
-            </p>
-          </div>
+              <h1 className="text-2xl lg:text-3xl font-bold text-foreground">
+                {viewMode === "forgot-email" && "Reset your password"}
+                {viewMode === "forgot-verify" && "Enter verification code"}
+                {viewMode === "forgot-reset" && "Set new password"}
+              </h1>
+              <p className="text-muted-foreground">
+                {viewMode === "forgot-email" && "Enter your email to receive a verification code."}
+                {viewMode === "forgot-verify" && "Check your email for the 6-digit code."}
+                {viewMode === "forgot-reset" && "Enter your new password below."}
+              </p>
+            </div>
+          )}
 
           {/* Sign In Form */}
           {viewMode === "signin" && (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-5">
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email" className="text-sm font-medium">Email</Label>
                 <Input
                   id="email"
                   name="email"
@@ -268,36 +275,76 @@ export default function BusinessSignIn() {
                   value={formData.email}
                   onChange={handleInputChange}
                   required
-                  className="w-full"
+                  className="w-full h-11"
                 />
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password" className="text-sm font-medium">Password</Label>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter your password"
+                    value={formData.password}
+                    onChange={handleInputChange}
+                    required
+                    className="w-full h-11 pr-10"
+                  />
                   <button
                     type="button"
-                    onClick={() => setViewMode("forgot-email")}
-                    className="text-sm text-primary hover:underline"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                   >
-                    Forgot password?
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
                   </button>
                 </div>
-                <Input
-                  id="password"
-                  name="password"
-                  type="password"
-                  placeholder="Enter your password"
-                  value={formData.password}
-                  onChange={handleInputChange}
-                  required
-                  className="w-full"
-                />
               </div>
 
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? "Signing in..." : "Sign in"}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="remember"
+                    checked={rememberMe}
+                    onCheckedChange={(checked) => setRememberMe(checked as boolean)}
+                  />
+                  <label
+                    htmlFor="remember"
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                  >
+                    Remember me
+                  </label>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("forgot-email")}
+                  className="text-sm text-primary hover:underline font-medium"
+                >
+                  Forgot Password
+                </button>
+              </div>
+
+              <Button type="submit" className="w-full h-11" disabled={isLoading}>
+                {isLoading ? "Signing in..." : "Sign In"}
               </Button>
+
+              <div className="text-center pt-4">
+                <span className="text-sm text-muted-foreground">
+                  Don't have an account?{" "}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => navigate("/enroll/basics")}
+                  className="text-sm text-foreground hover:text-primary font-semibold"
+                >
+                  Enroll
+                </button>
+              </div>
             </form>
           )}
 
@@ -400,28 +447,14 @@ export default function BusinessSignIn() {
             </form>
           )}
 
-          {/* Sign Up Link - Only show on sign in view */}
+          {/* Back to main site */}
           {viewMode === "signin" && (
-            <div className="text-center">
-              <span className="text-muted-foreground">
-                Don't have an account? 
-              </span>
-              <button
-                type="button"
-                onClick={() => navigate("/enroll/basics")}
-                className="text-primary hover:underline font-medium ml-1"
-              >
-                Enroll your business
-              </button>
+            <div className="text-center pt-4">
+              <Link to="/" className="text-muted-foreground hover:text-foreground text-sm">
+                ← Back to Reservet
+              </Link>
             </div>
           )}
-
-          {/* Back to main site */}
-          <div className="text-center">
-            <Link to="/" className="text-muted-foreground hover:text-foreground text-sm">
-              ← Back to Reservet
-            </Link>
-          </div>
         </div>
       </div>
     </div>
