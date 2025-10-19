@@ -101,13 +101,17 @@ const sidebarGroups = [
 function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBooking: (date: Date, time?: string) => void }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { state } = useSidebar();
+  const { state, setOpenMobile, isMobile } = useSidebar();
   const isCollapsed = state === "collapsed";
 
   const currentPath = location.pathname;
   
   const handleNavigation = (path: string) => {
     navigate(path);
+    // Auto-collapse sidebar on mobile after navigation
+    if (isMobile) {
+      setOpenMobile(false);
+    }
   };
 
   return (
