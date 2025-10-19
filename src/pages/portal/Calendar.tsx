@@ -640,7 +640,7 @@ export default function Calendar() {
           <h1 className="text-xl lg:text-2xl font-bold">Calendar</h1>
           <p className="text-xs lg:text-sm text-muted-foreground hidden lg:block">Manage your bookings and availability</p>
         </div>
-        <Button onClick={() => handleCreateBooking(new Date())} size="sm" className="lg:size-default">
+        <Button onClick={() => handleCreateBooking(new Date())} size="sm" className="lg:size-default bg-black text-white hover:bg-black/90">
           <Plus className="w-4 h-4 lg:mr-2" />
           <span className="hidden lg:inline">New Booking</span>
         </Button>
@@ -675,7 +675,7 @@ export default function Calendar() {
                   variant={view === viewType ? "default" : "outline"}
                   size="sm"
                   onClick={() => setView(viewType)}
-                  className="text-xs lg:text-sm px-2 lg:px-4"
+                  className={view === viewType ? "text-xs lg:text-sm px-2 lg:px-4 bg-black text-white hover:bg-black/90" : "text-xs lg:text-sm px-2 lg:px-4"}
                 >
                   {viewType.charAt(0).toUpperCase() + viewType.slice(1)}
                 </Button>

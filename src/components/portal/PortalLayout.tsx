@@ -310,7 +310,7 @@ export default function PortalLayout() {
               <div className="flex items-center space-x-4">
                 <SidebarTrigger className="lg:flex" />
                 
-                <div>
+                <div className="hidden md:block">
                   <h1 className="text-xl font-semibold text-brand-primary">
                     {sidebarGroups.flatMap(g => g.items).find(item => item.path === currentPath)?.label || "Dashboard"}
                   </h1>

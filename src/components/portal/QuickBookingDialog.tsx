@@ -222,7 +222,7 @@ export default function QuickBookingDialog({
               Cancel
             </Button>
             <Button 
-              className="flex-1" 
+              className="flex-1 bg-black text-white hover:bg-black/90" 
               onClick={handleSubmit}
               disabled={!selectedService || !customerName || !customerEmail}
             >
