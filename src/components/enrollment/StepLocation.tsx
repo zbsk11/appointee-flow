@@ -62,27 +62,28 @@ export function StepLocation() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <div>
-        <h2 className="text-2xl font-bold mb-2">Where is your business located?</h2>
-        <p className="text-muted-foreground">
+        <h2 className="text-xl md:text-2xl font-bold mb-2">Where is your business located?</h2>
+        <p className="text-sm md:text-base text-muted-foreground">
           This address will be shown to clients and used for booking directions.
         </p>
       </div>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <div className="space-y-4">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 md:space-y-6">
+          <div className="space-y-3 md:space-y-4">
             <FormField
               control={form.control}
               name="line1"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Street Address *</FormLabel>
+                  <FormLabel className="text-sm md:text-base">Street Address *</FormLabel>
                   <FormControl>
                     <Input 
                       placeholder="123 High Street" 
                       {...field} 
+                      className="h-11 md:h-auto"
                       onChange={(e) => {
                         field.onChange(e);
                         handleAddressChange();
@@ -99,26 +100,27 @@ export function StepLocation() {
               name="line2"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Apartment, suite, etc. (optional)</FormLabel>
+                  <FormLabel className="text-sm md:text-base">Apartment, suite, etc. (optional)</FormLabel>
                   <FormControl>
-                    <Input placeholder="Suite 200" {...field} />
+                    <Input placeholder="Suite 200" {...field} className="h-11 md:h-auto" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
               <FormField
                 control={form.control}
                 name="city"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>City *</FormLabel>
+                    <FormLabel className="text-sm md:text-base">City *</FormLabel>
                     <FormControl>
                       <Input 
                         placeholder="London" 
                         {...field} 
+                        className="h-11 md:h-auto"
                         onChange={(e) => {
                           field.onChange(e);
                           handleAddressChange();
@@ -135,9 +137,9 @@ export function StepLocation() {
                 name="postcode"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Postcode *</FormLabel>
+                    <FormLabel className="text-sm md:text-base">Postcode *</FormLabel>
                     <FormControl>
-                      <Input placeholder="SW1A 1AA" {...field} />
+                      <Input placeholder="SW1A 1AA" {...field} className="h-11 md:h-auto" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -150,9 +152,9 @@ export function StepLocation() {
               name="country"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Country *</FormLabel>
+                  <FormLabel className="text-sm md:text-base">Country *</FormLabel>
                   <FormControl>
-                    <Input placeholder="United Kingdom" {...field} />
+                    <Input placeholder="United Kingdom" {...field} className="h-11 md:h-auto" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -180,7 +182,7 @@ export function StepLocation() {
           )}
 
           <div className="flex justify-end">
-            <Button type="submit" className="bg-black text-white hover:bg-black/90 rounded-full px-8">
+            <Button type="submit" className="bg-black text-white hover:bg-black/90 rounded-full px-6 md:px-8 h-11 md:h-auto w-full md:w-auto">
               Continue
             </Button>
           </div>

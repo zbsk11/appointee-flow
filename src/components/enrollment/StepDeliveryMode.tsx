@@ -72,22 +72,22 @@ export function StepDeliveryMode() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <div>
-        <h2 className="text-2xl font-bold mb-2">How do you deliver your services?</h2>
-        <p className="text-muted-foreground">
+        <h2 className="text-xl md:text-2xl font-bold mb-2">How do you deliver your services?</h2>
+        <p className="text-sm md:text-base text-muted-foreground">
           Choose all delivery methods that apply to your business. You can always add more later.
         </p>
       </div>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 md:space-y-6">
           <FormField
             control={form.control}
             name="deliveryModes"
             render={() => (
               <FormItem>
-                <div className="grid gap-4">
+                <div className="grid gap-3 md:gap-4">
                   {DELIVERY_OPTIONS.map((option) => {
                     const Icon = option.icon;
                     const isSelected = watchedModes.includes(option.value);
@@ -95,31 +95,31 @@ export function StepDeliveryMode() {
                     return (
                       <Card
                         key={option.value}
-                        className={`p-6 cursor-pointer transition-all border-2 ${
+                        className={`p-4 md:p-6 cursor-pointer transition-all border-2 ${
                           isSelected
                             ? "border-black bg-black/5"
                             : "border-gray-200 hover:border-gray-300"
                         }`}
                         onClick={() => toggleMode(option.value)}
                       >
-                        <div className="flex items-start space-x-4">
-                          <div className={`p-3 rounded-lg ${
+                        <div className="flex items-start space-x-3 md:space-x-4">
+                          <div className={`p-2 md:p-3 rounded-lg ${
                             isSelected ? "bg-black text-white" : "bg-gray-100 text-gray-600"
                           }`}>
-                            <Icon className="h-6 w-6" />
+                            <Icon className="h-5 w-5 md:h-6 md:w-6" />
                           </div>
-                          <div className="flex-1 space-y-1">
-                            <h3 className="font-semibold text-lg">{option.title}</h3>
-                            <p className="text-muted-foreground">{option.subtitle}</p>
-                            <p className="text-sm text-muted-foreground">{option.description}</p>
+                          <div className="flex-1 space-y-0.5 md:space-y-1">
+                            <h3 className="font-semibold text-base md:text-lg">{option.title}</h3>
+                            <p className="text-sm md:text-base text-muted-foreground">{option.subtitle}</p>
+                            <p className="text-xs md:text-sm text-muted-foreground">{option.description}</p>
                           </div>
-                          <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${
+                          <div className={`w-5 h-5 md:w-6 md:h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
                             isSelected 
                               ? "border-black bg-black" 
                               : "border-gray-300"
                           }`}>
                             {isSelected && (
-                              <div className="w-2 h-2 bg-white rounded-full" />
+                              <div className="w-1.5 h-1.5 md:w-2 md:h-2 bg-white rounded-full" />
                             )}
                           </div>
                         </div>
@@ -133,7 +133,7 @@ export function StepDeliveryMode() {
           />
 
           <div className="flex justify-end">
-            <Button type="submit" className="bg-black text-white hover:bg-black/90 rounded-full px-8">
+            <Button type="submit" className="bg-black text-white hover:bg-black/90 rounded-full px-6 md:px-8 h-11 md:h-auto w-full md:w-auto">
               Continue
             </Button>
           </div>
