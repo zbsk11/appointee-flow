@@ -133,6 +133,34 @@ export const BookingAddons = ({ business, selectedServices, selectedAddons, onAd
         <p className="text-muted-foreground mt-2">Optional extras for your booking</p>
       </div>
 
+      {/* No Add-ons Option */}
+      <div
+        onClick={() => onAddonsChange([])}
+        className={`bg-white border rounded-xl cursor-pointer transition-all hover:border-primary/50 hover:shadow-md ${
+          selectedAddons.length === 0 ? 'border-primary shadow-md' : 'border-border'
+        }`}
+      >
+        <div className="flex items-start justify-between p-4">
+          <div className="flex-1">
+            <h3 className="font-semibold text-lg text-foreground mb-1">No additional add-ons</h3>
+            <p className="text-sm text-muted-foreground">
+              Continue without any extra services
+            </p>
+          </div>
+          <div className="ml-4">
+            {selectedAddons.length === 0 ? (
+              <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center">
+                <Check className="w-4 h-4 text-primary-foreground" />
+              </div>
+            ) : (
+              <div className="w-6 h-6 border-2 border-border rounded-full flex items-center justify-center hover:border-primary/50">
+                <Plus className="w-4 h-4 text-muted-foreground" />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
       <div className="space-y-4">
         {addons.map(addon => {
           const isSelected = selectedAddons.some(a => a.id === addon.id);

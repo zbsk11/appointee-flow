@@ -277,8 +277,8 @@ export const BookingDateTime = ({
       
 
       {/* Date Selection */}
-      <div className="mb-6">
-        <div className="bg-white border border-border rounded-xl p-4">
+      <div className="mb-6 sticky top-[57px] z-40">
+        <div className="bg-white rounded-xl p-4 shadow-sm">
           {/* Month Navigation */}
           <div className="flex items-center justify-between mb-6">
             <button
