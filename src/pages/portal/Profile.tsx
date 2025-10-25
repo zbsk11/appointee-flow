@@ -329,27 +329,108 @@ export default function Profile() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6 md:space-y-6">
-        {/* Logo and Cover Images Section - Combined on Mobile */}
+        {/* Logo and Cover Images Section */}
         <Card className="bg-card border-0 shadow-none">
           <CardHeader className="pb-3 px-0">
             <CardTitle className="text-sm md:text-lg font-semibold">Business Images</CardTitle>
           </CardHeader>
           <CardContent className="px-0">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Mobile: Side-by-side with clickable images */}
+            <div className="flex lg:hidden gap-4 mb-6">
+              {/* Logo - Click to upload */}
+              <div className="flex-shrink-0">
+                <h3 className="text-xs font-medium mb-2">Logo</h3>
+                <input
+                  ref={logoInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleLogoUpload}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => logoInputRef.current?.click()}
+                  disabled={uploadingLogo}
+                  className="relative group"
+                >
+                  {business?.logo_url ? (
+                    <div className="relative">
+                      <Avatar className="w-20 h-20">
+                        <AvatarImage src={business.logo_url} alt={business?.name || "Business logo"} />
+                        <AvatarFallback className="bg-primary text-primary-foreground text-xl">
+                          {formData.name?.charAt(0) || "B"}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Camera className="w-6 h-6 text-white" />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-100 to-purple-100 border-2 border-dashed border-border flex items-center justify-center hover:border-primary transition-colors">
+                      <Building2 className="w-8 h-8 text-muted-foreground" />
+                    </div>
+                  )}
+                </button>
+                {uploadingLogo && (
+                  <p className="text-xs text-muted-foreground mt-1 text-center">Uploading...</p>
+                )}
+              </div>
+
+              {/* Cover Image - Click to upload */}
+              <div className="flex-1">
+                <h3 className="text-xs font-medium mb-2">Cover</h3>
+                <input
+                  ref={coverInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleCoverUpload}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => coverInputRef.current?.click()}
+                  disabled={uploadingCover}
+                  className="relative w-full group"
+                >
+                  {business?.cover_image_url ? (
+                    <div className="relative w-full h-20 rounded-lg overflow-hidden border border-border">
+                      <img 
+                        src={business.cover_image_url} 
+                        alt="Cover" 
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Camera className="w-6 h-6 text-white" />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="w-full h-20 rounded-lg border-2 border-dashed border-border flex items-center justify-center hover:border-primary transition-colors bg-muted/30">
+                      <ImageIcon className="w-6 h-6 text-muted-foreground" />
+                    </div>
+                  )}
+                </button>
+                {uploadingCover && (
+                  <p className="text-xs text-muted-foreground mt-1">Uploading...</p>
+                )}
+              </div>
+            </div>
+
+            {/* Desktop: Original layout with buttons */}
+            <div className="hidden lg:grid lg:grid-cols-2 gap-6">
               {/* Logo */}
               <div className="space-y-4">
                 <h3 className="text-sm font-medium">Business Logo</h3>
                 <div className="flex flex-row items-center gap-4">
                   {business?.logo_url ? (
-                    <Avatar className="w-16 h-16 md:w-20 md:h-20">
+                    <Avatar className="w-20 h-20">
                       <AvatarImage src={business.logo_url} alt={business?.name || "Business logo"} />
-                      <AvatarFallback className="bg-primary text-primary-foreground text-lg md:text-xl">
+                      <AvatarFallback className="bg-primary text-primary-foreground text-xl">
                         {formData.name?.charAt(0) || "B"}
                       </AvatarFallback>
                     </Avatar>
                   ) : (
-                    <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-blue-100 to-purple-100 border-2 border-border flex items-center justify-center">
-                      <Building2 className="w-8 h-8 md:w-10 md:h-10 text-muted-foreground" />
+                    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-100 to-purple-100 border-2 border-border flex items-center justify-center">
+                      <Building2 className="w-10 h-10 text-muted-foreground" />
                     </div>
                   )}
                   <div className="flex-1">
@@ -523,7 +604,7 @@ export default function Profile() {
             <CardTitle className="text-sm md:text-lg">Contact Information</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 px-0">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <div>
                 <Label htmlFor="phone" className="text-xs md:text-sm mb-1.5 block">Phone</Label>
                 <Input
@@ -557,7 +638,7 @@ export default function Profile() {
             {isShopMember && userShop && (
               <div className="mt-2 p-3 sm:p-4 bg-blue-50 border border-blue-200 rounded-lg space-y-2">
                 <p className="text-xs sm:text-sm text-blue-800">
-                  <strong>Note:</strong> Your business is part of <strong>{userShop.name}</strong>. 
+                  <strong>Note:</strong> Your business is part of <strong className="block sm:inline text-right sm:text-left mt-1 sm:mt-0">{userShop.name}</strong>. 
                   The shop's address is being used for your business profile.
                 </p>
                 <p className="text-xs sm:text-sm text-blue-700 font-medium mt-3">
@@ -594,7 +675,7 @@ export default function Profile() {
               />
             </div>
             
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               <div>
                 <Label htmlFor="city" className="text-xs md:text-sm mb-1.5 block">City</Label>
                 <Input
@@ -619,7 +700,7 @@ export default function Profile() {
                 />
               </div>
               
-              <div className="sm:col-span-2 lg:col-span-1">
+              <div className="col-span-2 lg:col-span-1">
                 <Label htmlFor="country" className="text-xs md:text-sm mb-1.5 block">Country</Label>
                 <Input
                   id="country"
@@ -657,13 +738,14 @@ export default function Profile() {
                     className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between p-5 border border-orange-100 bg-orange-50/30 rounded-lg transition-all hover:shadow-sm gap-4"
                   >
                     <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <h4 className="font-semibold text-base">{invite.shops?.name}</h4>
-                        <Badge className="bg-orange-100 text-orange-700 border-orange-200 hover:bg-orange-100 text-xs px-2.5 py-0.5">
-                          Awaiting Response
+                      <div className="flex items-center gap-2 sm:gap-3 mb-2 flex-wrap">
+                        <h4 className="font-semibold text-sm sm:text-base">{invite.shops?.name}</h4>
+                        <Badge className="bg-orange-100 text-orange-700 border-orange-200 hover:bg-orange-100 text-xs px-2 sm:px-2.5 py-0.5">
+                          <span className="hidden sm:inline">Awaiting Response</span>
+                          <span className="sm:hidden">Pending</span>
                         </Badge>
                       </div>
-                      <p className="text-sm text-muted-foreground mb-2">
+                      <p className="text-xs sm:text-sm text-muted-foreground mb-2">
                         {invite.shops?.line1}, {invite.shops?.city}
                       </p>
                       {!isPremium && (

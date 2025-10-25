@@ -667,7 +667,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                   </Badge>
                 )}
               </CardTitle>
-              <CardDescription className="text-xs md:text-sm mt-2 md:mt-1">
+              <CardDescription className="text-xs md:text-sm mt-3 sm:mt-2 md:mt-1">
                 {displayShop.line1}, {displayShop.city}, {displayShop.postcode}
               </CardDescription>
             </div>
