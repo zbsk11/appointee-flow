@@ -329,90 +329,92 @@ export default function Profile() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6 md:space-y-6">
-        {/* Logo Section */}
+        {/* Logo and Cover Images Section - Combined on Mobile */}
         <Card className="bg-card border-0 shadow-none">
           <CardHeader className="pb-3 px-0">
-            <CardTitle className="text-sm md:text-lg font-semibold">Business Logo</CardTitle>
+            <CardTitle className="text-sm md:text-lg font-semibold">Business Images</CardTitle>
           </CardHeader>
           <CardContent className="px-0">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
-              {business?.logo_url ? (
-                <Avatar className="w-16 h-16 md:w-24 md:h-24 mx-auto sm:mx-0">
-                  <AvatarImage src={business.logo_url} alt={business?.name || "Business logo"} />
-                  <AvatarFallback className="bg-primary text-primary-foreground text-lg md:text-2xl">
-                    {formData.name?.charAt(0) || "B"}
-                  </AvatarFallback>
-                </Avatar>
-              ) : (
-                <div className="w-16 h-16 md:w-24 md:h-24 mx-auto sm:mx-0 rounded-full bg-gradient-to-br from-blue-100 to-purple-100 border-2 border-border flex items-center justify-center">
-                  <Building2 className="w-8 h-8 md:w-12 md:h-12 text-muted-foreground" />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Logo */}
+              <div className="space-y-4">
+                <h3 className="text-sm font-medium">Business Logo</h3>
+                <div className="flex flex-row items-center gap-4">
+                  {business?.logo_url ? (
+                    <Avatar className="w-16 h-16 md:w-20 md:h-20">
+                      <AvatarImage src={business.logo_url} alt={business?.name || "Business logo"} />
+                      <AvatarFallback className="bg-primary text-primary-foreground text-lg md:text-xl">
+                        {formData.name?.charAt(0) || "B"}
+                      </AvatarFallback>
+                    </Avatar>
+                  ) : (
+                    <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-blue-100 to-purple-100 border-2 border-border flex items-center justify-center">
+                      <Building2 className="w-8 h-8 md:w-10 md:h-10 text-muted-foreground" />
+                    </div>
+                  )}
+                  <div className="flex-1">
+                    <input
+                      ref={logoInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleLogoUpload}
+                      className="hidden"
+                    />
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      size="sm"
+                      className="w-full text-xs"
+                      onClick={() => logoInputRef.current?.click()}
+                      disabled={uploadingLogo}
+                    >
+                      <Camera className="w-3 h-3 mr-2" />
+                      {uploadingLogo ? "Uploading..." : "Upload Logo"}
+                    </Button>
+                    <p className="text-xs text-muted-foreground mt-1.5">
+                      Square, 200x200px+, max 5MB
+                    </p>
+                  </div>
                 </div>
-              )}
-              <div className="flex-1 text-center sm:text-left">
-                <input
-                  ref={logoInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handleLogoUpload}
-                  className="hidden"
-                />
-                <Button 
-                  type="button" 
-                  variant="outline" 
-                  size="sm"
-                  className="w-full sm:w-auto text-sm"
-                  onClick={() => logoInputRef.current?.click()}
-                  disabled={uploadingLogo}
-                >
-                  <Camera className="w-3.5 h-3.5 mr-2" />
-                  {uploadingLogo ? "Uploading..." : "Upload Logo"}
-                </Button>
-                <p className="text-xs text-muted-foreground mt-2">
-                  Square image, 200x200px+, max 5MB
-                </p>
               </div>
-            </div>
-          </CardContent>
-        </Card>
 
-        {/* Cover Image Section */}
-        <Card className="bg-card border-0 shadow-none">
-          <CardHeader className="pb-3 px-0">
-            <CardTitle className="text-sm md:text-lg font-semibold">Cover Image</CardTitle>
-          </CardHeader>
-          <CardContent className="px-0">
-            <div className="space-y-4">
-              {business?.cover_image_url && (
-                <div className="relative w-full aspect-[16/9] rounded-lg overflow-hidden border border-border">
-                  <img 
-                    src={business.cover_image_url} 
-                    alt="Cover" 
-                    className="w-full h-full object-cover"
-                  />
+              {/* Cover Image */}
+              <div className="space-y-4">
+                <h3 className="text-sm font-medium">Cover Image</h3>
+                <div className="space-y-3">
+                  {business?.cover_image_url && (
+                    <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-border">
+                      <img 
+                        src={business.cover_image_url} 
+                        alt="Cover" 
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <div>
+                    <input
+                      ref={coverInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleCoverUpload}
+                      className="hidden"
+                    />
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      size="sm"
+                      className="w-full text-xs"
+                      onClick={() => coverInputRef.current?.click()}
+                      disabled={uploadingCover}
+                    >
+                      <Upload className="w-3 h-3 mr-2" />
+                      {uploadingCover ? "Uploading..." : business?.cover_image_url ? "Change Cover" : "Upload Cover"}
+                    </Button>
+                    <p className="text-xs text-muted-foreground mt-1.5">
+                      Wide, 1600x900px, max 5MB
+                    </p>
+                  </div>
                 </div>
-              )}
-              <div className="text-center sm:text-left">
-                <input
-                  ref={coverInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handleCoverUpload}
-                  className="hidden"
-                />
-                <Button 
-                  type="button" 
-                  variant="outline" 
-                  size="sm"
-                  className="w-full sm:w-auto text-sm"
-                  onClick={() => coverInputRef.current?.click()}
-                  disabled={uploadingCover}
-                >
-                  <Upload className="w-3.5 h-3.5 mr-2" />
-                  {uploadingCover ? "Uploading..." : business?.cover_image_url ? "Change Cover" : "Upload Cover"}
-                </Button>
-                <p className="text-xs text-muted-foreground mt-2">
-                  Wide image, 1600x900px recommended, max 5MB
-                </p>
               </div>
             </div>
           </CardContent>

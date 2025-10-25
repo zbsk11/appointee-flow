@@ -9,7 +9,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Building2, Upload, Search, Crown, Settings, Camera, X } from "lucide-react";
+import { Building2, Upload, Search, Crown, Settings, Camera, X, ShieldCheck } from "lucide-react";
+import { PermissionsModal } from "./PermissionsModal";
 import { ShopGalleryImageSelector } from "./ShopGalleryImageSelector";
 import {
   getUserShop,
@@ -98,6 +99,8 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
 
   // Permissions state
   const [memberPermissions, setMemberPermissions] = useState<Record<string, any>>({});
+  const [permissionsModalOpen, setPermissionsModalOpen] = useState(false);
+  const [selectedMemberForPermissions, setSelectedMemberForPermissions] = useState<{ id: string; name: string } | null>(null);
 
   const isPremium = business?.subscription_plan?.toLowerCase().includes('premium') || 
                     business?.subscription_plan?.toLowerCase().includes('advanced');
@@ -664,7 +667,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                   </Badge>
                 )}
               </CardTitle>
-              <CardDescription className="text-xs md:text-sm">
+              <CardDescription className="text-xs md:text-sm mt-2 md:mt-1">
                 {displayShop.line1}, {displayShop.city}, {displayShop.postcode}
               </CardDescription>
             </div>
@@ -901,35 +904,19 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                         </div>
 
                         {isCurrentUserOwner && !isShopOwner && (
-                          <div className="space-y-2 min-w-[140px] mr-8">
-                            <div className="flex items-center justify-between gap-2 text-sm">
-                              <Label className="cursor-pointer text-xs">Edit Logo</Label>
-                              <Switch
-                                checked={perms.can_edit_logo}
-                                onCheckedChange={(checked) => 
-                                  handlePermissionToggle(memberBusiness.id, 'can_edit_logo', checked)
-                                }
-                              />
-                            </div>
-                            <div className="flex items-center justify-between gap-2 text-sm">
-                              <Label className="cursor-pointer text-xs">Edit Images</Label>
-                              <Switch
-                                checked={perms.can_edit_images}
-                                onCheckedChange={(checked) => 
-                                  handlePermissionToggle(memberBusiness.id, 'can_edit_images', checked)
-                                }
-                              />
-                            </div>
-                            <div className="flex items-center justify-between gap-2 text-sm">
-                              <Label className="cursor-pointer text-xs">Edit Details</Label>
-                              <Switch
-                                checked={perms.can_edit_details}
-                                onCheckedChange={(checked) => 
-                                  handlePermissionToggle(memberBusiness.id, 'can_edit_details', checked)
-                                }
-                              />
-                            </div>
-                          </div>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setSelectedMemberForPermissions({ id: memberBusiness.id, name: memberBusiness.name });
+                              setPermissionsModalOpen(true);
+                            }}
+                            className="min-w-[120px] mr-8"
+                          >
+                            <ShieldCheck className="h-4 w-4 mr-2" />
+                            Permissions
+                          </Button>
                         )}
                       </div>
                       {isCurrentUserOwner && !isShopOwner && (
@@ -1352,6 +1339,23 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
           </Tabs>
         </CardContent>
       </Card>
+
+      {/* Permissions Modal */}
+      {selectedMemberForPermissions && (
+        <PermissionsModal
+          open={permissionsModalOpen}
+          onOpenChange={setPermissionsModalOpen}
+          businessName={selectedMemberForPermissions.name}
+          permissions={memberPermissions[selectedMemberForPermissions.id] || {
+            can_edit_logo: false,
+            can_edit_images: false,
+            can_edit_details: false
+          }}
+          onPermissionChange={(permission, value) => 
+            handlePermissionToggle(selectedMemberForPermissions.id, permission, value)
+          }
+        />
+      )}
     </div>
   );
 }
