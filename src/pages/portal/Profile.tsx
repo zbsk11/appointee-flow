@@ -427,13 +427,13 @@ export default function Profile() {
             </CardTitle>
           </CardHeader>
           <CardContent className="px-0">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3 md:gap-4">
               {businessImages.map((image) => (
                 <div key={image.id} className="relative group rounded-lg overflow-hidden border border-border">
                   <img 
                     src={image.url} 
                     alt="Business" 
-                    className="w-full h-40 sm:h-48 object-cover"
+                    className="w-full h-28 sm:h-40 lg:h-48 object-cover"
                   />
                   <Button
                     type="button"
@@ -460,18 +460,18 @@ export default function Profile() {
                     type="button"
                     onClick={() => imageInputRef.current?.click()}
                     disabled={uploadingImage}
-                    className="w-full h-40 sm:h-48 border-2 border-dashed border-border rounded-lg flex flex-col items-center justify-center gap-2 hover:border-primary hover:bg-accent/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full h-28 sm:h-40 lg:h-48 border-2 border-dashed border-border rounded-lg flex flex-col items-center justify-center gap-1 sm:gap-2 hover:border-primary hover:bg-accent/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {uploadingImage ? (
                       <>
-                        <Upload className="w-8 h-8 text-muted-foreground animate-pulse" />
-                        <span className="text-sm text-muted-foreground">Uploading...</span>
+                        <Upload className="w-6 h-6 sm:w-8 sm:h-8 text-muted-foreground animate-pulse" />
+                        <span className="text-xs sm:text-sm text-muted-foreground">Uploading...</span>
                       </>
                     ) : (
                       <>
-                        <ImageIcon className="w-8 h-8 text-muted-foreground" />
-                        <span className="text-sm text-muted-foreground">Add Image</span>
-                        <span className="text-xs text-muted-foreground">Max 5MB</span>
+                        <ImageIcon className="w-6 h-6 sm:w-8 sm:h-8 text-muted-foreground" />
+                        <span className="text-xs sm:text-sm text-muted-foreground">Add Image</span>
+                        <span className="text-[10px] sm:text-xs text-muted-foreground">Max 5MB</span>
                       </>
                     )}
                   </button>
@@ -489,20 +489,20 @@ export default function Profile() {
               <span>Basic Information</span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3 md:space-y-4 px-0">
+          <CardContent className="space-y-4 px-0">
             <div>
-              <Label htmlFor="name" className="text-xs md:text-sm">Business Name</Label>
+              <Label htmlFor="name" className="text-xs md:text-sm mb-1.5 block">Business Name</Label>
               <Input
                 id="name"
                 value={formData.name}
                 onChange={(e) => handleInputChange("name", e.target.value)}
                 placeholder="Your business name"
-                className="text-sm"
+                className="text-sm h-11"
               />
             </div>
             
             <div>
-              <Label htmlFor="description" className="text-xs md:text-sm">Description</Label>
+              <Label htmlFor="description" className="text-xs md:text-sm mb-1.5 block">Description</Label>
               <Textarea
                 id="description"
                 value={formData.description}
@@ -520,28 +520,28 @@ export default function Profile() {
           <CardHeader className="pb-3 px-0">
             <CardTitle className="text-sm md:text-lg">Contact Information</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3 md:space-y-4 px-0">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
+          <CardContent className="space-y-4 px-0">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="phone" className="text-xs md:text-sm">Phone</Label>
+                <Label htmlFor="phone" className="text-xs md:text-sm mb-1.5 block">Phone</Label>
                 <Input
                   id="phone"
                   value={formData.phone}
                   onChange={(e) => handleInputChange("phone", e.target.value)}
                   placeholder="+44 123 456 7890"
-                  className="text-sm"
+                  className="text-sm h-11"
                 />
               </div>
               
               <div>
-                <Label htmlFor="email" className="text-xs md:text-sm">Email</Label>
+                <Label htmlFor="email" className="text-xs md:text-sm mb-1.5 block">Email</Label>
                 <Input
                   id="email"
                   type="email"
                   value={formData.email}
                   onChange={(e) => handleInputChange("email", e.target.value)}
                   placeholder="contact@business.com"
-                  className="text-sm"
+                  className="text-sm h-11"
                 />
               </div>
             </div>
@@ -553,75 +553,78 @@ export default function Profile() {
           <CardHeader className="pb-3 px-0">
             <CardTitle className="text-sm md:text-lg">Address</CardTitle>
             {isShopMember && userShop && (
-              <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                <p className="text-xs text-blue-800">
+              <div className="mt-2 p-3 sm:p-4 bg-blue-50 border border-blue-200 rounded-lg space-y-2">
+                <p className="text-xs sm:text-sm text-blue-800">
                   <strong>Note:</strong> Your business is part of <strong>{userShop.name}</strong>. 
                   The shop's address is being used for your business profile.
                 </p>
-                <p className="text-xs text-blue-600 mt-1">
-                  {userShop.line1}, {userShop.city}, {userShop.postcode}
+                <p className="text-xs sm:text-sm text-blue-700 font-medium mt-3">
+                  {userShop.line1}
+                </p>
+                <p className="text-xs sm:text-sm text-blue-600">
+                  {userShop.city}, {userShop.postcode}
                 </p>
               </div>
             )}
           </CardHeader>
-          <CardContent className="space-y-3 md:space-y-4 px-0">
+          <CardContent className="space-y-4 px-0">
             <div>
-              <Label htmlFor="line1" className="text-xs md:text-sm">Address Line 1</Label>
+              <Label htmlFor="line1" className="text-xs md:text-sm mb-1.5 block">Address Line 1</Label>
               <Input
                 id="line1"
                 value={isShopMember && userShop ? userShop.line1 : formData.line1}
                 onChange={(e) => handleInputChange("line1", e.target.value)}
                 placeholder="123 High Street"
-                className="text-sm"
+                className="text-sm h-11"
                 disabled={isShopMember}
               />
             </div>
             
             <div>
-              <Label htmlFor="line2" className="text-xs md:text-sm">Address Line 2</Label>
+              <Label htmlFor="line2" className="text-xs md:text-sm mb-1.5 block">Address Line 2</Label>
               <Input
                 id="line2"
                 value={isShopMember && userShop ? userShop.line2 : formData.line2}
                 onChange={(e) => handleInputChange("line2", e.target.value)}
                 placeholder="Apartment, studio, or floor (optional)"
-                className="text-sm"
+                className="text-sm h-11"
                 disabled={isShopMember}
               />
             </div>
             
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <div>
-                <Label htmlFor="city" className="text-xs md:text-sm">City</Label>
+                <Label htmlFor="city" className="text-xs md:text-sm mb-1.5 block">City</Label>
                 <Input
                   id="city"
                   value={isShopMember && userShop ? userShop.city : formData.city}
                   onChange={(e) => handleInputChange("city", e.target.value)}
                   placeholder="London"
-                  className="text-sm"
+                  className="text-sm h-11"
                   disabled={isShopMember}
                 />
               </div>
               
               <div>
-                <Label htmlFor="postcode" className="text-xs md:text-sm">Postcode</Label>
+                <Label htmlFor="postcode" className="text-xs md:text-sm mb-1.5 block">Postcode</Label>
                 <Input
                   id="postcode"
                   value={isShopMember && userShop ? userShop.postcode : formData.postcode}
                   onChange={(e) => handleInputChange("postcode", e.target.value)}
                   placeholder="SW1A 1AA"
-                  className="text-sm"
+                  className="text-sm h-11"
                   disabled={isShopMember}
                 />
               </div>
               
               <div className="sm:col-span-2 lg:col-span-1">
-                <Label htmlFor="country" className="text-xs md:text-sm">Country</Label>
+                <Label htmlFor="country" className="text-xs md:text-sm mb-1.5 block">Country</Label>
                 <Input
                   id="country"
                   value={isShopMember && userShop ? userShop.country : formData.country}
                   onChange={(e) => handleInputChange("country", e.target.value)}
                   placeholder="GB"
-                  className="text-sm"
+                  className="text-sm h-11"
                   disabled={isShopMember}
                 />
               </div>

@@ -799,8 +799,10 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                 );
               })()}
               
-              {/* Show all other members */}
-              {((displayShop as any)?.shop_members || []).filter((m: any) => m.status === 'approved').map((member: any) => {
+              {/* Show all other members (excluding owner since they're shown above) */}
+              {((displayShop as any)?.shop_members || [])
+                .filter((m: any) => m.status === 'approved' && m.business_id !== displayShop.owner_business_id)
+                .map((member: any) => {
                 const memberBusiness = member.businesses;
                 const isShopOwner = displayShop.owner_business_id === memberBusiness?.id;
                 const perms = memberPermissions[memberBusiness?.id] || {};
