@@ -326,50 +326,72 @@ export const BookingCustomer = ({
       
       <div className="space-y-6">
         {/* Customer Details Form */}
-        <div className="grid grid-cols-1 gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="name" className="flex items-center gap-2">
-              <User className="h-4 w-4" />
-              Full Name
-            </Label>
+        <div className="grid grid-cols-1 gap-6">
+          {/* Full Name Field */}
+          <div className="relative">
             <Input
               id="name"
               type="text"
               value={bookingData.customerDetails.name}
               onChange={(e) => handleInputChange('name', e.target.value)}
-              placeholder="Enter your full name"
-              className="glass-input"
+              placeholder="John Doe"
+              className="h-14 px-4 pt-6 pb-2 text-base border-2 placeholder:text-muted-foreground/40"
             />
+            <Label 
+              htmlFor="name" 
+              className="absolute left-3 top-2 text-xs font-medium text-muted-foreground bg-background px-1"
+            >
+              Full Name
+            </Label>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="email" className="flex items-center gap-2">
-              <Mail className="h-4 w-4" />
-              Email Address
-            </Label>
+          {/* Email Field */}
+          <div className="relative">
             <Input
               id="email"
               type="email"
               value={bookingData.customerDetails.email}
               onChange={(e) => handleInputChange('email', e.target.value)}
-              placeholder="Enter your email address"
-              className="glass-input"
+              placeholder="example@email.com"
+              className="h-14 px-4 pt-6 pb-2 text-base border-2 placeholder:text-muted-foreground/40"
             />
+            <Label 
+              htmlFor="email" 
+              className="absolute left-3 top-2 text-xs font-medium text-muted-foreground bg-background px-1"
+            >
+              Email
+            </Label>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="phone" className="flex items-center gap-2">
-              <Phone className="h-4 w-4" />
-              Phone Number
+          {/* Phone Number Field with Country Code */}
+          <div className="relative">
+            <div className="flex h-14 border-2 rounded-md overflow-hidden focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
+              <select
+                className="w-20 px-2 bg-background border-r-2 text-sm font-medium focus:outline-none cursor-pointer"
+                defaultValue="+44"
+              >
+                <option value="+44">+44</option>
+                <option value="+1">+1</option>
+                <option value="+33">+33</option>
+                <option value="+49">+49</option>
+                <option value="+91">+91</option>
+                <option value="+61">+61</option>
+              </select>
+              <input
+                id="phone"
+                type="tel"
+                value={bookingData.customerDetails.phone}
+                onChange={(e) => handleInputChange('phone', e.target.value)}
+                placeholder="7379797543"
+                className="flex-1 px-4 pt-6 pb-2 text-base bg-background focus:outline-none placeholder:text-muted-foreground/40"
+              />
+            </div>
+            <Label 
+              htmlFor="phone" 
+              className="absolute left-24 top-2 text-xs font-medium text-muted-foreground bg-background px-1"
+            >
+              Telephone
             </Label>
-            <Input
-              id="phone"
-              type="tel"
-              value={bookingData.customerDetails.phone}
-              onChange={(e) => handleInputChange('phone', e.target.value)}
-              placeholder="Enter your phone number"
-              className="glass-input"
-            />
           </div>
         </div>
 

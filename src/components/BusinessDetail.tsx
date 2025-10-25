@@ -233,22 +233,30 @@ export function BusinessDetail() {
               })()}
             </p>
             
-            {/* Social Media Buttons - Now Book Actions */}
+            {/* Social Media Buttons */}
             <div className="flex gap-3 mt-4">
-              <button
-                onClick={() => navigate(`/book/${business.id}`)}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-600 hover:to-pink-600 transition-all"
-              >
-                <Instagram className="h-4 w-4" />
-                <span className="text-sm font-medium">Book Now</span>
-              </button>
-              <button
-                onClick={() => navigate(`/book/${business.id}`)}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-foreground text-background hover:bg-foreground/90 transition-all"
-              >
-                <Music2 className="h-4 w-4" />
-                <span className="text-sm font-medium">Book Now</span>
-              </button>
+              {business.instagram && (
+                <a
+                  href={business.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-600 hover:to-pink-600 transition-all"
+                >
+                  <Instagram className="h-4 w-4" />
+                  <span className="text-sm font-medium">Instagram</span>
+                </a>
+              )}
+              {business.tiktok && (
+                <a
+                  href={business.tiktok}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-foreground text-background hover:bg-foreground/90 transition-all"
+                >
+                  <Music2 className="h-4 w-4" />
+                  <span className="text-sm font-medium">TikTok</span>
+                </a>
+              )}
             </div>
           </div>
 
@@ -447,20 +455,28 @@ export function BusinessDetail() {
                     
                     {/* Social Media Buttons */}
                     <div className="flex gap-3 mt-4">
-                      <button
-                        onClick={() => navigate(`/book/${business.id}`)}
-                        className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-600 hover:to-pink-600 transition-all shadow-sm hover:shadow-md"
-                      >
-                        <Instagram className="h-4 w-4" />
-                        <span className="text-sm font-medium">Book Now</span>
-                      </button>
-                      <button
-                        onClick={() => navigate(`/book/${business.id}`)}
-                        className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-foreground text-background hover:bg-foreground/90 transition-all shadow-sm hover:shadow-md"
-                      >
-                        <Music2 className="h-4 w-4" />
-                        <span className="text-sm font-medium">Book Now</span>
-                      </button>
+                      {business.instagram && (
+                        <a
+                          href={business.instagram}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-600 hover:to-pink-600 transition-all shadow-sm hover:shadow-md"
+                        >
+                          <Instagram className="h-4 w-4" />
+                          <span className="text-sm font-medium">Instagram</span>
+                        </a>
+                      )}
+                      {business.tiktok && (
+                        <a
+                          href={business.tiktok}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-foreground text-background hover:bg-foreground/90 transition-all shadow-sm hover:shadow-md"
+                        >
+                          <Music2 className="h-4 w-4" />
+                          <span className="text-sm font-medium">TikTok</span>
+                        </a>
+                      )}
                     </div>
                   </div>
                 )}
