@@ -339,7 +339,7 @@ export const BookingCustomer = ({
             />
             <Label 
               htmlFor="name" 
-              className="absolute left-3 -top-2.5 text-xs font-normal text-foreground bg-background px-1"
+              className="absolute left-3 top-0 -translate-y-1/2 z-10 bg-background px-2 h-5 flex items-center text-xs font-medium text-foreground pointer-events-none"
             >
               Full Name
             </Label>
@@ -357,7 +357,7 @@ export const BookingCustomer = ({
             />
             <Label 
               htmlFor="email" 
-              className="absolute left-3 -top-2.5 text-xs font-normal text-foreground bg-background px-1"
+              className="absolute left-3 top-0 -translate-y-1/2 z-10 bg-background px-2 h-5 flex items-center text-xs font-medium text-foreground pointer-events-none"
             >
               Email
             </Label>
@@ -388,7 +388,7 @@ export const BookingCustomer = ({
             </div>
             <Label 
               htmlFor="phone" 
-              className="absolute left-24 -top-2.5 text-xs font-normal text-foreground bg-background px-1"
+              className="absolute left-24 top-0 -translate-y-1/2 z-10 bg-background px-2 h-5 flex items-center text-xs font-medium text-foreground pointer-events-none"
             >
               Telephone
             </Label>
