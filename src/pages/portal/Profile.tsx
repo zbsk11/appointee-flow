@@ -311,7 +311,7 @@ export default function Profile() {
   }
 
   return (
-    <div className="p-6 md:p-6 space-y-6 md:space-y-6 max-w-5xl mx-auto">
+    <div className="p-4 sm:p-6 md:p-6 space-y-6 md:space-y-6 max-w-5xl mx-auto w-full overflow-x-hidden">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
@@ -332,7 +332,7 @@ export default function Profile() {
         {/* Logo and Cover Images Section */}
         <Card className="bg-card border-0 shadow-none">
           <CardHeader className="pb-3 px-0">
-            <CardTitle className="text-sm md:text-lg font-semibold">Business Images</CardTitle>
+            <CardTitle className="text-sm md:text-lg font-semibold">Logo/Cover Image</CardTitle>
           </CardHeader>
           <CardContent className="px-0">
             {/* Mobile: Side-by-side with clickable images */}
@@ -393,7 +393,7 @@ export default function Profile() {
                   className="relative w-full group"
                 >
                   {business?.cover_image_url ? (
-                    <div className="relative w-full h-20 rounded-lg overflow-hidden border border-border">
+                    <div className="relative w-full aspect-[4/3] rounded-lg overflow-hidden border border-border">
                       <img 
                         src={business.cover_image_url} 
                         alt="Cover" 
@@ -404,7 +404,7 @@ export default function Profile() {
                       </div>
                     </div>
                   ) : (
-                    <div className="w-full h-20 rounded-lg border-2 border-dashed border-border flex items-center justify-center hover:border-primary transition-colors bg-muted/30">
+                    <div className="w-full aspect-[4/3] rounded-lg border-2 border-dashed border-border flex items-center justify-center hover:border-primary transition-colors bg-muted/30">
                       <ImageIcon className="w-6 h-6 text-muted-foreground" />
                     </div>
                   )}
@@ -799,7 +799,7 @@ export default function Profile() {
         <ShopManagement business={business} onShopCreated={loadData} />
 
         {/* Save Button */}
-        <div className="sticky bottom-0 sm:static bg-background pt-4 pb-2 sm:pb-0 -mx-6 px-6 sm:mx-0 sm:px-0 border-t sm:border-0 flex justify-stretch sm:justify-end">
+        <div className="sticky bottom-0 sm:static bg-background pt-4 pb-2 sm:pb-0 -mx-4 sm:-mx-6 px-4 sm:px-6 md:mx-0 md:px-0 border-t sm:border-0 flex justify-stretch sm:justify-end">
           <Button 
             type="submit" 
             disabled={saving}

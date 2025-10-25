@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import beautyProfessionalsImage from "@/assets/beauty-professionals.jpg";
 
@@ -13,7 +13,6 @@ type ViewMode = "signin" | "forgot-email" | "forgot-verify" | "forgot-reset";
 
 export default function BusinessSignIn() {
   const navigate = useNavigate();
-  const { toast } = useToast();
   const [viewMode, setViewMode] = useState<ViewMode>("signin");
   const [formData, setFormData] = useState({
     email: "",
@@ -44,28 +43,17 @@ export default function BusinessSignIn() {
       });
 
       if (error) {
-        toast({
-          title: "Sign In Failed",
-          description: error.message,
-          variant: "destructive",
-        });
+        toast.error(error.message || "Sign in failed");
         return;
       }
 
-      toast({
-        title: "Welcome back!",
-        description: "You have successfully signed in.",
-      });
+      toast.success("Welcome back! You have successfully signed in.");
 
       // Navigate to portal
       navigate("/portal/dashboard");
     } catch (error: any) {
       console.error("Sign in error:", error);
-      toast({
-        title: "Error",
-        description: "An unexpected error occurred. Please try again.",
-        variant: "destructive",
-      });
+      toast.error("An unexpected error occurred. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -81,19 +69,11 @@ export default function BusinessSignIn() {
       });
 
       if (error) {
-        toast({
-          title: "Google Sign In Failed",
-          description: error.message,
-          variant: "destructive",
-        });
+        toast.error(error.message || "Google sign in failed");
       }
     } catch (error: any) {
       console.error("Google sign in error:", error);
-      toast({
-        title: "Error",
-        description: "An unexpected error occurred. Please try again.",
-        variant: "destructive",
-      });
+      toast.error("An unexpected error occurred. Please try again.");
     }
   };
 
@@ -112,19 +92,12 @@ export default function BusinessSignIn() {
 
       if (error) throw error;
 
-      toast({
-        title: "Code Sent",
-        description: "Check your email for the verification code.",
-      });
+      toast.success("Check your email for the verification code.");
 
       setViewMode("forgot-verify");
     } catch (error: any) {
       console.error("Reset code error:", error);
-      toast({
-        title: "Error",
-        description: error.message || "Failed to send verification code. Please try again.",
-        variant: "destructive",
-      });
+      toast.error(error.message || "Failed to send verification code. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -144,19 +117,12 @@ export default function BusinessSignIn() {
 
       if (error) throw error;
 
-      toast({
-        title: "Code Verified",
-        description: "Please enter your new password.",
-      });
+      toast.success("Code verified! Please enter your new password.");
 
       setViewMode("forgot-reset");
     } catch (error: any) {
       console.error("Verification error:", error);
-      toast({
-        title: "Invalid Code",
-        description: error.message || "The verification code you entered is incorrect.",
-        variant: "destructive",
-      });
+      toast.error(error.message || "The verification code you entered is incorrect.");
     } finally {
       setIsLoading(false);
     }
@@ -166,20 +132,12 @@ export default function BusinessSignIn() {
     e.preventDefault();
     
     if (formData.newPassword !== formData.confirmPassword) {
-      toast({
-        title: "Passwords Don't Match",
-        description: "Please make sure your passwords match.",
-        variant: "destructive",
-      });
+      toast.error("Please make sure your passwords match.");
       return;
     }
 
     if (formData.newPassword.length < 6) {
-      toast({
-        title: "Password Too Short",
-        description: "Password must be at least 6 characters.",
-        variant: "destructive",
-      });
+      toast.error("Password must be at least 6 characters.");
       return;
     }
 
@@ -193,10 +151,7 @@ export default function BusinessSignIn() {
 
       if (updateError) throw updateError;
 
-      toast({
-        title: "Password Reset Successful",
-        description: "Your password has been updated. Please sign in.",
-      });
+      toast.success("Your password has been updated. Please sign in.");
 
       // Reset form and go back to sign in
       setFormData({
@@ -209,11 +164,7 @@ export default function BusinessSignIn() {
       setViewMode("signin");
     } catch (error: any) {
       console.error("Password reset error:", error);
-      toast({
-        title: "Error",
-        description: "Failed to reset password. Please try again.",
-        variant: "destructive",
-      });
+      toast.error("Failed to reset password. Please try again.");
     } finally {
       setIsLoading(false);
     }
