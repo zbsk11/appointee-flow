@@ -335,11 +335,11 @@ export const BookingCustomer = ({
               value={bookingData.customerDetails.name}
               onChange={(e) => handleInputChange('name', e.target.value)}
               placeholder="John Doe"
-              className="h-14 px-4 pt-6 pb-2 text-base border-2 placeholder:text-muted-foreground/40"
+              className="h-14 px-4 text-base border-2 placeholder:text-muted-foreground/40"
             />
             <Label 
               htmlFor="name" 
-              className="absolute left-3 top-2 text-xs font-medium text-muted-foreground bg-background px-1"
+              className="absolute left-3 -top-2.5 text-xs font-normal text-foreground bg-background px-1"
             >
               Full Name
             </Label>
@@ -353,11 +353,11 @@ export const BookingCustomer = ({
               value={bookingData.customerDetails.email}
               onChange={(e) => handleInputChange('email', e.target.value)}
               placeholder="example@email.com"
-              className="h-14 px-4 pt-6 pb-2 text-base border-2 placeholder:text-muted-foreground/40"
+              className="h-14 px-4 text-base border-2 placeholder:text-muted-foreground/40"
             />
             <Label 
               htmlFor="email" 
-              className="absolute left-3 top-2 text-xs font-medium text-muted-foreground bg-background px-1"
+              className="absolute left-3 -top-2.5 text-xs font-normal text-foreground bg-background px-1"
             >
               Email
             </Label>
@@ -382,13 +382,13 @@ export const BookingCustomer = ({
                 type="tel"
                 value={bookingData.customerDetails.phone}
                 onChange={(e) => handleInputChange('phone', e.target.value)}
-                placeholder="7379797543"
-                className="flex-1 px-4 pt-6 pb-2 text-base bg-background focus:outline-none placeholder:text-muted-foreground/40"
+                placeholder="1234567890"
+                className="flex-1 px-4 text-base bg-background focus:outline-none placeholder:text-muted-foreground/40"
               />
             </div>
             <Label 
               htmlFor="phone" 
-              className="absolute left-24 top-2 text-xs font-medium text-muted-foreground bg-background px-1"
+              className="absolute left-24 -top-2.5 text-xs font-normal text-foreground bg-background px-1"
             >
               Telephone
             </Label>
