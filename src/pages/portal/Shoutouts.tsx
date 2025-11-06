@@ -161,7 +161,7 @@ export default function Shoutouts() {
 
   return (
     <>
-      <div className="space-y-6">
+      <div className="p-3 md:p-6 space-y-6 max-w-7xl mx-auto">
         <div>
           <h1 className="text-3xl font-bold text-foreground flex items-center gap-2">
             <MessageSquare className="h-8 w-8" />
