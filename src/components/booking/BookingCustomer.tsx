@@ -215,10 +215,20 @@ export const BookingCustomer = ({
     }
   };
 
+  // Phone validation: optional but must be valid if entered
+  const isPhoneValid = (phone: string) => {
+    if (phone.trim() === '') return true; // Empty is valid
+    // Check if phone has at least 10 digits (basic validation)
+    const digitsOnly = phone.replace(/\D/g, '');
+    return digitsOnly.length >= 10;
+  };
+
+  const isPhonePartiallyEntered = bookingData.customerDetails.phone.trim() !== '' && !isPhoneValid(bookingData.customerDetails.phone);
+
   const isFormComplete = 
     bookingData.customerDetails.name.trim() !== '' &&
     bookingData.customerDetails.email.trim() !== '' &&
-    bookingData.customerDetails.phone.trim() !== '';
+    isPhoneValid(bookingData.customerDetails.phone); // Phone must be valid OR empty
 
   const paymentRequired = business && ((business as any).payment_method === 'deposit' || (business as any).payment_method === 'full_payment');
 
@@ -365,7 +375,9 @@ export const BookingCustomer = ({
 
           {/* Phone Number Field with Country Code */}
           <div className="relative">
-            <div className="flex h-14 border-2 rounded-md overflow-hidden focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
+            <div className={`flex h-14 border-2 rounded-md overflow-hidden focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 ${
+              isPhonePartiallyEntered ? 'border-red-500 dark:border-red-600' : ''
+            }`}>
               <select
                 className="w-20 px-2 bg-background border-r-2 text-sm font-medium focus:outline-none cursor-pointer"
                 defaultValue="+44"
@@ -390,8 +402,11 @@ export const BookingCustomer = ({
               htmlFor="phone" 
               className="absolute left-24 top-0 -translate-y-1/2 z-10 bg-background px-2 h-5 flex items-center text-xs font-medium text-foreground pointer-events-none"
             >
-              Telephone
+              Telephone (Optional)
             </Label>
+            {isPhonePartiallyEntered && (
+              <p className="text-xs text-red-500 dark:text-red-400 mt-1">Please enter a valid phone number (at least 10 digits)</p>
+            )}
           </div>
         </div>
 
