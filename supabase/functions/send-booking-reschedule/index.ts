@@ -39,7 +39,7 @@ serve(async (req) => {
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; color: white;">
-            <h1 style="margin: 0; font-size: 28px;">Booking Rescheduled</h1>
+            <h1 style="margin: 0; font-size: 28px;">Booking Reschedule Request</h1>
           </div>
           
           <div style="padding: 30px; background-color: #f9fafb;">
@@ -48,8 +48,14 @@ serve(async (req) => {
             </p>
             
             <p style="font-size: 16px; color: #374151; margin-bottom: 20px;">
-              Your booking with <strong>${businessName}</strong> has been rescheduled to a new date and time.
+              <strong>${businessName}</strong> has requested to reschedule your booking to a new date and time.
             </p>
+
+            <div style="background-color: #fef3c7; border-left: 4px solid #f59e0b; border-radius: 8px; padding: 20px; margin: 20px 0;">
+              <p style="margin: 0; font-size: 14px; color: #92400e; font-weight: 600;">
+                ⚠️ Action Required: This reschedule requires your confirmation
+              </p>
+            </div>
 
             <div style="background-color: white; border-radius: 8px; padding: 20px; margin: 20px 0; border-left: 4px solid #f59e0b;">
               <h2 style="margin-top: 0; color: #1f2937; font-size: 18px;">Previous Booking</h2>
@@ -66,7 +72,7 @@ serve(async (req) => {
             </div>
 
             <div style="background-color: white; border-radius: 8px; padding: 20px; margin: 20px 0; border-left: 4px solid #10b981;">
-              <h2 style="margin-top: 0; color: #1f2937; font-size: 18px;">New Booking Details</h2>
+              <h2 style="margin-top: 0; color: #1f2937; font-size: 18px;">Proposed New Time</h2>
               <table style="width: 100%; border-collapse: collapse;">
                 <tr>
                   <td style="padding: 8px 0; color: #6b7280; font-weight: 500;">Service:</td>
@@ -84,7 +90,11 @@ serve(async (req) => {
             </div>
 
             <p style="font-size: 16px; color: #374151; margin-bottom: 20px;">
-              Please make note of this change. If you have any questions or concerns, please don't hesitate to contact us.
+              <strong>To confirm this reschedule:</strong> Please reply to this email or contact <strong>${businessName}</strong> directly to approve the new time. Your booking will remain pending until confirmation.
+            </p>
+
+            <p style="font-size: 14px; color: #6b7280; margin-top: 30px;">
+              If you cannot make the new time, please contact us as soon as possible to discuss alternative options.
             </p>
 
             <p style="font-size: 14px; color: #6b7280; margin-top: 30px;">

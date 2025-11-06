@@ -220,7 +220,26 @@ export default function Calendar() {
     toast.success("Opening booking dialog...");
   };
 
+  const canReschedule = (appointment: Appointment) => {
+    // Only pending bookings can be rescheduled
+    if (appointment.status !== 'pending') return false;
+    
+    // Check if there's a payment - if paid (full or deposit), cannot reschedule
+    if (appointment.payments && appointment.payments.length > 0) {
+      const hasSuccessfulPayment = appointment.payments.some(p => p.status === 'succeeded');
+      if (hasSuccessfulPayment) return false;
+    }
+    
+    return true;
+  };
+
   const handleDragStart = (e: React.DragEvent, appointment: Appointment) => {
+    // Only allow dragging pending bookings without payments
+    if (!canReschedule(appointment)) {
+      e.preventDefault();
+      return;
+    }
+    
     setDraggedAppointment(appointment);
     e.dataTransfer.effectAllowed = "move";
     // For mobile touch support
@@ -330,11 +349,12 @@ export default function Calendar() {
               {hasBooking && isBookingStart ? (
                 <div className="flex-1 flex items-center justify-between gap-2 lg:gap-3">
                   <div 
-                    draggable
+                    draggable={canReschedule(booking)}
                     onDragStart={(e) => handleDragStart(e, booking)}
                     onDragEnd={handleDragEnd}
                     className={cn(
-                      "flex-1 p-3 lg:p-4 rounded-lg lg:rounded-xl shadow-sm lg:shadow-md transition-all hover:shadow-lg lg:hover:shadow-xl group relative border lg:border-2 cursor-move",
+                      "flex-1 p-3 lg:p-4 rounded-lg lg:rounded-xl shadow-sm lg:shadow-md transition-all hover:shadow-lg lg:hover:shadow-xl group relative border lg:border-2",
+                      canReschedule(booking) ? "cursor-move" : "cursor-pointer",
                       getStatusColor(booking),
                       getStatusBorderStyle(booking),
                       draggedAppointment?.id === booking.id && "opacity-50"
@@ -470,11 +490,12 @@ export default function Calendar() {
 
                     {isBookingStart ? (
                       <div
-                        draggable
+                        draggable={canReschedule(booking)}
                         onDragStart={(e) => handleDragStart(e, booking)}
                         onDragEnd={handleDragEnd}
                         className={cn(
-                          "absolute inset-0 rounded-lg lg:rounded-xl cursor-move transition-all flex flex-col p-1.5 lg:p-2.5 group bg-clip-padding border lg:border-2 overflow-visible justify-between",
+                          "absolute inset-0 rounded-lg lg:rounded-xl transition-all flex flex-col p-1.5 lg:p-2.5 group bg-clip-padding border lg:border-2 overflow-visible justify-between",
+                          canReschedule(booking) ? "cursor-move" : "cursor-pointer",
                           getStatusColor(booking),
                           getStatusBorderStyle(booking),
                           "shadow-sm lg:shadow-md hover:shadow-lg lg:hover:shadow-xl hover:scale-[1.02] hover:z-[100]",
@@ -657,11 +678,12 @@ export default function Calendar() {
                       {dayBookings.slice(0, 2).map((booking) => (
                         <div
                           key={booking.id}
-                          draggable
+                          draggable={canReschedule(booking)}
                           onDragStart={(e) => handleDragStart(e, booking)}
                           onDragEnd={handleDragEnd}
                           className={cn(
-                            "text-[8px] lg:text-[10px] px-1 lg:px-2 py-1 lg:py-1.5 rounded-sm lg:rounded-lg shadow-sm font-medium transition-all hover:shadow-md hover:scale-105 cursor-move relative group",
+                            "text-[8px] lg:text-[10px] px-1 lg:px-2 py-1 lg:py-1.5 rounded-sm lg:rounded-lg shadow-sm font-medium transition-all hover:shadow-md hover:scale-105 relative group",
+                            canReschedule(booking) ? "cursor-move" : "cursor-pointer",
                             getStatusColor(booking),
                             getStatusBorderStyle(booking),
                             draggedAppointment?.id === booking.id && "opacity-50"
@@ -898,7 +920,7 @@ export default function Calendar() {
               <Separator />
 
               <div className="flex gap-2">
-                {selectedBooking.status === 'pending' && (
+                {canReschedule(selectedBooking) && (
                   <>
                     <Button 
                       onClick={() => handleApprove(selectedBooking.id)}
@@ -921,7 +943,7 @@ export default function Calendar() {
                     </Button>
                   </>
                 )}
-                {selectedBooking.status !== 'pending' && (
+                {!canReschedule(selectedBooking) && (
                   <Button variant="outline" className="flex-1">
                     View Full Details
                   </Button>
@@ -960,7 +982,7 @@ export default function Calendar() {
 
               <div className="bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
                 <p className="text-sm text-blue-900 dark:text-blue-100">
-                  The customer will receive an automatic email notification about the rescheduled time.
+                  The customer will receive an email to confirm the new time. The booking will remain pending until they approve.
                 </p>
               </div>
 

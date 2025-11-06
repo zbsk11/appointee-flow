@@ -382,6 +382,19 @@ export const getBusinessAppointments = async (businessId: string, limit = 50) =>
 
 // Approve appointment
 export const approveAppointment = async (appointmentId: string) => {
+  const { data: appointment, error: fetchError } = await supabase
+    .from('appointments')
+    .select(`
+      *,
+      customers (*),
+      services (*),
+      businesses (*)
+    `)
+    .eq('id', appointmentId)
+    .single();
+
+  if (fetchError) throw fetchError;
+
   const { data, error } = await supabase
     .from('appointments')
     .update({ status: 'confirmed' })
@@ -390,6 +403,25 @@ export const approveAppointment = async (appointmentId: string) => {
     .single();
 
   if (error) throw error;
+
+  // Send confirmation email
+  try {
+    await supabase.functions.invoke('send-booking-confirmation', {
+      body: {
+        email: appointment.customers.email,
+        customerName: appointment.customers.full_name,
+        businessName: appointment.businesses.name,
+        serviceName: appointment.services.name,
+        dateTime: appointment.start_at,
+        totalPrice: appointment.total_price,
+        depositAmount: appointment.deposit_amount || 0,
+        address: `${appointment.businesses.line1}, ${appointment.businesses.city}`
+      }
+    });
+  } catch (emailError) {
+    console.error('Error sending confirmation email:', emailError);
+  }
+
   return data;
 };
 
@@ -458,12 +490,12 @@ export const rescheduleAppointment = async (
 
   const oldStartTime = appointment.start_at;
 
+  // Keep status as pending - customer must confirm the reschedule
   const { data, error } = await supabase
     .from('appointments')
     .update({ 
       start_at: newStartTime,
-      end_at: newEndTime,
-      status: 'confirmed'
+      end_at: newEndTime
     })
     .eq('id', appointmentId)
     .select()
@@ -471,7 +503,20 @@ export const rescheduleAppointment = async (
 
   if (error) throw error;
 
-  // Send reschedule email
+  // Create appointment change record for tracking
+  await supabase
+    .from('appointment_changes')
+    .insert({
+      appointment_id: appointmentId,
+      request_type: 'reschedule',
+      requested_by: 'business',
+      proposed_start: newStartTime,
+      proposed_end: newEndTime,
+      approved_by_business: true,
+      approved_by_customer: null
+    });
+
+  // Send reschedule email requiring customer confirmation
   try {
     await supabase.functions.invoke('send-booking-reschedule', {
       body: {
