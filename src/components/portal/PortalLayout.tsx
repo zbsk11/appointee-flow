@@ -16,7 +16,8 @@ import {
   LogOut,
   Bell,
   User,
-  ChevronDown
+  ChevronDown,
+  Megaphone
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -94,6 +95,7 @@ const sidebarGroups = [
       },
       { id: "profile", label: "Profile", icon: Building2, path: "/portal/profile" },
       { id: "settings", label: "Settings", icon: Settings, path: "/portal/settings" },
+      { id: "shoutouts", label: "Shoutouts", icon: Megaphone, path: "/portal/shoutouts" },
     ]
   }
 ];

@@ -1457,6 +1457,63 @@ export type Database = {
           },
         ]
       }
+      shoutouts: {
+        Row: {
+          auto_open_every_visit: boolean
+          business_id: string
+          created_at: string | null
+          display_duration_seconds: number
+          enabled: boolean
+          end_time: string
+          id: string
+          message: string
+          show_replay_button: boolean
+          start_time: string
+          updated_at: string | null
+        }
+        Insert: {
+          auto_open_every_visit?: boolean
+          business_id: string
+          created_at?: string | null
+          display_duration_seconds?: number
+          enabled?: boolean
+          end_time: string
+          id?: string
+          message: string
+          show_replay_button?: boolean
+          start_time: string
+          updated_at?: string | null
+        }
+        Update: {
+          auto_open_every_visit?: boolean
+          business_id?: string
+          created_at?: string | null
+          display_duration_seconds?: number
+          enabled?: boolean
+          end_time?: string
+          id?: string
+          message?: string
+          show_replay_button?: boolean
+          start_time?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shoutouts_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shoutouts_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "v_public_businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       slider_config: {
         Row: {
           active: boolean
@@ -1743,10 +1800,7 @@ export type Database = {
       }
     }
     Functions: {
-      cleanup_old_booking_verifications: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
+      cleanup_old_booking_verifications: { Args: never; Returns: undefined }
       create_notification: {
         Args: {
           p_business_id: string
@@ -1757,18 +1811,9 @@ export type Database = {
         }
         Returns: string
       }
-      is_advanced_plan: {
-        Args: { biz_id: string }
-        Returns: boolean
-      }
-      is_business_member: {
-        Args: { biz: string }
-        Returns: boolean
-      }
-      is_platform_admin: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
+      is_advanced_plan: { Args: { biz_id: string }; Returns: boolean }
+      is_business_member: { Args: { biz: string }; Returns: boolean }
+      is_platform_admin: { Args: never; Returns: boolean }
       respond_to_shop_invite: {
         Args: { p_accept: boolean; p_business_id: string; p_shop_id: string }
         Returns: undefined

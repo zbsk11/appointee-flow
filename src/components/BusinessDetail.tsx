@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Star, MapPin, Clock, CheckCircle, Phone, ArrowLeft, Instagram } from "lucide-react";
+import { Star, MapPin, Clock, CheckCircle, Phone, ArrowLeft, Instagram, Megaphone } from "lucide-react";
 import { Music2 } from "lucide-react"; // TikTok icon
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,8 +8,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
 import { ReviewsSection } from "./ReviewsSection";
+import { ShoutoutModal } from "./ShoutoutModal";
 import { BusinessWithReviews } from "@/types/reservet";
 import { getBusinessDetail } from "@/lib/supabase-queries";
+import { supabase } from "@/integrations/supabase/client";
 
 interface Service {
   id: string;
@@ -64,6 +66,9 @@ export function BusinessDetail() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("services");
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [shoutoutOpen, setShoutoutOpen] = useState(false);
+  const [shoutoutData, setShoutoutData] = useState<any>(null);
+  const [isReplay, setIsReplay] = useState(false);
 
   console.log('BusinessDetail params:', { businessId, slug });
 
@@ -73,6 +78,38 @@ export function BusinessDetail() {
     try {
       const data = await getBusinessDetail(businessId || slug!);
       setBusiness(data);
+      
+      // Load active shoutout
+      const now = new Date().toISOString();
+      const { data: shoutouts, error } = await supabase
+        .from("shoutouts")
+        .select("*")
+        .eq("business_id", data.id)
+        .eq("enabled", true)
+        .lte("start_time", now)
+        .gte("end_time", now)
+        .order("created_at", { ascending: false })
+        .limit(1);
+
+      if (error) {
+        console.error("Error loading shoutout:", error);
+      } else if (shoutouts && shoutouts.length > 0) {
+        const shoutout = shoutouts[0];
+        setShoutoutData(shoutout);
+        
+        // Check if user has seen this shoutout in this session
+        const sessionKey = `shoutout_seen_${shoutout.id}`;
+        const hasSeenInSession = sessionStorage.getItem(sessionKey);
+        
+        // Auto-open if: not seen in session OR auto_open_every_visit is true
+        if (!hasSeenInSession || shoutout.auto_open_every_visit) {
+          setShoutoutOpen(true);
+          setIsReplay(false);
+          if (!hasSeenInSession) {
+            sessionStorage.setItem(sessionKey, "true");
+          }
+        }
+      }
     } catch (error) {
       console.error('Error loading business details:', error);
     } finally {
@@ -233,8 +270,8 @@ export function BusinessDetail() {
               })()}
             </p>
             
-            {/* Social Media Buttons */}
-            <div className="flex gap-3 mt-4">
+            {/* Social Media and Shoutout Buttons */}
+            <div className="flex gap-3 mt-4 flex-wrap">
               {business.instagram && (
                 <a
                   href={business.instagram}
@@ -256,6 +293,20 @@ export function BusinessDetail() {
                   <Music2 className="h-4 w-4" />
                   <span className="text-sm font-medium">TikTok</span>
                 </a>
+              )}
+              {shoutoutData && shoutoutData.show_replay_button && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setIsReplay(true);
+                    setShoutoutOpen(true);
+                  }}
+                  className="flex items-center gap-2"
+                >
+                  <Megaphone className="h-4 w-4" />
+                  <span className="text-sm font-medium">Replay Shoutout</span>
+                </Button>
               )}
             </div>
           </div>
@@ -648,6 +699,19 @@ export function BusinessDetail() {
           </div>
         </div>
       </div>
+
+      {/* Shoutout Modal */}
+      {shoutoutData && (
+        <ShoutoutModal
+          isOpen={shoutoutOpen}
+          onClose={() => setShoutoutOpen(false)}
+          message={shoutoutData.message}
+          businessLogo={business?.logo_url}
+          businessName={business?.name || ""}
+          durationSeconds={shoutoutData.display_duration_seconds}
+          isReplay={isReplay}
+        />
+      )}
 
       <Footer />
     </div>

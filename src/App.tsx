@@ -31,6 +31,7 @@ import AddSmartPricingRule from "./pages/portal/AddSmartPricingRule";
 import SubscriptionPricing from "./pages/portal/SubscriptionPricing";
 import Settings from "./pages/portal/Settings";
 import PasswordChange from "./pages/portal/PasswordChange";
+import Shoutouts from "./pages/portal/Shoutouts";
 import SetupBusinessUsers from "./pages/SetupBusinessUsers";
 import { AuthProvider } from "./hooks/useAuth";
 import AdminPortalLayout from "./components/admin/AdminPortalLayout";
@@ -79,6 +80,7 @@ const App = () => (
               <Route path="reviews" element={<Reviews />} />
               <Route path="profile" element={<Profile />} />
               <Route path="settings" element={<Settings />} />
+              <Route path="shoutouts" element={<Shoutouts />} />
               <Route index element={<Dashboard />} />
             </Route>
             <Route path="/admin" element={<AdminPortalLayout />}>
