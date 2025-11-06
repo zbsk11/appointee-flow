@@ -20,6 +20,7 @@ export default function Shoutouts() {
   const [businessId, setBusinessId] = useState<string | null>(null);
   const [shoutout, setShoutout] = useState({
     id: null as string | null,
+    title: "",
     message: "",
     enabled: false,
     startTime: "",
@@ -52,6 +53,7 @@ export default function Shoutouts() {
       if (data) {
         setShoutout({
           id: data.id,
+          title: data.title || "",
           message: data.message,
           enabled: data.enabled,
           startTime: data.start_time ? format(new Date(data.start_time), "yyyy-MM-dd'T'HH:mm") : "",
@@ -75,6 +77,15 @@ export default function Shoutouts() {
 
   const handleSave = async () => {
     if (!businessId) return;
+
+    if (!shoutout.title.trim()) {
+      toast({
+        title: "Validation Error",
+        description: "Please enter a title",
+        variant: "destructive",
+      });
+      return;
+    }
 
     if (!shoutout.message.trim()) {
       toast({
@@ -108,6 +119,7 @@ export default function Shoutouts() {
 
       const shoutoutData = {
         business_id: businessId,
+        title: shoutout.title,
         message: shoutout.message,
         enabled: shoutout.enabled,
         start_time: new Date(shoutout.startTime).toISOString(),
@@ -180,6 +192,21 @@ export default function Shoutouts() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="title">Title</Label>
+              <Input
+                id="title"
+                placeholder="e.g., Holiday Hours, Important Update"
+                value={shoutout.title}
+                onChange={(e) =>
+                  setShoutout({ ...shoutout, title: e.target.value })
+                }
+              />
+              <p className="text-sm text-muted-foreground">
+                A catchy title for your announcement
+              </p>
+            </div>
+
             <div className="space-y-2">
               <Label htmlFor="message">Message</Label>
               <Textarea

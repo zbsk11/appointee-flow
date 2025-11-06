@@ -7,6 +7,7 @@ import { useState, useEffect } from "react";
 interface ShoutoutModalProps {
   isOpen: boolean;
   onClose: () => void;
+  title: string;
   message: string;
   businessLogo?: string;
   businessName: string;
@@ -17,6 +18,7 @@ interface ShoutoutModalProps {
 export const ShoutoutModal = ({
   isOpen,
   onClose,
+  title,
   message,
   businessLogo,
   businessName,
@@ -82,14 +84,17 @@ export const ShoutoutModal = ({
             <img
               src={businessLogo}
               alt={`${businessName} logo`}
-              className="w-20 h-20 object-contain rounded-lg"
+              className="w-24 h-24 object-contain rounded-lg border-2 border-border"
             />
           )}
 
-          <div className="text-center space-y-2">
-            <h2 className="text-xl font-semibold text-foreground">
-              {businessName}
+          <div className="text-center space-y-3">
+            <h2 className="text-2xl font-bold text-foreground">
+              {title}
             </h2>
+            <p className="text-sm text-muted-foreground font-medium">
+              {businessName}
+            </p>
             <p className="text-base text-foreground whitespace-pre-wrap">
               {message}
             </p>

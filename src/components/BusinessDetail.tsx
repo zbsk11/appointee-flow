@@ -504,7 +504,7 @@ export function BusinessDetail() {
                       {business.description}
                     </p>
                     
-                    {/* Social Media Buttons */}
+                    {/* Social Media and Shoutout Buttons */}
                     <div className="flex gap-3 mt-4">
                       {business.instagram && (
                         <a
@@ -527,6 +527,20 @@ export function BusinessDetail() {
                           <Music2 className="h-4 w-4" />
                           <span className="text-sm font-medium">TikTok</span>
                         </a>
+                      )}
+                      {shoutoutData && shoutoutData.show_replay_button && (
+                        <Button
+                          variant="outline"
+                          size="default"
+                          onClick={() => {
+                            setIsReplay(true);
+                            setShoutoutOpen(true);
+                          }}
+                          className="flex items-center gap-2"
+                        >
+                          <Megaphone className="h-4 w-4" />
+                          <span className="text-sm font-medium">Replay Shoutout</span>
+                        </Button>
                       )}
                     </div>
                   </div>
@@ -705,6 +719,7 @@ export function BusinessDetail() {
         <ShoutoutModal
           isOpen={shoutoutOpen}
           onClose={() => setShoutoutOpen(false)}
+          title={shoutoutData.title || "Announcement"}
           message={shoutoutData.message}
           businessLogo={business?.logo_url}
           businessName={business?.name || ""}
