@@ -64,18 +64,6 @@ export const ShoutoutModal = ({
         onEscapeKeyDown={(e) => !canClose && e.preventDefault()}
       >
         <div className="flex flex-col items-center gap-4 py-4">
-          {canClose && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="absolute right-4 top-4"
-              onClick={handleClose}
-              aria-label="Close"
-            >
-              <X className="h-4 w-4" />
-            </Button>
-          )}
-          
           <DialogTitle className="sr-only">
             {isReplay ? "Shoutout Replay" : "Important Message"}
           </DialogTitle>
