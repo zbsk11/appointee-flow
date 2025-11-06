@@ -80,6 +80,7 @@ const sidebarGroups = [
       },
       { id: "timings", label: "Opening Hours", icon: Clock, path: "/portal/timings" },
       { id: "breaks", label: "Holidays & Days Off", icon: Coffee, path: "/portal/breaks" },
+      { id: "shoutouts", label: "Shoutouts", icon: Megaphone, path: "/portal/shoutouts" },
     ]
   },
   {
@@ -95,7 +96,6 @@ const sidebarGroups = [
       },
       { id: "profile", label: "Profile", icon: Building2, path: "/portal/profile" },
       { id: "settings", label: "Settings", icon: Settings, path: "/portal/settings" },
-      { id: "shoutouts", label: "Shoutouts", icon: Megaphone, path: "/portal/shoutouts" },
     ]
   }
 ];
