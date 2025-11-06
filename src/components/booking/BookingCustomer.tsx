@@ -218,9 +218,9 @@ export const BookingCustomer = ({
   // Phone validation: compulsory and must be valid
   const isPhoneValid = (phone: string) => {
     if (phone.trim() === '') return false; // Empty is NOT valid
-    // Check if phone has at least 10 digits (basic validation)
+    // Check if phone has between 10-15 digits (valid range)
     const digitsOnly = phone.replace(/\D/g, '');
-    return digitsOnly.length >= 10;
+    return digitsOnly.length >= 10 && digitsOnly.length <= 15;
   };
 
   const isPhonePartiallyEntered = bookingData.customerDetails.phone.trim() !== '' && !isPhoneValid(bookingData.customerDetails.phone);
@@ -406,7 +406,7 @@ export const BookingCustomer = ({
               Telephone
             </Label>
             {isPhonePartiallyEntered && (
-              <p className="text-xs text-red-500 dark:text-red-400 mt-1">Please enter a valid phone number (at least 10 digits)</p>
+              <p className="text-xs text-red-500 dark:text-red-400 mt-1">Please enter a valid phone number</p>
             )}
           </div>
         </div>
