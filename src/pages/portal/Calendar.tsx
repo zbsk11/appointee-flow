@@ -53,6 +53,8 @@ export default function Calendar() {
   const [showReschedule, setShowReschedule] = useState(false);
   const [rescheduleTime, setRescheduleTime] = useState("");
   const [openingHours, setOpeningHours] = useState<Array<{ weekday: number; start_time: string; end_time: string }>>([]);
+  const [draggedAppointment, setDraggedAppointment] = useState<Appointment | null>(null);
+  const [dragOverSlot, setDragOverSlot] = useState<{ date: Date; time: string } | null>(null);
 
   // Helpers for week overlay lines
   const slotHeight = 64; // px per 30-min slot in week view
@@ -218,6 +220,65 @@ export default function Calendar() {
     toast.success("Opening booking dialog...");
   };
 
+  const handleDragStart = (e: React.DragEvent, appointment: Appointment) => {
+    setDraggedAppointment(appointment);
+    e.dataTransfer.effectAllowed = "move";
+    // For mobile touch support
+    if (e.currentTarget instanceof HTMLElement) {
+      e.currentTarget.style.opacity = "0.5";
+    }
+  };
+
+  const handleDragEnd = (e: React.DragEvent) => {
+    setDraggedAppointment(null);
+    setDragOverSlot(null);
+    if (e.currentTarget instanceof HTMLElement) {
+      e.currentTarget.style.opacity = "1";
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent, date: Date, time: string) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    setDragOverSlot({ date, time });
+  };
+
+  const handleDragLeave = () => {
+    setDragOverSlot(null);
+  };
+
+  const handleDrop = async (e: React.DragEvent, date: Date, time: string) => {
+    e.preventDefault();
+    setDragOverSlot(null);
+    
+    if (!draggedAppointment) return;
+
+    try {
+      const [hours, minutes] = time.split(':').map(Number);
+      const newStart = new Date(date);
+      newStart.setHours(hours, minutes, 0, 0);
+      
+      const duration = draggedAppointment.services.duration_min;
+      const newEnd = new Date(newStart);
+      newEnd.setMinutes(newEnd.getMinutes() + duration);
+
+      await rescheduleAppointment(
+        draggedAppointment.id,
+        newStart.toISOString(),
+        newEnd.toISOString(),
+        businessId
+      );
+
+      await loadAppointments();
+      toast.success("Booking rescheduled successfully");
+    } catch (error) {
+      console.error("Error rescheduling appointment:", error);
+      toast.error("Failed to reschedule booking");
+    } finally {
+      setDraggedAppointment(null);
+    }
+  };
+
   const renderDayView = () => {
     if (loading) return <div className="text-center py-8">Loading appointments...</div>;
     
@@ -254,10 +315,14 @@ export default function Calendar() {
               className={cn(
                 "flex items-center p-3 lg:p-4 rounded-lg border transition-colors cursor-pointer",
                 hasBooking && !isBookingStart && "hidden", // Hide non-start slots
-                hasBooking && isBookingStart ? "border-primary/20 bg-primary/5 hover:bg-primary/10" : "border-muted hover:bg-muted/50"
+                hasBooking && isBookingStart ? "border-primary/20 bg-primary/5 hover:bg-primary/10" : "border-muted hover:bg-muted/50",
+                !hasBooking && dragOverSlot?.time === time && isSameDay(dragOverSlot.date, currentDate) && "ring-2 ring-primary bg-primary/10"
               )}
               style={isBookingStart && hasBooking ? { minHeight: `${heightInPx}px` } : undefined}
               onClick={() => handleTimeSlotClick(currentDate, time)}
+              onDragOver={(e) => handleDragOver(e, currentDate, time)}
+              onDragLeave={handleDragLeave}
+              onDrop={(e) => handleDrop(e, currentDate, time)}
             >
               <div className="w-14 lg:w-20 text-xs lg:text-sm text-muted-foreground font-medium">
                 {time}
@@ -265,10 +330,14 @@ export default function Calendar() {
               {hasBooking && isBookingStart ? (
                 <div className="flex-1 flex items-center justify-between gap-2 lg:gap-3">
                   <div 
+                    draggable
+                    onDragStart={(e) => handleDragStart(e, booking)}
+                    onDragEnd={handleDragEnd}
                     className={cn(
-                      "flex-1 p-3 lg:p-4 rounded-lg lg:rounded-xl shadow-sm lg:shadow-md transition-all hover:shadow-lg lg:hover:shadow-xl group relative border lg:border-2",
+                      "flex-1 p-3 lg:p-4 rounded-lg lg:rounded-xl shadow-sm lg:shadow-md transition-all hover:shadow-lg lg:hover:shadow-xl group relative border lg:border-2 cursor-move",
                       getStatusColor(booking),
-                      getStatusBorderStyle(booking)
+                      getStatusBorderStyle(booking),
+                      draggedAppointment?.id === booking.id && "opacity-50"
                     )}
                   >
                     {/* Header with avatar and status */}
@@ -389,17 +458,27 @@ export default function Calendar() {
                 return (
                   <div
                     key={`${day.toISOString()}-${time}`}
-                    className="relative overflow-visible"
+                    className={cn(
+                      "relative overflow-visible",
+                      !hasBooking && dragOverSlot?.time === time && isSameDay(dragOverSlot.date, day) && "ring-2 ring-primary bg-primary/10"
+                    )}
                     style={{ minHeight: '48px' }}
+                    onDragOver={(e) => handleDragOver(e, day, time)}
+                    onDragLeave={handleDragLeave}
+                    onDrop={(e) => handleDrop(e, day, time)}
                   >
 
                     {isBookingStart ? (
                       <div
+                        draggable
+                        onDragStart={(e) => handleDragStart(e, booking)}
+                        onDragEnd={handleDragEnd}
                         className={cn(
-                          "absolute inset-0 rounded-lg lg:rounded-xl cursor-pointer transition-all flex flex-col p-1.5 lg:p-2.5 group bg-clip-padding border lg:border-2 overflow-visible justify-between",
+                          "absolute inset-0 rounded-lg lg:rounded-xl cursor-move transition-all flex flex-col p-1.5 lg:p-2.5 group bg-clip-padding border lg:border-2 overflow-visible justify-between",
                           getStatusColor(booking),
                           getStatusBorderStyle(booking),
-                          "shadow-sm lg:shadow-md hover:shadow-lg lg:hover:shadow-xl hover:scale-[1.02] hover:z-[100]"
+                          "shadow-sm lg:shadow-md hover:shadow-lg lg:hover:shadow-xl hover:scale-[1.02] hover:z-[100]",
+                          draggedAppointment?.id === booking.id && "opacity-50"
                         )}
                         style={{
                           height: `${durationSlots * 48}px`,
@@ -549,9 +628,24 @@ export default function Calendar() {
                     className={cn(
                       "p-1.5 lg:p-3 rounded-md lg:rounded-lg cursor-pointer transition-all min-h-[80px] lg:min-h-[110px] border",
                       isCurrentMonth ? "hover:bg-muted/50 border-border hover:shadow-sm" : "opacity-40 border-transparent",
-                      isToday(day) && "bg-primary/10 border-primary/30 shadow-sm"
+                      isToday(day) && "bg-primary/10 border-primary/30 shadow-sm",
+                      dragOverSlot && isSameDay(dragOverSlot.date, day) && "ring-2 ring-primary bg-primary/10"
                     )}
                     onClick={() => handleCreateBooking(day)}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      e.dataTransfer.dropEffect = "move";
+                      setDragOverSlot({ date: day, time: "09:00" });
+                    }}
+                    onDragLeave={handleDragLeave}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      if (!draggedAppointment) return;
+                      
+                      // Get the original time from the dragged appointment
+                      const originalTime = format(parseISO(draggedAppointment.start_at), "HH:mm");
+                      handleDrop(e, day, originalTime);
+                    }}
                   >
                     <div className={cn(
                       "text-xs lg:text-sm font-semibold mb-1 lg:mb-2",
@@ -563,10 +657,14 @@ export default function Calendar() {
                       {dayBookings.slice(0, 2).map((booking) => (
                         <div
                           key={booking.id}
+                          draggable
+                          onDragStart={(e) => handleDragStart(e, booking)}
+                          onDragEnd={handleDragEnd}
                           className={cn(
-                            "text-[8px] lg:text-[10px] px-1 lg:px-2 py-1 lg:py-1.5 rounded-sm lg:rounded-lg shadow-sm font-medium transition-all hover:shadow-md hover:scale-105 cursor-pointer relative group",
+                            "text-[8px] lg:text-[10px] px-1 lg:px-2 py-1 lg:py-1.5 rounded-sm lg:rounded-lg shadow-sm font-medium transition-all hover:shadow-md hover:scale-105 cursor-move relative group",
                             getStatusColor(booking),
-                            getStatusBorderStyle(booking)
+                            getStatusBorderStyle(booking),
+                            draggedAppointment?.id === booking.id && "opacity-50"
                           )}
                           onClick={(e) => {
                             e.stopPropagation();
