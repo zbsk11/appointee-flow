@@ -215,9 +215,9 @@ export const BookingCustomer = ({
     }
   };
 
-  // Phone validation: optional but must be valid if entered
+  // Phone validation: compulsory and must be valid
   const isPhoneValid = (phone: string) => {
-    if (phone.trim() === '') return true; // Empty is valid
+    if (phone.trim() === '') return false; // Empty is NOT valid
     // Check if phone has at least 10 digits (basic validation)
     const digitsOnly = phone.replace(/\D/g, '');
     return digitsOnly.length >= 10;
@@ -228,7 +228,8 @@ export const BookingCustomer = ({
   const isFormComplete = 
     bookingData.customerDetails.name.trim() !== '' &&
     bookingData.customerDetails.email.trim() !== '' &&
-    isPhoneValid(bookingData.customerDetails.phone); // Phone must be valid OR empty
+    bookingData.customerDetails.phone.trim() !== '' &&
+    isPhoneValid(bookingData.customerDetails.phone); // Phone is compulsory and must be valid
 
   const paymentRequired = business && ((business as any).payment_method === 'deposit' || (business as any).payment_method === 'full_payment');
 
@@ -402,7 +403,7 @@ export const BookingCustomer = ({
               htmlFor="phone" 
               className="absolute left-24 top-0 -translate-y-1/2 z-10 bg-background px-2 h-5 flex items-center text-xs font-medium text-foreground pointer-events-none"
             >
-              Telephone (Optional)
+              Telephone
             </Label>
             {isPhonePartiallyEntered && (
               <p className="text-xs text-red-500 dark:text-red-400 mt-1">Please enter a valid phone number (at least 10 digits)</p>
