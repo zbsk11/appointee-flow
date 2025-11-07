@@ -55,6 +55,7 @@ export default function Calendar() {
   const [openingHours, setOpeningHours] = useState<Array<{ weekday: number; start_time: string; end_time: string }>>([]);
   const [draggedAppointment, setDraggedAppointment] = useState<Appointment | null>(null);
   const [dragOverSlot, setDragOverSlot] = useState<{ date: Date; time: string } | null>(null);
+  const [isRescheduling, setIsRescheduling] = useState(false);
 
   // Helpers for week overlay lines
   const slotHeight = 64; // px per 30-min slot in week view
@@ -175,6 +176,7 @@ export default function Calendar() {
   const handleReschedule = async () => {
     if (!selectedBooking || !rescheduleTime) return;
 
+    setIsRescheduling(true);
     try {
       const appointmentDate = parseISO(selectedBooking.start_at);
       const [hours, minutes] = rescheduleTime.split(':').map(Number);
@@ -200,6 +202,8 @@ export default function Calendar() {
     } catch (error) {
       console.error("Error rescheduling appointment:", error);
       toast.error("Failed to reschedule booking");
+    } finally {
+      setIsRescheduling(false);
     }
   };
 
@@ -272,6 +276,7 @@ export default function Calendar() {
     
     if (!draggedAppointment) return;
 
+    setIsRescheduling(true);
     try {
       const [hours, minutes] = time.split(':').map(Number);
       const newStart = new Date(date);
@@ -289,12 +294,13 @@ export default function Calendar() {
       );
 
       await loadAppointments();
-      toast.success("Booking rescheduled successfully");
+      toast.success("Booking rescheduled and customer notified");
     } catch (error) {
       console.error("Error rescheduling appointment:", error);
       toast.error("Failed to reschedule booking");
     } finally {
       setDraggedAppointment(null);
+      setIsRescheduling(false);
     }
   };
 
@@ -753,7 +759,19 @@ export default function Calendar() {
   };
 
   return (
-    <div className="lg:p-6 space-y-4 lg:space-y-6">
+    <div className="lg:p-6 space-y-4 lg:space-y-6 relative">
+      {/* Loading Overlay */}
+      {isRescheduling && (
+        <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center">
+          <Card className="p-6 shadow-lg">
+            <div className="flex flex-col items-center gap-4">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+              <p className="text-sm font-medium">Rescheduling booking...</p>
+            </div>
+          </Card>
+        </div>
+      )}
+      
       {/* Header - Mobile optimized */}
       <div className="flex items-center justify-between px-4 pt-4 lg:px-0 lg:pt-0">
         <div>

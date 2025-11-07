@@ -33,6 +33,7 @@ import Settings from "./pages/portal/Settings";
 import PasswordChange from "./pages/portal/PasswordChange";
 import Shoutouts from "./pages/portal/Shoutouts";
 import SetupBusinessUsers from "./pages/SetupBusinessUsers";
+import RescheduleApproval from "./pages/RescheduleApproval";
 import { AuthProvider } from "./hooks/useAuth";
 import AdminPortalLayout from "./components/admin/AdminPortalLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
@@ -58,6 +59,7 @@ const App = () => (
             <Route path="/shop/:shopSlug" element={<ShopDetail />} />
             <Route path="/shop/:shopId" element={<ShopDetail />} />
             <Route path="/book/:businessId" element={<BookingPage />} />
+            <Route path="/reschedule-approve/:changeId" element={<RescheduleApproval />} />
             <Route path="/setup-users" element={<SetupBusinessUsers />} />
             <Route path="/portal/loading" element={<BusinessPortalLoading />} />
             <Route path="/portal/password-change" element={<PasswordChange />} />

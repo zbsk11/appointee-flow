@@ -22,7 +22,8 @@ serve(async (req) => {
       businessName,
       serviceName,
       oldDateTime,
-      newDateTime
+      newDateTime,
+      changeId
     } = await req.json();
 
     console.log('Sending reschedule email to:', email);
@@ -31,6 +32,8 @@ serve(async (req) => {
     const formattedOldTime = format(new Date(oldDateTime), 'h:mm a');
     const formattedNewDate = format(new Date(newDateTime), 'EEEE, MMMM d, yyyy');
     const formattedNewTime = format(new Date(newDateTime), 'h:mm a');
+    
+    const approvalUrl = `https://ucmbfzvvhpvffvpnjwxv.supabase.co/reschedule-approve/${changeId}`;
 
     const { error: emailError } = await resend.emails.send({
       from: 'Reservet <bookings@resend.dev>',
@@ -90,11 +93,22 @@ serve(async (req) => {
             </div>
 
             <p style="font-size: 16px; color: #374151; margin-bottom: 20px;">
-              <strong>To confirm this reschedule:</strong> Please reply to this email or contact <strong>${businessName}</strong> directly to approve the new time. Your booking will remain pending until confirmation.
+              <strong>To confirm this reschedule:</strong> Click the button below to approve the new time. Your booking will remain pending until confirmation.
+            </p>
+
+            <div style="text-align: center; margin: 30px 0;">
+              <a href="${approvalUrl}" style="display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 16px 40px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+                Approve Reschedule
+              </a>
+            </div>
+
+            <p style="font-size: 14px; color: #6b7280; margin-top: 20px; text-align: center;">
+              Or copy and paste this link in your browser:<br>
+              <a href="${approvalUrl}" style="color: #667eea; word-break: break-all;">${approvalUrl}</a>
             </p>
 
             <p style="font-size: 14px; color: #6b7280; margin-top: 30px;">
-              If you cannot make the new time, please contact us as soon as possible to discuss alternative options.
+              If you cannot make the new time, you can decline the reschedule using the same link above.
             </p>
 
             <p style="font-size: 14px; color: #6b7280; margin-top: 30px;">

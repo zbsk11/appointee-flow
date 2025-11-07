@@ -503,8 +503,8 @@ export const rescheduleAppointment = async (
 
   if (error) throw error;
 
-  // Create appointment change record for tracking
-  await supabase
+  // Create appointment change record for tracking and get the change ID
+  const { data: changeRecord, error: changeError } = await supabase
     .from('appointment_changes')
     .insert({
       appointment_id: appointmentId,
@@ -514,7 +514,11 @@ export const rescheduleAppointment = async (
       proposed_end: newEndTime,
       approved_by_business: true,
       approved_by_customer: null
-    });
+    })
+    .select()
+    .single();
+
+  if (changeError) throw changeError;
 
   // Send reschedule email requiring customer confirmation
   try {
@@ -525,7 +529,8 @@ export const rescheduleAppointment = async (
         businessName: appointment.businesses.name,
         serviceName: appointment.services.name,
         oldDateTime: oldStartTime,
-        newDateTime: newStartTime
+        newDateTime: newStartTime,
+        changeId: changeRecord.id
       }
     });
   } catch (emailError) {
