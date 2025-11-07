@@ -1,13 +1,14 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { format } from "date-fns";
-import { Calendar, Clock, Check, X, Loader2 } from "lucide-react";
+import { Calendar, Clock, Check, X, Loader2, ArrowLeft } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { BookingDateTime } from "@/components/booking/BookingDateTime";
 
 interface RescheduleDetails {
   appointment: {
@@ -16,11 +17,15 @@ interface RescheduleDetails {
       full_name: string;
     };
     services: {
+      id: string;
       name: string;
       duration_min: number;
     };
     businesses: {
+      id: string;
       name: string;
+      booking_slot_min: number;
+      booking_notice_min: number;
     };
     total_price: number;
   };
@@ -37,6 +42,9 @@ export default function RescheduleApproval() {
   const [processing, setProcessing] = useState(false);
   const [details, setDetails] = useState<RescheduleDetails | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [showAlternative, setShowAlternative] = useState(false);
+  const [alternativeDateTime, setAlternativeDateTime] = useState<Date | null>(null);
+  const [alternativeSmartPricing, setAlternativeSmartPricing] = useState<any>(null);
 
   useEffect(() => {
     loadRescheduleDetails();
@@ -68,11 +76,15 @@ export default function RescheduleApproval() {
               full_name
             ),
             services (
+              id,
               name,
               duration_min
             ),
             businesses (
-              name
+              id,
+              name,
+              booking_slot_min,
+              booking_notice_min
             )
           )
         `)
@@ -123,11 +135,30 @@ export default function RescheduleApproval() {
     }
   };
 
-  const handleApprove = async () => {
+  const handleApprove = async (useAlternative: boolean = false) => {
     if (!changeId || !details) return;
 
     setProcessing(true);
     try {
+      const finalStartTime = useAlternative && alternativeDateTime 
+        ? alternativeDateTime.toISOString()
+        : details.newStartTime;
+      
+      const finalEndTime = useAlternative && alternativeDateTime
+        ? new Date(alternativeDateTime.getTime() + details.appointment.services.duration_min * 60000).toISOString()
+        : details.newEndTime;
+
+      // Update the appointment with the final times
+      const { error: appointmentError } = await supabase
+        .from('appointments')
+        .update({
+          start_at: finalStartTime,
+          end_at: finalEndTime,
+        })
+        .eq('id', details.appointment.id);
+
+      if (appointmentError) throw appointmentError;
+
       // Update the appointment change to approved
       const { error: updateError } = await supabase
         .from('appointment_changes')
@@ -224,8 +255,111 @@ export default function RescheduleApproval() {
   if (!details) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20 flex items-center justify-center p-4">
-      <Card className="w-full max-w-2xl shadow-lg">
+    <div className="min-h-screen bg-white">
+      {/* Header */}
+      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border/50">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="flex items-center justify-between h-14">
+            <button
+              onClick={() => navigate('/')}
+              className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <ArrowLeft className="h-5 w-5" />
+              <span>Back</span>
+            </button>
+            <h1 className="text-lg font-semibold">Reschedule Approval</h1>
+            <div className="w-20" /> {/* Spacer for centering */}
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 pb-32 lg:pb-6">
+        <Card className="shadow-lg border-card-border">{showAlternative ? (
+          // Alternative time selection view
+          <>
+            <CardHeader className="space-y-2 pb-4">
+              <div className="flex items-center justify-between">
+                <Button
+                  variant="ghost"
+                  onClick={() => setShowAlternative(false)}
+                  className="gap-2"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  Back to Request
+                </Button>
+              </div>
+              <CardTitle className="text-2xl">Choose Alternative Time</CardTitle>
+              <p className="text-muted-foreground">
+                Select a different time slot that works better for you
+              </p>
+            </CardHeader>
+            
+            <CardContent className="space-y-6">
+              <div className="bg-muted/50 rounded-lg p-4">
+                <h3 className="font-semibold text-lg mb-2">{details.appointment.services.name}</h3>
+                <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-1">
+                    <Clock className="w-4 h-4" />
+                    <span>{details.appointment.services.duration_min} minutes</span>
+                  </div>
+                  <span>•</span>
+                  <span className="font-semibold text-foreground">£{details.appointment.total_price}</span>
+                </div>
+              </div>
+
+              <BookingDateTime
+                business={{
+                  id: details.appointment.businesses.id,
+                  name: details.appointment.businesses.name,
+                  booking_slot_min: details.appointment.businesses.booking_slot_min,
+                  booking_notice_min: details.appointment.businesses.booking_notice_min,
+                }}
+                selectedServices={[{
+                  id: details.appointment.services.id,
+                  name: details.appointment.services.name,
+                  price: details.appointment.total_price,
+                  duration_min: details.appointment.services.duration_min,
+                }]}
+                selectedDateTime={alternativeDateTime}
+                onDateTimeChange={(dateTime, smartPricing) => {
+                  setAlternativeDateTime(dateTime);
+                  setAlternativeSmartPricing(smartPricing);
+                }}
+              />
+
+              {alternativeDateTime && (
+                <div className="space-y-4">
+                  <Separator />
+                  <div className="bg-primary/5 border-2 border-primary rounded-lg p-4">
+                    <h4 className="font-semibold text-primary mb-2">Your Selected Time</h4>
+                    <p className="font-semibold text-lg">
+                      {format(alternativeDateTime, "EEEE, MMMM d, yyyy")}
+                    </p>
+                    <p className="text-sm font-medium text-muted-foreground">
+                      {format(alternativeDateTime, "h:mm a")} - {format(new Date(alternativeDateTime.getTime() + details.appointment.services.duration_min * 60000), "h:mm a")}
+                    </p>
+                  </div>
+
+                  <Button
+                    onClick={() => handleApprove(true)}
+                    disabled={processing}
+                    className="w-full bg-primary hover:bg-primary/90"
+                    size="lg"
+                  >
+                    {processing ? (
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    ) : (
+                      <Check className="w-4 h-4 mr-2" />
+                    )}
+                    Confirm Alternative Time
+                  </Button>
+                </div>
+              )}
+            </CardContent>
+          </>
+        ) : (
+          // Original reschedule approval view
+          <>
         <CardHeader className="text-center space-y-2 pb-4">
           <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-2">
             <Calendar className="w-8 h-8 text-primary" />
@@ -294,17 +428,16 @@ export default function RescheduleApproval() {
           <div className="space-y-3 pt-2">
             <div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
               <p className="text-sm text-amber-900 dark:text-amber-100">
-                ⚠️ <strong>Action Required:</strong> Please approve or decline this reschedule request. 
-                If approved, you'll receive a confirmation email with the new booking details.
+                ⚠️ <strong>Action Required:</strong> Please approve or decline this reschedule request, or choose a different time that works better for you.
               </p>
             </div>
 
-            <div className="flex gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Button
                 onClick={handleDecline}
                 disabled={processing}
                 variant="outline"
-                className="flex-1 border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground"
+                className="w-full border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground"
                 size="lg"
               >
                 {processing ? (
@@ -315,9 +448,9 @@ export default function RescheduleApproval() {
                 Decline
               </Button>
               <Button
-                onClick={handleApprove}
+                onClick={() => handleApprove(false)}
                 disabled={processing}
-                className="flex-1 bg-primary hover:bg-primary/90"
+                className="w-full bg-primary hover:bg-primary/90"
                 size="lg"
               >
                 {processing ? (
@@ -325,12 +458,27 @@ export default function RescheduleApproval() {
                 ) : (
                   <Check className="w-4 h-4 mr-2" />
                 )}
-                Approve Reschedule
+                Approve This Time
               </Button>
             </div>
+
+            <Separator />
+
+            <Button
+              onClick={() => setShowAlternative(true)}
+              variant="outline"
+              className="w-full"
+              size="lg"
+            >
+              <Calendar className="w-4 h-4 mr-2" />
+              Choose Different Time
+            </Button>
           </div>
         </CardContent>
+        </>
+        )}
       </Card>
+      </div>
     </div>
   );
 }

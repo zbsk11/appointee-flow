@@ -43,8 +43,8 @@ serve(async (req) => {
       subject: `Booking Rescheduled - ${businessName}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; color: white;">
-            <h1 style="margin: 0; font-size: 28px;">Booking Reschedule Request</h1>
+          <div style="background: #ffffff; padding: 30px; text-align: center; border-bottom: 1px solid #e5e7eb;">
+            <h1 style="margin: 0; font-size: 28px; font-weight: 700; color: #000000;">Reservet</h1>
           </div>
           
           <div style="padding: 30px; background-color: #f9fafb;">
