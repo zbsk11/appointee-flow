@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { format, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, addDays, subDays, startOfMonth, endOfMonth, eachWeekOfInterval, addMonths, subMonths, addWeeks, subWeeks, isToday, isSameMonth, parseISO } from "date-fns";
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, Plus, Check, Edit } from "lucide-react";
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, Plus, Check, Edit, RefreshCw, Radio } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import QuickBookingDialog from "@/components/portal/QuickBookingDialog";
 import { toast } from "sonner";
 import { getBusinessAppointments, approveAppointment, rescheduleAppointment, getUserBusiness, getBusinessOpeningHours } from "@/lib/portal-queries";
+import { supabase } from "@/integrations/supabase/client";
 
 type ViewType = "day" | "week" | "month";
 
@@ -56,6 +57,7 @@ export default function Calendar() {
   const [draggedAppointment, setDraggedAppointment] = useState<Appointment | null>(null);
   const [dragOverSlot, setDragOverSlot] = useState<{ date: Date; time: string } | null>(null);
   const [isRescheduling, setIsRescheduling] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Helpers for week overlay lines
   const slotHeight = 64; // px per 30-min slot in week view
@@ -83,6 +85,32 @@ export default function Calendar() {
     loadAppointments();
   }, []);
 
+  // Real-time updates for appointments
+  useEffect(() => {
+    if (!businessId) return;
+
+    const channel = supabase
+      .channel('calendar-appointments')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'appointments',
+          filter: `business_id=eq.${businessId}`
+        },
+        async () => {
+          console.log('Real-time update: Appointment changed');
+          await loadAppointments();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [businessId]);
+
   const loadAppointments = async () => {
     try {
       const { business } = await getUserBusiness();
@@ -98,7 +126,14 @@ export default function Calendar() {
       toast.error("Failed to load appointments");
     } finally {
       setLoading(false);
+      setIsRefreshing(false);
     }
+  };
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    await loadAppointments();
+    toast.success("Calendar refreshed");
   };
 
   const timeSlots = Array.from({ length: 20 }, (_, i) => {
@@ -775,13 +810,30 @@ export default function Calendar() {
       {/* Header - Mobile optimized */}
       <div className="flex items-center justify-between px-4 pt-4 lg:px-0 lg:pt-0">
         <div>
-          <h1 className="text-xl lg:text-2xl font-bold">Calendar</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl lg:text-2xl font-bold">Calendar</h1>
+            <div className="flex items-center gap-1.5 px-2 py-1 bg-green-500/10 border border-green-500/20 rounded-full">
+              <Radio className="w-3 h-3 text-green-600 dark:text-green-400 animate-pulse" />
+              <span className="text-[10px] font-semibold text-green-600 dark:text-green-400">LIVE</span>
+            </div>
+          </div>
           <p className="text-xs lg:text-sm text-muted-foreground hidden lg:block">Manage your bookings and availability</p>
         </div>
-        <Button onClick={() => handleCreateBooking(new Date())} size="sm" className="lg:size-default bg-black text-white hover:bg-black/90">
-          <Plus className="w-4 h-4 lg:mr-2" />
-          <span className="hidden lg:inline">New Booking</span>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button 
+            onClick={handleRefresh} 
+            size="sm" 
+            variant="outline"
+            disabled={isRefreshing}
+            className="h-9"
+          >
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+          </Button>
+          <Button onClick={() => handleCreateBooking(new Date())} size="sm" className="lg:size-default bg-black text-white hover:bg-black/90">
+            <Plus className="w-4 h-4 lg:mr-2" />
+            <span className="hidden lg:inline">New Booking</span>
+          </Button>
+        </div>
       </div>
 
       {/* Calendar Container - No border/padding on mobile */}

@@ -33,7 +33,9 @@ serve(async (req) => {
     const formattedNewDate = format(new Date(newDateTime), 'EEEE, MMMM d, yyyy');
     const formattedNewTime = format(new Date(newDateTime), 'h:mm a');
     
-    const approvalUrl = `https://ucmbfzvvhpvffvpnjwxv.supabase.co/reschedule-approve/${changeId}`;
+    // Use the app's frontend URL for the approval link
+    const appUrl = Deno.env.get('APP_URL') || 'https://ucmbfzvvhpvffvpnjwxv.supabase.co';
+    const approvalUrl = `${appUrl}/reschedule-approve/${changeId}`;
 
     const { error: emailError } = await resend.emails.send({
       from: 'Reservet <bookings@resend.dev>',

@@ -11,7 +11,9 @@ import {
   TrendingUp,
   TrendingDown,
   ArrowUpRight,
-  Sparkles
+  Sparkles,
+  RefreshCw,
+  Radio
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -27,31 +29,38 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [statsPeriod, setStatsPeriod] = useState<'weekly' | 'monthly'>('weekly');
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const loadDashboardData = async () => {
+    try {
+      const { business: businessData } = await getUserBusiness();
+      setBusiness(businessData);
+
+      if (businessData) {
+        const [statsData, appointmentsData] = await Promise.all([
+          getBusinessStats(businessData.id),
+          getBusinessAppointments(businessData.id, 4)
+        ]);
+        
+        setStats(statsData);
+        setRecentBookings(appointmentsData);
+      }
+    } catch (error) {
+      console.error('Error loading dashboard:', error);
+    } finally {
+      setLoading(false);
+      setIsRefreshing(false);
+    }
+  };
 
   useEffect(() => {
-    const loadDashboardData = async () => {
-      try {
-        const { business: businessData } = await getUserBusiness();
-        setBusiness(businessData);
-
-        if (businessData) {
-          const [statsData, appointmentsData] = await Promise.all([
-            getBusinessStats(businessData.id),
-            getBusinessAppointments(businessData.id, 4)
-          ]);
-          
-          setStats(statsData);
-          setRecentBookings(appointmentsData);
-        }
-      } catch (error) {
-        console.error('Error loading dashboard:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     loadDashboardData();
   }, []);
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    await loadDashboardData();
+  };
 
   // Real-time updates for appointments
   useEffect(() => {
@@ -68,6 +77,7 @@ export default function Dashboard() {
           filter: `business_id=eq.${business.id}`
         },
         async () => {
+          console.log('Real-time update: Appointment changed');
           // Reload stats and appointments when changes occur
           const [statsData, appointmentsData] = await Promise.all([
             getBusinessStats(business.id),
@@ -153,6 +163,24 @@ export default function Dashboard() {
       <div className="sticky top-0 z-20 bg-background border-b border-border/50 shadow-sm">
         <div className="p-3 md:p-6">
           <div className="max-w-7xl mx-auto">
+            {/* Live Badge and Refresh Button */}
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-1.5 px-2 py-1 bg-green-500/10 border border-green-500/20 rounded-full">
+                <Radio className="w-3 h-3 text-green-600 dark:text-green-400 animate-pulse" />
+                <span className="text-[10px] font-semibold text-green-600 dark:text-green-400">LIVE UPDATES</span>
+              </div>
+              <Button 
+                onClick={handleRefresh} 
+                size="sm" 
+                variant="outline"
+                disabled={isRefreshing}
+                className="h-8"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span className="ml-1.5 text-xs hidden sm:inline">Refresh</span>
+              </Button>
+            </div>
+            
             <div className="flex items-center justify-between gap-3 md:gap-4">
               {/* Today Section */}
               <div className="flex-1 min-w-0">
