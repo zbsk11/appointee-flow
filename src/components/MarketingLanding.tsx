@@ -77,8 +77,6 @@ export function MarketingLanding() {
 
   return (
     <div className="min-h-screen bg-white">
-      <Navigation />
-      
       {/* Christmas Deal Banner - Not Sticky */}
       <div className="bg-gradient-to-r from-[hsl(355,78%,48%)] to-[hsl(355,78%,52%)] text-white py-2 px-4 text-center border-b border-white/10">
         <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 flex-wrap">
@@ -117,19 +115,19 @@ export function MarketingLanding() {
                   href="#home" 
                   className="text-sm font-medium text-gray-900 px-4 py-2 rounded-lg bg-gray-100 transition-all duration-300 hover:bg-gray-200"
                 >
-                  home
+                  Home
                 </a>
                 <a 
                   href="#pricing" 
                   className="text-sm font-medium text-gray-600 px-4 py-2 rounded-lg transition-all duration-300 hover:text-gray-900 hover:bg-gray-100"
                 >
-                  pricing
+                  Pricing
                 </a>
                 <a 
                   href="#faqs" 
                   className="text-sm font-medium text-gray-600 px-4 py-2 rounded-lg transition-all duration-300 hover:text-gray-900 hover:bg-gray-100"
                 >
-                  faqs
+                  FAQs
                 </a>
               </div>
             </div>
