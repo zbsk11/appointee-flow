@@ -4,7 +4,7 @@ import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, TrendingUp, BarChart3, CheckCircle, Quote, Sparkles, Gift, ArrowRight, ChevronLeft, ChevronRight, Star, Twitter } from "lucide-react";
+import { Calendar, TrendingUp, BarChart3, CheckCircle, Quote, Sparkles, Gift, ArrowRight, ChevronLeft, ChevronRight, Star, Twitter, CreditCard } from "lucide-react";
 import dashboardHero from "@/assets/dashboard-hero.jpg";
 import teamPhoto from "@/assets/team-photo.jpg";
 import devicesMockup from "@/assets/devices-mockup.jpg";
@@ -430,28 +430,127 @@ export function MarketingLanding() {
         </div>
       </section>
 
-      {/* About Section */}
-      <section className="py-40 px-6 md:px-8 bg-gray-50">
-        <div className="max-w-[1400px] mx-auto">
-          <div className="grid md:grid-cols-2 gap-24 items-center">
-            <div>
-              <h2 className="text-5xl md:text-6xl font-extralight text-gray-900 mb-10 tracking-tight leading-[1.15]">
-                Built for businesses<br />
-                <span className="font-semibold">who care.</span>
+      {/* Payment Feature Highlight */}
+      <section className="py-40 px-6 md:px-8 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden">
+        {/* Subtle gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-primary/5 pointer-events-none" />
+        
+        <div className="max-w-[1400px] mx-auto relative z-10">
+          <div className="grid md:grid-cols-2 gap-16 items-center">
+            <div className="order-2 md:order-1">
+              <div className="inline-flex items-center gap-2 bg-primary/10 backdrop-blur-sm text-primary px-4 py-2 rounded-full mb-6 border border-primary/20">
+                <CheckCircle className="h-4 w-4" />
+                <span className="text-sm font-medium">Stripe Integrated</span>
+              </div>
+              
+              <h2 className="text-4xl md:text-6xl font-extralight text-white mb-8 tracking-tight leading-[1.15]">
+                Seamless payment<br />
+                <span className="font-semibold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">processing.</span>
               </h2>
-              <p className="text-xl text-gray-600 mb-8 leading-relaxed font-light">
-                At Reservet, we believe managing reservations should be simple, smart, and stress-free. 
+              
+              <p className="text-xl text-gray-300 mb-6 leading-relaxed font-light">
+                Accept deposits and full payments online with our integrated Stripe payment system. Get paid faster and reduce no-shows.
               </p>
-              <p className="text-xl text-gray-600 leading-relaxed font-light">
-                Our mission is to empower businesses with tools that make every booking effortless — so you can focus on what you do best.
-              </p>
+              
+              <ul className="space-y-4 mb-10">
+                <li className="flex items-start gap-3">
+                  <div className="mt-1 p-1 bg-primary/20 rounded-full">
+                    <CheckCircle className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-white font-medium mb-1">Flexible Deposits</p>
+                    <p className="text-gray-400 text-sm">Require deposits or full payment upfront to secure bookings</p>
+                  </div>
+                </li>
+                <li className="flex items-start gap-3">
+                  <div className="mt-1 p-1 bg-primary/20 rounded-full">
+                    <CheckCircle className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-white font-medium mb-1">Secure Transactions</p>
+                    <p className="text-gray-400 text-sm">PCI-compliant payment processing powered by Stripe</p>
+                  </div>
+                </li>
+                <li className="flex items-start gap-3">
+                  <div className="mt-1 p-1 bg-primary/20 rounded-full">
+                    <CheckCircle className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-white font-medium mb-1">Instant Payouts</p>
+                    <p className="text-gray-400 text-sm">Get your earnings deposited directly to your bank account</p>
+                  </div>
+                </li>
+              </ul>
+              
+              <Button 
+                size="lg" 
+                className="text-base px-10 py-6 bg-primary text-white hover:bg-primary/90 transition-all duration-300 ease-out hover:scale-[1.02] rounded-xl shadow-lg hover:shadow-primary/30 font-medium group"
+              >
+                Get Started
+                <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
+              </Button>
             </div>
-            <div className="rounded-3xl overflow-hidden shadow-2xl border border-gray-200/50">
-              <img 
-                src={teamPhoto} 
-                alt="Reservet Team" 
-                className="w-full h-auto"
-              />
+            
+            <div className="order-1 md:order-2 relative">
+              <div className="relative">
+                {/* Glow effect */}
+                <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full" />
+                
+                {/* Payment card mockup */}
+                <div className="relative bg-gradient-to-br from-gray-800 to-gray-900 p-8 rounded-2xl border border-gray-700/50 shadow-2xl">
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-gray-400 mb-1">Total Payment</p>
+                        <p className="text-3xl font-bold text-white">$125.00</p>
+                      </div>
+                      <div className="p-3 bg-primary/20 rounded-lg">
+                        <CreditCard className="h-6 w-6 text-primary" />
+                      </div>
+                    </div>
+                    
+                    <div className="h-px bg-gradient-to-r from-transparent via-gray-700 to-transparent" />
+                    
+                    <div className="space-y-3">
+                      <div className="flex justify-between items-center text-sm">
+                        <span className="text-gray-400">Service</span>
+                        <span className="text-white font-medium">Haircut & Style</span>
+                      </div>
+                      <div className="flex justify-between items-center text-sm">
+                        <span className="text-gray-400">Duration</span>
+                        <span className="text-white">60 minutes</span>
+                      </div>
+                      <div className="flex justify-between items-center text-sm">
+                        <span className="text-gray-400">Payment Method</span>
+                        <div className="flex items-center gap-2">
+                          <div className="w-8 h-5 bg-gradient-to-r from-blue-500 to-blue-600 rounded" />
+                          <span className="text-white">•••• 4242</span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="h-px bg-gradient-to-r from-transparent via-gray-700 to-transparent" />
+                    
+                    <div className="flex items-center gap-2 text-sm">
+                      <div className="p-1 bg-green-500/20 rounded-full">
+                        <CheckCircle className="h-4 w-4 text-green-500" />
+                      </div>
+                      <span className="text-green-400">Payment Secured by Stripe</span>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Floating badges */}
+                <div className="absolute -right-4 -top-4 bg-gradient-to-br from-primary to-primary/70 p-3 rounded-xl shadow-xl animate-float">
+                  <svg className="h-6 w-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M13.976 9.15c-2.172-.806-3.356-1.426-3.356-2.409 0-.831.683-1.305 1.901-1.305 1.305 0 2.305.538 2.305 1.419 0 .142.142.284.284.284h1.021c.142 0 .284-.142.284-.284 0-1.305-1.021-2.467-2.467-2.834V2.5c0-.142-.142-.284-.284-.284h-1.021c-.142 0-.284.142-.284.284v1.426c-1.901.284-3.214 1.419-3.214 3.072 0 1.902 1.568 2.834 3.927 3.498 2.172.664 2.662 1.426 2.662 2.409 0 .806-.683 1.419-1.901 1.419-1.305 0-2.467-.538-2.467-1.419 0-.142-.142-.284-.284-.284H9.76c-.142 0-.284.142-.284.284 0 1.305 1.021 2.467 2.467 2.834v1.426c0 .142.142.284.284.284h1.021c.142 0 .284-.142.284-.284v-1.426c1.901-.284 3.214-1.419 3.214-3.072-.142-1.902-1.426-2.834-3.77-3.498z"/>
+                  </svg>
+                </div>
+                
+                <div className="absolute -left-4 top-1/2 bg-gradient-to-br from-green-500 to-green-600 p-2 rounded-lg shadow-xl animate-float" style={{ animationDelay: '0.5s' }}>
+                  <CheckCircle className="h-5 w-5 text-white" />
+                </div>
+              </div>
             </div>
           </div>
         </div>
