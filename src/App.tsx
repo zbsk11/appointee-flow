@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
+import { MarketingLanding } from "./components/MarketingLanding";
 import BookingPage from "./pages/BookingPage";
 import BusinessSignIn from "./pages/BusinessSignIn";
 import BusinessEnrollment from "./pages/BusinessEnrollment";
@@ -52,6 +53,7 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/landing" element={<MarketingLanding />} />
             <Route path="/business-signin" element={<BusinessSignIn />} />
             <Route path="/enroll/:step" element={<BusinessEnrollment />} />
             <Route path="/p/:slug" element={<BusinessDetail />} />
