@@ -79,42 +79,8 @@ export function MarketingLanding() {
     <div className="min-h-screen bg-white">
       <Navigation />
       
-      {/* Sticky Glassmorphism Nav */}
-      <nav 
-        className={`fixed top-0 left-0 right-0 z-[60] transition-all duration-500 ${
-          showStickyNav 
-            ? 'translate-y-0 opacity-100' 
-            : '-translate-y-full opacity-0'
-        }`}
-      >
-        <div className="max-w-2xl mx-auto px-6 pt-4">
-          <div className="bg-white/70 backdrop-blur-xl border border-gray-200/50 rounded-2xl shadow-lg px-8 py-3">
-            <div className="flex items-center justify-center gap-8">
-              <a 
-                href="#home" 
-                className="text-sm font-medium text-gray-900 px-4 py-2 rounded-lg bg-gray-900/5 transition-all duration-300 hover:bg-gray-900/10"
-              >
-                HOME
-              </a>
-              <a 
-                href="#pricing" 
-                className="text-sm font-medium text-gray-600 px-4 py-2 rounded-lg transition-all duration-300 hover:text-gray-900 hover:bg-gray-900/5"
-              >
-                PRICING
-              </a>
-              <a 
-                href="#faqs" 
-                className="text-sm font-medium text-gray-600 px-4 py-2 rounded-lg transition-all duration-300 hover:text-gray-900 hover:bg-gray-900/5"
-              >
-                FAQS
-              </a>
-            </div>
-          </div>
-        </div>
-      </nav>
-      
-      {/* Christmas Deal Banner */}
-      <div className="bg-gradient-to-r from-[hsl(355,78%,48%)] to-[hsl(355,78%,52%)] text-white py-2 px-4 text-center sticky top-0 z-50 backdrop-blur-lg border-b border-white/10">
+      {/* Christmas Deal Banner - Not Sticky */}
+      <div className="bg-gradient-to-r from-[hsl(355,78%,48%)] to-[hsl(355,78%,52%)] text-white py-2 px-4 text-center border-b border-white/10">
         <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 flex-wrap">
           <Gift className="h-4 w-4 animate-pulse" />
           <p className="text-xs md:text-sm font-medium">
@@ -129,6 +95,47 @@ export function MarketingLanding() {
           </Button>
         </div>
       </div>
+      
+      {/* Sticky Glassmorphism Nav */}
+      <nav 
+        className={`fixed top-0 left-0 right-0 z-[60] transition-all duration-500 ${
+          showStickyNav 
+            ? 'translate-y-0 opacity-100' 
+            : '-translate-y-full opacity-0'
+        }`}
+      >
+        <div className="max-w-6xl mx-auto px-6 pt-6 pb-3">
+          <div className="bg-white/80 backdrop-blur-xl border border-gray-200/50 rounded-2xl shadow-lg px-6 py-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Calendar className="h-5 w-5 text-primary" />
+                <span className="font-semibold text-lg text-gray-900">Reservet</span>
+              </div>
+              
+              <div className="flex items-center gap-1">
+                <a 
+                  href="#home" 
+                  className="text-sm font-medium text-gray-900 px-4 py-2 rounded-lg bg-gray-100 transition-all duration-300 hover:bg-gray-200"
+                >
+                  home
+                </a>
+                <a 
+                  href="#pricing" 
+                  className="text-sm font-medium text-gray-600 px-4 py-2 rounded-lg transition-all duration-300 hover:text-gray-900 hover:bg-gray-100"
+                >
+                  pricing
+                </a>
+                <a 
+                  href="#faqs" 
+                  className="text-sm font-medium text-gray-600 px-4 py-2 rounded-lg transition-all duration-300 hover:text-gray-900 hover:bg-gray-100"
+                >
+                  faqs
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
 
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-24 pb-20 px-6 md:px-8 bg-white">
