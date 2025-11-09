@@ -18,12 +18,20 @@ import paymentPhone2 from "@/assets/payment-phone-2.png";
 
 export function MarketingLanding() {
   const [isVisible, setIsVisible] = useState(false);
+  const [showStickyNav, setShowStickyNav] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
 
   useEffect(() => {
     setIsVisible(true);
+    
+    const handleScroll = () => {
+      setShowStickyNav(window.scrollY > 100);
+    };
+    
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const checkScroll = () => {
@@ -71,17 +79,51 @@ export function MarketingLanding() {
     <div className="min-h-screen bg-white">
       <Navigation />
       
+      {/* Sticky Glassmorphism Nav */}
+      <nav 
+        className={`fixed top-0 left-0 right-0 z-[60] transition-all duration-500 ${
+          showStickyNav 
+            ? 'translate-y-0 opacity-100' 
+            : '-translate-y-full opacity-0'
+        }`}
+      >
+        <div className="max-w-2xl mx-auto px-6 pt-4">
+          <div className="bg-white/70 backdrop-blur-xl border border-gray-200/50 rounded-2xl shadow-lg px-8 py-3">
+            <div className="flex items-center justify-center gap-8">
+              <a 
+                href="#home" 
+                className="text-sm font-medium text-gray-900 px-4 py-2 rounded-lg bg-gray-900/5 transition-all duration-300 hover:bg-gray-900/10"
+              >
+                HOME
+              </a>
+              <a 
+                href="#pricing" 
+                className="text-sm font-medium text-gray-600 px-4 py-2 rounded-lg transition-all duration-300 hover:text-gray-900 hover:bg-gray-900/5"
+              >
+                PRICING
+              </a>
+              <a 
+                href="#faqs" 
+                className="text-sm font-medium text-gray-600 px-4 py-2 rounded-lg transition-all duration-300 hover:text-gray-900 hover:bg-gray-900/5"
+              >
+                FAQS
+              </a>
+            </div>
+          </div>
+        </div>
+      </nav>
+      
       {/* Christmas Deal Banner */}
-      <div className="bg-gradient-to-r from-[hsl(355,78%,48%)] to-[hsl(355,78%,52%)] text-white py-4 px-4 text-center sticky top-0 z-50 backdrop-blur-lg border-b border-white/10">
-        <div className="max-w-7xl mx-auto flex items-center justify-center gap-3 flex-wrap">
-          <Gift className="h-5 w-5 animate-pulse" />
-          <p className="text-sm md:text-base font-medium tracking-wide">
-            Holiday Special: Save <span className="font-bold">25%</span> on all annual plans
+      <div className="bg-gradient-to-r from-[hsl(355,78%,48%)] to-[hsl(355,78%,52%)] text-white py-2 px-4 text-center sticky top-0 z-50 backdrop-blur-lg border-b border-white/10">
+        <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 flex-wrap">
+          <Gift className="h-4 w-4 animate-pulse" />
+          <p className="text-xs md:text-sm font-medium">
+            Holiday Special: Save <span className="font-bold">25%</span> on annual plans
           </p>
           <Button 
             variant="outline" 
             size="sm" 
-            className="bg-white text-[hsl(355,78%,48%)] hover:bg-white/95 border-0 font-semibold shadow-sm hover:shadow-md transition-all duration-300"
+            className="bg-white text-[hsl(355,78%,48%)] hover:bg-white/95 border-0 font-semibold text-xs py-1 px-3 h-auto shadow-sm hover:shadow-md transition-all duration-300"
           >
             Claim Offer
           </Button>
