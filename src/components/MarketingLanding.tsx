@@ -326,8 +326,38 @@ export function MarketingLanding() {
       </section>
 
       {/* Testimonials Section */}
-      <section className="py-32 px-6 md:px-8 bg-white">
-        <div className="max-w-[1400px] mx-auto">
+      <section className="py-32 px-6 md:px-8 bg-white relative overflow-hidden">
+        {/* Blueprint Background Pattern */}
+        <div className="absolute inset-0 opacity-[0.03] pointer-events-none">
+          {/* Grid pattern */}
+          <div className="absolute inset-0" style={{
+            backgroundImage: `
+              linear-gradient(to right, #6366f1 1px, transparent 1px),
+              linear-gradient(to bottom, #6366f1 1px, transparent 1px)
+            `,
+            backgroundSize: '40px 40px'
+          }} />
+          
+          {/* Geometric circles and shapes */}
+          <svg className="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            {/* Large circles */}
+            <circle cx="15%" cy="20%" r="120" fill="none" stroke="#6366f1" strokeWidth="1" />
+            <circle cx="15%" cy="20%" r="160" fill="none" stroke="#6366f1" strokeWidth="0.5" />
+            <circle cx="85%" cy="60%" r="140" fill="none" stroke="#6366f1" strokeWidth="1" />
+            <circle cx="85%" cy="60%" r="180" fill="none" stroke="#6366f1" strokeWidth="0.5" />
+            
+            {/* Diagonal lines */}
+            <line x1="0" y1="0" x2="100%" y2="100%" stroke="#6366f1" strokeWidth="0.5" />
+            <line x1="100%" y1="0" x2="0" y2="100%" stroke="#6366f1" strokeWidth="0.5" />
+            
+            {/* Small accent circles */}
+            <circle cx="50%" cy="30%" r="8" fill="#6366f1" />
+            <circle cx="70%" cy="70%" r="6" fill="#6366f1" />
+            <circle cx="30%" cy="80%" r="5" fill="#6366f1" />
+          </svg>
+        </div>
+
+        <div className="max-w-[1400px] mx-auto relative z-10">
           <div className="mb-16">
             <p className="text-sm font-medium text-primary mb-4 tracking-wide uppercase">Reviews</p>
             <h2 className="text-[42px] md:text-[48px] font-normal text-gray-900 mb-4 tracking-tight leading-tight">
@@ -338,9 +368,10 @@ export function MarketingLanding() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6">
+          {/* Mobile: Staggered layout, Desktop: Grid */}
+          <div className="md:grid md:grid-cols-3 md:gap-6 flex flex-col md:block">
             {/* Row 1 */}
-            <div className="bg-white p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300">
+            <div className="bg-white p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300 -mb-4 md:mb-0 ml-4 md:ml-0">
               <div className="flex gap-1 mb-4">
                 {[...Array(5)].map((_, i) => (
                   <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
@@ -363,7 +394,7 @@ export function MarketingLanding() {
               </div>
             </div>
 
-            <div className="bg-white p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300">
+            <div className="bg-white p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300 -mb-4 md:mb-0 mr-4 md:mr-0">
               <div className="flex gap-1 mb-4">
                 {[...Array(5)].map((_, i) => (
                   <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
@@ -386,7 +417,7 @@ export function MarketingLanding() {
               </div>
             </div>
 
-            <div className="bg-white p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300">
+            <div className="bg-white p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300 -mb-4 md:mb-0 ml-4 md:ml-0">
               <div className="flex gap-1 mb-4">
                 {[...Array(5)].map((_, i) => (
                   <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
@@ -410,7 +441,7 @@ export function MarketingLanding() {
             </div>
 
             {/* Row 2 */}
-            <div className="bg-white p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300">
+            <div className="bg-white p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300 -mb-4 md:mb-0 mr-4 md:mr-0">
               <div className="flex gap-1 mb-4">
                 {[...Array(5)].map((_, i) => (
                   <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
@@ -433,7 +464,7 @@ export function MarketingLanding() {
               </div>
             </div>
 
-            <div className="bg-white p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300">
+            <div className="bg-white p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300 -mb-4 md:mb-0 ml-4 md:ml-0">
               <div className="flex gap-1 mb-4">
                 {[...Array(5)].map((_, i) => (
                   <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
@@ -456,7 +487,7 @@ export function MarketingLanding() {
               </div>
             </div>
 
-            <div className="bg-white p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300">
+            <div className="bg-white p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300 -mb-4 md:mb-0 mr-4 md:mr-0">
               <div className="flex gap-1 mb-4">
                 {[...Array(5)].map((_, i) => (
                   <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
