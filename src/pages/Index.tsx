@@ -1,7 +1,7 @@
-import { ReservetLanding } from "@/components/ReservetLanding";
+import { MarketingLanding } from "@/components/MarketingLanding";
 
 const Index = () => {
-  return <ReservetLanding />;
+  return <MarketingLanding />;
 };
 
 export default Index;

@@ -66,6 +66,14 @@ export default {
           star: "hsl(var(--rating-star))",
         },
         
+        // Holiday colors
+        holiday: {
+          red: "hsl(var(--holiday-red))",
+          green: "hsl(var(--holiday-green))",
+          gold: "hsl(var(--holiday-gold))",
+          accent: "hsl(var(--holiday-accent))",
+        },
+        
         primary: {
           DEFAULT: "hsl(var(--brand-primary))",
           foreground: "hsl(var(--background))",

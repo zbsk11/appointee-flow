@@ -68,6 +68,12 @@ All colors MUST be HSL.
     --verified-badge-foreground: 0 0% 100%;
     --rating-star: 45 93% 47%;
     
+    /* Holiday/Christmas colors */
+    --holiday-red: 355 85% 45%;
+    --holiday-green: 142 60% 35%;
+    --holiday-gold: 45 90% 55%;
+    --holiday-accent: 355 85% 96%;
+    
     /* Form inputs */
     --input: 220 13% 96%;
     --input-border: 220 13% 91%;
