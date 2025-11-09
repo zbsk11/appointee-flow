@@ -191,8 +191,84 @@ export function MarketingLanding() {
         </div>
       </section>
 
-      {/* Animated Cards Showcase */}
-      <section className="py-32 px-6 md:px-8 bg-white">
+      {/* Hero Image */}
+      <section className="py-20 px-6 md:px-8 bg-white">
+        <div className="max-w-[1400px] mx-auto">
+          <div 
+            className={`relative transition-all duration-1200 ease-out ${
+              isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'
+            }`}
+          >
+            <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-gray-200/50">
+              <img 
+                src={dashboardHero} 
+                alt="Reservet Business Dashboard" 
+                className="w-full h-auto"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+
+      {/* Testimonials Section */}
+      <section className="py-40 px-6 md:px-8">
+        <div className="max-w-[1400px] mx-auto">
+          <div className="grid md:grid-cols-3 gap-10">
+            <div className="bg-white p-12 rounded-3xl border border-gray-200/50 hover:border-gray-300/80 transition-all duration-500 hover:shadow-xl group">
+              <Quote className="h-10 w-10 text-gray-400 mb-8 group-hover:text-gray-900 transition-colors duration-500" />
+              <p className="text-xl mb-10 text-gray-700 leading-relaxed font-light">
+                "Reservet transformed our workflow — seamless and reliable. We've never been more organized."
+              </p>
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center text-gray-900 font-medium text-lg">
+                  SM
+                </div>
+                <div>
+                  <p className="font-medium text-gray-900 text-lg">Sarah Mitchell</p>
+                  <p className="text-base text-gray-500 font-light">Salon Owner</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white p-12 rounded-3xl border border-gray-200/50 hover:border-gray-300/80 transition-all duration-500 hover:shadow-xl group">
+              <Quote className="h-10 w-10 text-gray-400 mb-8 group-hover:text-gray-900 transition-colors duration-500" />
+              <p className="text-xl mb-10 text-gray-700 leading-relaxed font-light">
+                "The best investment we've made for our business. Customer satisfaction has never been higher."
+              </p>
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center text-gray-900 font-medium text-lg">
+                  JD
+                </div>
+                <div>
+                  <p className="font-medium text-gray-900 text-lg">James Davis</p>
+                  <p className="text-base text-gray-500 font-light">Spa Director</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white p-12 rounded-3xl border border-gray-200/50 hover:border-gray-300/80 transition-all duration-500 hover:shadow-xl group">
+              <Quote className="h-10 w-10 text-gray-400 mb-8 group-hover:text-gray-900 transition-colors duration-500" />
+              <p className="text-xl mb-10 text-gray-700 leading-relaxed font-light">
+                "Simple, elegant, and powerful. Reservet gives us everything we need without the complexity."
+              </p>
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center text-gray-900 font-medium text-lg">
+                  AL
+                </div>
+                <div>
+                  <p className="font-medium text-gray-900 text-lg">Anna Lopez</p>
+                  <p className="text-base text-gray-500 font-light">Clinic Manager</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Christmas CTA Section */}
+      <section className="py-32 px-6 md:px-8 relative overflow-hidden bg-white">
         <div className="max-w-[1200px] mx-auto">
           <div className="text-center mb-20">
             <h2 className="text-[42px] md:text-[64px] font-medium text-gray-900 mb-6 tracking-[-0.02em] leading-[1.1]">
@@ -302,96 +378,6 @@ export function MarketingLanding() {
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-
-
-      {/* Testimonials Section */}
-      <section className="py-40 px-6 md:px-8">
-        <div className="max-w-[1400px] mx-auto">
-          <div className="grid md:grid-cols-3 gap-10">
-            <div className="bg-white p-12 rounded-3xl border border-gray-200/50 hover:border-gray-300/80 transition-all duration-500 hover:shadow-xl group">
-              <Quote className="h-10 w-10 text-gray-400 mb-8 group-hover:text-gray-900 transition-colors duration-500" />
-              <p className="text-xl mb-10 text-gray-700 leading-relaxed font-light">
-                "Reservet transformed our workflow — seamless and reliable. We've never been more organized."
-              </p>
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center text-gray-900 font-medium text-lg">
-                  SM
-                </div>
-                <div>
-                  <p className="font-medium text-gray-900 text-lg">Sarah Mitchell</p>
-                  <p className="text-base text-gray-500 font-light">Salon Owner</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white p-12 rounded-3xl border border-gray-200/50 hover:border-gray-300/80 transition-all duration-500 hover:shadow-xl group">
-              <Quote className="h-10 w-10 text-gray-400 mb-8 group-hover:text-gray-900 transition-colors duration-500" />
-              <p className="text-xl mb-10 text-gray-700 leading-relaxed font-light">
-                "The best investment we've made for our business. Customer satisfaction has never been higher."
-              </p>
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center text-gray-900 font-medium text-lg">
-                  JD
-                </div>
-                <div>
-                  <p className="font-medium text-gray-900 text-lg">James Davis</p>
-                  <p className="text-base text-gray-500 font-light">Spa Director</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white p-12 rounded-3xl border border-gray-200/50 hover:border-gray-300/80 transition-all duration-500 hover:shadow-xl group">
-              <Quote className="h-10 w-10 text-gray-400 mb-8 group-hover:text-gray-900 transition-colors duration-500" />
-              <p className="text-xl mb-10 text-gray-700 leading-relaxed font-light">
-                "Simple, elegant, and powerful. Reservet gives us everything we need without the complexity."
-              </p>
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center text-gray-900 font-medium text-lg">
-                  AL
-                </div>
-                <div>
-                  <p className="font-medium text-gray-900 text-lg">Anna Lopez</p>
-                  <p className="text-base text-gray-500 font-light">Clinic Manager</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Christmas CTA Section */}
-      <section className="py-40 px-6 md:px-8 relative overflow-hidden bg-gradient-to-br from-red-50/30 via-white to-green-50/20">
-        <div className="max-w-5xl mx-auto text-center relative z-10">
-          <div className="inline-flex items-center gap-2 bg-gray-900/5 backdrop-blur-sm text-gray-700 px-5 py-2.5 rounded-full mb-10 border border-gray-200/50">
-            <Sparkles className="h-4 w-4" />
-            <span className="text-sm font-medium tracking-wide">Limited Time Offer</span>
-          </div>
-          <h2 className="text-5xl md:text-7xl font-extralight text-gray-900 mb-8 tracking-tight leading-[1.15]">
-            This season, give your business<br />
-            <span className="font-semibold">the gift of time.</span>
-          </h2>
-          <p className="text-2xl text-gray-600 mb-12 leading-relaxed font-light max-w-2xl mx-auto">
-            Sign up before December 31st and save 25% on your first year.
-          </p>
-          <Button 
-            size="lg" 
-            className="text-base px-12 py-7 bg-[hsl(355,78%,48%)] text-white hover:bg-[hsl(355,78%,44%)] transition-all duration-500 ease-out hover:scale-[1.02] rounded-xl shadow-lg hover:shadow-2xl font-medium"
-          >
-            Unlock the Deal
-          </Button>
-          <div className="mt-10 flex items-center justify-center gap-8 text-base text-gray-500 font-light">
-            <div className="flex items-center gap-2">
-              <CheckCircle className="h-5 w-5 text-green-600" />
-              <span>No credit card required</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <CheckCircle className="h-5 w-5 text-green-600" />
-              <span>Cancel anytime</span>
             </div>
           </div>
         </div>
