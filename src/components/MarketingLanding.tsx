@@ -211,54 +211,6 @@ export function MarketingLanding() {
       </section>
 
 
-      {/* Holiday CTA Hero */}
-      <section className="py-20 px-6 md:px-8 bg-white">
-        <div className="max-w-[1400px] mx-auto">
-          <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-gray-200/50 h-[500px] md:h-[600px]">
-            <img 
-              src={holidayCta} 
-              alt="Join Reservet this holiday season" 
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-transparent"></div>
-            
-            <div className="absolute inset-0 flex items-center px-8 md:px-16">
-              <div className="max-w-[600px]">
-                <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md text-white px-4 py-2 rounded-full mb-8 border border-white/20">
-                  <Sparkles className="h-4 w-4" />
-                  <span className="text-sm font-medium">Holiday Special</span>
-                </div>
-                
-                <h2 className="text-[42px] md:text-[64px] font-medium text-white mb-6 tracking-[-0.02em] leading-[1.05]">
-                  This season,<br />
-                  give your business<br />
-                  the gift of time.
-                </h2>
-                
-                <p className="text-[18px] md:text-[21px] text-white/90 mb-10 leading-relaxed font-light max-w-[500px]">
-                  Sign up before December 31st and save 25% on your first year.
-                </p>
-                
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <Button 
-                    size="lg" 
-                    className="text-base px-9 py-6 bg-[hsl(355,78%,48%)] text-white hover:bg-[hsl(355,78%,44%)] transition-all duration-300 ease-out rounded-xl shadow-lg hover:shadow-xl font-medium"
-                  >
-                    Claim Your Offer
-                  </Button>
-                  <Button 
-                    size="lg" 
-                    variant="outline"
-                    className="text-base px-9 py-6 bg-white/10 backdrop-blur-md text-white border-white/30 hover:bg-white/20 transition-all duration-300 ease-out rounded-xl font-medium"
-                  >
-                    Watch Demo
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Testimonials Section */}
       <section className="py-40 px-6 md:px-8">
@@ -316,33 +268,116 @@ export function MarketingLanding() {
       </section>
 
       {/* Christmas CTA Section */}
-      <section className="py-40 px-6 md:px-8 relative overflow-hidden bg-gradient-to-br from-red-50/30 via-white to-green-50/20">
-        <div className="max-w-5xl mx-auto text-center relative z-10">
-          <div className="inline-flex items-center gap-2 bg-gray-900/5 backdrop-blur-sm text-gray-700 px-5 py-2.5 rounded-full mb-10 border border-gray-200/50">
-            <Sparkles className="h-4 w-4" />
-            <span className="text-sm font-medium tracking-wide">Limited Time Offer</span>
+      <section className="py-32 px-6 md:px-8 relative overflow-hidden bg-white">
+        <div className="max-w-[1200px] mx-auto">
+          <div className="text-center mb-20">
+            <h2 className="text-[42px] md:text-[64px] font-medium text-gray-900 mb-6 tracking-[-0.02em] leading-[1.1]">
+              Your business,<br />
+              <span className="font-normal">reimagined.</span>
+            </h2>
+            <p className="text-[18px] md:text-[21px] text-gray-600 leading-relaxed font-light max-w-[600px] mx-auto">
+              Everything you need to manage bookings, delight customers, and grow your business.
+            </p>
           </div>
-          <h2 className="text-5xl md:text-7xl font-extralight text-gray-900 mb-8 tracking-tight leading-[1.15]">
-            This season, give your business<br />
-            <span className="font-semibold">the gift of time.</span>
-          </h2>
-          <p className="text-2xl text-gray-600 mb-12 leading-relaxed font-light max-w-2xl mx-auto">
-            Sign up before December 31st and save 25% on your first year.
-          </p>
-          <Button 
-            size="lg" 
-            className="text-base px-12 py-7 bg-[hsl(355,78%,48%)] text-white hover:bg-[hsl(355,78%,44%)] transition-all duration-500 ease-out hover:scale-[1.02] rounded-xl shadow-lg hover:shadow-2xl font-medium"
-          >
-            Unlock the Deal
-          </Button>
-          <div className="mt-10 flex items-center justify-center gap-8 text-base text-gray-500 font-light">
-            <div className="flex items-center gap-2">
-              <CheckCircle className="h-5 w-5 text-green-600" />
-              <span>No credit card required</span>
+
+          {/* Stacked Cards Showcase */}
+          <div className="relative h-[600px] md:h-[700px]">
+            {/* Card 1 - Bottom Left */}
+            <div 
+              className="absolute left-0 bottom-0 w-[280px] md:w-[380px] h-[320px] md:h-[420px] bg-gradient-to-br from-blue-50 to-indigo-50 rounded-3xl shadow-2xl border border-gray-200/50 p-8 transform hover:scale-105 transition-all duration-700 ease-out hover:shadow-3xl"
+              style={{ 
+                animation: 'float 6s ease-in-out infinite',
+                animationDelay: '0s'
+              }}
+            >
+              <div className="flex flex-col h-full">
+                <div className="mb-6">
+                  <div className="w-14 h-14 rounded-2xl bg-blue-500/10 flex items-center justify-center mb-4">
+                    <Calendar className="h-7 w-7 text-blue-600" />
+                  </div>
+                  <h3 className="text-2xl font-medium text-gray-900 mb-2">Smart Calendar</h3>
+                  <p className="text-sm text-gray-600">Intelligent scheduling at your fingertips</p>
+                </div>
+                <div className="flex-1 flex items-center justify-center">
+                  <div className="w-full h-32 bg-white/60 rounded-2xl flex items-center justify-center backdrop-blur-sm">
+                    <div className="grid grid-cols-7 gap-1 p-4">
+                      {[...Array(28)].map((_, i) => (
+                        <div 
+                          key={i} 
+                          className={`w-3 h-3 rounded ${i % 7 === 3 || i % 7 === 4 ? 'bg-blue-500' : 'bg-gray-200'}`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <CheckCircle className="h-5 w-5 text-green-600" />
-              <span>Cancel anytime</span>
+
+            {/* Card 2 - Center */}
+            <div 
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] md:w-[420px] h-[360px] md:h-[480px] bg-gradient-to-br from-purple-50 to-pink-50 rounded-3xl shadow-2xl border border-gray-200/50 p-8 transform hover:scale-105 transition-all duration-700 ease-out hover:shadow-3xl z-10"
+              style={{ 
+                animation: 'float 6s ease-in-out infinite',
+                animationDelay: '2s'
+              }}
+            >
+              <div className="flex flex-col h-full">
+                <div className="mb-6">
+                  <div className="w-14 h-14 rounded-2xl bg-purple-500/10 flex items-center justify-center mb-4">
+                    <BarChart3 className="h-7 w-7 text-purple-600" />
+                  </div>
+                  <h3 className="text-2xl font-medium text-gray-900 mb-2">Analytics</h3>
+                  <p className="text-sm text-gray-600">Real-time insights that matter</p>
+                </div>
+                <div className="flex-1 flex items-end">
+                  <div className="w-full h-40 bg-white/60 rounded-2xl flex items-end justify-around p-4 backdrop-blur-sm gap-2">
+                    {[60, 80, 45, 90, 70, 85, 65].map((height, i) => (
+                      <div 
+                        key={i}
+                        className="flex-1 bg-gradient-to-t from-purple-500 to-pink-500 rounded-lg transition-all duration-500"
+                        style={{ height: `${height}%` }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Card 3 - Top Right */}
+            <div 
+              className="absolute right-0 top-0 w-[280px] md:w-[380px] h-[320px] md:h-[420px] bg-gradient-to-br from-green-50 to-emerald-50 rounded-3xl shadow-2xl border border-gray-200/50 p-8 transform hover:scale-105 transition-all duration-700 ease-out hover:shadow-3xl"
+              style={{ 
+                animation: 'float 6s ease-in-out infinite',
+                animationDelay: '4s'
+              }}
+            >
+              <div className="flex flex-col h-full">
+                <div className="mb-6">
+                  <div className="w-14 h-14 rounded-2xl bg-green-500/10 flex items-center justify-center mb-4">
+                    <TrendingUp className="h-7 w-7 text-green-600" />
+                  </div>
+                  <h3 className="text-2xl font-medium text-gray-900 mb-2">Growth</h3>
+                  <p className="text-sm text-gray-600">Scale with confidence</p>
+                </div>
+                <div className="flex-1 flex items-center">
+                  <div className="w-full space-y-3">
+                    {[85, 92, 78].map((value, i) => (
+                      <div key={i} className="space-y-2">
+                        <div className="flex justify-between text-xs text-gray-600">
+                          <span>Metric {i + 1}</span>
+                          <span>{value}%</span>
+                        </div>
+                        <div className="w-full h-2 bg-white/60 rounded-full overflow-hidden backdrop-blur-sm">
+                          <div 
+                            className="h-full bg-gradient-to-r from-green-500 to-emerald-500 rounded-full transition-all duration-1000"
+                            style={{ width: `${value}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
