@@ -191,26 +191,6 @@ export function MarketingLanding() {
         </div>
       </section>
 
-      {/* Hero Image */}
-      <section className="py-20 px-6 md:px-8 bg-white">
-        <div className="max-w-[1400px] mx-auto">
-          <div 
-            className={`relative transition-all duration-1200 ease-out ${
-              isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'
-            }`}
-          >
-            <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-gray-200/50">
-              <img 
-                src={dashboardHero} 
-                alt="Reservet Business Dashboard" 
-                className="w-full h-auto"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-
       {/* Holiday CTA Hero */}
       <section className="py-20 px-6 md:px-8 bg-white">
         <div className="max-w-[1400px] mx-auto">
