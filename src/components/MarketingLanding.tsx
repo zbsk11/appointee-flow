@@ -277,9 +277,9 @@ export function MarketingLanding() {
       </section>
 
       {/* Holiday CTA Hero */}
-      <section className="py-20 px-6 md:px-8 bg-white">
+      <section className="py-12 md:py-20 px-6 md:px-8 bg-white">
         <div className="max-w-[1400px] mx-auto">
-          <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-gray-200/50 h-[500px] md:h-[600px]">
+          <div className="relative rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl border border-gray-200/50 h-[420px] md:h-[600px]">
             <img 
               src={holidayCta} 
               alt="Join Reservet this holiday season" 
@@ -287,34 +287,34 @@ export function MarketingLanding() {
             />
             <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-transparent"></div>
             
-            <div className="absolute inset-0 flex items-center px-8 md:px-16">
+            <div className="absolute inset-0 flex items-center px-6 md:px-16">
               <div className="max-w-[600px]">
-                <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md text-white px-4 py-2 rounded-full mb-8 border border-white/20">
-                  <Sparkles className="h-4 w-4" />
-                  <span className="text-sm font-medium">Holiday Special</span>
+                <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md text-white px-3 py-1.5 md:px-4 md:py-2 rounded-full mb-6 md:mb-8 border border-white/20">
+                  <Sparkles className="h-3 w-3 md:h-4 md:w-4" />
+                  <span className="text-xs md:text-sm font-medium">Holiday Special</span>
                 </div>
                 
-                <h2 className="text-[42px] md:text-[64px] font-medium text-white mb-6 tracking-[-0.02em] leading-[1.05]">
+                <h2 className="text-[32px] md:text-[64px] font-medium text-white mb-4 md:mb-6 tracking-[-0.02em] leading-[1.05]">
                   This season,<br />
                   give your business<br />
                   the gift of time.
                 </h2>
                 
-                <p className="text-[18px] md:text-[21px] text-white/90 mb-10 leading-relaxed font-light max-w-[500px]">
+                <p className="text-[14px] md:text-[21px] text-white/90 mb-6 md:mb-10 leading-relaxed font-light max-w-[500px]">
                   Sign up before December 31st and save 25% on your first year.
                 </p>
                 
-                <div className="flex flex-col sm:flex-row gap-4">
+                <div className="flex flex-col sm:flex-row gap-3 md:gap-4">
                   <Button 
                     size="lg" 
-                    className="text-base px-9 py-6 bg-[hsl(355,78%,48%)] text-white hover:bg-[hsl(355,78%,44%)] transition-all duration-300 ease-out rounded-xl shadow-lg hover:shadow-xl font-medium"
+                    className="text-sm md:text-base px-6 py-4 md:px-9 md:py-6 bg-[hsl(355,78%,48%)] text-white hover:bg-[hsl(355,78%,44%)] transition-all duration-300 ease-out rounded-xl shadow-lg hover:shadow-xl font-medium"
                   >
                     Claim Your Offer
                   </Button>
                   <Button 
                     size="lg" 
                     variant="outline"
-                    className="text-base px-9 py-6 bg-white/10 backdrop-blur-md text-white border-white/30 hover:bg-white/20 transition-all duration-300 ease-out rounded-xl font-medium"
+                    className="text-sm md:text-base px-6 py-4 md:px-9 md:py-6 bg-white/10 backdrop-blur-md text-white border-white/30 hover:bg-white/20 transition-all duration-300 ease-out rounded-xl font-medium"
                   >
                     Watch Demo
                   </Button>
