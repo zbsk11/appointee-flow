@@ -4,7 +4,7 @@ import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, TrendingUp, BarChart3, CheckCircle, Quote, Sparkles, Gift, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { Calendar, TrendingUp, BarChart3, CheckCircle, Quote, Sparkles, Gift, ArrowRight, ChevronLeft, ChevronRight, Star, Twitter } from "lucide-react";
 import dashboardHero from "@/assets/dashboard-hero.jpg";
 import teamPhoto from "@/assets/team-photo.jpg";
 import devicesMockup from "@/assets/devices-mockup.jpg";
@@ -241,54 +241,156 @@ export function MarketingLanding() {
       </section>
 
       {/* Testimonials Section */}
-      <section className="py-40 px-6 md:px-8">
+      <section className="py-32 px-6 md:px-8 bg-white">
         <div className="max-w-[1400px] mx-auto">
-          <div className="grid md:grid-cols-3 gap-10">
-            <div className="bg-white p-12 rounded-3xl border border-gray-200/50 hover:border-gray-300/80 transition-all duration-500 hover:shadow-xl group">
-              <Quote className="h-10 w-10 text-gray-400 mb-8 group-hover:text-gray-900 transition-colors duration-500" />
-              <p className="text-xl mb-10 text-gray-700 leading-relaxed font-light">
-                "Reservet transformed our workflow — seamless and reliable. We've never been more organized."
+          <div className="mb-16">
+            <p className="text-sm font-medium text-primary mb-4 tracking-wide uppercase">Reviews</p>
+            <h2 className="text-[42px] md:text-[48px] font-normal text-gray-900 mb-4 tracking-tight leading-tight">
+              Thousands of rave <span className="text-primary">reviews</span>
+            </h2>
+            <p className="text-[17px] text-gray-600 max-w-[600px] leading-relaxed">
+              Explore reader feedback praising our ebook for its clarity, practicality, and transformative impact on their design skills.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {/* Row 1 */}
+            <div className="bg-white p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300">
+              <div className="flex gap-1 mb-4">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                ))}
+              </div>
+              <p className="text-[15px] mb-8 text-gray-700 leading-relaxed">
+                Landify understands content creation. A partner that crafts engaging copy, making my content strategy smarter.
               </p>
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center text-gray-900 font-medium text-lg">
-                  SM
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-gray-900 font-medium text-sm">
+                    AS
+                  </div>
+                  <div>
+                    <p className="font-medium text-gray-900 text-sm">Alex Smith</p>
+                    <p className="text-sm text-gray-500">alexsmith</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="font-medium text-gray-900 text-lg">Sarah Mitchell</p>
-                  <p className="text-base text-gray-500 font-light">Salon Owner</p>
-                </div>
+                <Twitter className="h-5 w-5 text-gray-300" />
               </div>
             </div>
 
-            <div className="bg-white p-12 rounded-3xl border border-gray-200/50 hover:border-gray-300/80 transition-all duration-500 hover:shadow-xl group">
-              <Quote className="h-10 w-10 text-gray-400 mb-8 group-hover:text-gray-900 transition-colors duration-500" />
-              <p className="text-xl mb-10 text-gray-700 leading-relaxed font-light">
-                "The best investment we've made for our business. Customer satisfaction has never been higher."
+            <div className="bg-white p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300">
+              <div className="flex gap-1 mb-4">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                ))}
+              </div>
+              <p className="text-[15px] mb-8 text-gray-700 leading-relaxed">
+                Optimized response times of Landify are a game-changer. Quick iterations and tailored solutions make it.
               </p>
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center text-gray-900 font-medium text-lg">
-                  JD
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center text-gray-900 font-medium text-sm">
+                    DV
+                  </div>
+                  <div>
+                    <p className="font-medium text-gray-900 text-sm">David Visionary</p>
+                    <p className="text-sm text-gray-500">davidvisionary</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="font-medium text-gray-900 text-lg">James Davis</p>
-                  <p className="text-base text-gray-500 font-light">Spa Director</p>
-                </div>
+                <Twitter className="h-5 w-5 text-gray-300" />
               </div>
             </div>
 
-            <div className="bg-white p-12 rounded-3xl border border-gray-200/50 hover:border-gray-300/80 transition-all duration-500 hover:shadow-xl group">
-              <Quote className="h-10 w-10 text-gray-400 mb-8 group-hover:text-gray-900 transition-colors duration-500" />
-              <p className="text-xl mb-10 text-gray-700 leading-relaxed font-light">
-                "Simple, elegant, and powerful. Reservet gives us everything we need without the complexity."
+            <div className="bg-white p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300">
+              <div className="flex gap-1 mb-4">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                ))}
+              </div>
+              <p className="text-[15px] mb-8 text-gray-700 leading-relaxed">
+                Landify elevates our marketing strategy. Instantly generate compelling copy to enhance campaigns. Keeping us ahead of the curve.
               </p>
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center text-gray-900 font-medium text-lg">
-                  AL
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center text-gray-900 font-medium text-sm">
+                    LC
+                  </div>
+                  <div>
+                    <p className="font-medium text-gray-900 text-sm">Lucas Carter</p>
+                    <p className="text-sm text-gray-500">lucascarter</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="font-medium text-gray-900 text-lg">Anna Lopez</p>
-                  <p className="text-base text-gray-500 font-light">Clinic Manager</p>
+                <Twitter className="h-5 w-5 text-gray-300" />
+              </div>
+            </div>
+
+            {/* Row 2 */}
+            <div className="bg-white p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300">
+              <div className="flex gap-1 mb-4">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                ))}
+              </div>
+              <p className="text-[15px] mb-8 text-gray-700 leading-relaxed">
+                For startups, time is crucial. Landify's speed and efficiency have proven invaluable, allowing rapid iteration and staying agile.
+              </p>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center text-gray-900 font-medium text-sm">
+                    AT
+                  </div>
+                  <div>
+                    <p className="font-medium text-gray-900 text-sm">Ava Turner</p>
+                    <p className="text-sm text-gray-500">avaturner</p>
+                  </div>
                 </div>
+                <Twitter className="h-5 w-5 text-gray-300" />
+              </div>
+            </div>
+
+            <div className="bg-white p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300">
+              <div className="flex gap-1 mb-4">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                ))}
+              </div>
+              <p className="text-[15px] mb-8 text-gray-700 leading-relaxed">
+                Landify transformed my design workflow! Instant content suggestions and real-time collaboration make it a game-changer.
+              </p>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-full bg-pink-100 flex items-center justify-center text-gray-900 font-medium text-sm">
+                    CH
+                  </div>
+                  <div>
+                    <p className="font-medium text-gray-900 text-sm">Chloe Harbor</p>
+                    <p className="text-sm text-gray-500">chloeharbor</p>
+                  </div>
+                </div>
+                <Twitter className="h-5 w-5 text-gray-300" />
+              </div>
+            </div>
+
+            <div className="bg-white p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300">
+              <div className="flex gap-1 mb-4">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                ))}
+              </div>
+              <p className="text-[15px] mb-8 text-gray-700 leading-relaxed">
+                Landify brings a touch of magic to UX design. Real-time design suggestions and on-the-go creativity? A design wizard in your toolkit.
+              </p>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center text-gray-900 font-medium text-sm">
+                    OR
+                  </div>
+                  <div>
+                    <p className="font-medium text-gray-900 text-sm">Olivia Reynolds</p>
+                    <p className="text-sm text-gray-500">oliviareynolds</p>
+                  </div>
+                </div>
+                <Twitter className="h-5 w-5 text-gray-300" />
               </div>
             </div>
           </div>
