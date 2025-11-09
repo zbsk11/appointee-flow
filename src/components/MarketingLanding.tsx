@@ -182,11 +182,11 @@ export function MarketingLanding() {
               Beta
             </Badge>
             
-            <h1 className="text-[56px] md:text-[88px] lg:text-[108px] font-medium text-gray-900 mb-8 tracking-[-0.03em] leading-[0.95] px-4">
+            <h1 className="text-[42px] md:text-[88px] lg:text-[108px] font-medium text-gray-900 mb-6 md:mb-8 tracking-[-0.03em] leading-[0.95] px-4">
               Your Seamless Booking Platform
             </h1>
             
-            <p className="text-[17px] md:text-[21px] text-gray-600 mb-20 max-w-[680px] mx-auto leading-[1.5] font-normal px-4">
+            <p className="text-[15px] md:text-[21px] text-gray-600 mb-16 md:mb-20 max-w-[680px] mx-auto leading-[1.6] font-normal px-4">
               Empower your business with intelligent reservation management. The complete platform for bookings, clients, and growth — all in one place.
             </p>
             
@@ -212,9 +212,9 @@ export function MarketingLanding() {
       {/* Features Section */}
       <section className="py-20 px-6 md:px-8 bg-gray-50">
         <div className="max-w-[1400px] mx-auto">
-          <div className="text-center mb-12">
-            <p className="text-sm font-medium text-gray-500 mb-4 tracking-wide uppercase">Features</p>
-            <h2 className="text-[42px] md:text-[56px] font-medium text-gray-900 mb-20 tracking-[-0.02em] leading-[1.1]">
+          <div className="text-center mb-8 md:mb-12">
+            <p className="text-xs md:text-sm font-medium text-gray-500 mb-3 md:mb-4 tracking-wide uppercase">Features</p>
+            <h2 className="text-[32px] md:text-[56px] font-medium text-gray-900 mb-12 md:mb-20 tracking-[-0.02em] leading-[1.1]">
               What can Reservet do<br />for you?
             </h2>
           </div>
@@ -240,9 +240,9 @@ export function MarketingLanding() {
               {[...features, ...features].map((feature, index) => (
                 <div
                   key={index}
-                  className="flex-none w-[340px] md:w-[400px] group"
+                  className="flex-none w-[280px] md:w-[400px] group"
                 >
-                  <div className="bg-white rounded-3xl overflow-hidden border border-gray-200 hover:border-gray-300 transition-all duration-500 h-full">
+                  <div className="bg-white rounded-2xl md:rounded-3xl overflow-hidden border border-gray-200 hover:border-gray-300 transition-all duration-500 h-full">
                     <div className="aspect-[4/5] overflow-hidden bg-gradient-to-br from-gray-100 to-gray-50">
                       <img
                         src={feature.image}
@@ -250,11 +250,11 @@ export function MarketingLanding() {
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                       />
                     </div>
-                    <div className="p-8">
-                      <h3 className="text-[24px] font-medium text-gray-900 mb-3 tracking-tight">
+                    <div className="p-5 md:p-8">
+                      <h3 className="text-[18px] md:text-[24px] font-medium text-gray-900 mb-2 md:mb-3 tracking-tight">
                         {feature.title}
                       </h3>
-                      <p className="text-[15px] text-gray-600 leading-relaxed">
+                      <p className="text-[13px] md:text-[15px] text-gray-600 leading-relaxed">
                         {feature.description}
                       </p>
                     </div>
