@@ -34,6 +34,41 @@ export function MarketingLanding() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Auto-scroll effect for features
+  useEffect(() => {
+    const scrollContainer = scrollRef.current;
+    if (!scrollContainer) return;
+
+    let animationFrameId: number;
+    let lastTimestamp = 0;
+    const scrollSpeed = 0.5; // pixels per frame (slow speed)
+
+    const autoScroll = (timestamp: number) => {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const delta = timestamp - lastTimestamp;
+      
+      if (delta > 16) { // ~60fps
+        if (scrollContainer.scrollLeft >= scrollContainer.scrollWidth / 2) {
+          // Reset to start for infinite loop
+          scrollContainer.scrollLeft = 0;
+        } else {
+          scrollContainer.scrollLeft += scrollSpeed;
+        }
+        lastTimestamp = timestamp;
+      }
+      
+      animationFrameId = requestAnimationFrame(autoScroll);
+    };
+
+    animationFrameId = requestAnimationFrame(autoScroll);
+
+    return () => {
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+      }
+    };
+  }, []);
+
   const checkScroll = () => {
     if (scrollRef.current) {
       const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
@@ -198,13 +233,14 @@ export function MarketingLanding() {
             <div
               ref={scrollRef}
               onScroll={checkScroll}
-              className="flex gap-6 overflow-x-auto scrollbar-hide pb-4 scroll-smooth snap-x snap-mandatory"
+              className="flex gap-6 overflow-x-auto scrollbar-hide pb-4"
               style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
             >
-              {features.map((feature, index) => (
+              {/* Duplicate features array for infinite scroll */}
+              {[...features, ...features].map((feature, index) => (
                 <div
                   key={index}
-                  className="flex-none w-[340px] md:w-[400px] snap-start group"
+                  className="flex-none w-[340px] md:w-[400px] group"
                 >
                   <div className="bg-white rounded-3xl overflow-hidden border border-gray-200 hover:border-gray-300 transition-all duration-500 hover:shadow-xl h-full">
                     <div className="aspect-[4/5] overflow-hidden bg-gradient-to-br from-gray-100 to-gray-50">
