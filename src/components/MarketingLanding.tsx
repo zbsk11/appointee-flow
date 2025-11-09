@@ -242,7 +242,7 @@ export function MarketingLanding() {
                   key={index}
                   className="flex-none w-[340px] md:w-[400px] group"
                 >
-                  <div className="bg-white rounded-3xl overflow-hidden border border-gray-200 hover:border-gray-300 transition-all duration-500 hover:shadow-xl h-full">
+                  <div className="bg-white rounded-3xl overflow-hidden border border-gray-200 hover:border-gray-300 transition-all duration-500 h-full">
                     <div className="aspect-[4/5] overflow-hidden bg-gradient-to-br from-gray-100 to-gray-50">
                       <img
                         src={feature.image}
