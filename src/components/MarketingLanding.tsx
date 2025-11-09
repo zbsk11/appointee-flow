@@ -12,6 +12,7 @@ import featureBooking from "@/assets/feature-booking.jpg";
 import featureAnalytics from "@/assets/feature-analytics.jpg";
 import featureAutomation from "@/assets/feature-automation.jpg";
 import featureClients from "@/assets/feature-clients.jpg";
+import holidayCta from "@/assets/holiday-cta-hero.jpg";
 
 export function MarketingLanding() {
   const [isVisible, setIsVisible] = useState(false);
@@ -210,22 +211,51 @@ export function MarketingLanding() {
       </section>
 
 
-      {/* Visual Showcase */}
-      <section className="py-32 px-6 md:px-8 bg-gray-50">
+      {/* Holiday CTA Hero */}
+      <section className="py-20 px-6 md:px-8 bg-white">
         <div className="max-w-[1400px] mx-auto">
-          <div className="text-center mb-20">
-            <h2 className="text-[42px] md:text-[64px] font-medium text-gray-900 mb-6 tracking-[-0.02em] leading-[1.1]">
-              Everything you need —<br />
-              <span className="font-normal">beautifully organized.</span>
-            </h2>
-          </div>
-          
-          <div className="rounded-3xl overflow-hidden shadow-2xl border border-gray-200/50">
+          <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-gray-200/50 h-[500px] md:h-[600px]">
             <img 
-              src={devicesMockup} 
-              alt="Reservet on multiple devices" 
-              className="w-full h-auto"
+              src={holidayCta} 
+              alt="Join Reservet this holiday season" 
+              className="w-full h-full object-cover"
             />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-transparent"></div>
+            
+            <div className="absolute inset-0 flex items-center px-8 md:px-16">
+              <div className="max-w-[600px]">
+                <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md text-white px-4 py-2 rounded-full mb-8 border border-white/20">
+                  <Sparkles className="h-4 w-4" />
+                  <span className="text-sm font-medium">Holiday Special</span>
+                </div>
+                
+                <h2 className="text-[42px] md:text-[64px] font-medium text-white mb-6 tracking-[-0.02em] leading-[1.05]">
+                  This season,<br />
+                  give your business<br />
+                  the gift of time.
+                </h2>
+                
+                <p className="text-[18px] md:text-[21px] text-white/90 mb-10 leading-relaxed font-light max-w-[500px]">
+                  Sign up before December 31st and save 25% on your first year.
+                </p>
+                
+                <div className="flex flex-col sm:flex-row gap-4">
+                  <Button 
+                    size="lg" 
+                    className="text-base px-9 py-6 bg-[hsl(355,78%,48%)] text-white hover:bg-[hsl(355,78%,44%)] transition-all duration-300 ease-out rounded-xl shadow-lg hover:shadow-xl font-medium"
+                  >
+                    Claim Your Offer
+                  </Button>
+                  <Button 
+                    size="lg" 
+                    variant="outline"
+                    className="text-base px-9 py-6 bg-white/10 backdrop-blur-md text-white border-white/30 hover:bg-white/20 transition-all duration-300 ease-out rounded-xl font-medium"
+                  >
+                    Watch Demo
+                  </Button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
