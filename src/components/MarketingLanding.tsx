@@ -1,19 +1,68 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
 import { Button } from "@/components/ui/button";
-import { Calendar, TrendingUp, BarChart3, CheckCircle, Quote, Sparkles, Gift, ArrowRight } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Calendar, TrendingUp, BarChart3, CheckCircle, Quote, Sparkles, Gift, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import dashboardHero from "@/assets/dashboard-hero.jpg";
 import teamPhoto from "@/assets/team-photo.jpg";
 import devicesMockup from "@/assets/devices-mockup.jpg";
+import featureBooking from "@/assets/feature-booking.jpg";
+import featureAnalytics from "@/assets/feature-analytics.jpg";
+import featureAutomation from "@/assets/feature-automation.jpg";
+import featureClients from "@/assets/feature-clients.jpg";
 
 export function MarketingLanding() {
   const [isVisible, setIsVisible] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
 
   useEffect(() => {
     setIsVisible(true);
   }, []);
+
+  const checkScroll = () => {
+    if (scrollRef.current) {
+      const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
+      setCanScrollLeft(scrollLeft > 0);
+      setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 10);
+    }
+  };
+
+  const scroll = (direction: 'left' | 'right') => {
+    if (scrollRef.current) {
+      const scrollAmount = 420;
+      scrollRef.current.scrollBy({
+        left: direction === 'right' ? scrollAmount : -scrollAmount,
+        behavior: 'smooth'
+      });
+    }
+  };
+
+  const features = [
+    {
+      image: featureBooking,
+      title: "Smart Booking",
+      description: "Automate your scheduling with intelligent booking flows. Let customers book instantly while you manage everything from one elegant dashboard."
+    },
+    {
+      image: featureAnalytics,
+      title: "Analytics",
+      description: "Real-time insights into your business performance. Track bookings, revenue, and customer behavior with beautiful visualizations."
+    },
+    {
+      image: featureAutomation,
+      title: "Automation",
+      description: "Save hours every week with automated confirmations, reminders, and follow-ups. Focus on your business, not admin work."
+    },
+    {
+      image: featureClients,
+      title: "Client Management",
+      description: "Build lasting relationships with integrated customer profiles, booking history, and personalized communication tools."
+    }
+  ];
 
   return (
     <div className="min-h-screen bg-white">
@@ -37,46 +86,119 @@ export function MarketingLanding() {
       </div>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-32 pb-40 px-6 md:px-8 bg-gradient-to-b from-gray-50/50 to-white">
-        <div className="max-w-[1400px] mx-auto">
+      <section className="relative overflow-hidden pt-24 pb-20 px-6 md:px-8 bg-white">
+        <div className="max-w-[1000px] mx-auto">
           <div 
-            className={`text-center mb-24 transition-all duration-1200 ease-out ${
+            className={`text-center transition-all duration-1200 ease-out ${
               isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
             }`}
           >
-            <h1 className="text-6xl md:text-8xl lg:text-9xl font-extralight text-gray-900 mb-10 tracking-tight leading-[1.1] -ml-1">
-              Effortless Reservations.<br />
-              <span className="font-semibold">Real Results.</span>
+            <Badge variant="secondary" className="mb-10 px-5 py-2 text-sm font-medium rounded-full bg-gray-100 hover:bg-gray-100 text-gray-900 border-0">
+              Beta
+            </Badge>
+            
+            <h1 className="text-[56px] md:text-[88px] lg:text-[108px] font-medium text-gray-900 mb-8 tracking-[-0.03em] leading-[0.95] px-4">
+              Your Seamless Booking Platform
             </h1>
-            <p className="text-xl md:text-2xl text-gray-600 mb-16 max-w-3xl mx-auto leading-relaxed font-light">
-              Manage bookings, clients, and growth from one beautiful dashboard.
+            
+            <p className="text-[17px] md:text-[21px] text-gray-600 mb-20 max-w-[680px] mx-auto leading-[1.5] font-normal px-4">
+              Empower your business with intelligent reservation management. The complete platform for bookings, clients, and growth — all in one place.
             </p>
-            <div className="flex flex-col sm:flex-row gap-5 justify-center items-center">
+            
+            <div className="flex flex-col sm:flex-row gap-5 justify-center items-center mb-32">
               <Button 
                 size="lg" 
-                className="text-base px-10 py-7 bg-gray-900 text-white hover:bg-gray-800 transition-all duration-500 ease-out hover:scale-[1.02] rounded-xl shadow-sm hover:shadow-xl font-medium group"
+                className="text-base px-9 py-6 bg-gray-900 text-white hover:bg-gray-800 transition-all duration-300 ease-out rounded-xl shadow-sm hover:shadow-md font-medium"
               >
                 Get Started
-                <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
               </Button>
               <Button 
                 size="lg" 
                 variant="ghost" 
-                className="text-base px-10 py-7 hover:bg-gray-100 transition-all duration-500 ease-out rounded-xl font-medium text-gray-700"
+                className="text-base px-9 py-6 hover:bg-gray-50 transition-all duration-300 ease-out rounded-xl font-medium text-gray-700"
               >
                 Book a Demo
               </Button>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Hero Image */}
+      {/* Features Section */}
+      <section className="py-20 px-6 md:px-8 bg-gray-50">
+        <div className="max-w-[1400px] mx-auto">
+          <div className="text-center mb-12">
+            <p className="text-sm font-medium text-gray-500 mb-4 tracking-wide uppercase">Features</p>
+            <h2 className="text-[42px] md:text-[56px] font-medium text-gray-900 mb-20 tracking-[-0.02em] leading-[1.1]">
+              What can Reservet do<br />for you?
+            </h2>
+          </div>
+
+          <div className="relative">
+            {canScrollLeft && (
+              <button
+                onClick={() => scroll('left')}
+                className="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 w-12 h-12 items-center justify-center rounded-full bg-white shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200"
+                aria-label="Scroll left"
+              >
+                <ChevronLeft className="h-5 w-5 text-gray-900" />
+              </button>
+            )}
+
+            <div
+              ref={scrollRef}
+              onScroll={checkScroll}
+              className="flex gap-6 overflow-x-auto scrollbar-hide pb-4 scroll-smooth snap-x snap-mandatory"
+              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+            >
+              {features.map((feature, index) => (
+                <div
+                  key={index}
+                  className="flex-none w-[340px] md:w-[400px] snap-start group"
+                >
+                  <div className="bg-white rounded-3xl overflow-hidden border border-gray-200 hover:border-gray-300 transition-all duration-500 hover:shadow-xl h-full">
+                    <div className="aspect-[4/5] overflow-hidden bg-gradient-to-br from-gray-100 to-gray-50">
+                      <img
+                        src={feature.image}
+                        alt={feature.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                      />
+                    </div>
+                    <div className="p-8">
+                      <h3 className="text-[24px] font-medium text-gray-900 mb-3 tracking-tight">
+                        {feature.title}
+                      </h3>
+                      <p className="text-[15px] text-gray-600 leading-relaxed">
+                        {feature.description}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {canScrollRight && (
+              <button
+                onClick={() => scroll('right')}
+                className="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 w-12 h-12 items-center justify-center rounded-full bg-white shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200"
+                aria-label="Scroll right"
+              >
+                <ChevronRight className="h-5 w-5 text-gray-900" />
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Hero Image */}
+      <section className="py-20 px-6 md:px-8 bg-white">
+        <div className="max-w-[1400px] mx-auto">
           <div 
-            className={`relative transition-all duration-1200 ease-out delay-200 ${
+            className={`relative transition-all duration-1200 ease-out ${
               isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'
             }`}
           >
-            <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-gray-200/50 backdrop-blur-sm">
-              <div className="absolute inset-0 bg-gradient-to-tr from-gray-900/5 to-transparent pointer-events-none"></div>
+            <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-gray-200/50">
               <img 
                 src={dashboardHero} 
                 alt="Reservet Business Dashboard" 
@@ -87,50 +209,14 @@ export function MarketingLanding() {
         </div>
       </section>
 
-      {/* Key Features Section */}
-      <section className="py-40 px-6 md:px-8">
-        <div className="max-w-[1400px] mx-auto">
-          <div className="grid md:grid-cols-3 gap-20">
-            <div className="group">
-              <div className="mb-8 inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gray-100 text-gray-900 transition-all duration-700 ease-out group-hover:scale-105 group-hover:bg-gray-900 group-hover:text-white">
-                <Calendar className="h-9 w-9" />
-              </div>
-              <h3 className="text-3xl font-light mb-6 text-gray-900 tracking-tight">Smart Bookings</h3>
-              <p className="text-gray-600 leading-relaxed text-lg font-light">
-                Automate scheduling and confirmations. Let your customers book with ease while you focus on what matters.
-              </p>
-            </div>
-
-            <div className="group">
-              <div className="mb-8 inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gray-100 text-gray-900 transition-all duration-700 ease-out group-hover:scale-105 group-hover:bg-gray-900 group-hover:text-white">
-                <TrendingUp className="h-9 w-9" />
-              </div>
-              <h3 className="text-3xl font-light mb-6 text-gray-900 tracking-tight">Business Hub</h3>
-              <p className="text-gray-600 leading-relaxed text-lg font-light">
-                Manage shops, services, and staff in one portal. Everything you need to run your business efficiently.
-              </p>
-            </div>
-
-            <div className="group">
-              <div className="mb-8 inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gray-100 text-gray-900 transition-all duration-700 ease-out group-hover:scale-105 group-hover:bg-gray-900 group-hover:text-white">
-                <BarChart3 className="h-9 w-9" />
-              </div>
-              <h3 className="text-3xl font-light mb-6 text-gray-900 tracking-tight">Insights</h3>
-              <p className="text-gray-600 leading-relaxed text-lg font-light">
-                Real-time analytics to help your business grow. Make data-driven decisions with confidence.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Visual Showcase */}
-      <section className="py-40 px-6 md:px-8 bg-gray-50">
+      <section className="py-32 px-6 md:px-8 bg-gray-50">
         <div className="max-w-[1400px] mx-auto">
-          <div className="text-center mb-24">
-            <h2 className="text-5xl md:text-7xl font-extralight text-gray-900 mb-6 tracking-tight leading-[1.15]">
+          <div className="text-center mb-20">
+            <h2 className="text-[42px] md:text-[64px] font-medium text-gray-900 mb-6 tracking-[-0.02em] leading-[1.1]">
               Everything you need —<br />
-              <span className="font-semibold">beautifully organized.</span>
+              <span className="font-normal">beautifully organized.</span>
             </h2>
           </div>
           
