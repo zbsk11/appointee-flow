@@ -177,29 +177,29 @@ export function MarketingLanding() {
               isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
             }`}
           >
-            <Badge variant="secondary" className="mb-10 px-5 py-2 text-sm font-medium rounded-full bg-gray-100 hover:bg-gray-100 text-gray-900 border-0">
+            <Badge variant="secondary" className="mb-10 px-3 py-1 text-xs md:text-sm font-medium rounded-full bg-gray-100 hover:bg-gray-100 text-gray-900 border-0">
               Beta
             </Badge>
             
-            <h1 className="text-[36px] md:text-[88px] lg:text-[108px] font-medium text-gray-900 mb-6 md:mb-8 tracking-[-0.03em] leading-[0.95] px-4">
+            <h1 className="text-[32px] md:text-[88px] lg:text-[108px] font-medium text-gray-900 mb-6 md:mb-8 tracking-[-0.03em] leading-[0.95] px-4">
               Your Seamless Booking Platform
             </h1>
             
-            <p className="text-[12px] md:text-[21px] text-gray-600 mb-6 md:mb-20 max-w-[680px] mx-auto leading-[1.6] font-normal px-4">
+            <p className="text-[11px] md:text-[21px] text-gray-600 mb-6 md:mb-20 max-w-[680px] mx-auto leading-[1.6] font-normal px-4">
               Empower your business with intelligent reservation management. The complete platform for bookings, clients, and growth — all in one place.
             </p>
             
-            <div className="flex flex-row gap-3 md:gap-5 justify-center items-center mb-12 md:mb-32 px-4">
+            <div className="flex flex-row gap-2 md:gap-5 justify-center items-center mb-12 md:mb-32 px-4">
               <Button 
                 size="lg" 
-                className="text-sm md:text-base px-5 py-4 md:px-9 md:py-6 bg-gray-900 text-white hover:bg-gray-800 transition-all duration-300 ease-out rounded-xl shadow-sm hover:shadow-md font-medium"
+                className="text-xs md:text-base px-4 py-2.5 md:px-9 md:py-6 bg-gray-900 text-white hover:bg-gray-800 transition-all duration-300 ease-out rounded-xl shadow-sm hover:shadow-md font-medium"
               >
                 Get Started
               </Button>
               <Button 
                 size="lg" 
                 variant="ghost" 
-                className="text-sm md:text-base px-5 py-4 md:px-9 md:py-6 hover:bg-gray-50 transition-all duration-300 ease-out rounded-xl font-medium text-gray-700"
+                className="text-xs md:text-base px-4 py-2.5 md:px-9 md:py-6 hover:bg-gray-50 transition-all duration-300 ease-out rounded-xl font-medium text-gray-700"
               >
                 Book a Demo
               </Button>
@@ -516,73 +516,75 @@ export function MarketingLanding() {
       <section className="py-12 md:py-24 px-6 md:px-8 bg-gray-50">
         <div className="max-w-6xl mx-auto">
           {/* Header */}
-          <div className="mb-8 md:mb-12">
+          <div className="mb-6 md:mb-12">
             <p className="text-xs md:text-sm text-gray-500 mb-2 md:mb-3 font-medium">Best platform</p>
-            <h2 className="text-[32px] md:text-6xl font-medium text-gray-900 mb-3 md:mb-4">Reservet Software</h2>
-            <p className="text-[13px] md:text-lg text-gray-600 max-w-xl">
+            <h2 className="text-[24px] md:text-6xl font-medium text-gray-900 mb-2 md:mb-4">Reservet Software</h2>
+            <p className="text-[11px] md:text-lg text-gray-600 max-w-xl">
               Extraordinary ease of use, enjoy the powerful features, and experience the efficiency of modern booking management.
             </p>
           </div>
 
-          {/* 4 Showcase Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mb-16 md:mb-32">
-            {/* Card 1 */}
-            <div className="relative group overflow-hidden rounded-2xl aspect-[4/3] bg-gradient-to-br from-blue-100 to-blue-50">
-              <div className="absolute inset-0 flex items-end p-5 md:p-8 bg-gradient-to-t from-black/60 to-transparent">
+          {/* 4 Showcase Cards - Grid Layout */}
+          <div className="grid grid-cols-2 gap-3 md:gap-6 mb-12 md:mb-32">
+            {/* Top Row: Rectangle + Square */}
+            {/* Card 1 - Rectangle (spans 2/3 width on larger screens) */}
+            <div className="col-span-2 md:col-span-1 relative group overflow-hidden rounded-xl md:rounded-2xl aspect-[16/9] md:aspect-[3/2] bg-gradient-to-br from-blue-100 to-blue-50">
+              <div className="absolute inset-0 flex items-end p-3 md:p-8 bg-gradient-to-t from-black/60 to-transparent">
                 <div>
-                  <p className="text-white/80 text-xs md:text-sm mb-1">Booking Management</p>
-                  <p className="text-white text-sm md:text-lg font-medium">Smart Calendar View</p>
+                  <p className="text-white/80 text-[9px] md:text-sm mb-0.5 md:mb-1">Booking Management</p>
+                  <p className="text-white text-[11px] md:text-lg font-medium">Smart Calendar View</p>
                 </div>
               </div>
             </div>
 
-            {/* Card 2 */}
-            <div className="relative group overflow-hidden rounded-2xl aspect-[4/3] bg-gradient-to-br from-purple-100 to-purple-50">
-              <div className="absolute inset-0 flex items-end p-5 md:p-8 bg-gradient-to-t from-black/60 to-transparent">
+            {/* Card 2 - Square */}
+            <div className="col-span-1 relative group overflow-hidden rounded-xl md:rounded-2xl aspect-square bg-gradient-to-br from-purple-100 to-purple-50">
+              <div className="absolute inset-0 flex items-end p-3 md:p-8 bg-gradient-to-t from-black/60 to-transparent">
                 <div>
-                  <p className="text-white/80 text-xs md:text-sm mb-1">Client Management</p>
-                  <p className="text-white text-sm md:text-lg font-medium">Customer Dashboard</p>
+                  <p className="text-white/80 text-[9px] md:text-sm mb-0.5 md:mb-1">Client Management</p>
+                  <p className="text-white text-[11px] md:text-lg font-medium">Customer Dashboard</p>
                 </div>
               </div>
             </div>
 
-            {/* Card 3 */}
-            <div className="relative group overflow-hidden rounded-2xl aspect-[4/3] bg-gradient-to-br from-green-100 to-green-50">
-              <div className="absolute inset-0 flex items-end p-5 md:p-8 bg-gradient-to-t from-black/60 to-transparent">
+            {/* Bottom Row: Square + Rectangle */}
+            {/* Card 3 - Square */}
+            <div className="col-span-1 relative group overflow-hidden rounded-xl md:rounded-2xl aspect-square bg-gradient-to-br from-green-100 to-green-50">
+              <div className="absolute inset-0 flex items-end p-3 md:p-8 bg-gradient-to-t from-black/60 to-transparent">
                 <div>
-                  <p className="text-white/80 text-xs md:text-sm mb-1">Analytics & Insights</p>
-                  <p className="text-white text-sm md:text-lg font-medium">Revenue Tracking</p>
+                  <p className="text-white/80 text-[9px] md:text-sm mb-0.5 md:mb-1">Analytics & Insights</p>
+                  <p className="text-white text-[11px] md:text-lg font-medium">Revenue Tracking</p>
                 </div>
               </div>
             </div>
 
-            {/* Card 4 */}
-            <div className="relative group overflow-hidden rounded-2xl aspect-[4/3] bg-gradient-to-br from-orange-100 to-orange-50">
-              <div className="absolute inset-0 flex items-end p-5 md:p-8 bg-gradient-to-t from-black/60 to-transparent">
+            {/* Card 4 - Rectangle (spans 2/3 width on larger screens) */}
+            <div className="col-span-2 md:col-span-1 relative group overflow-hidden rounded-xl md:rounded-2xl aspect-[16/9] md:aspect-[3/2] bg-gradient-to-br from-orange-100 to-orange-50">
+              <div className="absolute inset-0 flex items-end p-3 md:p-8 bg-gradient-to-t from-black/60 to-transparent">
                 <div>
-                  <p className="text-white/80 text-xs md:text-sm mb-1">Service Management</p>
-                  <p className="text-white text-sm md:text-lg font-medium">Quick Service Setup</p>
+                  <p className="text-white/80 text-[9px] md:text-sm mb-0.5 md:mb-1">Service Management</p>
+                  <p className="text-white text-[11px] md:text-lg font-medium">Quick Service Setup</p>
                 </div>
               </div>
             </div>
           </div>
 
           {/* How It Works Section */}
-          <div className="grid md:grid-cols-2 gap-8 md:gap-16 items-center">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-16 items-center">
             {/* Left - Image */}
-            <div className="relative rounded-2xl overflow-hidden aspect-[3/4] bg-gradient-to-br from-gray-900 to-gray-700">
-              <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center">
-                <div className="mb-6">
-                  <div className="w-16 h-16 md:w-24 md:h-24 bg-white/10 rounded-2xl flex items-center justify-center mb-4">
-                    <CreditCard className="w-8 h-8 md:w-12 md:h-12 text-white" />
+            <div className="relative rounded-xl md:rounded-2xl overflow-hidden aspect-[4/5] md:aspect-[3/4] bg-gradient-to-br from-gray-900 to-gray-700">
+              <div className="absolute inset-0 flex flex-col items-center justify-center p-6 md:p-8 text-center">
+                <div className="mb-4 md:mb-6">
+                  <div className="w-12 h-12 md:w-24 md:h-24 bg-white/10 rounded-xl md:rounded-2xl flex items-center justify-center mb-3 md:mb-4">
+                    <CreditCard className="w-6 h-6 md:w-12 md:h-12 text-white" />
                   </div>
                 </div>
-                <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 md:p-6 max-w-xs">
-                  <div className="flex items-center gap-3 mb-3">
-                    <CheckCircle className="w-5 h-5 md:w-6 md:h-6 text-green-400" />
-                    <span className="text-white text-xs md:text-sm font-medium">Payment Verified</span>
+                <div className="bg-white/10 backdrop-blur-sm rounded-lg md:rounded-xl p-3 md:p-6 max-w-[280px] md:max-w-xs">
+                  <div className="flex items-center gap-2 md:gap-3 mb-2 md:mb-3">
+                    <CheckCircle className="w-4 h-4 md:w-6 md:h-6 text-green-400" />
+                    <span className="text-white text-[10px] md:text-sm font-medium">Payment Verified</span>
                   </div>
-                  <p className="text-white/60 text-xs md:text-sm text-left">
+                  <p className="text-white/60 text-[9px] md:text-sm text-left">
                     Embark on a journey to find your dream destination where adventure and relaxation await.
                   </p>
                 </div>
@@ -591,57 +593,57 @@ export function MarketingLanding() {
 
             {/* Right - Steps */}
             <div>
-              <p className="text-xs md:text-sm text-gray-500 mb-2 md:mb-3 font-medium">How it works</p>
-              <h2 className="text-[28px] md:text-5xl font-medium text-gray-900 mb-8 md:mb-12">One click for you</h2>
+              <p className="text-[10px] md:text-sm text-gray-500 mb-1 md:mb-3 font-medium">How it works</p>
+              <h2 className="text-[20px] md:text-5xl font-medium text-gray-900 mb-5 md:mb-12">One click for you</h2>
 
-              <div className="space-y-6 md:space-y-8">
+              <div className="space-y-4 md:space-y-8">
                 {/* Step 1 */}
-                <div className="flex items-start gap-4">
-                  <div className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                    <Search className="w-4 h-4 md:w-5 md:h-5 text-primary" />
+                <div className="flex items-start gap-2.5 md:gap-4">
+                  <div className="flex-shrink-0 w-8 h-8 md:w-12 md:h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                    <Search className="w-3.5 h-3.5 md:w-5 md:h-5 text-primary" />
                   </div>
                   <div>
-                    <h3 className="text-sm md:text-lg font-medium text-gray-900 mb-1 md:mb-2">Find your service</h3>
-                    <p className="text-xs md:text-sm text-gray-600">
+                    <h3 className="text-[11px] md:text-lg font-medium text-gray-900 mb-0.5 md:mb-2">Find your service</h3>
+                    <p className="text-[10px] md:text-sm text-gray-600 leading-relaxed">
                       Enjoy browsing to discover your client destination where adventure and innovation await.
                     </p>
                   </div>
                 </div>
 
                 {/* Step 2 */}
-                <div className="flex items-start gap-4">
-                  <div className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                    <Calendar className="w-4 h-4 md:w-5 md:h-5 text-primary" />
+                <div className="flex items-start gap-2.5 md:gap-4">
+                  <div className="flex-shrink-0 w-8 h-8 md:w-12 md:h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                    <Calendar className="w-3.5 h-3.5 md:w-5 md:h-5 text-primary" />
                   </div>
                   <div>
-                    <h3 className="text-sm md:text-lg font-medium text-gray-900 mb-1 md:mb-2">Book a ticket</h3>
-                    <p className="text-xs md:text-sm text-gray-600">
+                    <h3 className="text-[11px] md:text-lg font-medium text-gray-900 mb-0.5 md:mb-2">Book a ticket</h3>
+                    <p className="text-[10px] md:text-sm text-gray-600 leading-relaxed">
                       Ensure a smooth travel experience by booking tickets to your preferred destination via our booking platform.
                     </p>
                   </div>
                 </div>
 
                 {/* Step 3 */}
-                <div className="flex items-start gap-4">
-                  <div className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                    <CreditCard className="w-4 h-4 md:w-5 md:h-5 text-primary" />
+                <div className="flex items-start gap-2.5 md:gap-4">
+                  <div className="flex-shrink-0 w-8 h-8 md:w-12 md:h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                    <CreditCard className="w-3.5 h-3.5 md:w-5 md:h-5 text-primary" />
                   </div>
                   <div>
-                    <h3 className="text-sm md:text-lg font-medium text-gray-900 mb-1 md:mb-2">Make payment</h3>
-                    <p className="text-xs md:text-sm text-gray-600">
+                    <h3 className="text-[11px] md:text-lg font-medium text-gray-900 mb-0.5 md:mb-2">Make payment</h3>
+                    <p className="text-[10px] md:text-sm text-gray-600 leading-relaxed">
                       We offer a variety of payment options to meet your preferences and ensure a hassle-free travel experience.
                     </p>
                   </div>
                 </div>
 
                 {/* Step 4 */}
-                <div className="flex items-start gap-4">
-                  <div className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                    <CheckCircle className="w-4 h-4 md:w-5 md:h-5 text-primary" />
+                <div className="flex items-start gap-2.5 md:gap-4">
+                  <div className="flex-shrink-0 w-8 h-8 md:w-12 md:h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                    <CheckCircle className="w-3.5 h-3.5 md:w-5 md:h-5 text-primary" />
                   </div>
                   <div>
-                    <h3 className="text-sm md:text-lg font-medium text-gray-900 mb-1 md:mb-2">Explore destination</h3>
-                    <p className="text-xs md:text-sm text-gray-600">
+                    <h3 className="text-[11px] md:text-lg font-medium text-gray-900 mb-0.5 md:mb-2">Explore destination</h3>
+                    <p className="text-[10px] md:text-sm text-gray-600 leading-relaxed">
                       You'll be immersed in a culture brimming of sights, sounds and tastes, as you wind your way through the ancient streets.
                     </p>
                   </div>
