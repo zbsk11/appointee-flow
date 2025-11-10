@@ -4,7 +4,7 @@ import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, TrendingUp, BarChart3, CheckCircle, Quote, Sparkles, Gift, ArrowRight, ChevronLeft, ChevronRight, Star, Twitter, CreditCard } from "lucide-react";
+import { Calendar, TrendingUp, BarChart3, CheckCircle, Quote, Sparkles, Gift, ArrowRight, ChevronLeft, ChevronRight, Star, Twitter, CreditCard, Search } from "lucide-react";
 import dashboardHero from "@/assets/dashboard-hero.jpg";
 import teamPhoto from "@/assets/team-photo.jpg";
 import devicesMockup from "@/assets/devices-mockup.jpg";
@@ -512,122 +512,141 @@ export function MarketingLanding() {
         </div>
       </section>
 
-      {/* Payment Feature Highlight */}
-      <section className="py-16 md:py-32 px-6 md:px-8 bg-white">
-        <div className="max-w-[1400px] mx-auto">
-          {/* First Section - Text Left, Phone Right */}
-          <div className="grid md:grid-cols-2 gap-8 md:gap-16 items-center mb-16 md:mb-32">
-            <div>
-              <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-3 py-1.5 md:px-4 md:py-2 rounded-full mb-4 md:mb-6">
-                <CheckCircle className="h-3 w-3 md:h-4 md:w-4" />
-                <span className="text-xs md:text-sm font-medium">Stripe Integrated</span>
-              </div>
-              
-              <h2 className="text-[26px] md:text-5xl font-extralight text-gray-900 mb-4 md:mb-6 tracking-tight leading-[1.15]">
-                Accept payments<br />
-                <span className="font-semibold text-primary">effortlessly.</span>
-              </h2>
-              
-              <p className="text-[13px] md:text-lg text-gray-600 mb-6 md:mb-8 leading-relaxed font-light">
-                Collect deposits or full payments online with integrated Stripe processing. Secure, fast, and trusted by millions worldwide.
-              </p>
-              
-              <ul className="space-y-3 md:space-y-4 mb-6 md:mb-10">
-                <li className="flex items-start gap-2 md:gap-3">
-                  <CheckCircle className="h-4 w-4 md:h-6 md:w-6 text-primary flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-gray-900 font-medium mb-0.5 md:mb-1 text-xs md:text-base">Flexible Payment Options</p>
-                    <p className="text-gray-600 text-[11px] md:text-sm">Accept deposits or require full payment upfront to secure bookings and reduce no-shows</p>
-                  </div>
-                </li>
-                <li className="flex items-start gap-2 md:gap-3">
-                  <CheckCircle className="h-4 w-4 md:h-6 md:w-6 text-primary flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-gray-900 font-medium mb-0.5 md:mb-1 text-xs md:text-base">Bank-Level Security</p>
-                    <p className="text-gray-600 text-[11px] md:text-sm">PCI-DSS compliant payment processing with end-to-end encryption</p>
-                  </div>
-                </li>
-                <li className="flex items-start gap-2 md:gap-3">
-                  <CheckCircle className="h-4 w-4 md:h-6 md:w-6 text-primary flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-gray-900 font-medium mb-0.5 md:mb-1 text-xs md:text-base">Multiple Payment Methods</p>
-                    <p className="text-gray-600 text-[11px] md:text-sm">Support for credit cards, debit cards, and digital wallets</p>
-                  </div>
-                </li>
-              </ul>
-              
-              <div className="flex items-center gap-4 md:gap-6 mb-6 md:mb-8">
-                <span className="text-xs md:text-sm text-gray-500 font-medium">Powered by</span>
-                <svg className="h-6 md:h-8" viewBox="0 0 60 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M13.3 11.3c0-2.6-1.3-4.7-3.7-4.7s-3.8 2.1-3.8 4.7c0 3.1 1.7 4.7 4.1 4.7 1.2 0 2.1-.3 2.9-.8v-2c-.8.4-1.6.7-2.6.7-1 0-2-.4-2.1-1.8h5.1c0-.2.1-.5.1-.8zm-5.2-.9c0-1.3.8-1.9 1.5-1.9.7 0 1.4.6 1.4 1.9h-2.9zm13.5-4.7c-1 0-1.7.5-2 1.2l-.1-1h-2.4v10.9h2.5v-3.7c.3.6 1 1.2 2.1 1.2 2.1 0 3.3-1.7 3.3-4.3-.1-2.6-1.3-4.3-3.4-4.3zm-.6 6.7c-.8 0-1.3-.5-1.5-1.1V9.7c.2-.6.7-1.1 1.5-1.1 1.1 0 1.9 1 1.9 2.7 0 1.7-.7 2.8-1.9 2.8zm6.1-9.2c0 .8.6 1.4 1.5 1.4.8 0 1.5-.6 1.5-1.4 0-.8-.7-1.4-1.5-1.4-.9 0-1.5.6-1.5 1.4zm.2 2.6h2.5v8.4h-2.5V5.8zm11.2 4.2c0-2.6-1-4.7-3.7-4.7-1.5 0-2.6.7-3.1 1.8l-.1-1.5h-2.3v8.4h2.5V9.8c0-1.3.6-2 1.6-2 1 0 1.5.6 1.5 1.9v4.4h2.5V10zm6.3-4.2c-1.2 0-2 .5-2.4 1.4l-.1-1.2h-2.4v8.4h2.5v-4.7c0-1.2.5-1.9 1.6-1.9.3 0 .6 0 .9.1V5.9c-.2-.1-.5-.1-.7-.1-.2 0-.3 0-.4 0zm8.5 4.7c0-2.6-1.3-4.7-3.7-4.7s-3.8 2.1-3.8 4.7c0 3.1 1.7 4.7 4.1 4.7 1.2 0 2.1-.3 2.9-.8v-2c-.8.4-1.6.7-2.6.7-1 0-2-.4-2.1-1.8h5.1c0-.2.1-.5.1-.8zm-5.2-.9c0-1.3.8-1.9 1.5-1.9.7 0 1.4.6 1.4 1.9h-2.9z" fill="hsl(var(--primary))"/>
-                </svg>
+      {/* Software Showcase Section */}
+      <section className="py-12 md:py-24 px-6 md:px-8 bg-gray-50">
+        <div className="max-w-6xl mx-auto">
+          {/* Header */}
+          <div className="mb-8 md:mb-12">
+            <p className="text-xs md:text-sm text-gray-500 mb-2 md:mb-3 font-medium">Best platform</p>
+            <h2 className="text-[32px] md:text-6xl font-medium text-gray-900 mb-3 md:mb-4">Reservet Software</h2>
+            <p className="text-[13px] md:text-lg text-gray-600 max-w-xl">
+              Extraordinary ease of use, enjoy the powerful features, and experience the efficiency of modern booking management.
+            </p>
+          </div>
+
+          {/* 4 Showcase Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mb-16 md:mb-32">
+            {/* Card 1 */}
+            <div className="relative group overflow-hidden rounded-2xl aspect-[4/3] bg-gradient-to-br from-blue-100 to-blue-50">
+              <div className="absolute inset-0 flex items-end p-5 md:p-8 bg-gradient-to-t from-black/60 to-transparent">
+                <div>
+                  <p className="text-white/80 text-xs md:text-sm mb-1">Booking Management</p>
+                  <p className="text-white text-sm md:text-lg font-medium">Smart Calendar View</p>
+                </div>
               </div>
             </div>
-            
-            <div className="relative">
-              <div className="relative max-w-[200px] md:max-w-sm mx-auto">
-                <img 
-                  src={paymentPhone1} 
-                  alt="Payment Processing Interface" 
-                  className="w-full h-auto drop-shadow-2xl"
-                />
+
+            {/* Card 2 */}
+            <div className="relative group overflow-hidden rounded-2xl aspect-[4/3] bg-gradient-to-br from-purple-100 to-purple-50">
+              <div className="absolute inset-0 flex items-end p-5 md:p-8 bg-gradient-to-t from-black/60 to-transparent">
+                <div>
+                  <p className="text-white/80 text-xs md:text-sm mb-1">Client Management</p>
+                  <p className="text-white text-sm md:text-lg font-medium">Customer Dashboard</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Card 3 */}
+            <div className="relative group overflow-hidden rounded-2xl aspect-[4/3] bg-gradient-to-br from-green-100 to-green-50">
+              <div className="absolute inset-0 flex items-end p-5 md:p-8 bg-gradient-to-t from-black/60 to-transparent">
+                <div>
+                  <p className="text-white/80 text-xs md:text-sm mb-1">Analytics & Insights</p>
+                  <p className="text-white text-sm md:text-lg font-medium">Revenue Tracking</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Card 4 */}
+            <div className="relative group overflow-hidden rounded-2xl aspect-[4/3] bg-gradient-to-br from-orange-100 to-orange-50">
+              <div className="absolute inset-0 flex items-end p-5 md:p-8 bg-gradient-to-t from-black/60 to-transparent">
+                <div>
+                  <p className="text-white/80 text-xs md:text-sm mb-1">Service Management</p>
+                  <p className="text-white text-sm md:text-lg font-medium">Quick Service Setup</p>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Second Section - Phone Left, Text Right */}
+          {/* How It Works Section */}
           <div className="grid md:grid-cols-2 gap-8 md:gap-16 items-center">
-            <div className="order-2 md:order-1 relative">
-              <div className="relative max-w-[200px] md:max-w-sm mx-auto">
-                <img 
-                  src={paymentPhone2} 
-                  alt="Payment Analytics Dashboard" 
-                  className="w-full h-auto drop-shadow-2xl"
-                />
+            {/* Left - Image */}
+            <div className="relative rounded-2xl overflow-hidden aspect-[3/4] bg-gradient-to-br from-gray-900 to-gray-700">
+              <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center">
+                <div className="mb-6">
+                  <div className="w-16 h-16 md:w-24 md:h-24 bg-white/10 rounded-2xl flex items-center justify-center mb-4">
+                    <CreditCard className="w-8 h-8 md:w-12 md:h-12 text-white" />
+                  </div>
+                </div>
+                <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 md:p-6 max-w-xs">
+                  <div className="flex items-center gap-3 mb-3">
+                    <CheckCircle className="w-5 h-5 md:w-6 md:h-6 text-green-400" />
+                    <span className="text-white text-xs md:text-sm font-medium">Payment Verified</span>
+                  </div>
+                  <p className="text-white/60 text-xs md:text-sm text-left">
+                    Embark on a journey to find your dream destination where adventure and relaxation await.
+                  </p>
+                </div>
               </div>
             </div>
 
-            <div className="order-1 md:order-2">
-              <h2 className="text-[26px] md:text-5xl font-extralight text-gray-900 mb-4 md:mb-6 tracking-tight leading-[1.15]">
-                Track every<br />
-                <span className="font-semibold text-primary">transaction.</span>
-              </h2>
-              
-              <p className="text-[13px] md:text-lg text-gray-600 mb-6 md:mb-8 leading-relaxed font-light">
-                Get complete visibility into your revenue with real-time payment tracking, automatic invoicing, and detailed financial reports.
-              </p>
-              
-              <ul className="space-y-3 md:space-y-4 mb-6 md:mb-10">
-                <li className="flex items-start gap-2 md:gap-3">
-                  <CheckCircle className="h-4 w-4 md:h-6 md:w-6 text-primary flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-gray-900 font-medium mb-0.5 md:mb-1 text-xs md:text-base">Instant Payouts</p>
-                    <p className="text-gray-600 text-[11px] md:text-sm">Receive funds directly to your bank account within 2-3 business days</p>
+            {/* Right - Steps */}
+            <div>
+              <p className="text-xs md:text-sm text-gray-500 mb-2 md:mb-3 font-medium">How it works</p>
+              <h2 className="text-[28px] md:text-5xl font-medium text-gray-900 mb-8 md:mb-12">One click for you</h2>
+
+              <div className="space-y-6 md:space-y-8">
+                {/* Step 1 */}
+                <div className="flex items-start gap-4">
+                  <div className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                    <Search className="w-4 h-4 md:w-5 md:h-5 text-primary" />
                   </div>
-                </li>
-                <li className="flex items-start gap-2 md:gap-3">
-                  <CheckCircle className="h-4 w-4 md:h-6 md:w-6 text-primary flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-gray-900 font-medium mb-0.5 md:mb-1 text-xs md:text-base">Detailed Analytics</p>
-                    <p className="text-gray-600 text-[11px] md:text-sm">Monitor transaction history, refunds, and revenue trends in real-time</p>
+                    <h3 className="text-sm md:text-lg font-medium text-gray-900 mb-1 md:mb-2">Find your service</h3>
+                    <p className="text-xs md:text-sm text-gray-600">
+                      Enjoy browsing to discover your client destination where adventure and innovation await.
+                    </p>
                   </div>
-                </li>
-                <li className="flex items-start gap-2 md:gap-3">
-                  <CheckCircle className="h-4 w-4 md:h-6 md:w-6 text-primary flex-shrink-0 mt-0.5" />
+                </div>
+
+                {/* Step 2 */}
+                <div className="flex items-start gap-4">
+                  <div className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                    <Calendar className="w-4 h-4 md:w-5 md:h-5 text-primary" />
+                  </div>
                   <div>
-                    <p className="text-gray-900 font-medium mb-0.5 md:mb-1 text-xs md:text-base">Automated Invoicing</p>
-                    <p className="text-gray-600 text-[11px] md:text-sm">Generate and send professional invoices automatically after each booking</p>
+                    <h3 className="text-sm md:text-lg font-medium text-gray-900 mb-1 md:mb-2">Book a ticket</h3>
+                    <p className="text-xs md:text-sm text-gray-600">
+                      Ensure a smooth travel experience by booking tickets to your preferred destination via our booking platform.
+                    </p>
                   </div>
-                </li>
-              </ul>
-              
-              <Button 
-                size="lg" 
-                className="text-xs md:text-base px-6 py-4 md:px-10 md:py-6 bg-gray-900 text-white hover:bg-gray-800 transition-all duration-300 ease-out hover:scale-[1.02] rounded-xl shadow-lg font-medium group"
-              >
-                Get Started
-                <ArrowRight className="ml-2 h-3 w-3 md:h-4 md:w-4 group-hover:translate-x-1 transition-transform duration-300" />
-              </Button>
+                </div>
+
+                {/* Step 3 */}
+                <div className="flex items-start gap-4">
+                  <div className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                    <CreditCard className="w-4 h-4 md:w-5 md:h-5 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm md:text-lg font-medium text-gray-900 mb-1 md:mb-2">Make payment</h3>
+                    <p className="text-xs md:text-sm text-gray-600">
+                      We offer a variety of payment options to meet your preferences and ensure a hassle-free travel experience.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Step 4 */}
+                <div className="flex items-start gap-4">
+                  <div className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                    <CheckCircle className="w-4 h-4 md:w-5 md:h-5 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm md:text-lg font-medium text-gray-900 mb-1 md:mb-2">Explore destination</h3>
+                    <p className="text-xs md:text-sm text-gray-600">
+                      You'll be immersed in a culture brimming of sights, sounds and tastes, as you wind your way through the ancient streets.
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
