@@ -137,29 +137,29 @@ export function MarketingLanding() {
             : '-translate-y-full opacity-0'
         }`}
       >
-        <div className="max-w-6xl mx-auto px-6 pt-6 pb-3">
-          <div className="bg-white/80 backdrop-blur-xl border border-gray-200/50 rounded-2xl shadow-lg px-6 py-4">
+        <div className="max-w-6xl mx-auto px-4 md:px-6 pt-4 md:pt-6 pb-2 md:pb-3">
+          <div className="bg-white/80 backdrop-blur-xl border border-gray-200/50 rounded-2xl shadow-lg px-4 md:px-6 py-3 md:py-4">
             <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-lg text-gray-900">Reservet</span>
+              <span className="font-semibold text-base md:text-lg text-gray-900">Reservet</span>
             </div>
               
               <div className="flex items-center gap-1">
                 <a 
                   href="#home" 
-                  className="text-sm font-medium text-gray-900 px-4 py-2 rounded-lg bg-gray-100 transition-all duration-300 hover:bg-gray-200"
+                  className="text-xs md:text-sm font-medium text-gray-900 px-3 py-1.5 md:px-4 md:py-2 rounded-lg bg-gray-100 transition-all duration-300 hover:bg-gray-200"
                 >
                   Home
                 </a>
                 <a 
                   href="#pricing" 
-                  className="text-sm font-medium text-gray-600 px-4 py-2 rounded-lg transition-all duration-300 hover:text-gray-900 hover:bg-gray-100"
+                  className="text-xs md:text-sm font-medium text-gray-600 px-3 py-1.5 md:px-4 md:py-2 rounded-lg transition-all duration-300 hover:text-gray-900 hover:bg-gray-100"
                 >
                   Pricing
                 </a>
                 <a 
                   href="#faqs" 
-                  className="text-sm font-medium text-gray-600 px-4 py-2 rounded-lg transition-all duration-300 hover:text-gray-900 hover:bg-gray-100"
+                  className="text-xs md:text-sm font-medium text-gray-600 px-3 py-1.5 md:px-4 md:py-2 rounded-lg transition-all duration-300 hover:text-gray-900 hover:bg-gray-100"
                 >
                   FAQs
                 </a>
