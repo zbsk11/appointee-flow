@@ -140,10 +140,9 @@ export function MarketingLanding() {
         <div className="max-w-6xl mx-auto px-6 pt-6 pb-3">
           <div className="bg-white/80 backdrop-blur-xl border border-gray-200/50 rounded-2xl shadow-lg px-6 py-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Calendar className="h-5 w-5 text-primary" />
-                <span className="font-semibold text-lg text-gray-900">Reservet</span>
-              </div>
+            <div className="flex items-center gap-2">
+              <span className="font-semibold text-lg text-gray-900">Reservet</span>
+            </div>
               
               <div className="flex items-center gap-1">
                 <a 
@@ -171,7 +170,7 @@ export function MarketingLanding() {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-24 pb-20 px-6 md:px-8 bg-white">
+      <section className="relative overflow-hidden pt-24 pb-16 md:pb-20 px-6 md:px-8 bg-white">
         <div className="max-w-[1000px] mx-auto">
           <div 
             className={`text-center transition-all duration-1200 ease-out ${
@@ -186,21 +185,21 @@ export function MarketingLanding() {
               Your Seamless Booking Platform
             </h1>
             
-            <p className="text-[15px] md:text-[21px] text-gray-600 mb-16 md:mb-20 max-w-[680px] mx-auto leading-[1.6] font-normal px-4">
+            <p className="text-[13px] md:text-[21px] text-gray-600 mb-8 md:mb-20 max-w-[680px] mx-auto leading-[1.6] font-normal px-4">
               Empower your business with intelligent reservation management. The complete platform for bookings, clients, and growth — all in one place.
             </p>
             
-            <div className="flex flex-col sm:flex-row gap-5 justify-center items-center mb-32">
+            <div className="flex flex-row gap-3 md:gap-5 justify-center items-center mb-20 md:mb-32 px-4">
               <Button 
                 size="lg" 
-                className="text-base px-9 py-6 bg-gray-900 text-white hover:bg-gray-800 transition-all duration-300 ease-out rounded-xl shadow-sm hover:shadow-md font-medium"
+                className="text-sm md:text-base px-5 py-4 md:px-9 md:py-6 bg-gray-900 text-white hover:bg-gray-800 transition-all duration-300 ease-out rounded-xl shadow-sm hover:shadow-md font-medium"
               >
                 Get Started
               </Button>
               <Button 
                 size="lg" 
                 variant="ghost" 
-                className="text-base px-9 py-6 hover:bg-gray-50 transition-all duration-300 ease-out rounded-xl font-medium text-gray-700"
+                className="text-sm md:text-base px-5 py-4 md:px-9 md:py-6 hover:bg-gray-50 transition-all duration-300 ease-out rounded-xl font-medium text-gray-700"
               >
                 Book a Demo
               </Button>
@@ -214,7 +213,7 @@ export function MarketingLanding() {
         <div className="max-w-[1400px] mx-auto">
           <div className="text-center mb-8 md:mb-12">
             <p className="text-xs md:text-sm font-medium text-gray-500 mb-3 md:mb-4 tracking-wide uppercase">Features</p>
-            <h2 className="text-[32px] md:text-[56px] font-medium text-gray-900 mb-12 md:mb-20 tracking-[-0.02em] leading-[1.1]">
+            <h2 className="text-[28px] md:text-[56px] font-medium text-gray-900 mb-12 md:mb-20 tracking-[-0.02em] leading-[1.1]">
               What can Reservet do<br />for you?
             </h2>
           </div>
@@ -243,7 +242,7 @@ export function MarketingLanding() {
                   className="flex-none w-[280px] md:w-[400px] group"
                 >
                   <div className="bg-white rounded-2xl md:rounded-3xl overflow-hidden border border-gray-200 hover:border-gray-300 transition-all duration-500 h-full">
-                    <div className="aspect-[4/5] overflow-hidden bg-gradient-to-br from-gray-100 to-gray-50">
+                    <div className="aspect-[3/4] md:aspect-[4/5] overflow-hidden bg-gradient-to-br from-gray-100 to-gray-50">
                       <img
                         src={feature.image}
                         alt={feature.title}
@@ -294,27 +293,27 @@ export function MarketingLanding() {
                   <span className="text-xs md:text-sm font-medium">Holiday Special</span>
                 </div>
                 
-                <h2 className="text-[32px] md:text-[64px] font-medium text-white mb-4 md:mb-6 tracking-[-0.02em] leading-[1.05]">
+                <h2 className="text-[28px] md:text-[64px] font-medium text-white mb-3 md:mb-6 tracking-[-0.02em] leading-[1.05]">
                   This season,<br />
                   give your business<br />
                   the gift of time.
                 </h2>
                 
-                <p className="text-[14px] md:text-[21px] text-white/90 mb-6 md:mb-10 leading-relaxed font-light max-w-[500px]">
+                <p className="text-[13px] md:text-[21px] text-white/90 mb-5 md:mb-10 leading-relaxed font-light max-w-[500px]">
                   Sign up before December 31st and save 25% on your first year.
                 </p>
                 
-                <div className="flex flex-col sm:flex-row gap-3 md:gap-4">
+                <div className="flex flex-row gap-2 md:gap-4">
                   <Button 
                     size="lg" 
-                    className="text-sm md:text-base px-6 py-4 md:px-9 md:py-6 bg-[hsl(355,78%,48%)] text-white hover:bg-[hsl(355,78%,44%)] transition-all duration-300 ease-out rounded-xl shadow-lg hover:shadow-xl font-medium"
+                    className="text-xs md:text-base px-4 py-3 md:px-9 md:py-6 bg-[hsl(355,78%,48%)] text-white hover:bg-[hsl(355,78%,44%)] transition-all duration-300 ease-out rounded-xl shadow-lg hover:shadow-xl font-medium"
                   >
                     Claim Your Offer
                   </Button>
                   <Button 
                     size="lg" 
                     variant="outline"
-                    className="text-sm md:text-base px-6 py-4 md:px-9 md:py-6 bg-white/10 backdrop-blur-md text-white border-white/30 hover:bg-white/20 transition-all duration-300 ease-out rounded-xl font-medium"
+                    className="text-xs md:text-base px-4 py-3 md:px-9 md:py-6 bg-white/10 backdrop-blur-md text-white border-white/30 hover:bg-white/20 transition-all duration-300 ease-out rounded-xl font-medium"
                   >
                     Watch Demo
                   </Button>

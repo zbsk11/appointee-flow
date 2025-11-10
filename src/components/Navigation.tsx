@@ -33,12 +33,15 @@ export function Navigation() {
           </div>
           
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-2">
-            <Button variant="ghost" className="text-brand-primary hover:text-brand-accent font-medium px-4 py-2 bg-white border border-gray-200 hover:bg-gray-50 transition-all duration-300" asChild>
-              <Link to="/business-signin">For business</Link>
+          <div className="hidden md:flex items-center space-x-6">
+            <Button variant="ghost" className="text-brand-primary hover:text-brand-accent font-medium">
+              Home
             </Button>
-            <Button variant="ghost" className="text-brand-primary hover:text-brand-accent font-medium px-4 py-2 bg-white border border-gray-200 hover:bg-gray-50 transition-all duration-300">
+            <Button variant="ghost" className="text-brand-primary hover:text-brand-accent font-medium">
               Pricing
+            </Button>
+            <Button variant="ghost" className="text-brand-primary hover:text-brand-accent font-medium">
+              FAQs
             </Button>
           </div>
 
