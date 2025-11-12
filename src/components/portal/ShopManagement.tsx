@@ -785,7 +785,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                           </div>
                           <div className="min-w-0 flex-1">
                             <h4 className="font-semibold truncate">{ownerBusiness.name}</h4>
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 mt-1">
+                            <div className="flex items-center gap-2 mt-1 flex-wrap">
                               <Badge variant="owner" className="text-xs flex-shrink-0 w-fit">
                                 <Crown className="h-3 w-3 mr-1" />
                                 Owner
@@ -795,6 +795,8 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                                   You
                                 </Badge>
                               )}
+                            </div>
+                            <div className="mt-2">
                               <Badge 
                                 variant="category" 
                                 className="text-xs w-fit"
@@ -807,7 +809,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                                 {ownerBusiness.category || 'Uncategorized'}
                               </Badge>
                             </div>
-                            <p className="text-sm text-muted-foreground truncate mt-1">{ownerBusiness.email}</p>
+                            <p className="text-sm text-muted-foreground truncate mt-2">{ownerBusiness.email}</p>
                           </div>
                         </div>
                       </div>
@@ -889,7 +891,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                           </div>
                           <div className="min-w-0 flex-1">
                             <h4 className="font-semibold truncate">{memberBusiness?.name}</h4>
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 mt-1">
+                            <div className="flex items-center gap-2 mt-1 flex-wrap">
                               {isShopOwner && (
                                 <Badge variant="owner" className="text-xs flex-shrink-0 w-fit">
                                   <Crown className="h-3 w-3 mr-1" />
@@ -901,6 +903,26 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                                   You
                                 </Badge>
                               )}
+                            </div>
+                            {isCurrentUserOwner && !isShopOwner && (
+                              <div className="mt-2">
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    setSelectedMemberForPermissions({ id: memberBusiness.id, name: memberBusiness.name });
+                                    setPermissionsModalOpen(true);
+                                  }}
+                                  className="flex-shrink-0"
+                                >
+                                  <ShieldCheck className="h-4 w-4 mr-1 sm:mr-2" />
+                                  <span className="hidden sm:inline">Permissions</span>
+                                  <span className="sm:hidden">Perms</span>
+                                </Button>
+                              </div>
+                            )}
+                            <div className="mt-2">
                               <Badge 
                                 variant="category" 
                                 className="text-xs w-fit"
@@ -913,26 +935,9 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                                 {memberBusiness?.category || 'Uncategorized'}
                               </Badge>
                             </div>
-                            <p className="text-sm text-muted-foreground truncate mt-1">{memberBusiness?.email}</p>
+                            <p className="text-sm text-muted-foreground truncate mt-2">{memberBusiness?.email}</p>
                           </div>
                         </div>
-
-                        {isCurrentUserOwner && !isShopOwner && (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              setSelectedMemberForPermissions({ id: memberBusiness.id, name: memberBusiness.name });
-                              setPermissionsModalOpen(true);
-                            }}
-                            className="flex-shrink-0"
-                          >
-                            <ShieldCheck className="h-4 w-4 mr-1 sm:mr-2" />
-                            <span className="hidden sm:inline">Permissions</span>
-                            <span className="sm:hidden">Perms</span>
-                          </Button>
-                        )}
                       </div>
                       {isCurrentUserOwner && !isShopOwner && (
                         <Button
