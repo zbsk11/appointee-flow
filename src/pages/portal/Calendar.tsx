@@ -356,6 +356,15 @@ export default function Calendar() {
     // Track which appointment IDs have been rendered to avoid duplicates
     const renderedAppointments = new Set<string>();
     
+    console.log('=== DAY VIEW RENDER ===');
+    console.log('Current date:', format(currentDate, 'yyyy-MM-dd'));
+    console.log('All appointments for day:', getBookingsForDay(currentDate).map(b => ({
+      id: b.id,
+      start: format(parseISO(b.start_at), 'HH:mm'),
+      end: format(parseISO(b.end_at), 'HH:mm'),
+      customer: b.customers.full_name
+    })));
+    
     return (
       <div className="space-y-2 px-4 lg:px-0">
         {timeSlots.map((time) => {
@@ -363,11 +372,17 @@ export default function Calendar() {
           const hasBooking = bookings.length > 0;
           const booking = bookings[0];
           
+          if (hasBooking) {
+            console.log(`Slot ${time}:`, bookings.length, 'booking(s)', 
+              bookings.map(b => ({ id: b.id.substring(0, 8), start: format(parseISO(b.start_at), 'HH:mm') })));
+          }
+          
           // Check if this is the start time of the booking
           const isBookingStart = hasBooking && format(parseISO(booking.start_at), "HH:mm") === time;
           
           // If this slot is covered by a previously rendered booking, render empty slot
           if (hasBooking && renderedAppointments.has(booking.id) && !isBookingStart) {
+            console.log(`  -> Skipping ${time}, already rendered booking ${booking.id.substring(0, 8)}`);
             // Don't render anything for slots covered by multi-slot bookings
             // This keeps the grid intact while avoiding duplicate booking cards
             return (
@@ -377,6 +392,7 @@ export default function Calendar() {
           
           // If this is the start of a booking, mark it as rendered
           if (isBookingStart) {
+            console.log(`  -> Rendering booking ${booking.id.substring(0, 8)} at ${time}`);
             renderedAppointments.add(booking.id);
           }
           
@@ -495,6 +511,9 @@ export default function Calendar() {
     const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 });
     const weekEnd = endOfWeek(currentDate, { weekStartsOn: 1 });
     const weekDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
+    
+    console.log('=== WEEK VIEW RENDER ===');
+    console.log('Week range:', format(weekStart, 'yyyy-MM-dd'), 'to', format(weekEnd, 'yyyy-MM-dd'));
 
     return (
       <div className="space-y-2 lg:space-y-4">
