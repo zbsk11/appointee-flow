@@ -831,7 +831,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                 
                 return (
                   <Card key={memberBusiness?.id} className="relative overflow-hidden">
-                    <CardContent className="pt-6">
+                    <CardContent className="pt-6 pr-10 sm:pr-6">
                        <div className="flex items-start gap-3 sm:gap-4">
                         <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
                           <div className="relative group flex-shrink-0">
@@ -926,7 +926,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                               setSelectedMemberForPermissions({ id: memberBusiness.id, name: memberBusiness.name });
                               setPermissionsModalOpen(true);
                             }}
-                            className="flex-shrink-0 mr-8 sm:mr-10"
+                            className="flex-shrink-0"
                           >
                             <ShieldCheck className="h-4 w-4 mr-1 sm:mr-2" />
                             <span className="hidden sm:inline">Permissions</span>
