@@ -79,20 +79,20 @@ export default function Profile() {
         // Check if business is part of a shop
         const { data: shopMembership } = await supabase
           .from('shop_members')
-          .select('*, shops(id, name, slug, logo_path, cover_image_path, approved_by_admin, owner_business_id), shop_locations(*)')
+          .select('*, shops(id, name, slug, logo_path, cover_image_path, approved_by_admin, owner_business_id, shop_locations(*))')
           .eq('business_id', businessData.id)
           .eq('status', 'approved')
           .maybeSingle();
         
         if (shopMembership?.shops) {
-          setUserShop({ ...shopMembership.shops, shop_locations: shopMembership.shop_locations });
+          setUserShop(shopMembership.shops);
           setIsShopMember(true);
         }
 
         // Load pending invites
         const { data: invites } = await supabase
           .from('shop_members')
-          .select('*, shops(id, name, slug, logo_path, cover_image_path, approved_by_admin, owner_business_id), shop_locations(*)')
+          .select('*, shops(id, name, slug, logo_path, cover_image_path, approved_by_admin, owner_business_id, shop_locations(*)))')
           .eq('business_id', businessData.id)
           .eq('status', 'pending');
         
@@ -635,17 +635,22 @@ export default function Profile() {
         <Card className="bg-card border-0 shadow-none">
           <CardHeader className="pb-3 px-0">
             <CardTitle className="text-sm md:text-lg">Address</CardTitle>
-            {isShopMember && userShop && userShop.shop_locations?.[0] && (
-              <div className="mt-2 p-3 sm:p-4 bg-blue-50 border border-blue-200 rounded-lg space-y-2">
-                <p className="text-xs sm:text-sm text-blue-800">
+            {isShopMember && userShop && (
+              <div className="mt-2 p-3 sm:p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <p className="text-xs sm:text-sm text-blue-800 leading-relaxed">
                   <strong>Note:</strong> Your business is part of <strong>{userShop.name}</strong>. The shop&apos;s address is being used for your business profile.
                 </p>
-                <p className="text-xs sm:text-sm text-blue-700 font-medium mt-3">
-                  {userShop.shop_locations[0].line1}
-                </p>
-                <p className="text-xs sm:text-sm text-blue-600">
-                  {userShop.shop_locations[0].city}, {userShop.shop_locations[0].postcode}
-                </p>
+                {userShop.shop_locations?.[0] && (
+                  <div className="mt-3 pt-3 border-t border-blue-200">
+                    <p className="text-xs sm:text-sm text-blue-700 font-medium">
+                      {userShop.shop_locations[0].line1}
+                      {userShop.shop_locations[0].line2 && `, ${userShop.shop_locations[0].line2}`}
+                    </p>
+                    <p className="text-xs sm:text-sm text-blue-600 mt-1">
+                      {userShop.shop_locations[0].city}, {userShop.shop_locations[0].postcode}
+                    </p>
+                  </div>
+                )}
               </div>
             )}
           </CardHeader>
@@ -744,9 +749,9 @@ export default function Profile() {
                           <span className="sm:hidden">Pending</span>
                         </Badge>
                       </div>
-                      {invite.shop_locations?.[0] && (
+                      {invite.shops?.shop_locations?.[0] && (
                         <p className="text-xs sm:text-sm text-muted-foreground mb-2">
-                          {invite.shop_locations[0].line1}, {invite.shop_locations[0].city}
+                          {invite.shops.shop_locations[0].line1}, {invite.shops.shop_locations[0].city}
                         </p>
                       )}
                       {!isPremium && (
