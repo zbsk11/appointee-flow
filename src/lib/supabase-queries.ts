@@ -87,23 +87,23 @@ export const searchBusinesses = async (
   // Get business IDs for additional queries
   const businessIds = businesses.map(b => b.id);
 
-  // Check if businesses are part of shops
+  // Check if businesses are part of shops and get their location
   const { data: shopMemberships } = await supabase
     .from('shop_members')
-    .select('business_id, shops(line1, line2, city, postcode, country)')
+    .select('business_id, shop_location_id, shop_locations(line1, line2, city, postcode, country)')
     .in('business_id', businessIds)
     .eq('status', 'approved');
 
-  // Create a map of business_id to shop address
+  // Create a map of business_id to shop location address
   const shopAddressMap = new Map();
   shopMemberships?.forEach((membership: any) => {
-    if (membership.shops) {
+    if (membership.shop_locations) {
       shopAddressMap.set(membership.business_id, {
-        line1: membership.shops.line1,
-        line2: membership.shops.line2,
-        city: membership.shops.city,
-        postcode: membership.shops.postcode,
-        country: membership.shops.country
+        line1: membership.shop_locations.line1,
+        line2: membership.shop_locations.line2,
+        city: membership.shop_locations.city,
+        postcode: membership.shop_locations.postcode,
+        country: membership.shop_locations.country
       });
     }
   });
@@ -522,23 +522,23 @@ export const getNewBusinesses = async (limit: number = 12): Promise<BusinessWith
 
   const businessIds = businesses.map(b => b.id);
 
-  // Check if businesses are part of shops
+  // Check if businesses are part of shops and get their location
   const { data: shopMemberships } = await supabase
     .from('shop_members')
-    .select('business_id, shops(line1, line2, city, postcode, country)')
+    .select('business_id, shop_location_id, shop_locations(line1, line2, city, postcode, country)')
     .in('business_id', businessIds)
     .eq('status', 'approved');
 
-  // Create a map of business_id to shop address
+  // Create a map of business_id to shop location address
   const shopAddressMap = new Map();
   shopMemberships?.forEach((membership: any) => {
-    if (membership.shops) {
+    if (membership.shop_locations) {
       shopAddressMap.set(membership.business_id, {
-        line1: membership.shops.line1,
-        line2: membership.shops.line2,
-        city: membership.shops.city,
-        postcode: membership.shops.postcode,
-        country: membership.shops.country
+        line1: membership.shop_locations.line1,
+        line2: membership.shop_locations.line2,
+        city: membership.shop_locations.city,
+        postcode: membership.shop_locations.postcode,
+        country: membership.shop_locations.country
       });
     }
   });

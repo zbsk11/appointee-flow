@@ -1368,8 +1368,6 @@ export type Database = {
       shops: {
         Row: {
           approved_by_admin: boolean
-          city: string
-          country: string
           cover_image_path: string | null
           created_at: string
           created_by_business_id: string
@@ -1377,19 +1375,14 @@ export type Database = {
           image_1_path: string | null
           image_2_path: string | null
           image_3_path: string | null
-          line1: string
-          line2: string | null
           logo_path: string | null
           name: string
           owner_business_id: string
-          postcode: string
           slug: string | null
           updated_at: string
         }
         Insert: {
           approved_by_admin?: boolean
-          city: string
-          country?: string
           cover_image_path?: string | null
           created_at?: string
           created_by_business_id: string
@@ -1397,19 +1390,14 @@ export type Database = {
           image_1_path?: string | null
           image_2_path?: string | null
           image_3_path?: string | null
-          line1: string
-          line2?: string | null
           logo_path?: string | null
           name: string
           owner_business_id: string
-          postcode: string
           slug?: string | null
           updated_at?: string
         }
         Update: {
           approved_by_admin?: boolean
-          city?: string
-          country?: string
           cover_image_path?: string | null
           created_at?: string
           created_by_business_id?: string
@@ -1417,12 +1405,9 @@ export type Database = {
           image_1_path?: string | null
           image_2_path?: string | null
           image_3_path?: string | null
-          line1?: string
-          line2?: string | null
           logo_path?: string | null
           name?: string
           owner_business_id?: string
-          postcode?: string
           slug?: string | null
           updated_at?: string
         }
@@ -1681,32 +1666,23 @@ export type Database = {
       v_public_shops: {
         Row: {
           approved_by_admin: boolean | null
-          city: string | null
-          country: string | null
           id: string | null
           name: string | null
           owner_business_id: string | null
-          postcode: string | null
           slug: string | null
         }
         Insert: {
           approved_by_admin?: boolean | null
-          city?: string | null
-          country?: string | null
           id?: string | null
           name?: string | null
           owner_business_id?: string | null
-          postcode?: string | null
           slug?: string | null
         }
         Update: {
           approved_by_admin?: boolean | null
-          city?: string | null
-          country?: string | null
           id?: string | null
           name?: string | null
           owner_business_id?: string | null
-          postcode?: string | null
           slug?: string | null
         }
         Relationships: [

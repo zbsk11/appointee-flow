@@ -239,11 +239,23 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
       
       if (shopData) {
         setShopName(shopData.name || "");
-        setLine1(shopData.line1 || "");
-        setLine2(shopData.line2 || "");
-        setCity(shopData.city || "");
-        setPostcode(shopData.postcode || "");
-        setCountry(shopData.country || "GB");
+        
+        // Get location from shop_locations
+        const locations = (shopData as any).shop_locations || [];
+        if (locations.length > 0) {
+          const primaryLocation = locations[0];
+          setLine1(primaryLocation.line1 || "");
+          setLine2(primaryLocation.line2 || "");
+          setCity(primaryLocation.city || "");
+          setPostcode(primaryLocation.postcode || "");
+          setCountry(primaryLocation.country || "GB");
+        } else {
+          setLine1("");
+          setLine2("");
+          setCity("");
+          setPostcode("");
+          setCountry("GB");
+        }
         
         // Get image URLs
         if (shopData.logo_path) {

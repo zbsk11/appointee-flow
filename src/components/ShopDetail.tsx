@@ -59,18 +59,24 @@ interface ShopDetails {
   id: string;
   name: string;
   slug?: string;
+  logo_path?: string;
+}
+
+interface ShopLocation {
+  id: string;
+  label: string;
   line1: string;
   line2?: string;
   city: string;
   postcode: string;
   country: string;
-  logo_path?: string;
 }
 
 export const ShopDetail = () => {
   const { shopSlug, shopId } = useParams();
   const navigate = useNavigate();
   const [shop, setShop] = useState<ShopDetails | null>(null);
+  const [shopLocation, setShopLocation] = useState<ShopLocation | null>(null);
   const [providers, setProviders] = useState<ShopProvider[]>([]);
   const [selectedProvider, setSelectedProvider] = useState<ShopProvider | null>(null);
   const [activeTab, setActiveTab] = useState<'services' | 'opening-times' | 'reviews'>('services');
@@ -95,6 +101,19 @@ export const ShopDetail = () => {
         
         if (shopError) throw shopError;
         setShop(shopData);
+
+        // Fetch shop locations
+        const { data: locationsData, error: locationsError } = await supabase
+          .from('shop_locations')
+          .select('*')
+          .eq('shop_id', shopData.id)
+          .order('label')
+          .limit(1);
+
+        if (locationsError) throw locationsError;
+        if (locationsData && locationsData.length > 0) {
+          setShopLocation(locationsData[0]);
+        }
 
         // Fetch approved providers in this shop using shop_roster view
         const { data: providersData, error: providersError } = await supabase
@@ -391,7 +410,7 @@ export const ShopDetail = () => {
         <div className="flex items-start">
           <MapPin className="w-3 h-3 mr-1 flex-shrink-0 mt-0.5 drop-shadow-lg" />
           <span className="text-xs drop-shadow-lg">
-            {[shop.line1, shop.line2, shop.city, shop.postcode].filter(Boolean).join(", ")}
+            {shopLocation ? [shopLocation.line1, shopLocation.line2, shopLocation.city, shopLocation.postcode].filter(Boolean).join(", ") : 'Location not available'}
           </span>
         </div>
       </div>
@@ -465,7 +484,7 @@ export const ShopDetail = () => {
                 <div className="flex items-center text-gray-600">
                   <MapPin className="w-3 h-3 md:w-4 md:h-4 mr-2" />
                   <span className="text-xs md:text-sm">
-                    {[shop.line1, shop.line2, shop.city, shop.postcode].filter(Boolean).join(", ")}
+                    {shopLocation ? [shopLocation.line1, shopLocation.line2, shopLocation.city, shopLocation.postcode].filter(Boolean).join(", ") : 'Location not available'}
                   </span>
                 </div>
               </div>
