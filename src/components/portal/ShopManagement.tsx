@@ -726,12 +726,12 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                   : null;
                 
                 return (
-                  <Card key={ownerBusiness.id} className="relative">
+                  <Card key={ownerBusiness.id} className="relative overflow-hidden">
                     <CardContent className="pt-6">
-                      <div className="flex items-start gap-4">
-                        <div className="flex items-center gap-4 flex-1">
-                          <div className="relative group">
-                            <div className="w-16 h-16 rounded-full overflow-hidden border-2">
+                      <div className="flex items-start gap-3 sm:gap-4">
+                        <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
+                          <div className="relative group flex-shrink-0">
+                            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2">
                               {profileImageUrl ? (
                                 <img
                                   src={profileImageUrl}
@@ -783,20 +783,20 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                               </>
                             )}
                           </div>
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <h4 className="font-semibold">{ownerBusiness.name}</h4>
-                              <Badge variant="owner" className="text-xs">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h4 className="font-semibold truncate">{ownerBusiness.name}</h4>
+                              <Badge variant="owner" className="text-xs flex-shrink-0">
                                 <Crown className="h-3 w-3 mr-1" />
                                 Owner
                               </Badge>
                               {isLoggedInUser && (
-                                <Badge variant="outline" className="text-xs">
+                                <Badge variant="outline" className="text-xs flex-shrink-0">
                                   You
                                 </Badge>
                               )}
                             </div>
-                            <p className="text-sm text-muted-foreground">{ownerBusiness.email}</p>
+                            <p className="text-sm text-muted-foreground truncate">{ownerBusiness.email}</p>
                             <Badge 
                               variant="category" 
                               className="mt-1 text-xs"
@@ -830,12 +830,12 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                   : null;
                 
                 return (
-                  <Card key={memberBusiness?.id} className="relative">
+                  <Card key={memberBusiness?.id} className="relative overflow-hidden">
                     <CardContent className="pt-6">
-                       <div className="flex items-start gap-4">
-                        <div className="flex items-center gap-4 flex-1">
-                          <div className="relative group">
-                            <div className="w-16 h-16 rounded-full overflow-hidden border-2">
+                       <div className="flex items-start gap-3 sm:gap-4">
+                        <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
+                          <div className="relative group flex-shrink-0">
+                            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2">
                               {profileImageUrl ? (
                                 <img
                                   src={profileImageUrl}
@@ -887,22 +887,22 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                               </>
                             )}
                           </div>
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <h4 className="font-semibold">{memberBusiness?.name}</h4>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h4 className="font-semibold truncate">{memberBusiness?.name}</h4>
                               {isShopOwner && (
-                                <Badge variant="owner" className="text-xs">
+                                <Badge variant="owner" className="text-xs flex-shrink-0">
                                   <Crown className="h-3 w-3 mr-1" />
                                   Owner
                                 </Badge>
                               )}
                               {isLoggedInUser && !isShopOwner && (
-                                <Badge variant="outline" className="text-xs">
+                                <Badge variant="outline" className="text-xs flex-shrink-0">
                                   You
                                 </Badge>
                               )}
                             </div>
-                            <p className="text-sm text-muted-foreground">{memberBusiness?.email}</p>
+                            <p className="text-sm text-muted-foreground truncate">{memberBusiness?.email}</p>
                             <Badge 
                               variant="category" 
                               className="mt-1 text-xs"
@@ -926,10 +926,11 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                               setSelectedMemberForPermissions({ id: memberBusiness.id, name: memberBusiness.name });
                               setPermissionsModalOpen(true);
                             }}
-                            className="min-w-[120px] mr-8"
+                            className="flex-shrink-0 mr-8 sm:mr-10"
                           >
-                            <ShieldCheck className="h-4 w-4 mr-2" />
-                            Permissions
+                            <ShieldCheck className="h-4 w-4 mr-1 sm:mr-2" />
+                            <span className="hidden sm:inline">Permissions</span>
+                            <span className="sm:hidden">Perms</span>
                           </Button>
                         )}
                       </div>
