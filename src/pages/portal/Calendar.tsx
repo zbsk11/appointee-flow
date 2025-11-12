@@ -366,9 +366,13 @@ export default function Calendar() {
           // Check if this is the start time of the booking
           const isBookingStart = hasBooking && format(parseISO(booking.start_at), "HH:mm") === time;
           
-          // Skip rendering if we've already rendered this booking
+          // If this slot is covered by a previously rendered booking, render empty slot
           if (hasBooking && renderedAppointments.has(booking.id) && !isBookingStart) {
-            return null;
+            // Don't render anything for slots covered by multi-slot bookings
+            // This keeps the grid intact while avoiding duplicate booking cards
+            return (
+              <div key={time} className="h-0" />
+            );
           }
           
           // If this is the start of a booking, mark it as rendered
@@ -377,7 +381,7 @@ export default function Calendar() {
           }
           
           // Calculate duration in slots for spanning
-          const durationSlots = hasBooking ? getDurationInSlots(booking) : 1;
+          const durationSlots = hasBooking && isBookingStart ? getDurationInSlots(booking) : 1;
           const heightInPx = durationSlots * 76; // Base height per slot
           
           return (
