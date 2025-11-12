@@ -79,20 +79,20 @@ export default function Profile() {
         // Check if business is part of a shop
         const { data: shopMembership } = await supabase
           .from('shop_members')
-          .select('*, shops(id, name, slug, logo_path, cover_image_path, approved_by_admin, owner_business_id), shop_locations!shop_members_shop_location_id_fkey(*)')
+          .select('*, shops(id, name, slug, logo_path, cover_image_path, approved_by_admin, owner_business_id), shop_locations(*)')
           .eq('business_id', businessData.id)
           .eq('status', 'approved')
           .maybeSingle();
         
         if (shopMembership?.shops) {
-          setUserShop({ ...shopMembership.shops, shop_locations: shopMembership.shop_locations ? [shopMembership.shop_locations] : [] });
+          setUserShop({ ...shopMembership.shops, shop_locations: shopMembership.shop_locations });
           setIsShopMember(true);
         }
 
         // Load pending invites
         const { data: invites } = await supabase
           .from('shop_members')
-          .select('*, shops(id, name, slug, logo_path, cover_image_path, approved_by_admin, owner_business_id), shop_locations!shop_members_shop_location_id_fkey(*)')
+          .select('*, shops(id, name, slug, logo_path, cover_image_path, approved_by_admin, owner_business_id), shop_locations(*)')
           .eq('business_id', businessData.id)
           .eq('status', 'pending');
         
@@ -635,16 +635,17 @@ export default function Profile() {
         <Card className="bg-card border-0 shadow-none">
           <CardHeader className="pb-3 px-0">
             <CardTitle className="text-sm md:text-lg">Address</CardTitle>
-            {isShopMember && userShop && userShop.shop_locations?.[0] && (
+            {isShopMember && userShop && (
               <div className="mt-2 p-3 sm:p-4 bg-blue-50 border border-blue-200 rounded-lg space-y-2">
                 <p className="text-xs sm:text-sm text-blue-800">
-                  <strong>Note:</strong> Your business is part of <strong>{userShop.name}</strong>. The shop's address is being used for your business profile.
+                  <strong>Note:</strong> Your business is part of <strong className="block sm:inline text-right sm:text-left mt-1 sm:mt-0">{userShop.name}</strong>. 
+                  The shop's address is being used for your business profile.
                 </p>
                 <p className="text-xs sm:text-sm text-blue-700 font-medium mt-3">
-                  {userShop.shop_locations[0].line1}
+                  {userShop.line1}
                 </p>
                 <p className="text-xs sm:text-sm text-blue-600">
-                  {userShop.shop_locations[0].city}, {userShop.shop_locations[0].postcode}
+                  {userShop.city}, {userShop.postcode}
                 </p>
               </div>
             )}
@@ -654,7 +655,7 @@ export default function Profile() {
               <Label htmlFor="line1" className="text-xs md:text-sm mb-1.5 block">Address Line 1</Label>
               <Input
                 id="line1"
-                value={isShopMember && userShop ? userShop.shop_locations?.[0]?.line1 || '' : formData.line1}
+                value={isShopMember && userShop ? userShop.line1 : formData.line1}
                 onChange={(e) => handleInputChange("line1", e.target.value)}
                 placeholder="123 High Street"
                 className="text-sm h-11"
@@ -666,7 +667,7 @@ export default function Profile() {
               <Label htmlFor="line2" className="text-xs md:text-sm mb-1.5 block">Address Line 2</Label>
               <Input
                 id="line2"
-                value={isShopMember && userShop ? userShop.shop_locations?.[0]?.line2 || '' : formData.line2}
+                value={isShopMember && userShop ? userShop.line2 : formData.line2}
                 onChange={(e) => handleInputChange("line2", e.target.value)}
                 placeholder="Apartment, studio, or floor (optional)"
                 className="text-sm h-11"
@@ -679,7 +680,7 @@ export default function Profile() {
                 <Label htmlFor="city" className="text-xs md:text-sm mb-1.5 block">City</Label>
                 <Input
                   id="city"
-                  value={isShopMember && userShop ? userShop.shop_locations?.[0]?.city || '' : formData.city}
+                  value={isShopMember && userShop ? userShop.city : formData.city}
                   onChange={(e) => handleInputChange("city", e.target.value)}
                   placeholder="London"
                   className="text-sm h-11"
@@ -691,7 +692,7 @@ export default function Profile() {
                 <Label htmlFor="postcode" className="text-xs md:text-sm mb-1.5 block">Postcode</Label>
                 <Input
                   id="postcode"
-                  value={isShopMember && userShop ? userShop.shop_locations?.[0]?.postcode || '' : formData.postcode}
+                  value={isShopMember && userShop ? userShop.postcode : formData.postcode}
                   onChange={(e) => handleInputChange("postcode", e.target.value)}
                   placeholder="SW1A 1AA"
                   className="text-sm h-11"
@@ -703,7 +704,7 @@ export default function Profile() {
                 <Label htmlFor="country" className="text-xs md:text-sm mb-1.5 block">Country</Label>
                 <Input
                   id="country"
-                  value={isShopMember && userShop ? userShop.shop_locations?.[0]?.country || '' : formData.country}
+                  value={isShopMember && userShop ? userShop.country : formData.country}
                   onChange={(e) => handleInputChange("country", e.target.value)}
                   placeholder="GB"
                   className="text-sm h-11"
