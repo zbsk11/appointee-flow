@@ -193,6 +193,17 @@ export default function Calendar() {
     const start = parseISO(appointment.start_at);
     const end = parseISO(appointment.end_at);
     const durationMinutes = (end.getTime() - start.getTime()) / 60000;
+    
+    // If duration is unreasonably long (>12 hours), use service duration instead
+    if (durationMinutes > 720) {
+      console.warn('Appointment has invalid duration, using service duration', {
+        id: appointment.id,
+        calculatedMinutes: durationMinutes,
+        serviceDuration: appointment.services.duration_min
+      });
+      return Math.ceil(appointment.services.duration_min / 30);
+    }
+    
     return Math.ceil(durationMinutes / 30); // 30-min slots
   };
 
