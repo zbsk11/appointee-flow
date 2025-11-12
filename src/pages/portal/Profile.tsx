@@ -79,20 +79,20 @@ export default function Profile() {
         // Check if business is part of a shop
         const { data: shopMembership } = await supabase
           .from('shop_members')
-          .select('*, shops(id, name, slug, logo_path, cover_image_path, approved_by_admin, owner_business_id), shop_locations(*)')
+          .select('*, shops(id, name, slug, logo_path, cover_image_path, approved_by_admin, owner_business_id), shop_locations!shop_members_shop_location_id_fkey(*)')
           .eq('business_id', businessData.id)
           .eq('status', 'approved')
           .maybeSingle();
         
         if (shopMembership?.shops) {
-          setUserShop({ ...shopMembership.shops, shop_locations: shopMembership.shop_locations });
+          setUserShop({ ...shopMembership.shops, shop_locations: shopMembership.shop_locations ? [shopMembership.shop_locations] : [] });
           setIsShopMember(true);
         }
 
         // Load pending invites
         const { data: invites } = await supabase
           .from('shop_members')
-          .select('*, shops(id, name, slug, logo_path, cover_image_path, approved_by_admin, owner_business_id), shop_locations(*)')
+          .select('*, shops(id, name, slug, logo_path, cover_image_path, approved_by_admin, owner_business_id), shop_locations!shop_members_shop_location_id_fkey(*)')
           .eq('business_id', businessData.id)
           .eq('status', 'pending');
         
