@@ -335,10 +335,10 @@ export default function Profile() {
             <CardTitle className="text-sm md:text-lg font-semibold">Logo/Cover Image</CardTitle>
           </CardHeader>
           <CardContent className="px-0">
-            {/* Mobile: Side-by-side with clickable images */}
-            <div className="flex lg:hidden gap-4 mb-6">
+            {/* Mobile: Stacked layout with clickable images */}
+            <div className="flex flex-col lg:hidden gap-4 mb-6">
               {/* Logo - Click to upload */}
-              <div className="flex-shrink-0">
+              <div>
                 <h3 className="text-xs font-medium mb-2">Logo</h3>
                 <input
                   ref={logoInputRef}
@@ -377,7 +377,7 @@ export default function Profile() {
               </div>
 
               {/* Cover Image - Click to upload */}
-              <div className="flex-1">
+              <div>
                 <h3 className="text-xs font-medium mb-2">Cover</h3>
                 <input
                   ref={coverInputRef}
