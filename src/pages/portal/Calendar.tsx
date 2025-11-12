@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { format, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, addDays, subDays, startOfMonth, endOfMonth, eachWeekOfInterval, addMonths, subMonths, addWeeks, subWeeks, isToday, isSameMonth, parseISO } from "date-fns";
+import { format, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, addDays, subDays, startOfMonth, endOfMonth, eachWeekOfInterval, addMonths, subMonths, addWeeks, subWeeks, addMinutes, isToday, isSameMonth, parseISO } from "date-fns";
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, Plus, Check, Edit, RefreshCw, Radio } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -152,13 +152,14 @@ export default function Calendar() {
     const [hour, minute] = time.split(':').map(Number);
     const slotStart = new Date(date);
     slotStart.setHours(hour, minute, 0, 0);
+    const slotEnd = addMinutes(slotStart, 30);
     
     return appointments.filter(appointment => {
       const bookingStart = parseISO(appointment.start_at);
       const bookingEnd = parseISO(appointment.end_at);
-      return isSameDay(bookingStart, date) && 
-             bookingStart <= slotStart && 
-             bookingEnd > slotStart;
+      return isSameDay(bookingStart, date) &&
+             slotStart < bookingEnd &&
+             slotEnd > bookingStart;
     });
   };
 
@@ -378,7 +379,12 @@ export default function Calendar() {
           }
           
           // Check if this is the start time of the booking
-          const isBookingStart = hasBooking && format(parseISO(booking.start_at), "HH:mm") === time;
+          const bookingStartDate = hasBooking ? parseISO(booking.start_at) : null;
+          const [h, m] = time.split(':').map(Number);
+          const slotStart = new Date(currentDate);
+          slotStart.setHours(h, m, 0, 0);
+          const slotEnd = addMinutes(slotStart, 30);
+          const isBookingStart = !!(hasBooking && bookingStartDate && bookingStartDate >= slotStart && bookingStartDate < slotEnd);
           
           // If this slot is covered by a previously rendered booking, render empty slot
           if (hasBooking && renderedAppointments.has(booking.id) && !isBookingStart) {
@@ -547,7 +553,12 @@ export default function Calendar() {
                 const hasBooking = bookings.length > 0;
                 const booking = bookings[0];
 
-                const isBookingStart = hasBooking && format(parseISO(booking.start_at), "HH:mm") === time;
+                const bookingStartDate = hasBooking ? parseISO(booking.start_at) : null;
+                const [h, m] = time.split(':').map(Number);
+                const slotStart = new Date(day);
+                slotStart.setHours(h, m, 0, 0);
+                const slotEnd = addMinutes(slotStart, 30);
+                const isBookingStart = !!(hasBooking && bookingStartDate && bookingStartDate >= slotStart && bookingStartDate < slotEnd);
                 const durationSlots = hasBooking ? getDurationInSlots(booking) : 1;
 
                 return (
