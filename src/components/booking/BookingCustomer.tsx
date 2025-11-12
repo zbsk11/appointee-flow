@@ -130,6 +130,18 @@ export const BookingCustomer = ({
       const totalDuration = servicesDuration + addonsDuration;
 
       // Call secure edge function to create appointment
+      // Ensure startAt is properly parsed as a Date
+      const startDate = new Date(bookingData.selectedDateTime);
+      const endDate = new Date(startDate.getTime() + totalDuration * 60000);
+      
+      console.log('Booking duration calculation:', {
+        servicesDuration,
+        addonsDuration,
+        totalDuration,
+        startAt: startDate.toISOString(),
+        endAt: endDate.toISOString(),
+      });
+
       const { data, error } = await supabase.functions.invoke('create-appointment', {
         body: {
           email: bookingData.customerDetails.email,
@@ -138,11 +150,8 @@ export const BookingCustomer = ({
           businessId: bookingData.businessId,
           serviceId: bookingData.selectedServices[0].id,
           staffId: bookingData.businessId,
-          startAt: bookingData.selectedDateTime,
-          endAt: new Date(
-            new Date(bookingData.selectedDateTime).getTime() +
-            totalDuration * 60000
-          ).toISOString(),
+          startAt: startDate.toISOString(),
+          endAt: endDate.toISOString(),
           selectedAddons: bookingData.selectedAddons || [],
           totalPrice,
           notesCustomer: bookingData.customerDetails.notes,
