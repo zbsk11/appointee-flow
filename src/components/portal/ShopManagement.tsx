@@ -679,9 +679,11 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                   </Badge>
                 )}
               </CardTitle>
-              <CardDescription className="text-xs md:text-sm mt-3 sm:mt-2 md:mt-1">
-                {displayShop.line1}, {displayShop.city}, {displayShop.postcode}
-              </CardDescription>
+              {(displayShop as any).shop_locations?.[0] && (
+                <CardDescription className="text-xs md:text-sm mt-3 sm:mt-2 md:mt-1">
+                  {(displayShop as any).shop_locations[0].line1}, {(displayShop as any).shop_locations[0].city}, {(displayShop as any).shop_locations[0].postcode}
+                </CardDescription>
+              )}
             </div>
             {!displayShop.approved_by_admin && (
               <Badge variant="outline" className="bg-yellow-50 text-xs">
