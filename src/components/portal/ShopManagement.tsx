@@ -784,30 +784,30 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <h4 className="font-semibold truncate">{ownerBusiness.name}</h4>
-                              <Badge variant="owner" className="text-xs flex-shrink-0">
+                            <h4 className="font-semibold truncate">{ownerBusiness.name}</h4>
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 mt-1">
+                              <Badge variant="owner" className="text-xs flex-shrink-0 w-fit">
                                 <Crown className="h-3 w-3 mr-1" />
                                 Owner
                               </Badge>
                               {isLoggedInUser && (
-                                <Badge variant="outline" className="text-xs flex-shrink-0">
+                                <Badge variant="outline" className="text-xs flex-shrink-0 w-fit">
                                   You
                                 </Badge>
                               )}
+                              <Badge 
+                                variant="category" 
+                                className="text-xs w-fit"
+                                style={{
+                                  backgroundColor: getCategoryBgColor(ownerBusiness.category),
+                                  color: getCategoryTextColor(ownerBusiness.category),
+                                  borderColor: getCategoryBorderColor(ownerBusiness.category)
+                                }}
+                              >
+                                {ownerBusiness.category || 'Uncategorized'}
+                              </Badge>
                             </div>
-                            <p className="text-sm text-muted-foreground truncate">{ownerBusiness.email}</p>
-                            <Badge 
-                              variant="category" 
-                              className="mt-1 text-xs"
-                              style={{
-                                backgroundColor: getCategoryBgColor(ownerBusiness.category),
-                                color: getCategoryTextColor(ownerBusiness.category),
-                                borderColor: getCategoryBorderColor(ownerBusiness.category)
-                              }}
-                            >
-                              {ownerBusiness.category || 'Uncategorized'}
-                            </Badge>
+                            <p className="text-sm text-muted-foreground truncate mt-1">{ownerBusiness.email}</p>
                           </div>
                         </div>
                       </div>
@@ -888,32 +888,32 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <h4 className="font-semibold truncate">{memberBusiness?.name}</h4>
+                            <h4 className="font-semibold truncate">{memberBusiness?.name}</h4>
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 mt-1">
                               {isShopOwner && (
-                                <Badge variant="owner" className="text-xs flex-shrink-0">
+                                <Badge variant="owner" className="text-xs flex-shrink-0 w-fit">
                                   <Crown className="h-3 w-3 mr-1" />
                                   Owner
                                 </Badge>
                               )}
                               {isLoggedInUser && !isShopOwner && (
-                                <Badge variant="outline" className="text-xs flex-shrink-0">
+                                <Badge variant="outline" className="text-xs flex-shrink-0 w-fit">
                                   You
                                 </Badge>
                               )}
+                              <Badge 
+                                variant="category" 
+                                className="text-xs w-fit"
+                                style={{
+                                  backgroundColor: getCategoryBgColor(memberBusiness?.category),
+                                  color: getCategoryTextColor(memberBusiness?.category),
+                                  borderColor: getCategoryBorderColor(memberBusiness?.category)
+                                }}
+                              >
+                                {memberBusiness?.category || 'Uncategorized'}
+                              </Badge>
                             </div>
-                            <p className="text-sm text-muted-foreground truncate">{memberBusiness?.email}</p>
-                            <Badge 
-                              variant="category" 
-                              className="mt-1 text-xs"
-                              style={{
-                                backgroundColor: getCategoryBgColor(memberBusiness?.category),
-                                color: getCategoryTextColor(memberBusiness?.category),
-                                borderColor: getCategoryBorderColor(memberBusiness?.category)
-                              }}
-                            >
-                              {memberBusiness?.category || 'Uncategorized'}
-                            </Badge>
+                            <p className="text-sm text-muted-foreground truncate mt-1">{memberBusiness?.email}</p>
                           </div>
                         </div>
 
