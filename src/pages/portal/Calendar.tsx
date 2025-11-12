@@ -618,13 +618,13 @@ export default function Calendar() {
                             </Badge>
                           </div>
 
-                          {/* Mobile: Service name + duration in column */}
+                          {/* Mobile: Service name + time in column */}
                           <div className="lg:hidden flex flex-col gap-0.5">
-                            <div className="font-bold text-[9px] leading-tight">
+                            <div className="font-bold text-[10px] leading-tight line-clamp-2">
                               {booking.services.name}
                             </div>
-                            <div className="text-[8px] opacity-70 font-medium">
-                              {booking.services.duration_min} min
+                            <div className="text-[9px] opacity-80 font-semibold">
+                              {format(parseISO(booking.start_at), "HH:mm")} • {booking.services.duration_min}m
                             </div>
                           </div>
 
