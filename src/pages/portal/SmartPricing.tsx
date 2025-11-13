@@ -502,15 +502,15 @@ export default function SmartPricing() {
                               key={idx}
                               className={`relative text-center p-2.5 rounded-lg transition-all ${
                                 slot.isAffected
-                                  ? 'bg-background border-2 border-primary shadow-sm'
-                                  : 'bg-background/50 border border-border/50'
+                                  ? 'bg-background border-2 border-orange-500 shadow-sm'
+                                  : 'bg-muted border border-border'
                               }`}
                             >
                               <div className="text-xs font-semibold text-foreground">
                                 {formatTime(slot.time)}
                               </div>
                               {slot.isAffected && slot.adjustment && (
-                                <div className="absolute -top-1.5 -right-1.5 bg-primary text-primary-foreground text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow-md">
+                                <div className="absolute -top-1.5 -right-1.5 bg-orange-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow-md">
                                   {slot.adjustment}
                                 </div>
                               )}
