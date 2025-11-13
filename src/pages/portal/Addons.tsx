@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, Search, Tag, Trash2, Package, DollarSign, Clock } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -6,7 +6,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,6 +27,8 @@ export default function Addons() {
   const [addons, setAddons] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
+  const [activeCategory, setActiveCategory] = useState<string>("all");
+  const categoryRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
   useEffect(() => {
     loadData();
@@ -58,6 +59,16 @@ export default function Addons() {
   const applyToAllAddons = filteredAddons.filter(addon => addon.apply_to_all);
   const serviceSpecificAddons = filteredAddons.filter(addon => !addon.apply_to_all);
 
+  const scrollToCategory = (categoryId: string) => {
+    setActiveCategory(categoryId);
+    const element = categoryRefs.current[categoryId];
+    if (element) {
+      const yOffset = -100;
+      const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+  };
+
   const handleDeleteAddon = async (addonId: string, addonName: string) => {
     try {
       await deleteAddon(addonId);
@@ -87,54 +98,39 @@ export default function Addons() {
   }
 
   const renderAddonCard = (addon: any) => (
-    <Card key={addon.id} className="border-border hover:shadow-md transition-shadow">
-      <CardContent className={isMobile ? "p-4" : "p-6"}>
+    <Card key={addon.id} className="border-border hover:shadow-lg transition-all">
+      <CardContent className={isMobile ? "p-4" : "p-5"}>
         <div className="flex items-start justify-between gap-4">
           {/* Left: Addon Info */}
-          <div className="flex-1 min-w-0 space-y-3">
-            <div className="space-y-1">
-              <div className="flex items-center gap-3 flex-wrap">
-                <h3 className={isMobile ? "text-base font-bold" : "text-xl font-bold"}>
-                  {addon.name}
-                </h3>
-                {addon.apply_to_all ? (
-                  <Badge variant="outline" className="text-xs font-normal">
-                    All Services
-                  </Badge>
-                ) : (
-                  <Badge variant="outline" className="text-xs font-normal">
-                    {addon.service_addons?.length || 0} Service{addon.service_addons?.length !== 1 ? 's' : ''}
-                  </Badge>
-                )}
-              </div>
-              {addon.description && (
-                <p className="text-sm text-muted-foreground">
-                  {addon.description}
-                </p>
+          <div className="flex-1 min-w-0 space-y-2">
+            <div className="flex items-center gap-3 flex-wrap">
+              <h3 className={isMobile ? "text-base font-bold" : "text-lg font-bold"}>
+                {addon.name}
+              </h3>
+              {addon.apply_to_all ? (
+                <Badge variant="outline" className="text-xs font-normal">
+                  All Services
+                </Badge>
+              ) : (
+                <Badge variant="outline" className="text-xs font-normal">
+                  {addon.service_addons?.length || 0} Service{addon.service_addons?.length !== 1 ? 's' : ''}
+                </Badge>
               )}
             </div>
             
-            <div className="flex items-center gap-4 flex-wrap text-sm">
-              <div className="flex items-center gap-1.5">
-                <span className="text-muted-foreground">Price:</span>
-                <span className="font-bold">£{addon.price}</span>
-              </div>
-              {addon.duration_min > 0 && (
-                <div className="flex items-center gap-1.5">
-                  <span className="text-muted-foreground">Duration:</span>
-                  <span className="font-semibold">+{addon.duration_min} min</span>
-                </div>
-              )}
-              {addon.service_addons && addon.service_addons.length > 0 && !addon.apply_to_all && (
-                <div className="flex items-center gap-1.5">
-                  <span className="text-muted-foreground">Services:</span>
-                  <span className="font-medium">
-                    {addon.service_addons.slice(0, 2).map((sa: any) => sa.services?.name).join(', ')}
-                    {addon.service_addons.length > 2 && ` +${addon.service_addons.length - 2} more`}
-                  </span>
-                </div>
-              )}
-            </div>
+            <p className="text-sm text-muted-foreground">
+              {addon.duration_min > 0 ? `${addon.duration_min} mins` : 'No duration'}
+            </p>
+            
+            <p className={isMobile ? "text-xl font-bold" : "text-2xl font-bold"}>
+              £{addon.price}
+            </p>
+            
+            {addon.description && (
+              <p className="text-sm text-muted-foreground pt-1">
+                {addon.description}
+              </p>
+            )}
           </div>
 
           {/* Right: Actions */}
@@ -162,7 +158,7 @@ export default function Addons() {
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={() => handleDeleteAddon(addon.id, addon.name)}>
+                  <AlertDialogAction onClick={() => handleDeleteAddon(addon.id, addon.name)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
                     Delete
                   </AlertDialogAction>
                 </AlertDialogFooter>
@@ -175,13 +171,13 @@ export default function Addons() {
   );
 
   return (
-    <div className={isMobile ? "w-full" : "p-6 w-full"}>
+    <div className={isMobile ? "p-3 w-full" : "p-6 w-full"}>
       <div className="max-w-7xl mx-auto space-y-4">
         {/* Header */}
-        <div className={`flex items-center justify-between ${isMobile ? 'px-4 pt-4' : ''}`}>
-          <div>
-            <h1 className={isMobile ? "text-2xl font-bold" : "text-3xl font-bold"}>Add-ons</h1>
-            <p className="text-muted-foreground mt-1 text-sm">Optional extras for services</p>
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h1 className={isMobile ? "text-xl font-bold" : "text-3xl font-bold"}>Add-ons</h1>
+            {!isMobile && <p className="text-muted-foreground mt-1">Optional extras for your services</p>}
           </div>
           <Button onClick={() => navigate('/portal/addons/add')} size={isMobile ? "sm" : "default"}>
             <Plus className="w-4 h-4 mr-2" />
@@ -190,56 +186,47 @@ export default function Addons() {
         </div>
 
         {/* Stats Cards */}
-        <div className={`grid grid-cols-1 md:grid-cols-3 gap-3 ${isMobile ? 'px-4' : ''}`}>
+        <div className={isMobile ? "grid grid-cols-3 gap-2" : "grid grid-cols-1 md:grid-cols-3 gap-4"}>
           <Card className="border-border hover:shadow-md transition-shadow">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
+            <CardContent className={isMobile ? "p-3" : "p-4"}>
+              <div className={isMobile ? "text-center" : "flex items-center justify-between"}>
                 <div>
-                  <div className="text-3xl font-bold text-foreground">
+                  <div className={isMobile ? "text-xl font-bold text-foreground" : "text-3xl font-bold text-foreground"}>
                     {addons.length}
                   </div>
-                  <div className="text-sm font-medium text-muted-foreground">
-                    Total Add-ons
+                  <div className={isMobile ? "text-[10px] font-medium text-muted-foreground" : "text-sm font-medium text-muted-foreground"}>
+                    {isMobile ? "Add-ons" : "Total Add-ons"}
                   </div>
-                </div>
-                <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
-                  <Package className="w-6 h-6 text-foreground" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
           <Card className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950/20 dark:to-blue-900/20 border-blue-200 dark:border-blue-800 hover:shadow-md transition-shadow">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
+            <CardContent className={isMobile ? "p-3" : "p-4"}>
+              <div className={isMobile ? "text-center" : "flex items-center justify-between"}>
                 <div>
-                  <div className="text-3xl font-bold text-blue-700 dark:text-blue-300">
+                  <div className={isMobile ? "text-xl font-bold text-blue-700 dark:text-blue-300" : "text-3xl font-bold text-blue-700 dark:text-blue-300"}>
                     {activeAddons.length}
                   </div>
-                  <div className="text-sm font-medium text-blue-600 dark:text-blue-400">
-                    Active Add-ons
+                  <div className={isMobile ? "text-[10px] font-medium text-blue-600 dark:text-blue-400" : "text-sm font-medium text-blue-600 dark:text-blue-400"}>
+                    Active
                   </div>
-                </div>
-                <div className="w-12 h-12 rounded-full bg-blue-200 dark:bg-blue-800 flex items-center justify-center">
-                  <DollarSign className="w-6 h-6 text-blue-700 dark:text-blue-300" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
           <Card className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950/20 dark:to-blue-900/20 border-blue-200 dark:border-blue-800 hover:shadow-md transition-shadow">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
+            <CardContent className={isMobile ? "p-3" : "p-4"}>
+              <div className={isMobile ? "text-center" : "flex items-center justify-between"}>
                 <div>
-                  <div className="text-3xl font-bold text-blue-700 dark:text-blue-300">
+                  <div className={isMobile ? "text-xl font-bold text-blue-700 dark:text-blue-300" : "text-3xl font-bold text-blue-700 dark:text-blue-300"}>
                     {applyToAllAddons.length}
                   </div>
-                  <div className="text-sm font-medium text-blue-600 dark:text-blue-400">
-                    Apply to All
+                  <div className={isMobile ? "text-[10px] font-medium text-blue-600 dark:text-blue-400" : "text-sm font-medium text-blue-600 dark:text-blue-400"}>
+                    {isMobile ? "All Svcs" : "Apply to All"}
                   </div>
-                </div>
-                <div className="w-12 h-12 rounded-full bg-blue-200 dark:bg-blue-800 flex items-center justify-center">
-                  <Tag className="w-6 h-6 text-blue-700 dark:text-blue-300" />
                 </div>
               </div>
             </CardContent>
@@ -247,82 +234,101 @@ export default function Addons() {
         </div>
 
         {/* Search */}
-        <Card className={`border-border ${isMobile ? 'mx-4' : ''}`}>
-          <CardContent className={isMobile ? "p-3" : "p-4"}>
-            <div className="relative">
-              <Search className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
-              <Input
-                placeholder="Search add-ons..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-          </CardContent>
-        </Card>
+        <div className="relative">
+          <Search className={isMobile ? "absolute left-2 top-2.5 w-4 h-4 text-muted-foreground" : "absolute left-3 top-3 w-4 h-4 text-muted-foreground"} />
+          <Input
+            placeholder="Search add-ons..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className={isMobile ? "pl-8 h-9 text-sm" : "pl-10"}
+          />
+        </div>
 
-        {/* Tabs for Add-ons */}
-        <Tabs defaultValue="all" className={`w-full ${isMobile ? 'px-4' : ''}`}>
-          <TabsList className={`grid w-full grid-cols-3 ${isMobile ? 'overflow-x-auto' : 'max-w-2xl'}`}>
-            <TabsTrigger value="all" className={isMobile ? "text-xs shrink-0" : ""}>All ({filteredAddons.length})</TabsTrigger>
-            <TabsTrigger value="apply-to-all" className={isMobile ? "text-xs shrink-0" : ""}>All Svcs ({applyToAllAddons.length})</TabsTrigger>
-            <TabsTrigger value="service-specific" className={isMobile ? "text-xs shrink-0" : ""}>Specific ({serviceSpecificAddons.length})</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="all" className={isMobile ? "mt-4" : "mt-6"}>
-            {filteredAddons.length > 0 ? (
-              <div className="space-y-3">
-                {filteredAddons.map(renderAddonCard)}
-              </div>
-            ) : (
-              <Card className="border-dashed">
-                <CardContent className="p-12 text-center">
-                  <div className="w-16 h-16 mx-auto mb-4 bg-muted rounded-full flex items-center justify-center">
-                    <Package className="w-8 h-8 text-muted-foreground" />
-                  </div>
-                  <h3 className="text-lg font-medium mb-2">No add-ons found</h3>
-                  <p className="text-muted-foreground mb-4">
-                    {searchTerm ? "No add-ons match your search." : "Create add-ons to offer extras with your services."}
-                  </p>
-                  {!searchTerm && (
-                    <Button onClick={() => navigate("/portal/addons/add")}>
-                      <Plus className="w-4 h-4 mr-2" />
-                      Create Your First Add-on
-                    </Button>
-                  )}
-                </CardContent>
-              </Card>
+        {/* Category Tabs */}
+        <div className="sticky top-0 z-10 bg-background pb-2 border-b border-border">
+          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
+            <Button
+              variant={activeCategory === "all" ? "default" : "outline"}
+              size="sm"
+              onClick={() => {
+                setActiveCategory("all");
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="whitespace-nowrap"
+            >
+              All ({filteredAddons.length})
+            </Button>
+            {applyToAllAddons.length > 0 && (
+              <Button
+                variant={activeCategory === "apply-to-all" ? "default" : "outline"}
+                size="sm"
+                onClick={() => scrollToCategory("apply-to-all")}
+                className="whitespace-nowrap"
+              >
+                All Services ({applyToAllAddons.length})
+              </Button>
             )}
-          </TabsContent>
-
-          <TabsContent value="apply-to-all" className={isMobile ? "mt-4" : "mt-6"}>
-            {applyToAllAddons.length > 0 ? (
-              <div className="space-y-3">
-                {applyToAllAddons.map(renderAddonCard)}
-              </div>
-            ) : (
-              <Card className="border-dashed">
-                <CardContent className="p-12 text-center">
-                  <p className="text-muted-foreground">No add-ons that apply to all services</p>
-                </CardContent>
-              </Card>
+            {serviceSpecificAddons.length > 0 && (
+              <Button
+                variant={activeCategory === "service-specific" ? "default" : "outline"}
+                size="sm"
+                onClick={() => scrollToCategory("service-specific")}
+                className="whitespace-nowrap"
+              >
+                Service-Specific ({serviceSpecificAddons.length})
+              </Button>
             )}
-          </TabsContent>
+          </div>
+        </div>
 
-          <TabsContent value="service-specific" className={isMobile ? "mt-4" : "mt-6"}>
-            {serviceSpecificAddons.length > 0 ? (
-              <div className="space-y-3">
-                {serviceSpecificAddons.map(renderAddonCard)}
+        {/* Add-ons List Grouped */}
+        {filteredAddons.length > 0 ? (
+          <div className="space-y-8">
+            {/* Apply to All Add-ons */}
+            {applyToAllAddons.length > 0 && (
+              <div 
+                ref={(el) => (categoryRefs.current["apply-to-all"] = el)}
+                className="space-y-3"
+              >
+                <h2 className="text-sm font-bold tracking-wider text-muted-foreground uppercase">
+                  All Services
+                </h2>
+                <div className="space-y-3">
+                  {applyToAllAddons.map(renderAddonCard)}
+                </div>
               </div>
-            ) : (
-              <Card className="border-dashed">
-                <CardContent className="p-12 text-center">
-                  <p className="text-muted-foreground">No service-specific add-ons</p>
-                </CardContent>
-              </Card>
             )}
-          </TabsContent>
-        </Tabs>
+
+            {/* Service-Specific Add-ons */}
+            {serviceSpecificAddons.length > 0 && (
+              <div 
+                ref={(el) => (categoryRefs.current["service-specific"] = el)}
+                className="space-y-3"
+              >
+                <h2 className="text-sm font-bold tracking-wider text-muted-foreground uppercase">
+                  Service-Specific Add-ons
+                </h2>
+                <div className="space-y-3">
+                  {serviceSpecificAddons.map(renderAddonCard)}
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <Card className="border-border">
+            <CardContent className="p-12 text-center">
+              <Package className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+              <h3 className="text-lg font-semibold mb-2">No add-ons found</h3>
+              <p className="text-muted-foreground mb-4">
+                {searchTerm ? 'Try adjusting your search' : 'Create add-ons to offer extras with your services'}
+              </p>
+              <Button onClick={() => navigate('/portal/addons/add')}>
+                <Plus className="w-4 h-4 mr-2" />
+                Add Add-on
+              </Button>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );
