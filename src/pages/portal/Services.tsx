@@ -411,7 +411,7 @@ export default function Services() {
                                 </Button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={() => navigate(`/portal/services/edit/${service.id}`)}>
+                                <DropdownMenuItem onClick={() => navigate(`/portal/services/add?id=${service.id}`)}>
                                   <Edit className="w-4 h-4 mr-2" />
                                   Edit
                                 </DropdownMenuItem>
@@ -488,7 +488,7 @@ export default function Services() {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => navigate(`/portal/services/edit/${service.id}`)}>
+                              <DropdownMenuItem onClick={() => navigate(`/portal/services/add?id=${service.id}`)}>
                                 <Edit className="w-4 h-4 mr-2" />
                                 Edit
                               </DropdownMenuItem>
