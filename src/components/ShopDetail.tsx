@@ -155,14 +155,12 @@ export const ShopDetail = () => {
               .eq('business_id', business.id)
               .order('weekday', { ascending: true });
 
-            // Get profile image URL - try profile_image_path first, then logo_path, then logo_url
+            // Get logo URL - try logo_url first, then logo_path
             let profileImageUrl = null;
-            if (business.profile_image_path) {
-              profileImageUrl = `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/business-images/${business.profile_image_path}`;
+            if (business.logo_url) {
+              profileImageUrl = business.logo_url;
             } else if (business.logo_path) {
               profileImageUrl = `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/business-images/${business.logo_path}`;
-            } else if (business.logo_url) {
-              profileImageUrl = business.logo_url;
             }
 
             return {
