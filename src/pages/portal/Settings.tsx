@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
-import { Settings as SettingsIcon, Save, Bell, Clock, CreditCard, Shield, X, AlertCircle } from "lucide-react";
+import { Settings as SettingsIcon, Save, Bell, Clock, Shield, X, AlertCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
 import { getUserBusiness } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -208,48 +209,6 @@ export default function Settings() {
         </CardContent>
       </Card>
 
-      {/* Payment Settings */}
-      <Card className="border-0 shadow-none">
-        <CardHeader className="px-4 md:px-6 pb-3">
-          <CardTitle className="flex items-center space-x-2 text-base md:text-lg">
-            <CreditCard className="w-4 h-4 md:w-5 md:h-5" />
-            <span>Payment Settings</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4 md:space-y-6 px-4 md:px-6">
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5 flex-1">
-              <Label className="text-xs md:text-sm">Require Deposit</Label>
-              <p className="text-[10px] md:text-sm text-muted-foreground">
-                Require customers to pay a deposit when booking
-              </p>
-            </div>
-            <Switch
-              checked={settings.deposit_required}
-              onCheckedChange={(checked) => updateSetting("deposit_required", checked)}
-            />
-          </div>
-
-          {settings.deposit_required && (
-            <div>
-              <Label htmlFor="deposit_amount" className="text-xs md:text-sm">Deposit Amount (£)</Label>
-              <Input
-                id="deposit_amount"
-                type="number"
-                value={settings.deposit_amount}
-                onChange={(e) => updateSetting("deposit_amount", parseFloat(e.target.value))}
-                min="10"
-                step="1"
-                className="h-9"
-              />
-              <p className="text-[10px] md:text-xs text-muted-foreground mt-1">
-                Fixed deposit amount in GBP (minimum £10)
-              </p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
       {/* Notification Settings */}
       <Card className="bg-gradient-to-br from-emerald-50/50 to-teal-50/50 dark:from-emerald-950/10 dark:to-teal-950/10 border-emerald-100 dark:border-emerald-900/30">
         <CardHeader className="px-4 md:px-6 pb-3">
@@ -269,14 +228,17 @@ export default function Settings() {
             <Switch defaultChecked />
           </div>
 
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center justify-between gap-4 opacity-50">
             <div className="space-y-0.5 flex-1 min-w-0">
-              <Label className="text-xs md:text-sm">SMS Notifications</Label>
+              <div className="flex items-center gap-2">
+                <Label className="text-xs md:text-sm">SMS Notifications</Label>
+                <Badge variant="outline" className="text-[10px] bg-amber-50 text-amber-700 border-amber-300">Coming Soon</Badge>
+              </div>
               <p className="text-[10px] md:text-sm text-muted-foreground">
                 Receive SMS alerts for urgent updates
               </p>
             </div>
-            <Switch />
+            <Switch disabled />
           </div>
 
           <div className="flex items-center justify-between gap-4">
@@ -300,26 +262,32 @@ export default function Settings() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 md:space-y-4 px-4 md:px-6">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center justify-between gap-4 opacity-50">
             <div className="space-y-0.5 flex-1 min-w-0">
-              <Label className="text-xs md:text-sm">Two-Factor Authentication</Label>
+              <div className="flex items-center gap-2">
+                <Label className="text-xs md:text-sm">Two-Factor Authentication</Label>
+                <Badge variant="outline" className="text-[10px] bg-amber-50 text-amber-700 border-amber-300">Coming Soon</Badge>
+              </div>
               <p className="text-[10px] md:text-sm text-muted-foreground">
                 Add an extra layer of security to your account
               </p>
             </div>
-            <Button variant="outline" size="sm" className="h-8 text-xs whitespace-nowrap">
+            <Button variant="outline" size="sm" className="h-8 text-xs whitespace-nowrap" disabled>
               Enable 2FA
             </Button>
           </div>
 
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center justify-between gap-4 opacity-50">
             <div className="space-y-0.5 flex-1 min-w-0">
-              <Label className="text-xs md:text-sm">Data Export</Label>
+              <div className="flex items-center gap-2">
+                <Label className="text-xs md:text-sm">Data Export</Label>
+                <Badge variant="outline" className="text-[10px] bg-amber-50 text-amber-700 border-amber-300">Coming Soon</Badge>
+              </div>
               <p className="text-[10px] md:text-sm text-muted-foreground">
                 Download a copy of your business data
               </p>
             </div>
-            <Button variant="outline" size="sm" className="h-8 text-xs whitespace-nowrap">
+            <Button variant="outline" size="sm" className="h-8 text-xs whitespace-nowrap" disabled>
               Request Export
             </Button>
           </div>
