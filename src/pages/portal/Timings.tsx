@@ -445,29 +445,31 @@ export default function Timings() {
         {/* Save Changes Dialog - Floating */}
         {showSaveDialog && (
           <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4">
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 p-4 animate-in slide-in-from-bottom-5">
-              <div className="flex items-center justify-between mb-1">
-                <h3 className="text-gray-900 dark:text-white font-semibold text-sm">You have unsaved changes</h3>
-              </div>
-              <p className="text-gray-600 dark:text-gray-400 text-xs mb-4">Save your changes</p>
-              <div className="flex gap-3 justify-end">
-                <Button
-                  variant="ghost"
-                  onClick={handleDiscardChanges}
-                  disabled={saving}
-                  className="text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 text-sm h-9 px-4"
-                >
-                  <X className="w-4 h-4 mr-1" />
-                  Discard
-                </Button>
-                <Button
-                  onClick={handleSave}
-                  disabled={saving}
-                  className="bg-blue-500 hover:bg-blue-600 text-white text-sm h-9 px-4"
-                >
-                  <Save className="w-4 h-4 mr-1" />
-                  {saving ? "Saving..." : "Save"}
-                </Button>
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 p-3 animate-in slide-in-from-bottom-5">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-gray-900 dark:text-white font-semibold text-sm">You have unsaved changes</h3>
+                  <p className="text-gray-600 dark:text-gray-400 text-xs">Save your changes</p>
+                </div>
+                <div className="flex gap-2 flex-shrink-0">
+                  <Button
+                    variant="ghost"
+                    onClick={handleDiscardChanges}
+                    disabled={saving}
+                    className="text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 border border-red-300 dark:border-red-800 text-sm h-8 px-3"
+                  >
+                    <X className="w-4 h-4 mr-1" />
+                    Discard
+                  </Button>
+                  <Button
+                    onClick={handleSave}
+                    disabled={saving}
+                    className="bg-blue-500 hover:bg-blue-600 text-white text-sm h-8 px-3"
+                  >
+                    <Save className="w-4 h-4 mr-1" />
+                    {saving ? "Saving..." : "Save"}
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
