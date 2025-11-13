@@ -33,9 +33,27 @@ export default function Payments() {
     deposit_amount: 10
   });
 
+  const [originalSettings, setOriginalSettings] = useState({
+    payment_method: 'pay_at_venue',
+    deposit_amount: 10
+  });
+
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [showSaveDialog, setShowSaveDialog] = useState(false);
+
   useEffect(() => {
     loadData();
   }, []);
+
+  // Detect unsaved changes
+  useEffect(() => {
+    const hasChanges = 
+      paymentSettings.payment_method !== originalSettings.payment_method ||
+      paymentSettings.deposit_amount !== originalSettings.deposit_amount;
+    
+    setHasUnsavedChanges(hasChanges);
+    setShowSaveDialog(hasChanges);
+  }, [paymentSettings, originalSettings]);
 
   useEffect(() => {
     if (!business) return;
@@ -101,10 +119,12 @@ export default function Payments() {
 
       if (businessData) {
         // Load payment settings
-        setPaymentSettings({
+        const settings = {
           payment_method: (businessData as any).payment_method || 'pay_at_venue',
           deposit_amount: (businessData as any).deposit_amount || 10
-        });
+        };
+        setPaymentSettings(settings);
+        setOriginalSettings(settings);
 
         // Load Stripe account info
         const { data: stripeData } = await supabase
@@ -172,6 +192,8 @@ export default function Payments() {
 
       if (error) throw error;
       
+      setOriginalSettings(paymentSettings);
+      setShowSaveDialog(false);
       toast.success("Payment settings saved successfully");
       await loadData();
     } catch (error) {
@@ -180,6 +202,12 @@ export default function Payments() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleDiscardChanges = () => {
+    setPaymentSettings(originalSettings);
+    setShowSaveDialog(false);
+    toast.info("Changes discarded");
   };
 
   const handleCreateStripeAccount = async () => {
@@ -547,19 +575,9 @@ export default function Payments() {
       {/* Payment Method Configuration */}
       <Card className="bg-card border-card-border shadow-sm">
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle>Payment Method Configuration</CardTitle>
-              <CardDescription>Choose how you want customers to pay for bookings</CardDescription>
-            </div>
-            <Button 
-              onClick={handleSaveSettings} 
-              disabled={saving}
-              className="bg-primary hover:bg-primary/90"
-            >
-              <Save className="w-4 h-4 mr-2" />
-              {saving ? "Saving..." : "Save Settings"}
-            </Button>
+          <div>
+            <CardTitle>Payment Method Configuration</CardTitle>
+            <CardDescription>Choose how you want customers to pay for bookings</CardDescription>
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -835,6 +853,40 @@ export default function Payments() {
           )}
         </CardContent>
       </Card>
+
+      {/* Save Changes Dialog - Floating */}
+      {showSaveDialog && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4">
+          <div className="bg-gradient-to-r from-primary/95 to-primary-foreground/95 backdrop-blur-lg rounded-2xl shadow-2xl border border-primary/20 p-4 sm:p-5 animate-in slide-in-from-bottom-5">
+            <div className="flex items-start gap-4">
+              <div className="p-2 bg-white/10 rounded-lg flex-shrink-0">
+                <AlertCircle className="w-5 h-5 text-white" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="text-white font-semibold text-sm sm:text-base mb-1">Unsaved Changes</h3>
+                <p className="text-white/80 text-xs sm:text-sm">You have unsaved changes to your payment settings</p>
+              </div>
+            </div>
+            <div className="flex gap-2 mt-4">
+              <Button
+                variant="ghost"
+                onClick={handleDiscardChanges}
+                disabled={saving}
+                className="flex-1 bg-white/10 hover:bg-white/20 text-white border-white/20 text-xs sm:text-sm h-9"
+              >
+                Discard
+              </Button>
+              <Button
+                onClick={handleSaveSettings}
+                disabled={saving}
+                className="flex-1 bg-white text-primary hover:bg-white/90 text-xs sm:text-sm h-9"
+              >
+                {saving ? "Saving..." : "Save Changes"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Disconnect Confirmation Dialog */}
       <AlertDialog open={showDisconnectDialog} onOpenChange={setShowDisconnectDialog}>
