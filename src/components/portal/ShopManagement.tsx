@@ -1166,22 +1166,22 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                       {pendingOutgoingInvites.map((invite) => (
                         <Card key={invite.business_id} className="border-orange-100 bg-orange-50/30">
                           <CardContent className="pt-4 pb-4">
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-3">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                                 {invite.businesses?.logo_url ? (
                                   <img
                                     src={invite.businesses.logo_url}
                                     alt={invite.businesses.name}
-                                    className="w-10 h-10 rounded-full object-cover border"
+                                    className="w-10 h-10 rounded-full object-cover border flex-shrink-0"
                                   />
                                 ) : (
-                                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-100 to-purple-100 border flex items-center justify-center">
+                                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-100 to-purple-100 border flex items-center justify-center flex-shrink-0">
                                     <Building2 className="w-5 h-5 text-muted-foreground" />
                                   </div>
                                 )}
-                                <div className="flex-1">
-                                  <h4 className="font-medium text-sm">{invite.businesses?.name}</h4>
-                                  <p className="text-xs text-muted-foreground">{invite.businesses?.email}</p>
+                                <div className="min-w-0 flex-1">
+                                  <h4 className="font-medium text-sm truncate">{invite.businesses?.name}</h4>
+                                  <p className="text-xs text-muted-foreground truncate">{invite.businesses?.email}</p>
                                   {invite.businesses?.category && (
                                     <Badge 
                                       variant="category" 
@@ -1197,8 +1197,9 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                                   )}
                                 </div>
                               </div>
-                              <Badge className="bg-orange-100 text-orange-700 border-orange-200 hover:bg-orange-100 text-xs px-2.5 py-0.5">
-                                Awaiting Response
+                              <Badge className="bg-orange-100 text-orange-700 border-orange-200 hover:bg-orange-100 text-[10px] sm:text-xs px-1.5 sm:px-2.5 py-0.5 flex-shrink-0 whitespace-nowrap">
+                                <span className="hidden sm:inline">Awaiting Response</span>
+                                <span className="sm:hidden">Pending</span>
                               </Badge>
                             </div>
                           </CardContent>
