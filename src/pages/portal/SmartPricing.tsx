@@ -57,7 +57,26 @@ const generateDemoSlots = (rule: PricingRule) => {
   const slots = [];
   const basePrice = 50;
   
-  for (let hour = 9; hour <= 16; hour++) {
+  // Determine the time range to show
+  let startHour = 9;
+  let endHour = 17;
+  
+  // If rule has specific times, center the preview around those times
+  if (rule.start_time && rule.end_time) {
+    const ruleStartHour = parseInt(rule.start_time.split(':')[0]);
+    const ruleEndHour = parseInt(rule.end_time.split(':')[0]);
+    
+    // Show 1 hour before rule starts and 1 hour after it ends
+    startHour = Math.max(9, ruleStartHour - 1);
+    endHour = Math.min(17, ruleEndHour + 1);
+    
+    // Ensure we show at least a 4-hour window
+    if (endHour - startHour < 4) {
+      endHour = Math.min(17, startHour + 4);
+    }
+  }
+  
+  for (let hour = startHour; hour <= endHour; hour++) {
     for (let minute = 0; minute < 60; minute += 15) {
       const time = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
       let isAffected = false;
@@ -105,9 +124,11 @@ export default function SmartPricing() {
   const [business, setBusiness] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [rules, setRules] = useState<PricingRule[]>([]);
+  const [services, setServices] = useState<any[]>([]);
   const [smartPricingEnabled, setSmartPricingEnabled] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [ruleToDelete, setRuleToDelete] = useState<string | null>(null);
+  const [expandedRules, setExpandedRules] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     loadData();
@@ -125,6 +146,15 @@ export default function SmartPricing() {
         setLoading(false);
         return;
       }
+
+      // Load services for display
+      const { data: servicesData } = await supabase
+        .from('services')
+        .select('id, name')
+        .eq('business_id', businessData.id)
+        .eq('active', true);
+      
+      setServices(servicesData || []);
 
       const { data: rulesData } = await supabase
         .from('pricing_rules')
@@ -199,19 +229,29 @@ export default function SmartPricing() {
   const getRuleDescription = (rule: PricingRule) => {
     const modifier = rule.price_modifier_type === 'percentage' 
       ? `${rule.price_modifier_value > 0 ? '+' : ''}${rule.price_modifier_value}%`
-      : `${rule.price_modifier_value > 0 ? '+' : ''}£${rule.price_modifier_value}`;
+      : `${rule.price_modifier_value > 0 ? '+' : ''}£${Math.abs(rule.price_modifier_value)}`;
 
-    if (rule.start_time && rule.end_time) {
-      const day = rule.day_of_week !== null ? DAYS_OF_WEEK.find(d => d.value === rule.day_of_week)?.label : 'Every day';
-      return `${day}: ${formatTime(rule.start_time)} - ${formatTime(rule.end_time)} → ${modifier}`;
-    }
+    const direction = rule.price_modifier_value > 0 ? 'increase' : 'decrease';
 
-    if (rule.day_of_week !== null) {
-      const day = DAYS_OF_WEEK.find(d => d.value === rule.day_of_week)?.label;
-      return `${day} → ${modifier}`;
-    }
+    return { modifier, direction };
+  };
 
-    return `Apply ${modifier}`;
+  const getServiceName = (serviceId: string | null) => {
+    if (!serviceId) return 'All Services';
+    const service = services.find(s => s.id === serviceId);
+    return service?.name || 'Unknown Service';
+  };
+
+  const toggleExpandRule = (ruleId: string) => {
+    setExpandedRules(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(ruleId)) {
+        newSet.delete(ruleId);
+      } else {
+        newSet.add(ruleId);
+      }
+      return newSet;
+    });
   };
 
   if (loading) {
@@ -351,26 +391,69 @@ export default function SmartPricing() {
           {rules.map((rule) => {
             const Icon = getRuleIcon(rule);
             const demoSlots = generateDemoSlots(rule);
+            const { modifier, direction } = getRuleDescription(rule);
+            const isExpanded = expandedRules.has(rule.id);
+            const visibleSlots = isExpanded ? demoSlots : demoSlots.slice(0, 16);
+            const hasMoreSlots = demoSlots.length > 16;
             
             return (
               <Card key={rule.id} className="border border-border rounded-2xl hover:shadow-lg transition-shadow">
                 <CardContent className="py-6">
                   <div className="space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div className="flex items-center gap-4 flex-1">
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                      <div className="flex items-start gap-4 flex-1">
                         <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
                           <Icon className="w-5 h-5 text-primary" />
                         </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <p className="font-bold text-foreground">{getRuleDescription(rule)}</p>
-                            <Badge variant={rule.active ? "default" : "outline"} className="text-xs">
-                              {rule.active ? 'Active' : 'Inactive'}
-                            </Badge>
+                        <div className="flex-1 min-w-0 space-y-3">
+                          <div>
+                            <div className="flex items-center gap-2 flex-wrap mb-2">
+                              <Badge 
+                                variant={rule.active ? "default" : "outline"} 
+                                className="text-xs font-semibold"
+                              >
+                                {rule.active ? 'Active' : 'Inactive'}
+                              </Badge>
+                              <Badge 
+                                variant="outline" 
+                                className={`text-xs font-semibold ${
+                                  direction === 'increase' 
+                                    ? 'border-green-200 bg-green-50 text-green-700' 
+                                    : 'border-orange-200 bg-orange-50 text-orange-700'
+                                }`}
+                              >
+                                {direction === 'increase' ? '↑' : '↓'} {modifier}
+                              </Badge>
+                            </div>
+                            <p className="text-base font-bold text-foreground">
+                              {getServiceName(rule.service_id)}
+                            </p>
                           </div>
-                          <p className="text-sm text-muted-foreground mt-1">
-                            {rule.service_id ? 'Applied to specific service' : 'Applied to all services'}
-                          </p>
+                          
+                          {rule.start_time && rule.end_time && (
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                              <div className="flex items-center gap-1.5 text-muted-foreground">
+                                <Clock className="w-4 h-4" />
+                                <span className="font-medium">
+                                  {formatTime(rule.start_time)} - {formatTime(rule.end_time)}
+                                </span>
+                              </div>
+                              {rule.day_of_week !== null && (
+                                <div className="flex items-center gap-1.5 text-muted-foreground">
+                                  <Calendar className="w-4 h-4" />
+                                  <span className="font-medium">
+                                    {DAYS_OF_WEEK.find(d => d.value === rule.day_of_week)?.label}
+                                  </span>
+                                </div>
+                              )}
+                              {rule.day_of_week === null && (
+                                <div className="flex items-center gap-1.5 text-muted-foreground">
+                                  <Calendar className="w-4 h-4" />
+                                  <span className="font-medium">All days</span>
+                                </div>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
                       <div className="flex items-center gap-2 flex-shrink-0">
@@ -397,12 +480,24 @@ export default function SmartPricing() {
 
                     {rule.start_time && rule.end_time && (
                       <div className="bg-gradient-to-br from-muted/30 to-muted/50 rounded-xl p-4 sm:p-6">
-                        <div className="flex items-center gap-2 mb-4">
-                          <Clock className="w-4 h-4 text-primary" />
-                          <p className="text-sm font-semibold text-foreground">Pricing Preview</p>
+                        <div className="flex items-center justify-between mb-4">
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                            <p className="text-sm font-semibold text-foreground">Live Preview</p>
+                          </div>
+                          {hasMoreSlots && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => toggleExpandRule(rule.id)}
+                              className="text-xs"
+                            >
+                              {isExpanded ? 'Show Less' : `Show All ${demoSlots.length} Slots`}
+                            </Button>
+                          )}
                         </div>
                         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
-                          {demoSlots.slice(0, 16).map((slot, idx) => (
+                          {visibleSlots.map((slot, idx) => (
                             <div
                               key={idx}
                               className={`relative text-center p-2.5 rounded-lg transition-all ${
@@ -423,7 +518,7 @@ export default function SmartPricing() {
                           ))}
                         </div>
                         <p className="text-xs text-muted-foreground mt-3 text-center">
-                          Showing first 16 slots with {rule.price_modifier_value > 0 ? 'increased' : 'decreased'} pricing during selected hours
+                          {demoSlots.filter(s => s.isAffected).length} slot(s) affected • Base price: £50
                         </p>
                       </div>
                     )}
