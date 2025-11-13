@@ -376,39 +376,39 @@ export default function Payments() {
   const isStripeConnected = !!stripeAccount?.stripe_account_id;
 
   return (
-    <div className="w-full max-w-[1400px] mx-auto p-6 space-y-6">
+    <div className="w-full max-w-[1400px] mx-auto p-4 sm:p-6 space-y-4 sm:space-y-6 overflow-x-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-2 sm:gap-0 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-brand-primary">Payments & Billing</h1>
-          <p className="text-muted-foreground">Manage payment methods and track transactions</p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-brand-primary">Payments & Billing</h1>
+          <p className="text-xs sm:text-sm text-muted-foreground">Manage payment methods and track transactions</p>
         </div>
       </div>
 
       {/* Stripe Account Management */}
       <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/20 dark:to-indigo-950/20 border-blue-200 dark:border-blue-800">
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className={`p-2 rounded-lg ${isStripeConnected ? 'bg-green-100 dark:bg-green-900/30' : 'bg-orange-100 dark:bg-orange-900/30'}`}>
-                <CreditCard className={`w-6 h-6 ${isStripeConnected ? 'text-green-600 dark:text-green-400' : 'text-orange-600 dark:text-orange-400'}`} />
+          <div className="flex flex-col gap-4">
+            <div className="flex items-start gap-3">
+              <div className={`p-2 rounded-lg flex-shrink-0 ${isStripeConnected ? 'bg-green-100 dark:bg-green-900/30' : 'bg-orange-100 dark:bg-orange-900/30'}`}>
+                <CreditCard className={`w-5 h-5 sm:w-6 sm:h-6 ${isStripeConnected ? 'text-green-600 dark:text-green-400' : 'text-orange-600 dark:text-orange-400'}`} />
               </div>
-              <div>
-                <CardTitle className="flex items-center gap-2">
-                  Stripe Account
+              <div className="min-w-0 flex-1">
+                <CardTitle className="flex flex-col sm:flex-row sm:items-center gap-2 text-base sm:text-lg">
+                  <span>Stripe Account</span>
                   {isStripeConnected ? (
-                    <Badge className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 border-green-300">
+                    <Badge className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 border-green-300 w-fit text-xs">
                       <CheckCircle2 className="w-3 h-3 mr-1" />
                       {stripeAccountStatus?.account?.chargesEnabled ? 'Active' : 'Setup Required'}
                     </Badge>
                   ) : (
-                    <Badge className="bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300 border-orange-300">
+                    <Badge className="bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300 border-orange-300 w-fit text-xs">
                       <XCircle className="w-3 h-3 mr-1" />
                       Not Created
                     </Badge>
                   )}
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="text-xs sm:text-sm mt-1">
                   {isStripeConnected 
                     ? stripeAccountStatus?.account?.chargesEnabled 
                       ? "Your Stripe account is active and ready to accept payments"
@@ -418,32 +418,33 @@ export default function Payments() {
                 </CardDescription>
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {!isStripeConnected ? (
                 <Button 
                   onClick={handleCreateStripeAccount} 
                   disabled={creatingAccount}
-                  className="bg-primary hover:bg-primary/90"
+                  className="bg-primary hover:bg-primary/90 text-xs sm:text-sm h-9"
                 >
-                  <Building2 className="w-4 h-4 mr-2" />
-                  {creatingAccount ? "Creating..." : "Create Stripe Account"}
+                  <Building2 className="w-4 h-4 mr-1.5" />
+                  {creatingAccount ? "Creating..." : "Create Account"}
                 </Button>
               ) : !stripeAccountStatus?.account?.chargesEnabled ? (
                 <Button 
                   onClick={() => handleStartOnboarding(stripeAccount.stripe_account_id)} 
-                  className="bg-orange-600 hover:bg-orange-700 text-white"
+                  className="bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm h-9"
                 >
-                  <AlertCircle className="w-4 h-4 mr-2" />
+                  <AlertCircle className="w-4 h-4 mr-1.5" />
                   Complete Onboarding
                 </Button>
               ) : (
                 <Button 
                   onClick={handleOpenExpressDashboard} 
                   variant="outline"
-                  className="border-blue-300 hover:bg-blue-50"
+                  className="border-blue-300 hover:bg-blue-50 text-xs sm:text-sm h-9"
                 >
-                  <ExternalLink className="w-4 h-4 mr-2" />
-                  Manage Account
+                  <ExternalLink className="w-4 h-4 mr-1.5" />
+                  <span className="hidden sm:inline">Manage Account</span>
+                  <span className="sm:hidden">Manage</span>
                 </Button>
               )}
               {isStripeConnected && (
@@ -452,15 +453,16 @@ export default function Payments() {
                     onClick={() => loadStripeAccountStatus(stripeAccount.stripe_account_id)}
                     variant="outline"
                     size="icon"
+                    className="h-9 w-9"
                   >
                     <RefreshCw className="w-4 h-4" />
                   </Button>
                   <Button 
                     onClick={() => setShowDisconnectDialog(true)}
                     variant="outline"
-                    className="border-red-300 hover:bg-red-50 text-red-600"
+                    className="border-red-300 hover:bg-red-50 text-red-600 text-xs sm:text-sm h-9"
                   >
-                    <Unplug className="w-4 h-4 mr-2" />
+                    <Unplug className="w-4 h-4 mr-1.5" />
                     Disconnect
                   </Button>
                 </>
@@ -471,9 +473,9 @@ export default function Payments() {
         {isStripeConnected && (
           <CardContent className="space-y-4">
             {/* Platform Fee Notice */}
-            <div className="flex items-start gap-2 p-3 bg-blue-50 dark:bg-blue-950/50 rounded-lg border border-blue-200 dark:border-blue-800">
-              <AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5" />
-              <div className="text-sm text-blue-700 dark:text-blue-300">
+            <div className="flex items-start gap-2 p-2 sm:p-3 bg-blue-50 dark:bg-blue-950/50 rounded-lg border border-blue-200 dark:border-blue-800">
+              <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
+              <div className="text-xs sm:text-sm text-blue-700 dark:text-blue-300">
                 <strong>Platform Fee:</strong> Reservet charges 1% on every online transaction. Payment processing fees also apply per Stripe's standard rates.
               </div>
             </div>
@@ -716,9 +718,9 @@ export default function Payments() {
       </div>
 
       {/* Fee Breakdown Info */}
-      <div className="flex items-start gap-2 p-3 bg-muted/50 rounded-lg border">
-        <AlertCircle className="w-5 h-5 text-muted-foreground mt-0.5" />
-        <div className="text-sm text-muted-foreground">
+      <div className="flex items-start gap-2 p-2 sm:p-3 bg-muted/50 rounded-lg border">
+        <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground mt-0.5 flex-shrink-0" />
+        <div className="text-xs sm:text-sm text-muted-foreground">
           <strong>Fee Breakdown:</strong> Stripe charges standard processing fees (typically 1.5% + 20p per transaction in the UK). Reservet charges an additional 1% platform fee. Your net amount is the total revenue minus both fees.
         </div>
       </div>
@@ -726,14 +728,14 @@ export default function Payments() {
       {/* Transaction History */}
       <Card className="bg-card border-card-border shadow-sm">
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-4">
             <div>
-              <CardTitle>Transaction History</CardTitle>
-              <CardDescription>View and manage all payment transactions</CardDescription>
+              <CardTitle className="text-base sm:text-lg">Transaction History</CardTitle>
+              <CardDescription className="text-xs sm:text-sm">View and manage all payment transactions</CardDescription>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-40">
+                <SelectTrigger className="w-full sm:w-40 h-9 text-xs sm:text-sm">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -746,7 +748,7 @@ export default function Payments() {
               </Select>
 
               <Select value={periodFilter} onValueChange={setPeriodFilter}>
-                <SelectTrigger className="w-40">
+                <SelectTrigger className="w-full sm:w-40 h-9 text-xs sm:text-sm">
                   <SelectValue placeholder="Period" />
                 </SelectTrigger>
                 <SelectContent>
@@ -757,76 +759,78 @@ export default function Payments() {
                 </SelectContent>
               </Select>
 
-              <Button variant="outline">
-                <Download className="w-4 h-4 mr-2" />
+              <Button variant="outline" className="w-full sm:w-auto h-9 text-xs sm:text-sm">
+                <Download className="w-4 h-4 mr-1.5" />
                 Export
               </Button>
             </div>
           </div>
         </CardHeader>
 
-        <CardContent>
+        <CardContent className="p-0 sm:p-6">
           {filteredPayments.length > 0 ? (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Service</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Amount</TableHead>
-                  <TableHead>Fees</TableHead>
-                  <TableHead>Net</TableHead>
-                  <TableHead>Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredPayments.map((payment) => (
-                  <TableRow key={payment.id}>
-                    <TableCell>
-                      {new Date(payment.created_at).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <div className="font-medium">
-                          {payment.appointments?.customers?.full_name || 'N/A'}
-                        </div>
-                        <div className="text-sm text-muted-foreground">
-                          {payment.appointments?.customers?.email}
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      {payment.appointments?.services?.name || 'N/A'}
-                    </TableCell>
-                    <TableCell>
-                      <Badge className={getKindColor(payment.kind)}>
-                        {payment.kind}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="font-medium">
-                      £{payment.amount?.toFixed(2)}
-                    </TableCell>
-                    <TableCell className="text-orange-600">
-                      -£{payment.platform_fee_amount?.toFixed(2)}
-                    </TableCell>
-                    <TableCell className="font-medium text-green-600">
-                      £{payment.net_amount_to_business?.toFixed(2)}
-                    </TableCell>
-                    <TableCell>
-                      <Badge className={getStatusColor(payment.status)}>
-                        {payment.status}
-                      </Badge>
-                    </TableCell>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="whitespace-nowrap text-xs">Date</TableHead>
+                    <TableHead className="whitespace-nowrap text-xs">Customer</TableHead>
+                    <TableHead className="whitespace-nowrap text-xs">Service</TableHead>
+                    <TableHead className="whitespace-nowrap text-xs">Type</TableHead>
+                    <TableHead className="whitespace-nowrap text-xs">Amount</TableHead>
+                    <TableHead className="whitespace-nowrap text-xs">Fees</TableHead>
+                    <TableHead className="whitespace-nowrap text-xs">Net</TableHead>
+                    <TableHead className="whitespace-nowrap text-xs">Status</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {filteredPayments.map((payment) => (
+                    <TableRow key={payment.id}>
+                      <TableCell className="whitespace-nowrap text-xs">
+                        {new Date(payment.created_at).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell className="min-w-[150px]">
+                        <div>
+                          <div className="font-medium text-xs">
+                            {payment.appointments?.customers?.full_name || 'N/A'}
+                          </div>
+                          <div className="text-xs text-muted-foreground truncate max-w-[150px]">
+                            {payment.appointments?.customers?.email}
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-xs min-w-[120px]">
+                        {payment.appointments?.services?.name || 'N/A'}
+                      </TableCell>
+                      <TableCell>
+                        <Badge className={`${getKindColor(payment.kind)} text-xs whitespace-nowrap`}>
+                          {payment.kind}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="font-medium whitespace-nowrap text-xs">
+                        £{payment.amount?.toFixed(2)}
+                      </TableCell>
+                      <TableCell className="text-orange-600 whitespace-nowrap text-xs">
+                        -£{payment.platform_fee_amount?.toFixed(2)}
+                      </TableCell>
+                      <TableCell className="font-medium text-green-600 whitespace-nowrap text-xs">
+                        £{payment.net_amount_to_business?.toFixed(2)}
+                      </TableCell>
+                      <TableCell>
+                        <Badge className={`${getStatusColor(payment.status)} text-xs whitespace-nowrap`}>
+                          {payment.status}
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           ) : (
-            <div className="text-center py-8">
+            <div className="text-center py-8 px-4">
               <CreditCard className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-card-foreground mb-2">No payments found</h3>
-              <p className="text-muted-foreground">Your payment transactions will appear here.</p>
+              <h3 className="text-base sm:text-lg font-medium text-card-foreground mb-2">No payments found</h3>
+              <p className="text-xs sm:text-sm text-muted-foreground">Your payment transactions will appear here.</p>
             </div>
           )}
         </CardContent>
