@@ -195,126 +195,149 @@ export default function AddBreak() {
   });
 
   return (
-    <div className={isMobile ? "space-y-3" : "p-6 space-y-4"}>
-      {/* Back Button */}
-      <div className={isMobile ? "px-4 pt-4" : ""}>
+    <div className={isMobile ? "space-y-3" : "p-6 md:p-8 space-y-6 max-w-7xl mx-auto"}>
+      {/* Header */}
+      <div className={isMobile ? "px-4 pt-4 space-y-3" : "flex items-center gap-4"}>
         <Button
           variant="ghost"
-          size="sm"
+          size="icon"
           onClick={() => navigate("/portal/breaks")}
         >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Holidays
+          <ArrowLeft className="w-5 h-5" />
         </Button>
-      </div>
-
-      {/* Title */}
-      <div className={isMobile ? "px-4" : ""}>
-        <h1 className={isMobile ? "text-2xl font-bold" : "text-3xl font-bold"}>
-          {breakId ? "Edit Time Off" : "Add Holiday or Break"}
-        </h1>
-        {!isMobile && (
+        <div>
+          <h1 className={isMobile ? "text-2xl font-bold" : "text-3xl font-bold text-foreground"}>
+            {breakId ? "Edit Time Off" : "Add Holiday or Break"}
+          </h1>
           <p className="text-muted-foreground mt-1">
-            {breakId ? "Update time off details" : "Schedule a one-off break or holiday period"}
+            {breakId ? "Update your time off details" : "Schedule a break or holiday period"}
           </p>
-        )}
+        </div>
       </div>
 
       {/* Layout */}
-      <div className={isMobile ? "space-y-3" : "grid lg:grid-cols-3 gap-6"}>
+      <div className={isMobile ? "space-y-4 px-4" : "grid lg:grid-cols-3 gap-6"}>
         {/* Form */}
-        <div className={isMobile ? "" : "lg:col-span-2"}>
-          <Card className={isMobile ? "border-0 shadow-none" : "bg-card border-card-border shadow-sm"}>
-            <CardContent className={isMobile ? "p-4" : "p-6"}>
-              <form onSubmit={handleSubmit(onSubmit)} className={isMobile ? "space-y-4" : "space-y-6"}>
-                {/* Type Selection */}
-                <div className="space-y-2">
-                  <Label>Type</Label>
-                  <RadioGroup 
-                    value={selectedType} 
-                    onValueChange={(value) => setSelectedType(value as 'break' | 'holiday')}
-                    className="grid grid-cols-2 gap-4"
-                  >
-                    <div>
-                      <RadioGroupItem
-                        value="holiday"
-                        id="holiday"
-                        className="peer sr-only"
-                      />
-                      <Label
-                        htmlFor="holiday"
-                        className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer"
-                      >
-                        <CalendarIcon className="mb-2 h-6 w-6" />
-                        <span className="text-sm font-medium">Holiday / Day Off</span>
-                        <span className="text-xs text-muted-foreground text-center mt-1">Full day(s) off</span>
-                      </Label>
-                    </div>
-                    <div>
-                      <RadioGroupItem
-                        value="break"
-                        id="break"
-                        className="peer sr-only"
-                      />
-                      <Label
-                        htmlFor="break"
-                        className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer"
-                      >
-                        <Coffee className="mb-2 h-6 w-6" />
-                        <span className="text-sm font-medium">One-off Break</span>
-                        <span className="text-xs text-muted-foreground text-center mt-1">Specific time slot</span>
-                      </Label>
-                    </div>
-                  </RadioGroup>
+        <div className={isMobile ? "" : "lg:col-span-2 space-y-6"}>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            {/* Type Selection Card */}
+            <Card className="border border-border rounded-2xl hover:shadow-lg transition-shadow bg-gradient-to-br from-purple-50/50 to-pink-50/50">
+              <CardHeader className="pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
+                    <CalendarIcon className="w-5 h-5 text-purple-700" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg">Time Off Type</CardTitle>
+                    <p className="text-sm text-muted-foreground">Choose what you're scheduling</p>
+                  </div>
                 </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <RadioGroup 
+                  value={selectedType} 
+                  onValueChange={(value) => setSelectedType(value as 'break' | 'holiday')}
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+                >
+                  <div className={`flex items-start space-x-3 border-2 rounded-xl p-5 transition-all ${
+                    selectedType === 'holiday' 
+                      ? 'border-purple-500 bg-purple-50' 
+                      : 'border-border hover:border-purple-200'
+                  }`}>
+                    <RadioGroupItem value="holiday" id="holiday" className="mt-1" />
+                    <label htmlFor="holiday" className="cursor-pointer flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <CalendarIcon className="w-5 h-5 text-purple-600" />
+                        <span className="font-semibold text-sm">Holiday / Day Off</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Full day(s) away from work. Perfect for vacations, holidays, or personal days.
+                      </p>
+                    </label>
+                  </div>
+                  <div className={`flex items-start space-x-3 border-2 rounded-xl p-5 transition-all ${
+                    selectedType === 'break' 
+                      ? 'border-amber-500 bg-amber-50' 
+                      : 'border-border hover:border-amber-200'
+                  }`}>
+                    <RadioGroupItem value="break" id="break" className="mt-1" />
+                    <label htmlFor="break" className="cursor-pointer flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Coffee className="w-5 h-5 text-amber-600" />
+                        <span className="font-semibold text-sm">One-off Break</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Specific time slot on a single day. For appointments or short absences.
+                      </p>
+                    </label>
+                  </div>
+                </RadioGroup>
 
                 {/* Info about recurring breaks */}
-                <Card className="bg-primary/5 border-primary/20">
-                  <CardContent className="p-3">
-                    <p className="text-xs text-muted-foreground">
-                      💡 <strong>Need recurring breaks?</strong> Set up regular breaks (like lunch) in{" "}
-                      <button 
-                        type="button"
-                        onClick={() => navigate('/portal/timings')}
-                        className="text-primary hover:underline font-medium"
-                      >
-                        Opening Hours
-                      </button>
-                      {" "}by adding multiple time slots.
-                    </p>
-                  </CardContent>
-                </Card>
+                <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                  <p className="text-xs text-blue-900">
+                    💡 <strong>Need recurring breaks?</strong> Set up regular breaks (like lunch) in{" "}
+                    <button 
+                      type="button"
+                      onClick={() => navigate('/portal/timings')}
+                      className="text-blue-600 hover:underline font-semibold"
+                    >
+                      Opening Hours
+                    </button>
+                    {" "}by adding multiple time slots per day.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
 
+            {/* Details Card */}
+            <Card className="border border-border rounded-2xl hover:shadow-lg transition-shadow">
+              <CardHeader className="pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                    <Clock className="w-5 h-5 text-blue-700" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg">Details</CardTitle>
+                    <p className="text-sm text-muted-foreground">Add description and schedule</p>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-6">
                 {/* Reason/Description */}
-                <div className="space-y-2">
-                  <Label htmlFor="reason">
+                <div>
+                  <Label htmlFor="reason" className="text-sm font-semibold mb-2 block">
                     Reason / Description
                   </Label>
+                  <p className="text-xs text-muted-foreground mb-2">
+                    Optional: Add a note for your records
+                  </p>
                   <Textarea
                     id="reason"
                     {...register("reason")}
-                    placeholder={selectedType === 'break' ? "e.g., Doctor's appointment" : "e.g., Christmas Holiday, Vacation"}
-                    rows={2}
+                    placeholder={selectedType === 'break' ? "e.g., Doctor's appointment, Client meeting" : "e.g., Summer vacation, Christmas holiday"}
+                    rows={3}
+                    className="resize-none"
                   />
                 </div>
 
                 {/* Date/Time Selection based on type */}
                 {selectedType === 'break' ? (
-                  <>
+                  <div className="space-y-5">
                     {/* Single Date for Break */}
-                    <div className="space-y-2">
-                      <Label>Date *</Label>
+                    <div>
+                      <Label className="text-sm font-semibold mb-2 block">Date *</Label>
                       <Popover>
                         <PopoverTrigger asChild>
                           <Button
                             variant="outline"
                             className={cn(
-                              "w-full justify-start text-left font-normal",
+                              "w-full justify-start text-left font-normal h-11",
                               !date && "text-muted-foreground"
                             )}
                           >
                             <CalendarIcon className="mr-2 h-4 w-4" />
-                            {date ? format(date, "PPP") : <span>Pick a date</span>}
+                            {date ? format(date, "PPP") : <span>Select date</span>}
                           </Button>
                         </PopoverTrigger>
                         <PopoverContent className="w-auto p-0" align="start">
@@ -330,11 +353,11 @@ export default function AddBreak() {
                     </div>
 
                     {/* Time Selection */}
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>Start Time *</Label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <Label className="text-sm font-semibold mb-2 block">Start Time *</Label>
                         <Select value={startTime} onValueChange={setStartTime}>
-                          <SelectTrigger>
+                          <SelectTrigger className="h-11">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -346,10 +369,10 @@ export default function AddBreak() {
                           </SelectContent>
                         </Select>
                       </div>
-                      <div className="space-y-2">
-                        <Label>End Time *</Label>
+                      <div>
+                        <Label className="text-sm font-semibold mb-2 block">End Time *</Label>
                         <Select value={endTime} onValueChange={setEndTime}>
-                          <SelectTrigger>
+                          <SelectTrigger className="h-11">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -362,19 +385,31 @@ export default function AddBreak() {
                         </Select>
                       </div>
                     </div>
-                  </>
+
+                    {/* Duration preview for breaks */}
+                    {date && startTime && endTime && (
+                      <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl p-4">
+                        <div className="flex items-center gap-2 text-sm">
+                          <Clock className="w-4 h-4 text-amber-700" />
+                          <span className="text-amber-900">
+                            <strong>{format(date, "EEEE, MMMM d")}</strong> from <strong>{startTime}</strong> to <strong>{endTime}</strong>
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 ) : (
-                  <>
+                  <div className="space-y-5">
                     {/* Date Range for Holiday */}
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>Start Date *</Label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <Label className="text-sm font-semibold mb-2 block">Start Date *</Label>
                         <Popover>
                           <PopoverTrigger asChild>
                             <Button
                               variant="outline"
                               className={cn(
-                                "w-full justify-start text-left font-normal",
+                                "w-full justify-start text-left font-normal h-11",
                                 !startDate && "text-muted-foreground"
                               )}
                             >
@@ -393,19 +428,19 @@ export default function AddBreak() {
                           </PopoverContent>
                         </Popover>
                       </div>
-                      <div className="space-y-2">
-                        <Label>End Date (Optional)</Label>
+                      <div>
+                        <Label className="text-sm font-semibold mb-2 block">End Date</Label>
                         <Popover>
                           <PopoverTrigger asChild>
                             <Button
                               variant="outline"
                               className={cn(
-                                "w-full justify-start text-left font-normal",
+                                "w-full justify-start text-left font-normal h-11",
                                 !endDate && "text-muted-foreground"
                               )}
                             >
                               <CalendarIcon className="mr-2 h-4 w-4" />
-                              {endDate ? format(endDate, "PPP") : <span>End date</span>}
+                              {endDate ? format(endDate, "PPP") : <span>Optional</span>}
                             </Button>
                           </PopoverTrigger>
                           <PopoverContent className="w-auto p-0" align="start">
@@ -419,51 +454,61 @@ export default function AddBreak() {
                             />
                           </PopoverContent>
                         </Popover>
-                        <p className="text-xs text-muted-foreground">
-                          Leave empty for single day
+                        <p className="text-xs text-muted-foreground mt-1.5">
+                          Leave empty for a single day
                         </p>
                       </div>
                     </div>
 
                     {/* Duration Display */}
-                    {startDate && endDate && (
-                      <div className="bg-muted/50 p-3 rounded-lg">
-                        <p className="text-sm text-muted-foreground">
-                          Duration: <strong>{differenceInDays(endDate, startDate) + 1} day(s)</strong>
-                        </p>
+                    {startDate && (
+                      <div className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-xl p-4">
+                        <div className="flex items-center gap-2 text-sm text-purple-900">
+                          <CalendarIcon className="w-4 h-4 text-purple-700" />
+                          <span>
+                            <strong>{endDate ? differenceInDays(endDate, startDate) + 1 : 1} day(s)</strong> away from{" "}
+                            <strong>{format(startDate, "MMM d")}</strong>
+                            {endDate && <> to <strong>{format(endDate, "MMM d, yyyy")}</strong></>}
+                          </span>
+                        </div>
                       </div>
                     )}
-                  </>
+                  </div>
                 )}
+              </CardContent>
+            </Card>
 
-                {/* Action Buttons */}
-                <div className={`flex ${isMobile ? 'flex-col gap-2' : 'justify-end space-x-3'} pt-4`}>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => navigate("/portal/breaks")}
-                    className={isMobile ? "w-full" : ""}
-                  >
-                    Cancel
-                  </Button>
-                  <Button type="submit" disabled={saving} className={isMobile ? "w-full" : ""}>
-                    {saving ? "Saving..." : breakId ? "Update" : "Add Time Off"}
-                  </Button>
-                </div>
-              </form>
-            </CardContent>
-          </Card>
+            {/* Action Buttons */}
+            <div className="flex justify-end gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => navigate("/portal/breaks")}
+                size="lg"
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={saving} size="lg">
+                {saving ? "Saving..." : breakId ? "Update Time Off" : "Add Time Off"}
+              </Button>
+            </div>
+          </form>
         </div>
 
         {/* Right Column - Existing Time Off */}
         {!isMobile && (
           <div className="lg:col-span-1">
-            <Card className="bg-card border-card-border shadow-sm sticky top-6">
-              <CardHeader>
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <Coffee className="w-5 h-5" />
-                  Existing Time Off
-                </CardTitle>
+            <Card className="border border-border rounded-2xl hover:shadow-lg transition-shadow sticky top-6">
+              <CardHeader className="pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+                    <Coffee className="w-5 h-5 text-green-700" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg">Existing Time Off</CardTitle>
+                    <p className="text-xs text-muted-foreground">Your scheduled absences</p>
+                  </div>
+                </div>
               </CardHeader>
               <CardContent className="space-y-4">
                 <Tabs defaultValue="single">
@@ -472,50 +517,63 @@ export default function AddBreak() {
                     <TabsTrigger value="multiple" className="text-xs">Multiple Days</TabsTrigger>
                   </TabsList>
 
-                  <TabsContent value="single" className="space-y-3 mt-4">
+                  <TabsContent value="single" className="space-y-2 mt-4">
                     <div className="space-y-2 max-h-[500px] overflow-y-auto">
                       {singleDayTimeOff.map((timeOff) => (
-                        <div key={timeOff.id} className="p-3 border rounded-lg space-y-1 hover:bg-muted/50 transition-colors">
-                          <div className="flex items-start justify-between">
-                            <h4 className="font-medium text-sm">{timeOff.reason || 'Time Off'}</h4>
-                            <Badge variant={timeOff.type === 'break' ? 'default' : 'outline'} className="text-xs">
+                        <div key={timeOff.id} className="p-3 border border-border rounded-xl space-y-2 hover:bg-muted/50 transition-colors">
+                          <div className="flex items-start justify-between gap-2">
+                            <h4 className="font-semibold text-sm line-clamp-1">{timeOff.reason || 'Time Off'}</h4>
+                            <Badge 
+                              variant={timeOff.type === 'break' ? 'default' : 'outline'} 
+                              className="text-xs shrink-0"
+                            >
                               {timeOff.type === 'break' ? 'Break' : 'Day Off'}
                             </Badge>
                           </div>
-                          <p className="text-xs text-muted-foreground">
-                            {format(new Date(timeOff.starts_at), "PPP")}
-                          </p>
-                          {timeOff.type === 'break' && (
-                            <p className="text-xs text-muted-foreground flex items-center gap-1">
-                              <Clock className="w-3 h-3" />
-                              {format(new Date(timeOff.starts_at), "HH:mm")} - {format(new Date(timeOff.ends_at), "HH:mm")}
+                          <div className="space-y-1">
+                            <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                              <CalendarIcon className="w-3 h-3" />
+                              {format(new Date(timeOff.starts_at), "PPP")}
                             </p>
-                          )}
+                            {timeOff.type === 'break' && (
+                              <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                                <Clock className="w-3 h-3" />
+                                {format(new Date(timeOff.starts_at), "HH:mm")} - {format(new Date(timeOff.ends_at), "HH:mm")}
+                              </p>
+                            )}
+                          </div>
                         </div>
                       ))}
                       {singleDayTimeOff.length === 0 && (
-                        <p className="text-sm text-muted-foreground text-center py-8">No single-day time off</p>
+                        <div className="text-center py-8">
+                          <Coffee className="w-8 h-8 text-muted-foreground/50 mx-auto mb-2" />
+                          <p className="text-sm text-muted-foreground">No single-day time off</p>
+                        </div>
                       )}
                     </div>
                   </TabsContent>
 
-                  <TabsContent value="multiple" className="space-y-3 mt-4">
+                  <TabsContent value="multiple" className="space-y-2 mt-4">
                     <div className="space-y-2 max-h-[500px] overflow-y-auto">
                       {multiDayTimeOff.map((timeOff) => (
-                        <div key={timeOff.id} className="p-3 border rounded-lg space-y-2 hover:bg-muted/50 transition-colors">
-                          <div className="flex items-start justify-between">
-                            <h4 className="font-medium text-sm">{timeOff.reason || 'Holiday'}</h4>
-                            <Badge variant="outline" className="text-xs">
+                        <div key={timeOff.id} className="p-3 border border-border rounded-xl space-y-2 hover:bg-muted/50 transition-colors">
+                          <div className="flex items-start justify-between gap-2">
+                            <h4 className="font-semibold text-sm line-clamp-1">{timeOff.reason || 'Holiday'}</h4>
+                            <Badge variant="outline" className="text-xs shrink-0 bg-purple-50 border-purple-200 text-purple-700">
                               {differenceInDays(new Date(timeOff.ends_at), new Date(timeOff.starts_at))} days
                             </Badge>
                           </div>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                            <CalendarIcon className="w-3 h-3" />
                             {format(new Date(timeOff.starts_at), "MMM d")} - {format(new Date(timeOff.ends_at), "MMM d, yyyy")}
                           </p>
                         </div>
                       ))}
                       {multiDayTimeOff.length === 0 && (
-                        <p className="text-sm text-muted-foreground text-center py-8">No multi-day holidays</p>
+                        <div className="text-center py-8">
+                          <CalendarIcon className="w-8 h-8 text-muted-foreground/50 mx-auto mb-2" />
+                          <p className="text-sm text-muted-foreground">No multi-day holidays</p>
+                        </div>
                       )}
                     </div>
                   </TabsContent>
