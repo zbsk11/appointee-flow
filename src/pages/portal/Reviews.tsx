@@ -134,47 +134,35 @@ export default function Reviews() {
       {/* Stats Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
         <Card className="bg-gradient-to-br from-amber-50/50 to-yellow-50/50 dark:from-amber-950/10 dark:to-yellow-950/10 border-amber-100 dark:border-amber-900/30">
-          <CardContent className="p-4 md:p-6 relative">
-            <Star className="absolute top-4 right-4 md:top-6 md:right-6 h-5 w-5 md:h-6 md:w-6 text-yellow-500 fill-yellow-500" />
-            <div>
-              <p className="text-xs md:text-sm text-muted-foreground">Average Rating</p>
-              <div className="flex items-center gap-1.5 md:gap-2 mt-1.5 md:mt-2">
-                <p className="text-xl md:text-2xl font-bold text-brand-primary">{avgRating.toFixed(1)}</p>
-                <div className="hidden sm:flex items-center">
-                  {renderStars(Math.round(avgRating))}
-                </div>
+          <CardContent className="p-4 md:p-6">
+            <p className="text-xs md:text-sm text-muted-foreground">Average Rating</p>
+            <div className="flex items-center gap-1.5 md:gap-2 mt-1.5 md:mt-2">
+              <p className="text-xl md:text-2xl font-bold text-brand-primary">{avgRating.toFixed(1)}</p>
+              <div className="hidden sm:flex items-center">
+                {renderStars(Math.round(avgRating))}
               </div>
             </div>
           </CardContent>
         </Card>
 
         <Card className="bg-gradient-to-br from-blue-50/50 to-indigo-50/50 dark:from-blue-950/10 dark:to-indigo-950/10 border-blue-100 dark:border-blue-900/30">
-          <CardContent className="p-4 md:p-6 relative">
-            <MessageSquare className="absolute top-4 right-4 md:top-6 md:right-6 h-5 w-5 md:h-6 md:w-6 text-blue-600 dark:text-blue-400" />
-            <div>
-              <p className="text-xs md:text-sm text-muted-foreground">Total Reviews</p>
-              <p className="text-xl md:text-2xl font-bold text-brand-primary mt-1.5 md:mt-2">{reviews.length}</p>
-            </div>
+          <CardContent className="p-4 md:p-6">
+            <p className="text-xs md:text-sm text-muted-foreground">Total Reviews</p>
+            <p className="text-xl md:text-2xl font-bold text-brand-primary mt-1.5 md:mt-2">{reviews.length}</p>
           </CardContent>
         </Card>
 
         <Card className="bg-gradient-to-br from-emerald-50/50 to-teal-50/50 dark:from-emerald-950/10 dark:to-teal-950/10 border-emerald-100 dark:border-emerald-900/30">
-          <CardContent className="p-4 md:p-6 relative">
-            <CheckCircle2 className="absolute top-4 right-4 md:top-6 md:right-6 h-5 w-5 md:h-6 md:w-6 text-emerald-600 dark:text-emerald-400" />
-            <div>
-              <p className="text-xs md:text-sm text-muted-foreground">Approved</p>
-              <p className="text-xl md:text-2xl font-bold text-brand-primary mt-1.5 md:mt-2">{reviews.filter(r => r.approved).length}</p>
-            </div>
+          <CardContent className="p-4 md:p-6">
+            <p className="text-xs md:text-sm text-muted-foreground">Approved</p>
+            <p className="text-xl md:text-2xl font-bold text-brand-primary mt-1.5 md:mt-2">{reviews.filter(r => r.approved).length}</p>
           </CardContent>
         </Card>
 
         <Card className="bg-gradient-to-br from-orange-50/50 to-amber-50/50 dark:from-orange-950/10 dark:to-amber-950/10 border-orange-100 dark:border-orange-900/30">
-          <CardContent className="p-4 md:p-6 relative">
-            <Clock className="absolute top-4 right-4 md:top-6 md:right-6 h-5 w-5 md:h-6 md:w-6 text-orange-600 dark:text-orange-400" />
-            <div>
-              <p className="text-xs md:text-sm text-muted-foreground">Pending</p>
-              <p className="text-xl md:text-2xl font-bold text-brand-primary mt-1.5 md:mt-2">{reviews.filter(r => !r.approved).length}</p>
-            </div>
+          <CardContent className="p-4 md:p-6">
+            <p className="text-xs md:text-sm text-muted-foreground">Pending</p>
+            <p className="text-xl md:text-2xl font-bold text-brand-primary mt-1.5 md:mt-2">{reviews.filter(r => !r.approved).length}</p>
           </CardContent>
         </Card>
       </div>
