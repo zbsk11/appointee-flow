@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Clock, Save, Plus, Trash2, Calendar, Sun } from "lucide-react";
+import { Clock, Save, Plus, Trash2, Calendar, Sun, AlertCircle } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -45,12 +45,28 @@ export default function Timings() {
       sessions: [{ start_time: "09:00", end_time: "17:00" }]
     }))
   );
+  const [originalSchedule, setOriginalSchedule] = useState<DaySchedule[]>(
+    DAYS.map(day => ({
+      weekday: day.value,
+      isOpen: false,
+      sessions: [{ start_time: "09:00", end_time: "17:00" }]
+    }))
+  );
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [showSaveDialog, setShowSaveDialog] = useState(false);
 
   useEffect(() => {
     loadData();
   }, []);
+
+  // Detect unsaved changes
+  useEffect(() => {
+    const hasChanges = JSON.stringify(schedule) !== JSON.stringify(originalSchedule);
+    setHasUnsavedChanges(hasChanges);
+    setShowSaveDialog(hasChanges);
+  }, [schedule, originalSchedule]);
 
   const loadData = async () => {
     try {
@@ -84,6 +100,7 @@ export default function Timings() {
         });
 
         setSchedule(updatedSchedule);
+        setOriginalSchedule(updatedSchedule);
       }
     } catch (error) {
       console.error('Error loading opening hours:', error);
@@ -141,6 +158,8 @@ export default function Timings() {
       });
 
       await updateOpeningHours(business.id, hours);
+      setOriginalSchedule(schedule);
+      setShowSaveDialog(false);
       toast.success("Opening hours updated successfully");
     } catch (error) {
       console.error('Error saving opening hours:', error);
@@ -148,6 +167,12 @@ export default function Timings() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleDiscardChanges = () => {
+    setSchedule(originalSchedule);
+    setShowSaveDialog(false);
+    toast.info("Changes discarded");
   };
 
   const openDays = schedule.filter(d => d.isOpen).length;
@@ -177,14 +202,6 @@ export default function Timings() {
             <h1 className={isMobile ? "text-2xl font-bold" : "text-3xl font-bold"}>Opening Hours</h1>
             {!isMobile && <p className="text-muted-foreground mt-1">Set your business hours and break times</p>}
           </div>
-          <Button 
-            onClick={handleSave} 
-            disabled={saving}
-            size={isMobile ? "sm" : "default"}
-          >
-            <Save className="w-4 h-4 mr-2" />
-            {isMobile ? "Save" : (saving ? "Saving..." : "Save Changes")}
-          </Button>
         </div>
 
         {/* Stats Cards */}
@@ -423,6 +440,40 @@ export default function Timings() {
               </div>
             </CardContent>
           </Card>
+        )}
+
+        {/* Save Changes Dialog - Floating */}
+        {showSaveDialog && (
+          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4">
+            <div className="bg-gradient-to-r from-primary/95 to-primary-foreground/95 backdrop-blur-lg rounded-2xl shadow-2xl border border-primary/20 p-4 sm:p-5 animate-in slide-in-from-bottom-5">
+              <div className="flex items-start gap-4">
+                <div className="p-2 bg-white/10 rounded-lg flex-shrink-0">
+                  <AlertCircle className="w-5 h-5 text-white" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-white font-semibold text-sm sm:text-base mb-1">Unsaved Changes</h3>
+                  <p className="text-white/80 text-xs sm:text-sm">You have unsaved changes to your opening hours</p>
+                </div>
+              </div>
+              <div className="flex gap-2 mt-4">
+                <Button
+                  variant="ghost"
+                  onClick={handleDiscardChanges}
+                  disabled={saving}
+                  className="flex-1 bg-white/10 hover:bg-white/20 text-white border-white/20 text-xs sm:text-sm h-9"
+                >
+                  Discard
+                </Button>
+                <Button
+                  onClick={handleSave}
+                  disabled={saving}
+                  className="flex-1 bg-white text-primary hover:bg-white/90 text-xs sm:text-sm h-9"
+                >
+                  {saving ? "Saving..." : "Save Changes"}
+                </Button>
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </div>
