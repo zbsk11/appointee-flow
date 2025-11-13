@@ -386,8 +386,8 @@ export default function SmartPricing() {
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-4">
-          <h2 className="text-xl font-bold text-foreground">Active Rules</h2>
+        <div className="space-y-6">
+          <h2 className="text-xl font-bold text-foreground mb-2">Active Rules</h2>
           {rules.map((rule) => {
             const Icon = getRuleIcon(rule);
             const demoSlots = generateDemoSlots(rule);
@@ -398,16 +398,16 @@ export default function SmartPricing() {
             
             return (
               <Card key={rule.id} className="border border-border rounded-2xl hover:shadow-lg transition-shadow">
-                <CardContent className="py-6">
-                  <div className="space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                      <div className="flex items-start gap-4 flex-1">
+                <CardContent className="p-6 md:p-8">
+                  <div className="space-y-6">
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6">
+                      <div className="flex items-start gap-5 flex-1">
                         <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
                           <Icon className="w-5 h-5 text-primary" />
                         </div>
-                        <div className="flex-1 min-w-0 space-y-3">
+                        <div className="flex-1 min-w-0 space-y-4">
                           <div>
-                            <div className="flex items-center gap-2 flex-wrap mb-2">
+                            <div className="flex items-center gap-2 flex-wrap mb-3">
                               <Badge 
                                 variant={rule.active ? "default" : "outline"} 
                                 className="text-xs font-semibold"
@@ -456,7 +456,7 @@ export default function SmartPricing() {
                           )}
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 flex-shrink-0">
+                      <div className="flex items-center gap-3 flex-shrink-0">
                         <Switch
                           checked={rule.active}
                           onCheckedChange={() => toggleRuleActive(rule.id, rule.active)}
@@ -496,7 +496,7 @@ export default function SmartPricing() {
                             </Button>
                           )}
                         </div>
-                        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
+                        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
                           {visibleSlots.map((slot, idx) => (
                             <div
                               key={idx}
