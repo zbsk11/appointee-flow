@@ -599,11 +599,11 @@ export default function Profile() {
         </Card>
 
         {/* Contact Information */}
-        <Card className="bg-card border-0 shadow-none">
-          <CardHeader className="pb-3 px-0">
+        <Card className="bg-card border border-border rounded-xl shadow-sm">
+          <CardHeader className="pb-3 px-4 md:px-6">
             <CardTitle className="text-sm md:text-lg">Contact Information</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4 px-0">
+          <CardContent className="space-y-4 px-4 md:px-6">
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <div>
                 <Label htmlFor="phone" className="text-xs md:text-sm mb-1.5 block">Phone</Label>
@@ -632,8 +632,8 @@ export default function Profile() {
         </Card>
 
         {/* Address */}
-        <Card className="bg-card border-0 shadow-none">
-          <CardHeader className="pb-3 px-0">
+        <Card className="bg-card border border-border rounded-xl shadow-sm">
+          <CardHeader className="pb-3 px-4 md:px-6">
             <CardTitle className="text-sm md:text-lg">Address</CardTitle>
             {isShopMember && userShop && (
               <div className="mt-2 p-3 sm:p-4 bg-blue-50 border border-blue-200 rounded-lg">
@@ -654,7 +654,7 @@ export default function Profile() {
               </div>
             )}
           </CardHeader>
-          <CardContent className="space-y-4 px-0">
+          <CardContent className="space-y-4 px-4 md:px-6">
             <div>
               <Label htmlFor="line1" className="text-xs md:text-sm mb-1.5 block">Address Line 1</Label>
               <Input
@@ -721,8 +721,8 @@ export default function Profile() {
 
         {/* Pending Shop Invitations */}
         {pendingInvites.length > 0 && !isShopMember && (
-          <Card className="bg-card border-0 shadow-none">
-            <CardHeader className="pb-3 px-0">
+          <Card className="bg-card border border-border rounded-xl shadow-sm">
+            <CardHeader className="pb-3 px-4 md:px-6">
               <CardTitle className="text-sm md:text-lg flex items-center gap-2">
                 <Building2 className="w-5 h-5" />
                 Shop Invitations
@@ -731,7 +731,7 @@ export default function Profile() {
                 You have pending invitations to join shops
               </p>
             </CardHeader>
-            <CardContent className="space-y-4 px-0">
+            <CardContent className="space-y-4 px-4 md:px-6">
               {pendingInvites.map((invite) => {
                 const isPremium = business?.subscription_plan?.toLowerCase().includes('premium') || 
                                 business?.subscription_plan?.toLowerCase().includes('advanced');
