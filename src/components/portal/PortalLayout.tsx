@@ -6,7 +6,7 @@ import {
   Calendar as CalendarIcon, 
   Wrench,
   Plus,
-  DollarSign,
+  PoundSterling,
   Clock,
   Coffee,
   CreditCard,
@@ -74,7 +74,7 @@ const sidebarGroups = [
       { 
         id: "pricing", 
         label: "Smart Pricing", 
-        icon: DollarSign, 
+        icon: PoundSterling, 
         path: "/portal/pricing",
         badge: { text: "Beta", variant: "default" as const, className: "bg-green-100 text-green-800 border-green-200" }
       },

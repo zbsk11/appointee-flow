@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { CreditCard, TrendingUp, Calendar, Download, CheckCircle2, XCircle, AlertCircle, DollarSign, Percent, Save, ExternalLink, RefreshCw, Building2, Banknote, Unplug, X } from "lucide-react";
+import { CreditCard, TrendingUp, Calendar, Download, CheckCircle2, XCircle, AlertCircle, PoundSterling, Percent, Save, ExternalLink, RefreshCw, Building2, Banknote, Unplug, X } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -525,7 +525,7 @@ export default function Payments() {
 
                 <div className="p-3 bg-white dark:bg-gray-900 rounded-lg border">
                   <div className="flex items-center gap-2 mb-1">
-                    <DollarSign className="w-4 h-4 text-blue-600" />
+                    <PoundSterling className="w-4 h-4 text-blue-600" />
                     <div className="text-xs text-muted-foreground">Pending Balance</div>
                   </div>
                   <div className="text-lg font-bold text-blue-600">
@@ -614,7 +614,7 @@ export default function Payments() {
                     <div className="flex-1 max-w-xs">
                       <Label htmlFor="deposit_amount" className="text-sm">Deposit Amount (£)</Label>
                       <div className="flex items-center gap-2 mt-1">
-                        <DollarSign className="w-4 h-4 text-muted-foreground" />
+                        <PoundSterling className="w-4 h-4 text-muted-foreground" />
                         <Input
                           id="deposit_amount"
                           type="number"
@@ -678,7 +678,7 @@ export default function Payments() {
                 <div className="text-xs text-blue-500 dark:text-blue-400/70">After all fees</div>
               </div>
               <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-                <DollarSign className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                <PoundSterling className="w-6 h-6 text-blue-600 dark:text-blue-400" />
               </div>
             </div>
           </CardContent>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, DollarSign, Clock, FileText, Tag, Package } from "lucide-react";
+import { ArrowLeft, PoundSterling, Clock, FileText, Tag, Package } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -226,7 +226,7 @@ export default function AddAddon() {
                 {/* Price */}
                 <div className="space-y-2">
                   <div className="relative">
-                    <DollarSign className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+                    <PoundSterling className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
                     <Input
                       id="price"
                       type="number"

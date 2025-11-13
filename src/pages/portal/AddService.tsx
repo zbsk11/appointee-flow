@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Plus, Clock, DollarSign, Tag, List, FileText } from "lucide-react";
+import { ArrowLeft, Plus, Clock, PoundSterling, Tag, List, FileText } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -150,12 +150,13 @@ export default function AddService() {
             <CardContent className={isMobile ? "p-4 pt-0" : "p-5 pt-0"}>
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                 <div>
+                  <label htmlFor="name" className="text-sm font-semibold mb-2 block">Service Name *</label>
                   <div className="relative">
                     <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input
                       id="name"
                       {...register("name", { required: "Service name is required" })}
-                      placeholder="Service Name *"
+                      placeholder="Enter service name"
                       className={isMobile ? "h-11 pl-10" : "h-11 pl-10"}
                     />
                   </div>
@@ -165,25 +166,27 @@ export default function AddService() {
                 </div>
 
                 <div>
+                  <label htmlFor="description" className="text-sm font-semibold mb-2 block">Description (Optional)</label>
                   <Textarea
                     id="description"
                     {...register("description")}
-                    placeholder="Description (optional)"
+                    placeholder="Describe the service..."
                     rows={isMobile ? 3 : 4}
                     className="resize-none"
                   />
                 </div>
 
-                <div className={isMobile ? "space-y-4" : "grid grid-cols-2 gap-4"}>
+                <div className="grid grid-cols-2 gap-4">
                   <div>
+                    <label htmlFor="price" className="text-sm font-semibold mb-2 block">Price (£) *</label>
                     <div className="relative">
-                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <PoundSterling className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <Input
                         id="price"
                         type="number"
                         step="0.01"
                         {...register("price", { required: "Price is required", min: 0 })}
-                        placeholder="Price (£) *"
+                        placeholder="0.00"
                         className={isMobile ? "h-11 pl-10" : "h-11 pl-10"}
                       />
                     </div>
@@ -193,13 +196,14 @@ export default function AddService() {
                   </div>
 
                   <div>
+                    <label htmlFor="duration_min" className="text-sm font-semibold mb-2 block">Duration (mins) *</label>
                     <div className="relative">
                       <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <Input
                         id="duration_min"
                         type="number"
                         {...register("duration_min", { required: "Duration is required", min: 1 })}
-                        placeholder="Duration (minutes) *"
+                        placeholder="30"
                         className={isMobile ? "h-11 pl-10" : "h-11 pl-10"}
                       />
                     </div>
@@ -291,7 +295,7 @@ export default function AddService() {
             </CardHeader>
             <CardContent className={isMobile ? "p-0" : "p-5 pt-0"}>
               {categories.length > 0 && (
-                <div className="mb-3 overflow-x-auto pb-2">
+                <div className={isMobile ? "mb-3 overflow-x-auto pb-2 px-4" : "mb-3 overflow-x-auto pb-2"}>
                   <div className="flex gap-2">
                     <Button
                       variant={activeTab === "all" ? "default" : "outline"}

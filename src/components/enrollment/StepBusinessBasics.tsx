@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Scissors, HandHeart, Sparkles, Eye, PaintBucket, Building, Globe, Clock, DollarSign } from "lucide-react";
+import { Scissors, HandHeart, Sparkles, Eye, PaintBucket, Building, Globe, Clock, PoundSterling } from "lucide-react";
 import { useEnrollment } from "@/contexts/EnrollmentContext";
 
 const schema = z.object({

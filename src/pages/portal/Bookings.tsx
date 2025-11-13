@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Calendar, Filter, Search, Plus, MoreHorizontal, User, Clock, DollarSign, Check, X, CalendarClock, Eye } from "lucide-react";
+import { Calendar, Filter, Search, Plus, MoreHorizontal, User, Clock, PoundSterling, Check, X, CalendarClock, Eye } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -419,7 +419,7 @@ export default function Bookings() {
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center space-x-1">
-                            <DollarSign className="w-4 h-4 text-green-600" />
+                            <PoundSterling className="w-4 h-4 text-green-600" />
                             <span className="font-medium text-green-600">
                               £{booking.total_price?.toFixed(2)}
                             </span>

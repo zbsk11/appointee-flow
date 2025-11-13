@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Search, Tag, Trash2, Package, DollarSign, Clock } from "lucide-react";
+import { Plus, Search, Tag, Trash2, Package, PoundSterling, Clock } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";

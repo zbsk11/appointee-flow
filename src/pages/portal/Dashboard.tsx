@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { 
   Calendar, 
-  DollarSign, 
+  PoundSterling, 
   Users,
   Copy,
   Check,
@@ -143,7 +143,7 @@ export default function Dashboard() {
     {
       title: "EARNINGS (£)",
       value: `£${stats.revenue.toFixed(2)}`,
-      icon: DollarSign,
+      icon: PoundSterling,
     },
     {
       title: "NEW CLIENTS",
@@ -397,7 +397,7 @@ export default function Dashboard() {
               <CardContent className="p-3 md:p-6">
                 <div className="flex items-start justify-between mb-2 md:mb-4">
                   <div className="p-1 md:p-2 bg-primary/15 rounded-lg">
-                    <DollarSign className="w-3.5 h-3.5 md:w-5 md:h-5 text-primary" />
+                    <PoundSterling className="w-3.5 h-3.5 md:w-5 md:h-5 text-primary" />
                   </div>
                   <div className={`flex items-center gap-0.5 md:gap-1 px-1.5 md:px-2 py-0.5 md:py-1 rounded-full text-[10px] md:text-xs font-medium ${
                     currentChange >= 0 
