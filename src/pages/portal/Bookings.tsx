@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Calendar, Filter, Search, Plus, MoreHorizontal, User, Clock, PoundSterling, Check, X, CalendarClock, Eye } from "lucide-react";
+import { Calendar, Filter, Search, Plus, MoreHorizontal, User, Clock, PoundSterling, Check, X, CalendarClock, Eye, AlertCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { 
   DropdownMenu,
   DropdownMenuContent,
@@ -24,14 +25,15 @@ import {
   TableRow 
 } from "@/components/ui/table";
 import { getUserBusiness, getBusinessAppointments, approveAppointment, cancelAppointment, rescheduleAppointment } from "@/lib/portal-queries";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 
 export default function Bookings() {
   const [business, setBusiness] = useState<any>(null);
   const [bookings, setBookings] = useState<any[]>([]);
+  const [awaitingApproval, setAwaitingApproval] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [dateFilter, setDateFilter] = useState("all");
+  const [activeTab, setActiveTab] = useState("today");
   const [loading, setLoading] = useState(true);
   const [selectedBooking, setSelectedBooking] = useState<any>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -53,6 +55,24 @@ export default function Bookings() {
       if (businessData) {
         const appointmentsData = await getBusinessAppointments(businessData.id);
         setBookings(appointmentsData);
+
+        // Fetch bookings awaiting customer confirmation
+        const { data: pendingChanges } = await supabase
+          .from('appointment_changes')
+          .select(`
+            *,
+            appointments!inner (
+              *,
+              customers (full_name, email, phone),
+              services (name, duration_min, price)
+            )
+          `)
+          .eq('appointments.business_id', businessData.id)
+          .eq('request_type', 'reschedule')
+          .eq('approved_by_business', true)
+          .is('approved_by_customer', null);
+
+        setAwaitingApproval(pendingChanges || []);
       }
     } catch (error) {
       console.error('Error loading bookings:', error);
@@ -114,33 +134,71 @@ export default function Bookings() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "confirmed":
-        return "bg-accent/20 text-accent-foreground border-0";
+        return "bg-green-500/10 text-green-600 dark:text-green-400 border-0";
       case "pending":
-        return "bg-pending/20 text-pending-foreground border-0";
+        return "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-0";
       case "completed":
-        return "bg-muted text-foreground border-0";
+        return "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-0";
       case "cancelled":
-        return "bg-muted text-muted-foreground border-0";
+        return "bg-red-500/10 text-red-600 dark:text-red-400 border-0";
       default:
         return "bg-muted text-foreground border-0";
     }
   };
 
-  const filteredBookings = bookings.filter(booking => {
-    const customerName = booking.customers?.full_name || '';
-    const serviceName = booking.services?.name || '';
-    const matchesSearch = customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         serviceName.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === "all" || booking.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
+  const filterBookingsByTab = (bookings: any[]) => {
+    const now = new Date();
+    const startOfToday = new Date(now.setHours(0, 0, 0, 0));
+    const endOfToday = new Date(now.setHours(23, 59, 59, 999));
+
+    return bookings.filter(booking => {
+      const bookingDate = new Date(booking.start_at);
+      const customerName = booking.customers?.full_name || '';
+      const serviceName = booking.services?.name || '';
+      const matchesSearch = customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           serviceName.toLowerCase().includes(searchTerm.toLowerCase());
+
+      if (!matchesSearch) return false;
+
+      switch (activeTab) {
+        case "today":
+          return bookingDate >= startOfToday && bookingDate <= endOfToday;
+        case "upcoming":
+          return bookingDate > endOfToday && booking.status !== "cancelled" && booking.status !== "completed";
+        case "past":
+          return bookingDate < startOfToday || booking.status === "completed";
+        case "pending":
+          return booking.status === "pending";
+        default:
+          return true;
+      }
+    });
+  };
+
+  const filteredBookings = filterBookingsByTab(bookings);
 
   const stats = {
-    total: bookings.length,
-    confirmed: bookings.filter(b => b.status === "confirmed").length,
+    today: bookings.filter(b => {
+      const bookingDate = new Date(b.start_at);
+      const now = new Date();
+      const startOfToday = new Date(now.setHours(0, 0, 0, 0));
+      const endOfToday = new Date(now.setHours(23, 59, 59, 999));
+      return bookingDate >= startOfToday && bookingDate <= endOfToday;
+    }).length,
+    upcoming: bookings.filter(b => {
+      const bookingDate = new Date(b.start_at);
+      const now = new Date();
+      const endOfToday = new Date(now.setHours(23, 59, 59, 999));
+      return bookingDate > endOfToday && b.status !== "cancelled" && b.status !== "completed";
+    }).length,
+    past: bookings.filter(b => {
+      const bookingDate = new Date(b.start_at);
+      const now = new Date();
+      const startOfToday = new Date(now.setHours(0, 0, 0, 0));
+      return bookingDate < startOfToday || b.status === "completed";
+    }).length,
     pending: bookings.filter(b => b.status === "pending").length,
-    completed: bookings.filter(b => b.status === "completed").length,
-    cancelled: bookings.filter(b => b.status === "cancelled").length
+    awaitingApproval: awaitingApproval.length
   };
 
   if (loading) {
@@ -166,279 +224,124 @@ export default function Bookings() {
           <h1 className="text-xl lg:text-3xl font-bold text-brand-primary">Bookings</h1>
           <p className="text-muted-foreground text-xs lg:text-sm hidden sm:block">Manage your appointments and reservations</p>
         </div>
-        <Button className="bg-primary text-primary-foreground" size="sm">
+        <Button className="bg-primary text-primary-foreground hover:bg-primary/90" size="sm">
           <Plus className="w-4 h-4 lg:mr-2" />
           <span className="hidden lg:inline">New Booking</span>
         </Button>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-3 lg:grid-cols-5 gap-2 lg:gap-4">
-        <Card className="bg-card border-card-border shadow-sm">
-          <CardContent className="p-2 lg:p-4 text-center">
-            <div className="text-lg lg:text-2xl font-bold text-card-foreground">{stats.total}</div>
-            <div className="text-[10px] lg:text-sm text-muted-foreground">Total</div>
-          </CardContent>
-        </Card>
-        <Card className="bg-card border-card-border shadow-sm">
-          <CardContent className="p-2 lg:p-4 text-center">
-            <div className="text-lg lg:text-2xl font-bold text-green-600">{stats.confirmed}</div>
-            <div className="text-[10px] lg:text-sm text-muted-foreground">Confirmed</div>
-          </CardContent>
-        </Card>
-        <Card className="bg-card border-card-border shadow-sm">
-          <CardContent className="p-2 lg:p-4 text-center">
-            <div className="text-lg lg:text-2xl font-bold text-yellow-600">{stats.pending}</div>
-            <div className="text-[10px] lg:text-sm text-muted-foreground">Pending</div>
-          </CardContent>
-        </Card>
-        <Card className="bg-card border-card-border shadow-sm lg:block hidden">
-          <CardContent className="p-4 text-center">
-            <div className="text-2xl font-bold text-blue-600">{stats.completed}</div>
-            <div className="text-sm text-muted-foreground">Completed</div>
-          </CardContent>
-        </Card>
-        <Card className="bg-card border-card-border shadow-sm lg:block hidden">
-          <CardContent className="p-4 text-center">
-            <div className="text-2xl font-bold text-red-600">{stats.cancelled}</div>
-            <div className="text-sm text-muted-foreground">Cancelled</div>
-          </CardContent>
-        </Card>
+      {/* Search Bar */}
+      <div className="relative">
+        <Search className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+        <Input
+          placeholder="Search by customer name or service..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="pl-10 h-11"
+        />
       </div>
 
-      {/* Filters */}
-      <Card className="bg-card border-card-border shadow-sm">
-        <CardContent className="p-3 lg:p-4">
-          <div className="flex flex-col md:flex-row gap-2 lg:gap-4">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-2.5 lg:top-3 w-4 h-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search bookings..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 h-9 lg:h-10 text-sm"
-                />
-              </div>
-            </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full md:w-36 lg:w-48 h-9 lg:h-10 text-sm">
-                <SelectValue placeholder="Filter by status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Statuses</SelectItem>
-                <SelectItem value="confirmed">Confirmed</SelectItem>
-                <SelectItem value="pending">Pending</SelectItem>
-                <SelectItem value="completed">Completed</SelectItem>
-                <SelectItem value="cancelled">Cancelled</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={dateFilter} onValueChange={setDateFilter}>
-              <SelectTrigger className="w-full md:w-36 lg:w-48 h-9 lg:h-10 text-sm hidden lg:flex">
-                <SelectValue placeholder="Filter by date" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Dates</SelectItem>
-                <SelectItem value="today">Today</SelectItem>
-                <SelectItem value="tomorrow">Tomorrow</SelectItem>
-                <SelectItem value="week">This Week</SelectItem>
-                <SelectItem value="month">This Month</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </CardContent>
-      </Card>
+      {/* Tabs Navigation */}
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="grid w-full grid-cols-5 h-auto p-1">
+          <TabsTrigger 
+            value="today" 
+            className="data-[state=active]:bg-blue-500/10 data-[state=active]:text-blue-600 dark:data-[state=active]:text-blue-400 flex flex-col gap-1 py-2"
+          >
+            <span className="text-xs lg:text-sm font-medium">Today</span>
+            <span className="text-lg lg:text-xl font-bold">{stats.today}</span>
+          </TabsTrigger>
+          <TabsTrigger 
+            value="upcoming" 
+            className="data-[state=active]:bg-purple-500/10 data-[state=active]:text-purple-600 dark:data-[state=active]:text-purple-400 flex flex-col gap-1 py-2"
+          >
+            <span className="text-xs lg:text-sm font-medium">Upcoming</span>
+            <span className="text-lg lg:text-xl font-bold">{stats.upcoming}</span>
+          </TabsTrigger>
+          <TabsTrigger 
+            value="past" 
+            className="data-[state=active]:bg-slate-500/10 data-[state=active]:text-slate-600 dark:data-[state=active]:text-slate-400 flex flex-col gap-1 py-2"
+          >
+            <span className="text-xs lg:text-sm font-medium">Past</span>
+            <span className="text-lg lg:text-xl font-bold">{stats.past}</span>
+          </TabsTrigger>
+          <TabsTrigger 
+            value="pending" 
+            className="data-[state=active]:bg-amber-500/10 data-[state=active]:text-amber-600 dark:data-[state=active]:text-amber-400 flex flex-col gap-1 py-2"
+          >
+            <span className="text-xs lg:text-sm font-medium">Pending</span>
+            <span className="text-lg lg:text-xl font-bold">{stats.pending}</span>
+          </TabsTrigger>
+          <TabsTrigger 
+            value="awaiting" 
+            className="data-[state=active]:bg-orange-500/10 data-[state=active]:text-orange-600 dark:data-[state=active]:text-orange-400 flex flex-col gap-1 py-2 relative"
+          >
+            <span className="text-xs lg:text-sm font-medium">Awaiting</span>
+            <span className="text-lg lg:text-xl font-bold">{stats.awaitingApproval}</span>
+            {stats.awaitingApproval > 0 && (
+              <span className="absolute top-1 right-1 w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
+            )}
+          </TabsTrigger>
+        </TabsList>
 
-      {/* Bookings List */}
-      <Card className="bg-card border-card-border shadow-sm">
-        <CardHeader className="p-4 lg:p-6">
-          <CardTitle className="text-base lg:text-xl font-semibold text-card-foreground">
-            All Bookings ({filteredBookings.length})
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="p-0 lg:p-6">
-          {filteredBookings.length > 0 ? (
-            <>
-              {/* Mobile Card View */}
-              <div className="lg:hidden space-y-2 px-4 pb-4">
-                {filteredBookings.map((booking) => (
-                  <Card 
-                    key={booking.id} 
-                    className="bg-muted/30 border-border hover:bg-muted/50 transition-colors cursor-pointer"
-                    onClick={() => {
-                      setSelectedBooking(booking);
-                      setDetailsOpen(true);
-                    }}
-                  >
-                    <CardContent className="p-3">
-                      <div className="flex items-start gap-3">
-                        {/* Avatar */}
-                        <Avatar className="w-10 h-10 flex-shrink-0">
-                          <AvatarImage src="" />
-                          <AvatarFallback className="bg-primary text-primary-foreground text-xs">
-                            {booking.customers?.full_name?.split(' ').map((n: string) => n[0]).join('') || 'C'}
-                          </AvatarFallback>
-                        </Avatar>
-                        
-                        {/* Content */}
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between gap-2 mb-1">
-                            <div className="min-w-0 flex-1">
-                              <div className="font-semibold text-sm text-card-foreground truncate">
-                                {booking.customers?.full_name || 'Unknown Customer'}
+        {/* Tab Content - All Tabs Show Bookings */}
+        {["today", "upcoming", "past", "pending"].map(tab => (
+          <TabsContent key={tab} value={tab} className="mt-6">
+            {filteredBookings.length > 0 ? (
+              <>
+                {/* Mobile Card View */}
+                <div className="lg:hidden space-y-2">
+                  {filteredBookings.map((booking) => (
+                    <Card 
+                      key={booking.id} 
+                      className="bg-muted/30 border-border hover:bg-muted/50 transition-colors cursor-pointer"
+                      onClick={() => {
+                        setSelectedBooking(booking);
+                        setDetailsOpen(true);
+                      }}
+                    >
+                      <CardContent className="p-3">
+                        <div className="flex items-start gap-3">
+                          <Avatar className="w-10 h-10 flex-shrink-0">
+                            <AvatarImage src="" />
+                            <AvatarFallback className="bg-primary text-primary-foreground text-xs">
+                              {booking.customers?.full_name?.split(' ').map((n: string) => n[0]).join('') || 'C'}
+                            </AvatarFallback>
+                          </Avatar>
+                          
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start justify-between gap-2 mb-1">
+                              <div className="min-w-0 flex-1">
+                                <div className="font-semibold text-sm text-card-foreground truncate">
+                                  {booking.customers?.full_name || 'Unknown Customer'}
+                                </div>
+                                <div className="text-xs text-muted-foreground truncate">
+                                  {booking.services?.name || 'Service'}
+                                </div>
                               </div>
-                              <div className="text-xs text-muted-foreground truncate">
-                                {booking.services?.name || 'Service'}
-                              </div>
+                              <Badge className={`${getStatusColor(booking.status)} text-[10px] px-1.5 py-0 flex-shrink-0`}>
+                                {booking.status}
+                              </Badge>
                             </div>
-                            <Badge className={`${getStatusColor(booking.status)} text-[10px] px-1.5 py-0 flex-shrink-0`}>
-                              {booking.status}
-                            </Badge>
+                            
+                            <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1.5">
+                              <Calendar className="w-3 h-3" />
+                              <span>{new Date(booking.start_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
+                              <span className="mx-1">•</span>
+                              <Clock className="w-3 h-3" />
+                              <span>{new Date(booking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                            </div>
                           </div>
                           
-                          {/* Date & Time */}
-                          <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1.5">
-                            <Calendar className="w-3 h-3" />
-                            <span>{new Date(booking.start_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
-                            <span className="mx-1">•</span>
-                            <Clock className="w-3 h-3" />
-                            <span>{new Date(booking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                          </div>
-                        </div>
-                        
-                        {/* Actions */}
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                            <Button variant="ghost" size="sm" className="h-8 w-8 p-0 flex-shrink-0">
-                              <MoreHorizontal className="w-4 h-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedBooking(booking);
-                              setDetailsOpen(true);
-                            }}>
-                              <Eye className="w-4 h-4 mr-2" />
-                              View Details
-                            </DropdownMenuItem>
-                            {booking.status === 'pending' && (
-                              <DropdownMenuItem onClick={(e) => {
-                                e.stopPropagation();
-                                handleApprove(booking.id);
-                              }}>
-                                <Check className="w-4 h-4 mr-2" />
-                                Approve
-                              </DropdownMenuItem>
-                            )}
-                            {booking.status !== 'cancelled' && booking.status !== 'completed' && (
-                              <>
-                                <DropdownMenuItem onClick={(e) => {
-                                  e.stopPropagation();
-                                  setSelectedBooking(booking);
-                                  setRescheduleOpen(true);
-                                }}>
-                                  <CalendarClock className="w-4 h-4 mr-2" />
-                                  Reschedule
-                                </DropdownMenuItem>
-                                <DropdownMenuItem 
-                                  className="text-destructive"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setSelectedBooking(booking);
-                                    setCancelOpen(true);
-                                  }}
-                                >
-                                  <X className="w-4 h-4 mr-2" />
-                                  Cancel
-                                </DropdownMenuItem>
-                              </>
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-
-              {/* Desktop Table View */}
-              <div className="hidden lg:block">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Customer</TableHead>
-                      <TableHead>Service</TableHead>
-                      <TableHead>Date & Time</TableHead>
-                      <TableHead>Price</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredBookings.map((booking) => (
-                      <TableRow key={booking.id} className="hover:bg-muted/50">
-                        <TableCell>
-                          <div className="flex items-center space-x-3">
-                            <Avatar className="w-8 h-8">
-                              <AvatarImage src="" />
-                              <AvatarFallback className="bg-primary text-primary-foreground text-xs">
-                                {booking.customers?.full_name?.split(' ').map((n: string) => n[0]).join('') || 'C'}
-                              </AvatarFallback>
-                            </Avatar>
-                            <div>
-                              <div className="font-medium text-card-foreground">
-                                {booking.customers?.full_name || 'Unknown Customer'}
-                              </div>
-                              <div className="text-sm text-muted-foreground">
-                                {booking.customers?.email}
-                              </div>
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div>
-                            <div className="font-medium text-card-foreground">
-                              {booking.services?.name || 'Service'}
-                            </div>
-                            <div className="text-sm text-muted-foreground flex items-center">
-                              <Clock className="w-3 h-3 mr-1" />
-                              {booking.services?.duration_min || 0} min
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div>
-                            <div className="font-medium text-card-foreground">
-                              {new Date(booking.start_at).toLocaleDateString()}
-                            </div>
-                            <div className="text-sm text-muted-foreground">
-                              {new Date(booking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center space-x-1">
-                            <PoundSterling className="w-4 h-4 text-green-600" />
-                            <span className="font-medium text-green-600">
-                              £{booking.total_price?.toFixed(2)}
-                            </span>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge className={getStatusColor(booking.status)}>
-                            {booking.status}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-right">
                           <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm">
+                            <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0 flex-shrink-0">
                                 <MoreHorizontal className="w-4 h-4" />
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => {
+                              <DropdownMenuItem onClick={(e) => {
+                                e.stopPropagation();
                                 setSelectedBooking(booking);
                                 setDetailsOpen(true);
                               }}>
@@ -446,14 +349,18 @@ export default function Bookings() {
                                 View Details
                               </DropdownMenuItem>
                               {booking.status === 'pending' && (
-                                <DropdownMenuItem onClick={() => handleApprove(booking.id)}>
+                                <DropdownMenuItem onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleApprove(booking.id);
+                                }}>
                                   <Check className="w-4 h-4 mr-2" />
                                   Approve
                                 </DropdownMenuItem>
                               )}
                               {booking.status !== 'cancelled' && booking.status !== 'completed' && (
                                 <>
-                                  <DropdownMenuItem onClick={() => {
+                                  <DropdownMenuItem onClick={(e) => {
+                                    e.stopPropagation();
                                     setSelectedBooking(booking);
                                     setRescheduleOpen(true);
                                   }}>
@@ -462,7 +369,8 @@ export default function Bookings() {
                                   </DropdownMenuItem>
                                   <DropdownMenuItem 
                                     className="text-destructive"
-                                    onClick={() => {
+                                    onClick={(e) => {
+                                      e.stopPropagation();
                                       setSelectedBooking(booking);
                                       setCancelOpen(true);
                                     }}
@@ -474,24 +382,207 @@ export default function Bookings() {
                               )}
                             </DropdownMenuContent>
                           </DropdownMenu>
-                        </TableCell>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+
+                {/* Desktop Table View */}
+                <div className="hidden lg:block">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Customer</TableHead>
+                        <TableHead>Service</TableHead>
+                        <TableHead>Date & Time</TableHead>
+                        <TableHead>Price</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredBookings.map((booking) => (
+                        <TableRow key={booking.id} className="hover:bg-muted/50">
+                          <TableCell>
+                            <div className="flex items-center space-x-3">
+                              <Avatar className="w-8 h-8">
+                                <AvatarImage src="" />
+                                <AvatarFallback className="bg-primary text-primary-foreground text-xs">
+                                  {booking.customers?.full_name?.split(' ').map((n: string) => n[0]).join('') || 'C'}
+                                </AvatarFallback>
+                              </Avatar>
+                              <div>
+                                <div className="font-medium text-card-foreground">
+                                  {booking.customers?.full_name || 'Unknown Customer'}
+                                </div>
+                                <div className="text-sm text-muted-foreground">
+                                  {booking.customers?.email}
+                                </div>
+                              </div>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div>
+                              <div className="font-medium text-card-foreground">
+                                {booking.services?.name || 'Service'}
+                              </div>
+                              <div className="text-sm text-muted-foreground flex items-center">
+                                <Clock className="w-3 h-3 mr-1" />
+                                {booking.services?.duration_min || 0} min
+                              </div>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div>
+                              <div className="font-medium text-card-foreground">
+                                {new Date(booking.start_at).toLocaleDateString()}
+                              </div>
+                              <div className="text-sm text-muted-foreground">
+                                {new Date(booking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                              </div>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center space-x-1">
+                              <PoundSterling className="w-4 h-4 text-green-600" />
+                              <span className="font-medium text-green-600">
+                                £{booking.total_price?.toFixed(2)}
+                              </span>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge className={getStatusColor(booking.status)}>
+                              {booking.status}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="sm">
+                                  <MoreHorizontal className="w-4 h-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={() => {
+                                  setSelectedBooking(booking);
+                                  setDetailsOpen(true);
+                                }}>
+                                  <Eye className="w-4 h-4 mr-2" />
+                                  View Details
+                                </DropdownMenuItem>
+                                {booking.status === 'pending' && (
+                                  <DropdownMenuItem onClick={() => handleApprove(booking.id)}>
+                                    <Check className="w-4 h-4 mr-2" />
+                                    Approve
+                                  </DropdownMenuItem>
+                                )}
+                                {booking.status !== 'cancelled' && booking.status !== 'completed' && (
+                                  <>
+                                    <DropdownMenuItem onClick={() => {
+                                      setSelectedBooking(booking);
+                                      setRescheduleOpen(true);
+                                    }}>
+                                      <CalendarClock className="w-4 h-4 mr-2" />
+                                      Reschedule
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem 
+                                      className="text-destructive"
+                                      onClick={() => {
+                                        setSelectedBooking(booking);
+                                        setCancelOpen(true);
+                                      }}
+                                    >
+                                      <X className="w-4 h-4 mr-2" />
+                                      Cancel
+                                    </DropdownMenuItem>
+                                  </>
+                                )}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </>
+            ) : (
+              <div className="text-center py-12">
+                <Calendar className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-card-foreground mb-2">No bookings found</h3>
+                <p className="text-muted-foreground">
+                  {searchTerm ? "No bookings match your search." : `No ${tab} bookings at the moment.`}
+                </p>
               </div>
-            </>
+            )}
+          </TabsContent>
+        ))}
+
+        {/* Awaiting Confirmation Tab */}
+        <TabsContent value="awaiting" className="mt-6">
+          {awaitingApproval.length > 0 ? (
+            <div className="space-y-4">
+              {awaitingApproval.map((change: any) => (
+                <Card key={change.id} className="bg-orange-500/5 border-orange-500/20">
+                  <CardContent className="p-4">
+                    <div className="flex items-start gap-4">
+                      <div className="p-2 bg-orange-500/10 rounded-lg">
+                        <AlertCircle className="w-6 h-6 text-orange-600 dark:text-orange-400" />
+                      </div>
+                      <div className="flex-1 space-y-3">
+                        <div>
+                          <h4 className="font-semibold text-card-foreground mb-1">
+                            Reschedule Pending Customer Approval
+                          </h4>
+                          <p className="text-sm text-muted-foreground">
+                            Waiting for {change.appointments.customers?.full_name} to confirm the new time
+                          </p>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <Label className="text-xs text-muted-foreground">Original Time</Label>
+                            <p className="text-sm font-medium line-through text-muted-foreground">
+                              {new Date(change.appointments.start_at).toLocaleDateString()} at{' '}
+                              {new Date(change.appointments.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            </p>
+                          </div>
+                          <div>
+                            <Label className="text-xs text-muted-foreground">New Time (Pending)</Label>
+                            <p className="text-sm font-medium text-orange-600 dark:text-orange-400">
+                              {new Date(change.proposed_start).toLocaleDateString()} at{' '}
+                              {new Date(change.proposed_start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 pt-2 border-t border-border/50">
+                          <User className="w-3 h-3 text-muted-foreground" />
+                          <span className="text-sm text-muted-foreground">
+                            {change.appointments.customers?.email}
+                          </span>
+                          <span className="text-xs text-muted-foreground ml-auto">
+                            Service: {change.appointments.services?.name}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           ) : (
-            <div className="text-center py-8">
-              <Calendar className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-card-foreground mb-2">No bookings found</h3>
+            <div className="text-center py-12">
+              <AlertCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-card-foreground mb-2">No pending confirmations</h3>
               <p className="text-muted-foreground">
-                {searchTerm || statusFilter !== "all" ? "No bookings match your filters." : "Your appointments will appear here."}
+                All reschedule requests have been processed.
               </p>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </TabsContent>
+      </Tabs>
 
       {/* Details Dialog */}
       <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
