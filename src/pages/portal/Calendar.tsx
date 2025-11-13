@@ -58,6 +58,8 @@ export default function Calendar() {
   const [dragOverSlot, setDragOverSlot] = useState<{ date: Date; time: string } | null>(null);
   const [isRescheduling, setIsRescheduling] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [touchStartPos, setTouchStartPos] = useState<{ x: number; y: number } | null>(null);
+  const [isDraggingTouch, setIsDraggingTouch] = useState(false);
 
   // Helpers for week overlay lines
   const slotHeight = 64; // px per 30-min slot in week view
@@ -317,6 +319,112 @@ export default function Calendar() {
     setDragOverSlot(null);
   };
 
+  // Touch event handlers for mobile drag support
+  const handleTouchStart = (e: React.TouchEvent, appointment: Appointment) => {
+    if (!canReschedule(appointment)) return;
+    
+    const touch = e.touches[0];
+    setTouchStartPos({ x: touch.clientX, y: touch.clientY });
+    setDraggedAppointment(appointment);
+    
+    // Add slight delay to distinguish between tap and drag
+    setTimeout(() => {
+      if (draggedAppointment?.id === appointment.id) {
+        setIsDraggingTouch(true);
+      }
+    }, 200);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!draggedAppointment || !touchStartPos) return;
+    
+    e.preventDefault(); // Prevent scrolling while dragging
+    const touch = e.touches[0];
+    
+    // Find the element under the touch point
+    const elementBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+    const timeSlot = elementBelow?.closest('[data-timeslot]');
+    
+    if (timeSlot) {
+      const date = timeSlot.getAttribute('data-date');
+      const time = timeSlot.getAttribute('data-time');
+      if (date && time) {
+        setDragOverSlot({ date: new Date(date), time });
+      }
+    }
+  };
+
+  const handleTouchEnd = async (e: React.TouchEvent) => {
+    if (!draggedAppointment || !dragOverSlot) {
+      setDraggedAppointment(null);
+      setDragOverSlot(null);
+      setTouchStartPos(null);
+      setIsDraggingTouch(false);
+      return;
+    }
+
+    const touch = e.changedTouches[0];
+    const elementBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+    const timeSlot = elementBelow?.closest('[data-timeslot]');
+    
+    if (timeSlot) {
+      const date = timeSlot.getAttribute('data-date');
+      const time = timeSlot.getAttribute('data-time');
+      
+      if (date && time) {
+        await performReschedule(draggedAppointment, new Date(date), time);
+      }
+    }
+    
+    setDraggedAppointment(null);
+    setDragOverSlot(null);
+    setTouchStartPos(null);
+    setIsDraggingTouch(false);
+  };
+
+  const performReschedule = async (appointment: Appointment, date: Date, time: string) => {
+    const [hours, minutes] = time.split(':').map(Number);
+    const newStart = new Date(date);
+    newStart.setHours(hours, minutes, 0, 0);
+    
+    const duration = appointment.services.duration_min;
+    const newEnd = new Date(newStart);
+    newEnd.setMinutes(newEnd.getMinutes() + duration);
+
+    // Check if there's a conflicting booking
+    const conflictingBookings = appointments.filter(apt => {
+      if (apt.id === appointment.id) return false;
+      const aptStart = new Date(apt.start_at);
+      const aptEnd = new Date(apt.end_at);
+      return (
+        isSameDay(aptStart, newStart) &&
+        ((newStart >= aptStart && newStart < aptEnd) ||
+         (newEnd > aptStart && newEnd <= aptEnd) ||
+         (newStart <= aptStart && newEnd >= aptEnd))
+      );
+    });
+
+    if (conflictingBookings.length > 0) {
+      toast.error("Cannot reschedule: Time slot already has a booking");
+      return;
+    }
+
+    try {
+      await rescheduleAppointment(
+        appointment.id,
+        newStart.toISOString(),
+        newEnd.toISOString(),
+        businessId
+      );
+
+      await loadAppointments();
+      toast.success("Booking rescheduled successfully");
+    } catch (error) {
+      console.error("Error rescheduling appointment:", error);
+      toast.error("Failed to reschedule booking");
+    }
+  };
+
   const handleDrop = async (e: React.DragEvent, date: Date, time: string) => {
     e.preventDefault();
     setDragOverSlot(null);
@@ -564,6 +672,9 @@ export default function Calendar() {
                 return (
                   <div
                     key={`${day.toISOString()}-${time}`}
+                    data-timeslot="true"
+                    data-date={day.toISOString()}
+                    data-time={time}
                     className={cn(
                       "relative overflow-visible",
                       !hasBooking && dragOverSlot?.time === time && isSameDay(dragOverSlot.date, day) && "ring-2 ring-primary bg-primary/10"
@@ -579,19 +690,23 @@ export default function Calendar() {
                         draggable={canReschedule(booking)}
                         onDragStart={(e) => handleDragStart(e, booking)}
                         onDragEnd={handleDragEnd}
+                        onTouchStart={(e) => handleTouchStart(e, booking)}
+                        onTouchMove={handleTouchMove}
+                        onTouchEnd={handleTouchEnd}
                         className={cn(
-                          "absolute inset-0 rounded-lg lg:rounded-xl transition-all flex flex-col p-1.5 lg:p-2.5 group bg-clip-padding border lg:border-2 overflow-visible justify-between",
+                          "absolute inset-0 rounded-lg lg:rounded-xl transition-all flex flex-col p-1.5 lg:p-2.5 group bg-clip-padding border lg:border-2 overflow-visible justify-between touch-none",
                           canReschedule(booking) ? "cursor-move" : "cursor-pointer",
                           getStatusColor(booking),
                           getStatusBorderStyle(booking),
                           "shadow-sm lg:shadow-md hover:shadow-lg lg:hover:shadow-xl hover:scale-[1.02] hover:z-[100]",
-                          draggedAppointment?.id === booking.id && "opacity-50"
+                          draggedAppointment?.id === booking.id && "opacity-50",
+                          isDraggingTouch && draggedAppointment?.id === booking.id && "scale-105 shadow-2xl z-[200]"
                         )}
                         style={{
                           height: `${durationSlots * 48}px`,
-                          zIndex: 10
+                          zIndex: isDraggingTouch && draggedAppointment?.id === booking.id ? 200 : 10
                         }}
-                        onClick={() => handleTimeSlotClick(day, time)}
+                        onClick={() => !isDraggingTouch && handleTimeSlotClick(day, time)}
                       >
                         {/* Top section */}
                         <div className="space-y-1 lg:space-y-2">
