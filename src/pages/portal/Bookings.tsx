@@ -344,6 +344,22 @@ export default function Bookings() {
                               <Clock className="w-3 h-3" />
                               <span>{new Date(booking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                             </div>
+                            
+                            {/* Quick Approve Button for Pending Bookings */}
+                            {booking.status === 'pending' && new Date(booking.start_at) >= new Date() && (
+                              <Button 
+                                variant="default" 
+                                size="sm"
+                                className="mt-2 h-7 text-xs"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleApprove(booking.id);
+                                }}
+                              >
+                                <Check className="w-3 h-3 mr-1" />
+                                Approve Booking
+                              </Button>
+                            )}
                           </div>
                           
                           <DropdownMenu>
@@ -478,57 +494,71 @@ export default function Bookings() {
                             </Badge>
                           </TableCell>
                           <TableCell className="text-right">
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="sm">
-                                  <MoreHorizontal className="w-4 h-4" />
+                            <div className="flex items-center justify-end gap-2">
+                              {/* Quick Approve Button for Pending Bookings */}
+                              {booking.status === 'pending' && new Date(booking.start_at) >= new Date() && (
+                                <Button 
+                                  variant="default" 
+                                  size="sm"
+                                  onClick={() => handleApprove(booking.id)}
+                                >
+                                  <Check className="w-4 h-4 mr-2" />
+                                  Approve
                                 </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={() => {
-                                  setSelectedBooking(booking);
-                                  setDetailsOpen(true);
-                                }}>
-                                  <Eye className="w-4 h-4 mr-2" />
-                                  View Details
-                                </DropdownMenuItem>
-                                {booking.customers?.phone && (
-                                  <DropdownMenuItem asChild>
-                                    <a href={`tel:${booking.customers.phone}`} className="flex items-center">
-                                      <Phone className="w-4 h-4 mr-2" />
-                                      Call Customer
-                                    </a>
+                              )}
+                              
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button variant="ghost" size="sm">
+                                    <MoreHorizontal className="w-4 h-4" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  <DropdownMenuItem onClick={() => {
+                                    setSelectedBooking(booking);
+                                    setDetailsOpen(true);
+                                  }}>
+                                    <Eye className="w-4 h-4 mr-2" />
+                                    View Details
                                   </DropdownMenuItem>
-                                )}
-                                {booking.status === 'pending' && (
-                                  <DropdownMenuItem onClick={() => handleApprove(booking.id)}>
-                                    <Check className="w-4 h-4 mr-2" />
-                                    Approve
-                                  </DropdownMenuItem>
-                                )}
-                                {booking.status !== 'cancelled' && booking.status !== 'completed' && (
-                                  <>
-                                    <DropdownMenuItem onClick={() => {
-                                      setSelectedBooking(booking);
-                                      setRescheduleOpen(true);
-                                    }}>
-                                      <CalendarClock className="w-4 h-4 mr-2" />
-                                      Reschedule
+                                  {booking.customers?.phone && (
+                                    <DropdownMenuItem asChild>
+                                      <a href={`tel:${booking.customers.phone}`} className="flex items-center">
+                                        <Phone className="w-4 h-4 mr-2" />
+                                        Call Customer
+                                      </a>
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem 
-                                      className="text-destructive"
-                                      onClick={() => {
+                                  )}
+                                  {booking.status === 'pending' && (
+                                    <DropdownMenuItem onClick={() => handleApprove(booking.id)}>
+                                      <Check className="w-4 h-4 mr-2" />
+                                      Approve
+                                    </DropdownMenuItem>
+                                  )}
+                                  {booking.status !== 'cancelled' && booking.status !== 'completed' && (
+                                    <>
+                                      <DropdownMenuItem onClick={() => {
                                         setSelectedBooking(booking);
-                                        setCancelOpen(true);
-                                      }}
-                                    >
-                                      <X className="w-4 h-4 mr-2" />
-                                      Cancel
-                                    </DropdownMenuItem>
-                                  </>
-                                )}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
+                                        setRescheduleOpen(true);
+                                      }}>
+                                        <CalendarClock className="w-4 h-4 mr-2" />
+                                        Reschedule
+                                      </DropdownMenuItem>
+                                      <DropdownMenuItem 
+                                        className="text-destructive"
+                                        onClick={() => {
+                                          setSelectedBooking(booking);
+                                          setCancelOpen(true);
+                                        }}
+                                      >
+                                        <X className="w-4 h-4 mr-2" />
+                                        Cancel
+                                      </DropdownMenuItem>
+                                    </>
+                                  )}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </div>
                           </TableCell>
                         </TableRow>
                       ))}
