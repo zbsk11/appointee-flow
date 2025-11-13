@@ -422,7 +422,7 @@ export default function Payments() {
                 <CreditCard className={`w-5 h-5 sm:w-6 sm:h-6 ${isStripeConnected ? 'text-green-600 dark:text-green-400' : 'text-orange-600 dark:text-orange-400'}`} />
               </div>
               <div className="min-w-0 flex-1">
-                <CardTitle className="flex flex-col sm:flex-row sm:items-center gap-2 text-base sm:text-lg">
+                <CardTitle className="flex flex-row items-center gap-2 text-base sm:text-lg">
                   <span>Stripe Account</span>
                   {isStripeConnected ? (
                     <Badge className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 border-green-300 w-fit text-xs">
@@ -446,7 +446,7 @@ export default function Payments() {
                 </CardDescription>
               </div>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 justify-end sm:justify-start">
               {!isStripeConnected ? (
                 <Button 
                   onClick={handleCreateStripeAccount} 
@@ -576,8 +576,8 @@ export default function Payments() {
       <Card className="bg-card border-card-border shadow-sm">
         <CardHeader>
           <div>
-            <CardTitle>Payment Method Configuration</CardTitle>
-            <CardDescription>Choose how you want customers to pay for bookings</CardDescription>
+            <CardTitle className="text-base sm:text-lg">Payment Method</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">Choose how you want customers to pay for bookings</CardDescription>
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -586,27 +586,27 @@ export default function Payments() {
             onValueChange={(value) => setPaymentSettings(prev => ({ ...prev, payment_method: value }))}
           >
             {/* Pay at Venue */}
-            <div className="flex items-start space-x-3 p-4 rounded-lg border-2 hover:bg-accent/50 transition-colors">
+            <div className="flex items-start space-x-3 p-3 sm:p-4 rounded-lg border-2 hover:bg-accent/50 transition-colors">
               <RadioGroupItem value="pay_at_venue" id="pay_at_venue" className="mt-1" />
               <div className="flex-1">
-                <Label htmlFor="pay_at_venue" className="text-base font-semibold cursor-pointer">
+                <Label htmlFor="pay_at_venue" className="text-sm sm:text-base font-semibold cursor-pointer">
                   Pay at Venue (Default)
                 </Label>
-                <p className="text-sm text-muted-foreground mt-1">
+                <p className="text-xs sm:text-sm text-muted-foreground mt-1">
                   Customers pay when they arrive. No online payment required. No Stripe connection needed.
                 </p>
               </div>
             </div>
 
             {/* Deposit */}
-            <div className={`flex items-start space-x-3 p-4 rounded-lg border-2 hover:bg-accent/50 transition-colors ${!isStripeConnected && 'opacity-50'}`}>
+            <div className={`flex items-start space-x-3 p-3 sm:p-4 rounded-lg border-2 hover:bg-accent/50 transition-colors ${!isStripeConnected && 'opacity-50'}`}>
               <RadioGroupItem value="deposit" id="deposit" disabled={!isStripeConnected} className="mt-1" />
               <div className="flex-1">
-                <Label htmlFor="deposit" className="text-base font-semibold cursor-pointer flex items-center gap-2">
+                <Label htmlFor="deposit" className="text-sm sm:text-base font-semibold cursor-pointer flex items-center gap-2">
                   Deposit Required
                   {!isStripeConnected && <Badge variant="outline" className="text-xs">Requires Stripe</Badge>}
                 </Label>
-                <p className="text-sm text-muted-foreground mt-1">
+                <p className="text-xs sm:text-sm text-muted-foreground mt-1">
                   Customers pay a deposit online to secure their booking. Remaining balance paid at venue.
                 </p>
                 {paymentSettings.payment_method === 'deposit' && (
@@ -633,14 +633,14 @@ export default function Payments() {
             </div>
 
             {/* Full Payment */}
-            <div className={`flex items-start space-x-3 p-4 rounded-lg border-2 hover:bg-accent/50 transition-colors ${!isStripeConnected && 'opacity-50'}`}>
+            <div className={`flex items-start space-x-3 p-3 sm:p-4 rounded-lg border-2 hover:bg-accent/50 transition-colors ${!isStripeConnected && 'opacity-50'}`}>
               <RadioGroupItem value="full_payment" id="full_payment" disabled={!isStripeConnected} className="mt-1" />
               <div className="flex-1">
-                <Label htmlFor="full_payment" className="text-base font-semibold cursor-pointer flex items-center gap-2">
+                <Label htmlFor="full_payment" className="text-sm sm:text-base font-semibold cursor-pointer flex items-center gap-2">
                   Full Payment Online
                   {!isStripeConnected && <Badge variant="outline" className="text-xs">Requires Stripe</Badge>}
                 </Label>
-                <p className="text-sm text-muted-foreground mt-1">
+                <p className="text-xs sm:text-sm text-muted-foreground mt-1">
                   Customers pay the full amount online when booking. No payment needed at venue.
                 </p>
               </div>
