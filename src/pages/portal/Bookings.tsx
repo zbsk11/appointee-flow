@@ -70,9 +70,18 @@ export default function Bookings() {
           .eq('appointments.business_id', businessData.id)
           .eq('request_type', 'reschedule')
           .eq('approved_by_business', true)
-          .is('approved_by_customer', null);
+          .is('approved_by_customer', null)
+          .order('created_at', { ascending: false });
 
-        setAwaitingApproval(pendingChanges || []);
+        // Keep only the most recent change per appointment
+        const uniqueChanges = pendingChanges?.reduce((acc: any[], change: any) => {
+          if (!acc.find((c: any) => c.appointment_id === change.appointment_id)) {
+            acc.push(change);
+          }
+          return acc;
+        }, []) || [];
+
+        setAwaitingApproval(uniqueChanges);
       }
     } catch (error) {
       console.error('Error loading bookings:', error);
