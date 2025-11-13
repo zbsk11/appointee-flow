@@ -330,11 +330,11 @@ export default function Profile() {
 
       <form onSubmit={handleSubmit} className="space-y-6 md:space-y-6">
         {/* Logo and Cover Images Section */}
-        <Card className="bg-card border-0 shadow-none">
-          <CardHeader className="pb-3 px-0">
+        <Card className="bg-card border border-border rounded-xl shadow-sm">
+          <CardHeader className="pb-3 px-4 md:px-6">
             <CardTitle className="text-sm md:text-lg font-semibold">Logo/Cover Image</CardTitle>
           </CardHeader>
-          <CardContent className="px-0">
+          <CardContent className="px-4 md:px-6">
             {/* Mobile: Stacked layout with clickable images */}
             <div className="flex flex-col lg:hidden gap-4 mb-6">
               {/* Logo - Click to upload */}
@@ -502,14 +502,14 @@ export default function Profile() {
         </Card>
 
         {/* Business Images Section */}
-        <Card className="bg-card border-0 shadow-none">
-          <CardHeader className="pb-3 px-0">
+        <Card className="bg-card border border-border rounded-xl shadow-sm">
+          <CardHeader className="pb-3 px-4 md:px-6">
             <CardTitle className="text-sm md:text-lg font-semibold flex items-center justify-between">
               <span>Business Images</span>
               <Badge variant="secondary" className="text-xs">{businessImages.length}/3</Badge>
             </CardTitle>
           </CardHeader>
-          <CardContent className="px-0">
+          <CardContent className="px-4 md:px-6">
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3 md:gap-4">
               {businessImages.map((image) => (
                 <div key={image.id} className="relative group rounded-lg overflow-hidden border border-border">
@@ -565,14 +565,14 @@ export default function Profile() {
         </Card>
 
         {/* Basic Information */}
-        <Card className="bg-card border-0 shadow-none">
-          <CardHeader className="pb-3 px-0">
+        <Card className="bg-card border border-border rounded-xl shadow-sm">
+          <CardHeader className="pb-3 px-4 md:px-6">
             <CardTitle className="text-sm md:text-lg flex items-center gap-2">
               <Building2 className="w-3.5 h-3.5 md:w-5 md:h-5" />
               <span>Basic Information</span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4 px-0">
+          <CardContent className="space-y-4 px-4 md:px-6">
             <div>
               <Label htmlFor="name" className="text-xs md:text-sm mb-1.5 block">Business Name</Label>
               <Input
