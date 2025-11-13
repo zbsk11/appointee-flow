@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, Trash2, Clock, Calendar, Zap, TrendingDown, TrendingUp, AlertCircle, Edit } from "lucide-react";
+import { Plus, Trash2, Clock, Calendar, Zap, TrendingDown, TrendingUp, AlertCircle, Edit, PoundSterling } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -57,32 +57,44 @@ const generateDemoSlots = (rule: PricingRule) => {
   const slots = [];
   const basePrice = 50;
   
-  for (let hour = 9; hour <= 17; hour++) {
-    const time = `${hour.toString().padStart(2, '0')}:00`;
-    let isAffected = false;
-    
-    if (rule.start_time && rule.end_time) {
-      const slotHour = hour;
-      const startHour = parseInt(rule.start_time.split(':')[0]);
-      const endHour = parseInt(rule.end_time.split(':')[0]);
-      isAffected = slotHour >= startHour && slotHour < endHour;
-    }
-    
-    let price = basePrice;
-    if (isAffected) {
-      if (rule.price_modifier_type === 'percentage') {
-        price = basePrice + (basePrice * rule.price_modifier_value / 100);
-      } else {
-        price = basePrice + rule.price_modifier_value;
+  for (let hour = 9; hour <= 16; hour++) {
+    for (let minute = 0; minute < 60; minute += 15) {
+      const time = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+      let isAffected = false;
+      
+      if (rule.start_time && rule.end_time) {
+        const slotHour = hour;
+        const slotMinute = minute;
+        const [startHour, startMinute] = rule.start_time.split(':').map(Number);
+        const [endHour, endMinute] = rule.end_time.split(':').map(Number);
+        
+        const slotTotalMinutes = slotHour * 60 + slotMinute;
+        const startTotalMinutes = startHour * 60 + startMinute;
+        const endTotalMinutes = endHour * 60 + endMinute;
+        
+        isAffected = slotTotalMinutes >= startTotalMinutes && slotTotalMinutes < endTotalMinutes;
       }
+      
+      let price = basePrice;
+      let adjustmentAmount = 0;
+      if (isAffected) {
+        if (rule.price_modifier_type === 'percentage') {
+          adjustmentAmount = (basePrice * rule.price_modifier_value / 100);
+          price = basePrice + adjustmentAmount;
+        } else {
+          adjustmentAmount = rule.price_modifier_value;
+          price = basePrice + adjustmentAmount;
+        }
+      }
+      
+      slots.push({
+        time,
+        price: price.toFixed(2),
+        isAffected,
+        originalPrice: basePrice.toFixed(2),
+        adjustment: adjustmentAmount > 0 ? `+£${Math.round(adjustmentAmount)}` : adjustmentAmount < 0 ? `-£${Math.abs(Math.round(adjustmentAmount))}` : ''
+      });
     }
-    
-    slots.push({
-      time,
-      price: price.toFixed(2),
-      isAffected,
-      originalPrice: basePrice.toFixed(2)
-    });
   }
   
   return slots;
@@ -251,7 +263,7 @@ export default function SmartPricing() {
           </AlertDescription>
         </Alert>
 
-        <Card className="border-0 shadow-none bg-muted/30">
+      <Card className="border border-border rounded-2xl hover:shadow-lg transition-shadow">
           <CardHeader>
             <CardTitle className="text-lg font-semibold">What is Smart Pricing?</CardTitle>
           </CardHeader>
@@ -303,7 +315,7 @@ export default function SmartPricing() {
         </Button>
       </div>
 
-      <Card className="border-0 shadow-none">
+      <Card className="border border-border rounded-2xl hover:shadow-lg transition-shadow">
         <CardContent className="pt-6">
           <div className="flex items-center justify-between">
             <div>
@@ -318,7 +330,7 @@ export default function SmartPricing() {
       </Card>
 
       {rules.length === 0 ? (
-        <Card className="border-0 shadow-none bg-muted/30">
+        <Card className="border border-border rounded-2xl hover:shadow-lg transition-shadow bg-muted/30">
           <CardContent className="py-16 text-center">
             <div className="w-20 h-20 rounded-full bg-muted mx-auto mb-4 flex items-center justify-center">
               <Zap className="w-10 h-10 text-muted-foreground" />
@@ -341,27 +353,27 @@ export default function SmartPricing() {
             const demoSlots = generateDemoSlots(rule);
             
             return (
-              <Card key={rule.id} className="border-0 shadow-none">
+              <Card key={rule.id} className="border border-border rounded-2xl hover:shadow-lg transition-shadow">
                 <CardContent className="py-6">
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="flex items-center gap-4 flex-1">
-                        <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center">
-                          <Icon className="w-5 h-5 text-foreground" />
+                        <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                          <Icon className="w-5 h-5 text-primary" />
                         </div>
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
                             <p className="font-bold text-foreground">{getRuleDescription(rule)}</p>
                             <Badge variant={rule.active ? "default" : "outline"} className="text-xs">
                               {rule.active ? 'Active' : 'Inactive'}
                             </Badge>
                           </div>
-                          <p className="text-sm text-muted-foreground">
+                          <p className="text-sm text-muted-foreground mt-1">
                             {rule.service_id ? 'Applied to specific service' : 'Applied to all services'}
                           </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-shrink-0">
                         <Switch
                           checked={rule.active}
                           onCheckedChange={() => toggleRuleActive(rule.id, rule.active)}
@@ -384,34 +396,35 @@ export default function SmartPricing() {
                     </div>
 
                     {rule.start_time && rule.end_time && (
-                      <div className="bg-muted/30 rounded-lg p-4">
-                        <p className="text-xs font-semibold text-muted-foreground mb-3">PREVIEW - How this rule affects pricing</p>
-                        <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-9 gap-2">
-                          {demoSlots.map((slot, idx) => (
+                      <div className="bg-gradient-to-br from-muted/30 to-muted/50 rounded-xl p-4 sm:p-6">
+                        <div className="flex items-center gap-2 mb-4">
+                          <Clock className="w-4 h-4 text-primary" />
+                          <p className="text-sm font-semibold text-foreground">Pricing Preview</p>
+                        </div>
+                        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
+                          {demoSlots.slice(0, 16).map((slot, idx) => (
                             <div
                               key={idx}
-                              className={`text-center p-2 rounded border ${
+                              className={`relative text-center p-2.5 rounded-lg transition-all ${
                                 slot.isAffected
-                                  ? 'bg-primary/10 border-primary/20'
-                                  : 'bg-background border-border'
+                                  ? 'bg-background border-2 border-primary shadow-sm'
+                                  : 'bg-background/50 border border-border/50'
                               }`}
                             >
                               <div className="text-xs font-semibold text-foreground">
                                 {formatTime(slot.time)}
                               </div>
-                              <div className={`text-xs font-bold mt-1 ${
-                                slot.isAffected ? 'text-primary' : 'text-muted-foreground'
-                              }`}>
-                                £{slot.price}
-                              </div>
-                              {slot.isAffected && (
-                                <div className="text-xs text-muted-foreground line-through">
-                                  £{slot.originalPrice}
+                              {slot.isAffected && slot.adjustment && (
+                                <div className="absolute -top-1.5 -right-1.5 bg-primary text-primary-foreground text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow-md">
+                                  {slot.adjustment}
                                 </div>
                               )}
                             </div>
                           ))}
                         </div>
+                        <p className="text-xs text-muted-foreground mt-3 text-center">
+                          Showing first 16 slots with {rule.price_modifier_value > 0 ? 'increased' : 'decreased'} pricing during selected hours
+                        </p>
                       </div>
                     )}
                   </div>

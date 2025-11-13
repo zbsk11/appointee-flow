@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Save, Clock, Calendar, Zap, TrendingUp, CloudRain, AlertCircle } from "lucide-react";
+import { ArrowLeft, Save, Clock, Calendar, Zap, TrendingUp, CloudRain, AlertCircle, PoundSterling } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -287,14 +287,17 @@ export default function AddSmartPricingRule() {
         </Alert>
       )}
 
-      <Card className="border-0 shadow-none">
-        <CardHeader className="px-0 md:px-6">
-          <CardTitle>Rule Configuration</CardTitle>
+      <Card className="border border-border rounded-2xl hover:shadow-lg transition-shadow">
+        <CardHeader className="px-4 md:px-6">
+          <CardTitle className="flex items-center gap-2">
+            <PoundSterling className="w-5 h-5 text-primary" />
+            Rule Configuration
+          </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-6 px-0 md:px-6">
+        <CardContent className="space-y-6 px-4 md:px-6">
           <div>
-            <Label>Rule Type</Label>
-            <p className="text-sm text-muted-foreground mb-2">Choose the type of dynamic pricing rule</p>
+            <Label className="text-base font-semibold">Rule Type</Label>
+            <p className="text-sm text-muted-foreground mb-3">Choose the type of dynamic pricing rule</p>
             <Select value={formData.type} onValueChange={(value: any) => setFormData({ ...formData, type: value })}>
               <SelectTrigger>
                 <SelectValue />
@@ -335,7 +338,7 @@ export default function AddSmartPricingRule() {
           </div>
 
           <div>
-            <Label>Apply To Services</Label>
+            <Label className="text-base font-semibold">Apply To Services</Label>
             <p className="text-sm text-muted-foreground mb-3">Select which services this rule applies to</p>
             <div className="space-y-2 border rounded-lg p-4 max-h-64 overflow-y-auto">
               <div className="flex items-start space-x-3 pb-3 border-b">
@@ -413,22 +416,22 @@ export default function AddSmartPricingRule() {
           </div>
 
           <div>
-            <Label>Pricing Adjustment</Label>
+            <Label className="text-base font-semibold">Pricing Adjustment</Label>
             <p className="text-sm text-muted-foreground mb-3">
               Choose whether to increase or decrease prices
             </p>
             <RadioGroup
               value={formData.modifier_direction}
               onValueChange={(value) => setFormData({ ...formData, modifier_direction: value })}
-              className="grid grid-cols-2 gap-4 mb-4"
+              className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4"
             >
-              <div className="flex items-center space-x-2 border rounded-lg p-3">
+              <div className="flex items-center space-x-2 border border-border rounded-lg p-3">
                 <RadioGroupItem value="increase" id="increase" />
                 <label htmlFor="increase" className="text-sm font-medium cursor-pointer flex-1">
                   Increase Price
                 </label>
               </div>
-              <div className="flex items-center space-x-2 border rounded-lg p-3">
+              <div className="flex items-center space-x-2 border border-border rounded-lg p-3">
                 <RadioGroupItem value="decrease" id="decrease" />
                 <label htmlFor="decrease" className="text-sm font-medium cursor-pointer flex-1">
                   Decrease Price
@@ -436,9 +439,10 @@ export default function AddSmartPricingRule() {
               </div>
             </RadioGroup>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <Label>Modifier Type</Label>
+                <Label className="text-sm font-medium">Modifier Type *</Label>
+                <p className="text-xs text-muted-foreground mb-2">How to adjust the price</p>
                 <Select value={formData.modifier_type} onValueChange={(value: any) => setFormData({ ...formData, modifier_type: value })}>
                   <SelectTrigger>
                     <SelectValue />
@@ -450,7 +454,8 @@ export default function AddSmartPricingRule() {
                 </Select>
               </div>
               <div>
-                <Label>Value</Label>
+                <Label className="text-sm font-medium">Value *</Label>
+                <p className="text-xs text-muted-foreground mb-2">Amount to adjust by</p>
                 <Input
                   type="number"
                   min="0"
@@ -464,16 +469,16 @@ export default function AddSmartPricingRule() {
           </div>
 
           <div>
-            <Label>Schedule</Label>
+            <Label className="text-base font-semibold">Schedule</Label>
             <p className="text-sm text-muted-foreground mb-3">
               Set if this rule repeats or applies to specific dates only
             </p>
             <RadioGroup
               value={formData.is_recurring ? 'recurring' : 'single'}
               onValueChange={(value) => setFormData({ ...formData, is_recurring: value === 'recurring' })}
-              className="grid grid-cols-2 gap-4"
+              className="grid grid-cols-1 sm:grid-cols-2 gap-4"
             >
-              <div className="flex items-center space-x-2 border rounded-lg p-3">
+              <div className="flex items-center space-x-2 border border-border rounded-lg p-3">
                 <RadioGroupItem value="recurring" id="recurring" />
                 <div>
                   <label htmlFor="recurring" className="text-sm font-medium cursor-pointer block">
@@ -482,7 +487,7 @@ export default function AddSmartPricingRule() {
                   <p className="text-xs text-muted-foreground">Repeats weekly</p>
                 </div>
               </div>
-              <div className="flex items-center space-x-2 border rounded-lg p-3">
+              <div className="flex items-center space-x-2 border border-border rounded-lg p-3">
                 <RadioGroupItem value="single" id="single" />
                 <div>
                   <label htmlFor="single" className="text-sm font-medium cursor-pointer block">
@@ -494,9 +499,10 @@ export default function AddSmartPricingRule() {
             </RadioGroup>
 
             {!formData.is_recurring && (
-              <div className="grid grid-cols-2 gap-4 mt-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
                 <div>
-                  <Label>Start Date</Label>
+                  <Label className="text-sm font-medium">Start Date *</Label>
+                  <p className="text-xs text-muted-foreground mb-2">When rule begins</p>
                   <Input
                     type="date"
                     value={formData.start_date}
@@ -504,7 +510,8 @@ export default function AddSmartPricingRule() {
                   />
                 </div>
                 <div>
-                  <Label>End Date (Optional)</Label>
+                  <Label className="text-sm font-medium">End Date (Optional)</Label>
+                  <p className="text-xs text-muted-foreground mb-2">When rule ends</p>
                   <Input
                     type="date"
                     value={formData.end_date}
@@ -519,13 +526,14 @@ export default function AddSmartPricingRule() {
           {(formData.type === 'time_based' || formData.type === 'off_peak') && (
             <>
               <div>
-                <Label>Time Window</Label>
+                <Label className="text-base font-semibold">Time Window</Label>
                 <p className="text-sm text-muted-foreground mb-3">
                   Define the time period when this rule applies
                 </p>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <Label>Start Time</Label>
+                    <Label className="text-sm font-medium">Start Time *</Label>
+                    <p className="text-xs text-muted-foreground mb-2">When pricing starts</p>
                     <Input
                       type="time"
                       value={formData.start_time}
@@ -533,7 +541,8 @@ export default function AddSmartPricingRule() {
                     />
                   </div>
                   <div>
-                    <Label>End Time</Label>
+                    <Label className="text-sm font-medium">End Time *</Label>
+                    <p className="text-xs text-muted-foreground mb-2">When pricing ends</p>
                     <Input
                       type="time"
                       value={formData.end_time}
@@ -544,11 +553,11 @@ export default function AddSmartPricingRule() {
               </div>
               {formData.is_recurring && (
                 <div>
-                  <Label>Active Days</Label>
-                  <p className="text-sm text-muted-foreground mb-2">
+                  <Label className="text-base font-semibold">Active Days</Label>
+                  <p className="text-sm text-muted-foreground mb-3">
                     Select which days this rule applies to (leave empty for all days)
                   </p>
-                  <div className="flex flex-wrap gap-2 mt-2">
+                  <div className="flex flex-wrap gap-2">
                     {DAYS_OF_WEEK.map(day => (
                       <Button
                         key={day.value}
@@ -573,11 +582,11 @@ export default function AddSmartPricingRule() {
 
           {formData.type === 'day_of_week' && formData.is_recurring && (
             <div>
-              <Label>Active Days</Label>
-              <p className="text-sm text-muted-foreground mb-2">
+              <Label className="text-base font-semibold">Active Days</Label>
+              <p className="text-sm text-muted-foreground mb-3">
                 Select which days of the week this pricing applies to
               </p>
-              <div className="flex flex-wrap gap-2 mt-2">
+              <div className="flex flex-wrap gap-2">
                 {DAYS_OF_WEEK.map(day => (
                   <Button
                     key={day.value}
@@ -600,22 +609,25 @@ export default function AddSmartPricingRule() {
 
           {formData.type === 'last_minute' && (
             <div>
-              <Label>Hours Before Appointment</Label>
+              <Label className="text-base font-semibold">Hours Before Appointment *</Label>
+              <p className="text-sm text-muted-foreground mb-2">
+                Apply discount when booking within this many hours
+              </p>
               <Input
                 type="number"
                 value={formData.last_minute_hours}
                 onChange={(e) => setFormData({ ...formData, last_minute_hours: parseInt(e.target.value) })}
                 placeholder="e.g. 2"
               />
-              <p className="text-xs text-muted-foreground mt-1">
-                Apply discount when booking within this many hours
-              </p>
             </div>
           )}
 
           {formData.type === 'demand_based' && (
             <div>
-              <Label>Demand Threshold (%)</Label>
+              <Label className="text-base font-semibold">Demand Threshold (%) *</Label>
+              <p className="text-sm text-muted-foreground mb-2">
+                Apply surge pricing when this % of daily slots are booked
+              </p>
               <Input
                 type="number"
                 value={formData.demand_threshold}
@@ -624,9 +636,6 @@ export default function AddSmartPricingRule() {
                 min="0"
                 max="100"
               />
-              <p className="text-xs text-muted-foreground mt-1">
-                Apply surge pricing when this % of daily slots are booked
-              </p>
             </div>
           )}
 
