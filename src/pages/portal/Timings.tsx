@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Clock, Save, Plus, Trash2, Calendar, Sun, AlertCircle } from "lucide-react";
+import { Clock, Save, Plus, Trash2, Calendar, Sun, X } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -445,31 +445,28 @@ export default function Timings() {
         {/* Save Changes Dialog - Floating */}
         {showSaveDialog && (
           <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4">
-            <div className="bg-gradient-to-r from-primary/95 to-primary-foreground/95 backdrop-blur-lg rounded-2xl shadow-2xl border border-primary/20 p-4 sm:p-5 animate-in slide-in-from-bottom-5">
-              <div className="flex items-start gap-4">
-                <div className="p-2 bg-white/10 rounded-lg flex-shrink-0">
-                  <AlertCircle className="w-5 h-5 text-white" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-white font-semibold text-sm sm:text-base mb-1">Unsaved Changes</h3>
-                  <p className="text-white/80 text-xs sm:text-sm">You have unsaved changes to your opening hours</p>
-                </div>
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 p-4 animate-in slide-in-from-bottom-5">
+              <div className="flex items-center justify-between mb-1">
+                <h3 className="text-gray-900 dark:text-white font-semibold text-sm">You have unsaved changes</h3>
               </div>
-              <div className="flex gap-2 mt-4">
+              <p className="text-gray-600 dark:text-gray-400 text-xs mb-4">Save your changes</p>
+              <div className="flex gap-3 justify-end">
                 <Button
                   variant="ghost"
                   onClick={handleDiscardChanges}
                   disabled={saving}
-                  className="flex-1 bg-white/10 hover:bg-white/20 text-white border-white/20 text-xs sm:text-sm h-9"
+                  className="text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 text-sm h-9 px-4"
                 >
+                  <X className="w-4 h-4 mr-1" />
                   Discard
                 </Button>
                 <Button
                   onClick={handleSave}
                   disabled={saving}
-                  className="flex-1 bg-white text-primary hover:bg-white/90 text-xs sm:text-sm h-9"
+                  className="bg-blue-500 hover:bg-blue-600 text-white text-sm h-9 px-4"
                 >
-                  {saving ? "Saving..." : "Save Changes"}
+                  <Save className="w-4 h-4 mr-1" />
+                  {saving ? "Saving..." : "Save"}
                 </Button>
               </div>
             </div>
