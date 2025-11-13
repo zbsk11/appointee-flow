@@ -128,7 +128,7 @@ export const ShopDetail = () => {
         const businessIds = (providersData || []).map((p: any) => p.provider_id);
         const { data: businessData, error: businessError } = await supabase
           .from('businesses')
-          .select('id, name, description, logo_url, logo_path, profile_image_path, profile_image_url, city, postcode, line1, category')
+          .select('id, name, description, logo_url, logo_path, profile_image_path, city, postcode, line1, category')
           .in('id', businessIds);
 
         if (businessError) throw businessError;
@@ -155,12 +155,10 @@ export const ShopDetail = () => {
               .eq('business_id', business.id)
               .order('weekday', { ascending: true });
 
-            // Get profile image URL - try profile_image_path first, then logo_path
+            // Get profile image URL - try profile_image_path first, then logo_path, then logo_url
             let profileImageUrl = null;
             if (business.profile_image_path) {
               profileImageUrl = `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/business-images/${business.profile_image_path}`;
-            } else if (business.profile_image_url) {
-              profileImageUrl = business.profile_image_url;
             } else if (business.logo_path) {
               profileImageUrl = `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/business-images/${business.logo_path}`;
             } else if (business.logo_url) {
