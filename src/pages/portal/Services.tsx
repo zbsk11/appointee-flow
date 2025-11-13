@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Search, Edit, Trash2, Tag, Link2, Wrench, DollarSign, Clock, MoreVertical, ArrowLeft } from "lucide-react";
+import { Plus, Search, Edit, Trash2, Tag, Link2, Wrench, DollarSign, Clock, MoreVertical, ArrowLeft, X } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -44,7 +44,8 @@ export default function Services() {
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState("all");
   const [submitting, setSubmitting] = useState(false);
-  const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [activeCategory, setActiveCategory] = useState<string>("all");
+  const categoryRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
   useEffect(() => {
     loadData();
@@ -71,14 +72,28 @@ export default function Services() {
     }
   };
 
-  const filteredServices = services.filter(service => {
-    const matchesSearch = service.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      service.description?.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    if (categoryFilter === "all") return matchesSearch;
-    if (categoryFilter === "uncategorized") return matchesSearch && !service.service_categories;
-    return matchesSearch && service.service_categories?.id === categoryFilter;
-  });
+  const filteredServices = services.filter(service => 
+    service.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    service.description?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  // Group services by category
+  const groupedServices = categories.reduce((acc, category) => {
+    acc[category.id] = filteredServices.filter(s => s.service_categories?.id === category.id);
+    return acc;
+  }, {} as Record<string, any[]>);
+
+  const uncategorizedServices = filteredServices.filter(s => !s.service_categories);
+
+  const scrollToCategory = (categoryId: string) => {
+    setActiveCategory(categoryId);
+    const element = categoryRefs.current[categoryId];
+    if (element) {
+      const yOffset = -100;
+      const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+  };
 
   const toggleServiceStatus = async (service: any) => {
     try {
@@ -238,11 +253,6 @@ export default function Services() {
                     {isMobile ? "Services" : "Total Services"}
                   </div>
                 </div>
-                {!isMobile && (
-                  <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
-                    <Wrench className="w-6 h-6 text-foreground" />
-                  </div>
-                )}
               </div>
             </CardContent>
           </Card>
@@ -258,11 +268,6 @@ export default function Services() {
                     Active
                   </div>
                 </div>
-                {!isMobile && (
-                  <div className="w-12 h-12 rounded-full bg-blue-200 dark:bg-blue-800 flex items-center justify-center">
-                    <DollarSign className="w-6 h-6 text-blue-700 dark:text-blue-300" />
-                  </div>
-                )}
               </div>
             </CardContent>
           </Card>
@@ -278,187 +283,255 @@ export default function Services() {
                     {isMobile ? "Categories" : "Categories"}
                   </div>
                 </div>
-                {!isMobile && (
-                  <div className="w-12 h-12 rounded-full bg-blue-200 dark:bg-blue-800 flex items-center justify-center">
-                    <Tag className="w-6 h-6 text-blue-700 dark:text-blue-300" />
-                  </div>
-                )}
               </div>
             </CardContent>
           </Card>
         </div>
 
-        {/* Category Tabs (Mobile & Desktop) */}
-        <Card className="border-border">
-          <CardContent className={isMobile ? "p-2" : "p-4"}>
-            <div className="space-y-3">
-              {/* Add Category Button */}
-              <div className="flex items-center justify-between">
-                <h3 className={isMobile ? "text-sm font-semibold flex items-center" : "text-base font-semibold flex items-center"}>
-                  <Tag className={isMobile ? "w-3 h-3 mr-1.5 text-muted-foreground" : "w-4 h-4 mr-2 text-muted-foreground"} />
-                  Filter by Category
-                </h3>
-                <Button onClick={handleCreateCategory} size={isMobile ? "sm" : "sm"} variant="outline">
-                  <Plus className="w-3 h-3 mr-1" />
-                  {isMobile ? "New" : "Add Category"}
+        {/* Search */}
+        <div className="relative">
+          <Search className={isMobile ? "absolute left-2 top-2.5 w-4 h-4 text-muted-foreground" : "absolute left-3 top-3 w-4 h-4 text-muted-foreground"} />
+          <Input
+            placeholder="Search services..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className={isMobile ? "pl-8 h-9 text-sm" : "pl-10"}
+          />
+        </div>
+
+        {/* Category Tabs */}
+        <div className="sticky top-0 z-10 bg-background pb-2 border-b border-border">
+          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
+            <Button
+              variant={activeCategory === "all" ? "default" : "outline"}
+              size="sm"
+              onClick={() => {
+                setActiveCategory("all");
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="whitespace-nowrap"
+            >
+              All ({services.length})
+            </Button>
+            {categories.map((category) => {
+              const count = getCategoryServiceCount(category.id);
+              return (
+                <Button
+                  key={category.id}
+                  variant={activeCategory === category.id ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => scrollToCategory(category.id)}
+                  className="whitespace-nowrap"
+                >
+                  {category.name} ({count})
                 </Button>
-              </div>
+              );
+            })}
+            {uncategorizedServices.length > 0 && (
+              <Button
+                variant={activeCategory === "uncategorized" ? "default" : "outline"}
+                size="sm"
+                onClick={() => scrollToCategory("uncategorized")}
+                className="whitespace-nowrap"
+              >
+                Other ({uncategorizedServices.length})
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleCreateCategory}
+              className="whitespace-nowrap ml-auto"
+            >
+              <Plus className="w-3 h-3 mr-1" />
+              New Category
+            </Button>
+          </div>
+        </div>
 
-              {/* Category Filter Tabs */}
-              <Tabs value={categoryFilter} onValueChange={setCategoryFilter} className="w-full">
-                <TabsList className={isMobile ? "w-full h-auto flex-wrap justify-start gap-1 p-1 bg-muted" : "w-full justify-start overflow-x-auto flex-wrap"}>
-                  <TabsTrigger value="all" className={isMobile ? "text-xs px-2 py-1 h-7" : "text-sm"}>
-                    All ({services.length})
-                  </TabsTrigger>
-                  {categories.map((category) => {
-                    const count = getCategoryServiceCount(category.id);
-                    return (
-                      <TabsTrigger key={category.id} value={category.id} className={isMobile ? "text-xs px-2 py-1 h-7" : "text-sm"}>
-                        {category.name} ({count})
-                      </TabsTrigger>
-                    );
-                  })}
-                  <TabsTrigger value="uncategorized" className={isMobile ? "text-xs px-2 py-1 h-7" : "text-sm"}>
-                    Uncategorized ({services.filter(s => !s.service_categories).length})
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
-
-              {/* Search */}
-              <div className="relative">
-                <Search className={isMobile ? "absolute left-2 top-2 w-3 h-3 text-muted-foreground" : "absolute left-3 top-3 w-4 h-4 text-muted-foreground"} />
-                <Input
-                  placeholder="Search services..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className={isMobile ? "pl-7 h-8 text-sm" : "pl-10"}
-                />
-              </div>
-
-              {/* Category Management Info for Desktop */}
-              {!isMobile && categoryFilter !== "all" && categoryFilter !== "uncategorized" && (
-                <div className="flex items-center justify-between p-2 bg-muted rounded-md">
-                  <span className="text-sm text-muted-foreground">
-                    Viewing: <span className="font-semibold text-foreground">{categories.find(c => c.id === categoryFilter)?.name}</span>
-                  </span>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      const category = categories.find(c => c.id === categoryFilter);
-                      if (category) handleDeleteClick('category', category.id, category.name);
-                    }}
-                    disabled={getCategoryServiceCount(categoryFilter) > 0}
-                    className="h-7 text-xs"
-                  >
-                    <Trash2 className="w-3 h-3 mr-1" />
-                    Delete Category
-                  </Button>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Services List */}
+        {/* Services List Grouped by Category */}
         {filteredServices.length > 0 ? (
-          <div className="space-y-3">
-            {filteredServices.map((service) => (
-              <Card key={service.id} className="border-border hover:shadow-md transition-shadow">
-                <CardContent className={isMobile ? "p-4" : "p-6"}>
-                  <div className="flex items-start justify-between gap-4">
-                    {/* Left: Service Info */}
-                    <div className="flex-1 min-w-0 space-y-3">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-3 flex-wrap">
-                          <h3 className={isMobile ? "text-base font-bold" : "text-xl font-bold"}>
-                            {service.name}
-                          </h3>
-                          {service.service_categories && (
-                            <Badge variant="outline" className="text-xs font-normal">
-                              {service.service_categories.name}
-                            </Badge>
-                          )}
+          <div className="space-y-8">
+            {/* Categorized Services */}
+            {categories.map((category) => {
+              const categoryServices = groupedServices[category.id];
+              if (!categoryServices || categoryServices.length === 0) return null;
+
+              return (
+                <div 
+                  key={category.id} 
+                  ref={(el) => (categoryRefs.current[category.id] = el)}
+                  className="space-y-3"
+                >
+                  {/* Category Header */}
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-bold tracking-wider text-muted-foreground uppercase">
+                      {category.name}
+                    </h2>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleDeleteClick('category', category.id, category.name)}
+                      disabled={categoryServices.length > 0}
+                      className="h-7 text-xs text-muted-foreground hover:text-destructive"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </Button>
+                  </div>
+
+                  {/* Category Services */}
+                  <div className="space-y-3">
+                    {categoryServices.map((service) => (
+                      <Card key={service.id} className="border-border hover:shadow-lg transition-all">
+                        <CardContent className={isMobile ? "p-4" : "p-5"}>
+                          <div className="flex items-start justify-between gap-4">
+                            {/* Left: Service Details */}
+                            <div className="flex-1 min-w-0 space-y-2">
+                              <h3 className={isMobile ? "text-base font-bold" : "text-lg font-bold"}>
+                                {service.name}
+                              </h3>
+                              <p className="text-sm text-muted-foreground">
+                                {service.duration_min} mins
+                              </p>
+                              <p className={isMobile ? "text-xl font-bold" : "text-2xl font-bold"}>
+                                £{service.price}
+                              </p>
+                              {service.description && (
+                                <p className="text-sm text-muted-foreground pt-1">
+                                  {service.description}
+                                </p>
+                              )}
+                            </div>
+
+                            {/* Right: Actions */}
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="shrink-0 h-8 w-8">
+                                  <MoreVertical className="w-4 h-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={() => navigate(`/portal/services/edit/${service.id}`)}>
+                                  <Edit className="w-4 h-4 mr-2" />
+                                  Edit
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleDetachCategory(service.id)}>
+                                  <Link2 className="w-4 h-4 mr-2" />
+                                  Remove from category
+                                </DropdownMenuItem>
+                                <DropdownMenuItem 
+                                  onClick={() => handleDeleteClick('service', service.id, service.name)}
+                                  className="text-destructive"
+                                >
+                                  <Trash2 className="w-4 h-4 mr-2" />
+                                  Delete
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
+
+                          {/* Bottom: Toggle */}
+                          <div className="flex items-center justify-end gap-2 mt-4 pt-4 border-t border-border">
+                            <span className="text-xs text-muted-foreground">
+                              {service.active ? 'Active' : 'Inactive'}
+                            </span>
+                            <Switch
+                              checked={service.active}
+                              onCheckedChange={() => toggleServiceStatus(service)}
+                            />
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Uncategorized Services */}
+            {uncategorizedServices.length > 0 && (
+              <div 
+                ref={(el) => (categoryRefs.current["uncategorized"] = el)}
+                className="space-y-3"
+              >
+                <h2 className="text-sm font-bold tracking-wider text-muted-foreground uppercase">
+                  Other Services
+                </h2>
+                <div className="space-y-3">
+                  {uncategorizedServices.map((service) => (
+                    <Card key={service.id} className="border-border hover:shadow-lg transition-all">
+                      <CardContent className={isMobile ? "p-4" : "p-5"}>
+                        <div className="flex items-start justify-between gap-4">
+                          {/* Left: Service Details */}
+                          <div className="flex-1 min-w-0 space-y-2">
+                            <h3 className={isMobile ? "text-base font-bold" : "text-lg font-bold"}>
+                              {service.name}
+                            </h3>
+                            <p className="text-sm text-muted-foreground">
+                              {service.duration_min} mins
+                            </p>
+                            <p className={isMobile ? "text-xl font-bold" : "text-2xl font-bold"}>
+                              £{service.price}
+                            </p>
+                            {service.description && (
+                              <p className="text-sm text-muted-foreground pt-1">
+                                {service.description}
+                              </p>
+                            )}
+                          </div>
+
+                          {/* Right: Actions */}
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="shrink-0 h-8 w-8">
+                                <MoreVertical className="w-4 h-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => navigate(`/portal/services/edit/${service.id}`)}>
+                                <Edit className="w-4 h-4 mr-2" />
+                                Edit
+                              </DropdownMenuItem>
+                              <DropdownMenuItem 
+                                onClick={() => handleDeleteClick('service', service.id, service.name)}
+                                className="text-destructive"
+                              >
+                                <Trash2 className="w-4 h-4 mr-2" />
+                                Delete
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </div>
-                        {service.description && (
-                          <p className="text-sm text-muted-foreground">
-                            {service.description}
-                          </p>
-                        )}
-                      </div>
-                      
-                      <div className="flex items-center gap-4 flex-wrap text-sm">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-muted-foreground">Price:</span>
-                          <span className="font-bold">£{service.price}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-muted-foreground">Duration:</span>
-                          <span className="font-semibold">{service.duration_min} min</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-muted-foreground">Status:</span>
+
+                        {/* Bottom: Toggle */}
+                        <div className="flex items-center justify-end gap-2 mt-4 pt-4 border-t border-border">
+                          <span className="text-xs text-muted-foreground">
+                            {service.active ? 'Active' : 'Inactive'}
+                          </span>
                           <Switch
                             checked={service.active}
                             onCheckedChange={() => toggleServiceStatus(service)}
                           />
-                          <span className={`text-xs font-medium ${service.active ? '' : 'text-muted-foreground'}`}>
-                            {service.active ? 'Active' : 'Inactive'}
-                          </span>
                         </div>
-                      </div>
-                    </div>
-
-                    {/* Right: Actions */}
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm" className="h-9 w-9 p-0 shrink-0">
-                          <MoreVertical className="w-4 h-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-44 bg-background">
-                        <DropdownMenuItem onClick={() => navigate(`/portal/services/add?id=${service.id}`)}>
-                          <Edit className="w-4 h-4 mr-2" />
-                          Edit Service
-                        </DropdownMenuItem>
-                        {service.service_categories && (
-                          <DropdownMenuItem onClick={() => handleDetachCategory(service.id)}>
-                            <Link2 className="w-4 h-4 mr-2" />
-                            Detach Category
-                          </DropdownMenuItem>
-                        )}
-                        <DropdownMenuItem 
-                          onClick={() => handleDeleteClick('service', service.id, service.name)}
-                          className="text-destructive"
-                        >
-                          <Trash2 className="w-4 h-4 mr-2" />
-                          Delete Service
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         ) : (
-          <Card className="border-dashed">
+          <Card className="border-border">
             <CardContent className="p-12 text-center">
-              <div className="w-16 h-16 mx-auto mb-4 bg-muted rounded-full flex items-center justify-center">
-                <Wrench className="w-8 h-8 text-muted-foreground" />
-              </div>
-              <h3 className="text-lg font-medium mb-2">
-                No services found
-              </h3>
-              <p className="text-muted-foreground mb-4 max-w-md mx-auto">
-                {searchTerm ? "No services match your search." : "Get started by adding your first service."}
+              <Wrench className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+              <h3 className="text-lg font-semibold mb-2">No services found</h3>
+              <p className="text-muted-foreground mb-4">
+                {searchTerm ? 'Try adjusting your search' : 'Get started by adding your first service'}
               </p>
-              {!searchTerm && (
-                <Button onClick={() => navigate('/portal/services/add')}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add Your First Service
-                </Button>
-              )}
+              <Button onClick={() => navigate('/portal/services/add')}>
+                <Plus className="w-4 h-4 mr-2" />
+                Add Service
+              </Button>
             </CardContent>
           </Card>
         )}
