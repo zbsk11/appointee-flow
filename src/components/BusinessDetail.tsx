@@ -246,8 +246,9 @@ export function BusinessDetail() {
             </div>
           </div>
 
-          {/* Logo */}
-          <div className="flex items-center justify-end px-6 mb-2">
+          {/* About heading and Logo */}
+          <div className="flex items-center justify-between px-6 mb-2">
+            <h2 className="text-xl font-bold text-white">About</h2>
             {business.logo_url && (
               <img
                 src={business.logo_url}
