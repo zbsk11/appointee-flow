@@ -510,7 +510,10 @@ export const ShopDetail = () => {
                           </div>
                           <div>
                             <p className="font-semibold text-sm">{provider.name}</p>
-                            <p className={`text-xs ${statusColor} mt-1`}>{statusText}</p>
+                            <div className="flex items-center justify-center gap-1.5 mt-1">
+                              <span className={`h-2 w-2 rounded-full flex-shrink-0 ${statusColor === 'text-green-600' ? 'bg-green-500' : 'bg-gray-400'}`} />
+                              <p className="text-xs text-foreground">{statusText}</p>
+                            </div>
                             {provider.averageRating > 0 && (
                               <div className="flex items-center justify-center gap-1 mt-1">
                                 <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
