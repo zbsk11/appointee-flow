@@ -198,11 +198,11 @@ export function BusinessDetail() {
 
   return (
     <div className="min-h-screen bg-white">
-      <SnowEffect />
       <Navigation />
       
-      {/* Dark gradient section - everything above tabs/category badge */}
-      <div style={{ background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 100%)' }}>
+      {/* Dark gradient section with snow - only back button, name, images, and contact card */}
+      <div className="relative" style={{ background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 100%)' }}>
+        <SnowEffect />
         <div className="max-w-7xl mx-auto lg:px-8 pt-24 pb-8">
           {/* Back Button and Business Name Row */}
           <div className="flex items-center justify-between py-8 mb-8 mx-4 lg:mx-0">
@@ -247,25 +247,28 @@ export function BusinessDetail() {
               {currentImageIndex + 1}/{displayImages.length}
             </div>
           </div>
+        </div>
+      </div>
 
-          {/* About heading and Logo */}
-          <div className="flex items-center justify-between px-6 mb-2">
-            <h2 className="text-xl font-bold text-white">About</h2>
-            {business.logo_url && (
-              <img
-                src={business.logo_url}
-                alt={`${business.name} logo`}
-                className="w-12 h-12 object-cover rounded-full border-2 border-border bg-white flex-shrink-0"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                }}
-              />
-            )}
-          </div>
+      {/* White background section - everything from here onwards */}
+      <div className="bg-white">
+          {/* Mobile About Section */}
+          <div className="lg:hidden px-6 py-6 border-b border-border">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold text-foreground">About</h2>
+              {business.logo_url && (
+                <img
+                  src={business.logo_url}
+                  alt={`${business.name} logo`}
+                  className="w-12 h-12 object-cover rounded-full border-2 border-border bg-white flex-shrink-0 shadow-sm"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                />
+              )}
+            </div>
 
-          {/* Description */}
-          <div className="px-6 mb-4">
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground leading-relaxed mb-4">
               {business.description || (() => {
                 const today = new Date().getDay();
                 const todayHours = business.opening_hours?.find(h => h.weekday === today);
@@ -277,7 +280,7 @@ export function BusinessDetail() {
             </p>
             
             {/* Social Media and Shoutout Buttons */}
-            <div className="flex gap-3 mt-4 flex-wrap pb-6">
+            <div className="flex gap-3 flex-wrap">
               {business.instagram && (
                 <a
                   href={business.instagram}
@@ -316,24 +319,20 @@ export function BusinessDetail() {
               )}
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* Mobile Contact Info Card - Outside dark gradient */}
-      <div className="lg:hidden">
-        <div className="max-w-7xl mx-auto">
-          {/* Contact Info Card - Full Width */}
-          <div className="bg-white border-t border-b border-border px-6 py-6 space-y-6">
-            {business.category && (
-              <Badge 
-                className="bg-brand-primary/20 text-brand-primary border-brand-primary/30 hover:bg-brand-primary/30"
-              >
-                {business.category}
-              </Badge>
-            )}
-            
-            {/* Contact Info */}
-            <div className="space-y-4">
+          {/* Mobile Contact Info Card - inside dark section */}
+          <div className="lg:hidden">
+            <div className="bg-white rounded-t-3xl mx-4 px-6 py-6 space-y-6 -mt-4">
+              {business.category && (
+                <Badge 
+                  className="bg-brand-primary/20 text-brand-primary border-brand-primary/30 hover:bg-brand-primary/30"
+                >
+                  {business.category}
+                </Badge>
+              )}
+              
+              {/* Contact Info */}
+              <div className="space-y-4">
               {/* Address */}
               <div className="flex items-start space-x-3">
                 <MapPin className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
@@ -384,11 +383,7 @@ export function BusinessDetail() {
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Dark gradient section continues for desktop layout */}
-      <div style={{ background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 100%)' }}>
-        <div className="max-w-7xl mx-auto lg:px-8 pb-8">
         {/* Desktop Layout */}
         <div className="hidden lg:block">
           <div className="mb-8 px-4 lg:px-0">
@@ -577,13 +572,13 @@ export function BusinessDetail() {
             </div>
           </div>
         </div>
-        </div>
       </div>
 
-      {/* White background section - from tabs onwards */}
-      <div className="max-w-7xl mx-auto lg:px-8 pb-16">
+      {/* White background section - tabs and content */}
+      <div className="bg-white">
         {/* Tabs */}
-        <div className="sticky top-16 z-10 bg-white lg:bg-transparent lg:static flex justify-between gap-2 px-6 py-3 lg:py-0 lg:mb-8 lg:justify-start lg:space-x-4">
+        <div className="max-w-7xl mx-auto lg:px-8 pb-16">
+          <div className="sticky top-16 z-10 bg-white border-b border-border lg:static flex justify-between gap-2 px-6 py-3 lg:py-0 lg:mb-8 lg:justify-start lg:space-x-4">
           <Button
             onClick={() => setActiveTab("services")}
             variant={activeTab === "services" ? "default" : "outline"}
@@ -741,8 +736,6 @@ export function BusinessDetail() {
           isReplay={isReplay}
         />
       )}
-
-      </div>
 
       <Footer />
     </div>
