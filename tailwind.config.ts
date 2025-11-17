@@ -69,8 +69,6 @@ export default {
         // Holiday colors
         holiday: {
           red: "hsl(var(--holiday-red))",
-          "red-dark": "hsl(var(--holiday-red-dark))",
-          "red-darker": "hsl(var(--holiday-red-darker))",
           green: "hsl(var(--holiday-green))",
           gold: "hsl(var(--holiday-gold))",
           accent: "hsl(var(--holiday-accent))",
