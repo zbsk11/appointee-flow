@@ -226,18 +226,14 @@ export const ShopDetail = () => {
   };
 
   const handleProviderSelection = async (provider: ShopProvider) => {
-    setSelectedProvider(provider);
-    setActiveTab('services');
-    
     const details = await fetchProviderDetails(provider.id);
-    if (details) {
-      setSelectedProvider(prev => prev ? {
-        ...prev,
-        services: details.services,
-        openingHours: details.openingHours,
-        reviews: details.reviews
-      } : null);
-    }
+    setSelectedProvider({
+      ...provider,
+      services: details?.services || [],
+      openingHours: details?.openingHours || [],
+      reviews: details?.reviews || []
+    });
+    setActiveTab('services');
   };
 
   const formatTime = (timeString: string) => {
@@ -355,6 +351,22 @@ export const ShopDetail = () => {
                         />
                       </div>
                     )}
+                    <div>
+                      <h2 className="text-2xl font-bold text-foreground mb-2">{shop.name}</h2>
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
+                        <Users className="h-4 w-4" />
+                        <span>{providers.length} {providers.length === 1 ? 'Provider' : 'Providers'}</span>
+                      </div>
+                      {providers.length > 0 && (
+                        <div className="flex flex-wrap gap-2 mb-4">
+                          {Array.from(new Set(providers.map(p => p.category).filter(Boolean))).map((category) => (
+                            <span key={category} className="px-3 py-1 bg-primary/10 text-primary text-xs font-medium rounded-full">
+                              {category}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                     <div className="flex items-start space-x-3">
                       <MapPin className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                       <div>
@@ -408,9 +420,33 @@ export const ShopDetail = () => {
               <>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-12">
                   {providers.map((provider, index) => {
-                    const placeholderImages = [provider1, provider2, provider3];
-                    const providerImage = provider.profile_image_url || provider.logo_url || placeholderImages[index % 3];
+                    const providerImage = provider.logo_url || provider.profile_image_url;
                     const isSelected = selectedProvider?.id === provider.id;
+                    
+                    // Calculate if provider is open now
+                    const now = new Date();
+                    const currentDay = now.getDay();
+                    const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+                    const todayHours = provider.openingHours?.find(h => h.weekday === currentDay);
+                    const isOpen = todayHours && currentTime >= todayHours.start_time && currentTime <= todayHours.end_time;
+                    
+                    let statusText = '';
+                    let statusColor = '';
+                    if (todayHours) {
+                      if (isOpen) {
+                        statusText = `Open • Closes ${formatTime(todayHours.end_time)}`;
+                        statusColor = 'text-green-600';
+                      } else if (currentTime < todayHours.start_time) {
+                        statusText = `Closed • Opens ${formatTime(todayHours.start_time)}`;
+                        statusColor = 'text-red-600';
+                      } else {
+                        statusText = 'Closed';
+                        statusColor = 'text-red-600';
+                      }
+                    } else {
+                      statusText = 'Closed';
+                      statusColor = 'text-red-600';
+                    }
 
                     return (
                       <div
@@ -419,11 +455,18 @@ export const ShopDetail = () => {
                         onClick={() => handleProviderSelection(provider)}
                       >
                         <div className="flex flex-col items-center text-center space-y-3">
-                          <div className={`w-16 h-16 rounded-full overflow-hidden border-2 ${isSelected ? 'border-primary' : 'border-border'}`}>
-                            <img src={providerImage} alt={provider.name} className="w-full h-full object-cover" />
+                          <div className={`w-16 h-16 rounded-full overflow-hidden border-2 ${isSelected ? 'border-primary' : 'border-border'} bg-white`}>
+                            {providerImage ? (
+                              <img src={providerImage} alt={provider.name} className="w-full h-full object-cover" />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center bg-muted">
+                                <Building2 className="w-8 h-8 text-muted-foreground" />
+                              </div>
+                            )}
                           </div>
                           <div>
                             <p className="font-semibold text-sm">{provider.name}</p>
+                            <p className={`text-xs ${statusColor} mt-1`}>{statusText}</p>
                             {provider.averageRating > 0 && (
                               <div className="flex items-center justify-center gap-1 mt-1">
                                 <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
