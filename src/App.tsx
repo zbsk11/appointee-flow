@@ -7,6 +7,7 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import SearchResults from "./pages/SearchResults";
 import { MarketingLanding } from "./components/MarketingLanding";
+import ContactEnquiry from "./pages/ContactEnquiry";
 import BookingPage from "./pages/BookingPage";
 import BusinessSignIn from "./pages/BusinessSignIn";
 import BusinessEnrollment from "./pages/BusinessEnrollment";
@@ -56,6 +57,7 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/search" element={<SearchResults />} />
             <Route path="/landing" element={<MarketingLanding />} />
+            <Route path="/contact-enquiry" element={<ContactEnquiry />} />
             <Route path="/business-signin" element={<BusinessSignIn />} />
             <Route path="/enroll/:step" element={<BusinessEnrollment />} />
             <Route path="/p/:slug" element={<BusinessDetail />} />
