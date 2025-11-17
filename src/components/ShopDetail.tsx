@@ -380,7 +380,7 @@ export const ShopDetail = () => {
 
           <div className="lg:hidden px-6 mb-4">
             <div 
-              className="relative rounded-2xl overflow-hidden h-80"
+              className="relative rounded-2xl overflow-hidden aspect-square cursor-grab active:cursor-grabbing"
               onTouchStart={handleTouchStart}
               onTouchMove={handleTouchMove}
               onTouchEnd={handleTouchEnd}
@@ -389,6 +389,7 @@ export const ShopDetail = () => {
                 src={shopImages[currentImageIndex] ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${shopImages[currentImageIndex]}` : shopImage1}
                 alt={shop.name}
                 className="w-full h-full object-cover"
+                draggable={false}
               />
               
               {/* Logo overlay - top left */}
@@ -398,17 +399,18 @@ export const ShopDetail = () => {
                     src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${shop.logo_path}`}
                     alt={`${shop.name} logo`}
                     className="w-full h-full object-cover"
+                    draggable={false}
                   />
                 </div>
               )}
               
               {/* Image counter - top right */}
-              <div className="absolute top-4 right-4 bg-black/70 text-white px-3 py-1.5 rounded-full text-sm font-medium">
+              <div className="absolute top-4 right-4 bg-gray-900/30 backdrop-blur-sm text-white px-3 py-1.5 rounded-lg text-sm font-medium">
                 {currentImageIndex + 1}/{totalImages}
               </div>
               
               {/* Shop info overlay - bottom with gradient */}
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent p-4 pt-12">
+              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-4 pt-16">
                 <h2 className="text-white text-xl font-bold mb-1">{shop.name}</h2>
                 <div className="flex items-start gap-2 text-white/90">
                   <MapPin className="h-4 w-4 mt-0.5 flex-shrink-0" />
