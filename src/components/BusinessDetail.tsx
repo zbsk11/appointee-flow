@@ -224,7 +224,7 @@ export function BusinessDetail() {
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to search
             </Button>
-            <h1 className="text-xl lg:text-4xl font-bold text-white drop-shadow-lg">{business.name}</h1>
+            <h1 className="hidden lg:block text-xl lg:text-4xl font-bold text-white drop-shadow-lg">{business.name}</h1>
           </div>
 
           {/* Mobile images only */}
@@ -240,18 +240,42 @@ export function BusinessDetail() {
                 }}
               >
                 {displayImages.map((img, index) => (
-                  <div key={index} className="w-full flex-shrink-0 snap-center">
+                  <div key={index} className="w-full flex-shrink-0 snap-center relative">
                     <img
                       src={img}
                       alt={`${business.name} - ${index + 1}`}
                       className="w-full h-64 object-cover"
                       onError={(e) => { (e.currentTarget as HTMLImageElement).src = "/placeholder-business.png"; }}
                     />
+                    {/* Gradient overlay at bottom */}
+                    <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/70 via-black/30 to-transparent pointer-events-none" />
                   </div>
                 ))}
               </div>
-              <div className="absolute bottom-4 right-8 bg-black/60 text-white px-3 py-1 rounded-full text-sm">
+              
+              {/* Logo - top left */}
+              {business.logo_url && (
+                <div className="absolute top-4 left-10">
+                  <img
+                    src={business.logo_url}
+                    alt={`${business.name} logo`}
+                    className="w-16 h-16 object-cover rounded-full border-2 border-white shadow-lg bg-white"
+                    onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
+                  />
+                </div>
+              )}
+              
+              {/* Image counter badge - top right */}
+              <div className="absolute top-4 right-10 bg-black/60 text-white px-3 py-1 rounded-full text-sm">
                 {currentImageIndex + 1}/{displayImages.length}
+              </div>
+              
+              {/* Business name and description - bottom left */}
+              <div className="absolute bottom-4 left-10 right-10 text-white z-10">
+                <h1 className="text-2xl font-bold drop-shadow-lg mb-1">{business.name}</h1>
+                {business.description && (
+                  <p className="text-sm drop-shadow-md line-clamp-2">{business.description}</p>
+                )}
               </div>
             </div>
           </div>
@@ -370,27 +394,11 @@ export function BusinessDetail() {
         {/* Mobile contact card */}
         <section className="lg:hidden">
           <div className="mx-4 px-6 py-6 space-y-5 -mt-4 bg-white rounded-t-3xl shadow-sm">
-            {/* Logo and Description */}
-            <div className="space-y-3 pb-5 border-b border-border">
-              {business.logo_url && (
-                <div>
-                  <img
-                    src={business.logo_url}
-                    alt={`${business.name} logo`}
-                    className="w-12 h-12 object-cover rounded-full border border-border bg-white"
-                    onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
-                  />
-                </div>
-              )}
-              {business.description && (
-                <p className="text-xs text-muted-foreground leading-relaxed">{business.description}</p>
-              )}
-              {business.category && (
-                <Badge className="bg-muted text-foreground border-0 text-xs">{business.category}</Badge>
-              )}
-            </div>
+            {business.category && (
+              <Badge className="bg-muted text-foreground border-0 text-xs">{business.category}</Badge>
+            )}
 
-            {/* Address and Phone - No borders */}
+            {/* Address and Phone */}
             <div className="space-y-3">
               <div className="flex items-start gap-3">
                 <MapPin className="h-5 w-5 text-foreground mt-0.5 flex-shrink-0" />
