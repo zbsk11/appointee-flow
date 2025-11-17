@@ -86,7 +86,6 @@ export const ShopDetail = () => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [touchStart, setTouchStart] = useState(0);
   const [touchEnd, setTouchEnd] = useState(0);
-  const autoPlayRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     const fetchShopData = async () => {
@@ -320,20 +319,6 @@ export const ShopDetail = () => {
     }
   };
 
-  useEffect(() => {
-    // Auto-play carousel every 4 seconds
-    if (shopImages.length > 1) {
-      autoPlayRef.current = setInterval(() => {
-        setCurrentImageIndex((prev) => (prev + 1) % totalImages);
-      }, 4000);
-    }
-
-    return () => {
-      if (autoPlayRef.current) {
-        clearInterval(autoPlayRef.current);
-      }
-    };
-  }, [shopImages.length, totalImages]);
 
   if (loading) {
     return (
@@ -405,7 +390,7 @@ export const ShopDetail = () => {
               )}
               
               {/* Image counter - top right */}
-              <div className="absolute top-4 right-4 bg-gray-900/30 backdrop-blur-sm text-white px-3 py-1.5 rounded-lg text-sm font-medium">
+              <div className="absolute top-4 right-4 bg-black/50 backdrop-blur-sm text-white px-3 py-1.5 rounded-lg text-sm font-medium">
                 {currentImageIndex + 1}/{totalImages}
               </div>
               
