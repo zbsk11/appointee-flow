@@ -13,19 +13,13 @@ export default function SearchResults() {
   const [shops, setShops] = useState<ShopWithLocations[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const category = searchParams.get("category") || "";
-  const location = searchParams.get("location") || "";
-  const treatment = searchParams.get("treatment") || "";
+  const query = searchParams.get("q") || "";
 
   useEffect(() => {
     const fetchResults = async () => {
       setLoading(true);
       try {
-        const searchFilters = {
-          category: category || undefined,
-          location: location || undefined,
-          treatment: treatment || undefined,
-        };
+        const searchFilters = query ? { treatment: query } : {};
 
         const [businessResults, shopResults] = await Promise.all([
           searchBusinesses(searchFilters, 50, 0),
@@ -42,7 +36,7 @@ export default function SearchResults() {
     };
 
     fetchResults();
-  }, [category, location, treatment]);
+  }, [query]);
 
   const isBusinessOpen = (business: BusinessWithReviews) => {
     // Simplified logic - you can enhance this based on opening hours
@@ -94,8 +88,7 @@ export default function SearchResults() {
               </h1>
               <p className="text-sm text-muted-foreground">
                 {totalResults} {totalResults === 1 ? "result" : "results"} found
-                {category && ` for ${category}`}
-                {location && ` in ${location}`}
+                {query && ` for "${query}"`}
               </p>
             </div>
           </div>
