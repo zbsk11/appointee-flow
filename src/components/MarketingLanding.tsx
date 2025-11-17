@@ -170,9 +170,9 @@ export function MarketingLanding() {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-24 pb-16 md:pb-20 px-6 md:px-8 bg-gradient-to-b from-[#1e3a8a] via-[#3b82f6] to-[#93c5fd]">
+      <section className="relative overflow-hidden pt-24 pb-16 md:pb-20 px-6 md:px-8 bg-gradient-to-b from-[#b91c1c] via-[#dc2626] to-[#ef4444]">
         {/* Snow Effect */}
-        <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-b from-white/5 via-transparent to-transparent"></div>
           {/* Snow particles */}
           {[...Array(50)].map((_, i) => (
@@ -181,8 +181,9 @@ export function MarketingLanding() {
               className="absolute w-1 h-1 bg-white rounded-full animate-[fall_linear_infinite] opacity-70"
               style={{
                 left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
                 animationDuration: `${5 + Math.random() * 10}s`,
-                animationDelay: `${Math.random() * 5}s`,
+                animationDelay: `${-Math.random() * 15}s`,
               }}
             />
           ))}
