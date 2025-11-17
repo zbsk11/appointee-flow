@@ -400,7 +400,7 @@ export function BusinessDetail() {
         <section className="lg:hidden">
           <div className="mx-4 px-6 py-6 space-y-5 -mt-4 bg-white rounded-t-3xl shadow-sm">
             {/* Address and Phone */}
-            <div className="space-y-3">
+            <div className="space-y-3 pt-4">
               <div className="flex items-start gap-3">
                 <MapPin className="h-5 w-5 text-foreground mt-0.5 flex-shrink-0" />
                 <div>
