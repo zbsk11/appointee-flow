@@ -6,6 +6,7 @@ import { SearchBar } from "./SearchBar";
 import { BusinessCard } from "./BusinessCard";
 import { ShopCard } from "./ShopCard";
 import { Footer } from "./Footer";
+import { SnowEffect } from "./SnowEffect";
 import { Button } from "@/components/ui/button";
 import { SearchParams, BusinessWithReviews, ShopWithLocations } from "@/types/reservet";
 import { 
@@ -197,10 +198,31 @@ export function ReservetLanding() {
       <Navigation />
       
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-24 pb-12 md:pt-32 md:pb-20 min-h-[70vh] md:min-h-[85vh] flex items-center px-4 md:px-8">
-        <div className="max-w-7xl mx-auto w-full">
-          <div className="text-center mb-12 md:mb-20">
-            <h1 className="text-3xl md:text-6xl lg:text-7xl font-light text-brand-primary mb-6 md:mb-12 tracking-tight px-2 leading-relaxed md:leading-normal">
+      <section className="relative overflow-hidden pt-24 pb-12 md:pt-32 md:pb-20 min-h-[70vh] md:min-h-[85vh] flex items-center px-4 md:px-8"
+        style={{
+          background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%)',
+        }}
+      >
+        <SnowEffect />
+        
+        {/* Christmas Offer Banner */}
+        <div className="absolute top-20 md:top-24 left-1/2 -translate-x-1/2 z-10 w-full max-w-4xl px-4">
+          <div className="bg-gradient-to-r from-red-600 via-green-600 to-red-600 p-1 rounded-2xl shadow-2xl">
+            <div className="bg-slate-900/95 backdrop-blur-sm rounded-xl px-6 py-4 md:px-8 md:py-6">
+              <div className="text-center">
+                <p className="text-sm md:text-base text-red-200 font-semibold mb-1">🎄 Limited Time Christmas Offer 🎄</p>
+                <p className="text-xl md:text-3xl font-bold text-white mb-2">
+                  Get <span className="text-green-400">3 Months Free</span> on Annual Plans
+                </p>
+                <p className="text-xs md:text-sm text-slate-300">Join before December 31st • No code needed</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto w-full relative z-[5]">
+          <div className="text-center mb-12 md:mb-20 mt-32 md:mt-40">
+            <h1 className="text-3xl md:text-6xl lg:text-7xl font-light text-white mb-6 md:mb-12 tracking-tight px-2 leading-relaxed md:leading-normal drop-shadow-lg">
               don't just book it <span className="font-bold">Reservet.</span>
             </h1>
           </div>
@@ -214,8 +236,8 @@ export function ReservetLanding() {
           
           {/* Live stats below search */}
           <div className="text-center mt-8 md:mt-12">
-            <p className="text-sm md:text-lg text-brand-primary">
-              <span className="font-bold">{todayAppointmentsCount.toLocaleString()}</span> appointments booked today
+            <p className="text-sm md:text-lg text-white/90 drop-shadow-md">
+              <span className="font-bold text-green-400">{todayAppointmentsCount.toLocaleString()}</span> appointments booked today
             </p>
           </div>
         </div>
