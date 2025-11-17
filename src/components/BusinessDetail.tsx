@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Star, MapPin, Clock, CheckCircle, Phone, ArrowLeft, Instagram, Megaphone } from "lucide-react";
-import { Music2 } from "lucide-react"; // TikTok icon
+import { Music2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -71,8 +71,6 @@ export function BusinessDetail() {
   const [shoutoutData, setShoutoutData] = useState<any>(null);
   const [isReplay, setIsReplay] = useState(false);
 
-  console.log('BusinessDetail params:', { businessId, slug });
-
   const loadBusinessData = async () => {
     if (!businessId && !slug) return;
     
@@ -80,7 +78,6 @@ export function BusinessDetail() {
       const data = await getBusinessDetail(businessId || slug!);
       setBusiness(data);
       
-      // Load active shoutout
       const now = new Date().toISOString();
       const { data: shoutouts, error } = await supabase
         .from("shoutouts")
@@ -98,11 +95,9 @@ export function BusinessDetail() {
         const shoutout = shoutouts[0];
         setShoutoutData(shoutout);
         
-        // Check if user has seen this shoutout in this session
         const sessionKey = `shoutout_seen_${shoutout.id}`;
         const hasSeenInSession = sessionStorage.getItem(sessionKey);
         
-        // Auto-open if: not seen in session OR auto_open_every_visit is true
         if (!hasSeenInSession || shoutout.auto_open_every_visit) {
           setShoutoutOpen(true);
           setIsReplay(false);
@@ -122,44 +117,29 @@ export function BusinessDetail() {
     loadBusinessData();
   }, [businessId, slug]);
 
+  const renderStars = (rating: number) => {
+    return Array.from({ length: 5 }, (_, i) => (
+      <Star
+        key={i}
+        className={`h-4 w-4 ${
+          i < Math.floor(rating)
+            ? "fill-yellow-400 text-yellow-400"
+            : "fill-muted text-muted"
+        }`}
+      />
+    ));
+  };
+
   const formatTime = (time: string) => {
     const [hours, minutes] = time.split(':');
-    const hour24 = parseInt(hours);
-    const hour12 = hour24 === 0 ? 12 : hour24 > 12 ? hour24 - 12 : hour24;
-    const ampm = hour24 >= 12 ? 'pm' : 'am';
-    return `${hour12}:${minutes}${ampm}`;
+    const hour = parseInt(hours);
+    const ampm = hour >= 12 ? 'pm' : 'am';
+    const displayHour = hour % 12 || 12;
+    return `${displayHour}:${minutes}${ampm}`;
   };
 
   const formatPrice = (price: number) => {
-    return `£${price.toFixed(0)}`;
-  };
-
-  const renderStars = (rating: number) => {
-    const stars = [];
-    const fullStars = Math.floor(rating);
-    const hasHalfStar = rating % 1 >= 0.5;
-
-    for (let i = 0; i < 5; i++) {
-      if (i < fullStars) {
-        stars.push(
-          <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-        );
-      } else if (i === fullStars && hasHalfStar) {
-        stars.push(
-          <div key={i} className="relative">
-            <Star className="h-4 w-4 text-gray-300" />
-            <div className="absolute inset-0 overflow-hidden w-1/2">
-              <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-            </div>
-          </div>
-        );
-      } else {
-        stars.push(
-          <Star key={i} className="h-4 w-4 text-gray-300" />
-        );
-      }
-    }
-    return stars;
+    return `£${price.toFixed(2)}`;
   };
 
   if (loading) {
@@ -200,383 +180,291 @@ export function BusinessDetail() {
     <div className="min-h-screen bg-white">
       <Navigation />
       
-      {/* Dark gradient section with snow - only back button, name, images, and contact card */}
+      {/* Dark gradient section with snow - ends before tabs */}
       <div className="relative" style={{ background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 100%)' }}>
         <SnowEffect />
         <div className="max-w-7xl mx-auto lg:px-8 pt-24 pb-8">
-          {/* Back Button and Business Name Row */}
           <div className="flex items-center justify-between py-8 mb-8 mx-4 lg:mx-0">
-          <Button
-            onClick={() => navigate('/')}
-            variant="outline"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to search
-          </Button>
-          <h1 className="text-xl lg:text-4xl font-bold text-white drop-shadow-lg">{business.name}</h1>
-        </div>
-
-        {/* Mobile Layout */}
-        <div className="lg:hidden">
-          {/* Image Slider */}
-          <div className="relative mb-4 px-6">
-            <div 
-              className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide rounded-2xl"
-              onScroll={(e) => {
-                const scrollLeft = e.currentTarget.scrollLeft;
-                const itemWidth = e.currentTarget.offsetWidth;
-                const index = Math.round(scrollLeft / itemWidth);
-                setCurrentImageIndex(index);
-              }}
-            >
-              {displayImages.map((img, index) => (
-                <div key={index} className="w-full flex-shrink-0 snap-center">
-                  <img
-                    src={img}
-                    alt={`${business.name} - ${index + 1}`}
-                    className="w-full h-64 object-cover"
-                    onError={(e) => {
-                      e.currentTarget.src = "/placeholder-business.png";
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
-            {/* Image Indicator */}
-            <div className="absolute bottom-4 right-8 bg-black/60 text-white px-3 py-1 rounded-full text-sm">
-              {currentImageIndex + 1}/{displayImages.length}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* White background section - everything from here onwards */}
-      <div className="bg-white">
-          {/* Mobile About Section */}
-          <div className="lg:hidden px-6 py-6 border-b border-border">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold text-foreground">About</h2>
-              {business.logo_url && (
-                <img
-                  src={business.logo_url}
-                  alt={`${business.name} logo`}
-                  className="w-12 h-12 object-cover rounded-full border-2 border-border bg-white flex-shrink-0 shadow-sm"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
-              )}
-            </div>
-
-            <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-              {business.description || (() => {
-                const today = new Date().getDay();
-                const todayHours = business.opening_hours?.find(h => h.weekday === today);
-                if (todayHours) {
-                  return `We are open today from ${formatTime(todayHours.start_time)} to ${formatTime(todayHours.end_time)}`;
-                }
-                return "Professional beauty services available";
-              })()}
-            </p>
-            
-            {/* Social Media and Shoutout Buttons */}
-            <div className="flex gap-3 flex-wrap">
-              {business.instagram && (
-                <a
-                  href={business.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-600 hover:to-pink-600 transition-all"
-                >
-                  <Instagram className="h-4 w-4" />
-                  <span className="text-sm font-medium">Instagram</span>
-                </a>
-              )}
-              {business.tiktok && (
-                <a
-                  href={business.tiktok}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-foreground text-background hover:bg-foreground/90 transition-all"
-                >
-                  <Music2 className="h-4 w-4" />
-                  <span className="text-sm font-medium">TikTok</span>
-                </a>
-              )}
-              {shoutoutData && shoutoutData.show_replay_button && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setIsReplay(true);
-                    setShoutoutOpen(true);
-                  }}
-                  className="flex items-center gap-2"
-                >
-                  <Megaphone className="h-4 w-4" />
-                  <span className="text-sm font-medium">Replay Shoutout</span>
-                </Button>
-              )}
-            </div>
+            <Button onClick={() => navigate('/')} variant="outline">
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to search
+            </Button>
+            <h1 className="text-xl lg:text-4xl font-bold text-white drop-shadow-lg">{business.name}</h1>
           </div>
 
-          {/* Mobile Contact Info Card - inside dark section */}
+          {/* Mobile Layout */}
           <div className="lg:hidden">
-            <div className="bg-white rounded-t-3xl mx-4 px-6 py-6 space-y-6 -mt-4">
+            <div className="relative mb-4 px-6">
+              <div className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide rounded-2xl"
+                onScroll={(e) => {
+                  const scrollLeft = e.currentTarget.scrollLeft;
+                  const itemWidth = e.currentTarget.offsetWidth;
+                  const index = Math.round(scrollLeft / itemWidth);
+                  setCurrentImageIndex(index);
+                }}>
+                {displayImages.map((img, index) => (
+                  <div key={index} className="w-full flex-shrink-0 snap-center">
+                    <img src={img} alt={`${business.name} - ${index + 1}`} className="w-full h-64 object-cover"
+                      onError={(e) => { e.currentTarget.src = "/placeholder-business.png"; }} />
+                  </div>
+                ))}
+              </div>
+              <div className="absolute bottom-4 right-8 bg-black/60 text-white px-3 py-1 rounded-full text-sm">
+                {currentImageIndex + 1}/{displayImages.length}
+              </div>
+            </div>
+
+            <div className="bg-white rounded-t-3xl mx-4 px-6 py-6 space-y-6">
               {business.category && (
-                <Badge 
-                  className="bg-brand-primary/20 text-brand-primary border-brand-primary/30 hover:bg-brand-primary/30"
-                >
+                <Badge className="bg-brand-primary/20 text-brand-primary border-brand-primary/30">
                   {business.category}
                 </Badge>
               )}
               
-              {/* Contact Info */}
               <div className="space-y-4">
-              {/* Address */}
-              <div className="flex items-start space-x-3">
-                <MapPin className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
-                <div>
-                  <h3 className="font-semibold text-brand-primary mb-1">Address</h3>
-                  <p className="text-muted-foreground text-sm">
-                    {[business.line1, business.city, business.postcode].filter(Boolean).join(", ")}
-                  </p>
-                </div>
-              </div>
-
-              {/* Phone Number */}
-              {business.phone && (
                 <div className="flex items-start space-x-3">
-                  <Phone className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
+                  <MapPin className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
                   <div>
-                    <h3 className="font-semibold text-brand-primary mb-1">Phone</h3>
-                    <p className="text-muted-foreground text-sm">{business.phone}</p>
+                    <h3 className="font-semibold text-brand-primary mb-1">Address</h3>
+                    <p className="text-muted-foreground text-sm">
+                      {[business.line1, business.city, business.postcode].filter(Boolean).join(", ")}
+                    </p>
                   </div>
                 </div>
-              )}
-            </div>
 
-            {/* Rating and Book Now Section */}
-            <div className="border-t pt-6">
-              <div className="flex items-center space-x-2 mb-4">
-                <div className="flex items-center">
-                  {renderStars(business.avg_rating)}
-                </div>
-                <span className="font-semibold">{business.avg_rating.toFixed(1)}</span>
-                <span className="text-sm text-muted-foreground">({business.reviews_count})</span>
+                {business.phone && (
+                  <div className="flex items-start space-x-3">
+                    <Phone className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
+                    <div>
+                      <h3 className="font-semibold text-brand-primary mb-1">Phone</h3>
+                      <p className="text-muted-foreground text-sm">{business.phone}</p>
+                    </div>
+                  </div>
+                )}
               </div>
-              <Button 
-                className="w-full mb-4" 
-                size="lg"
-                onClick={() => {
-                  console.log('Book now clicked, business ID:', business.id);
-                  console.log('Navigating to:', `/book/${business.id}`);
-                  navigate(`/book/${business.id}`);
-                }}
-              >
-                Book now
-              </Button>
-              <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                <Clock className="h-4 w-4" />
-                <span>Closed - opens soon at 9:00am</span>
+
+              <div className="border-t pt-6">
+                <div className="flex items-center space-x-2 mb-4">
+                  <div className="flex items-center">{renderStars(business.avg_rating)}</div>
+                  <span className="font-semibold">{business.avg_rating.toFixed(1)}</span>
+                  <span className="text-muted-foreground">({business.reviews_count} reviews)</span>
+                </div>
+                <Button className="w-full bg-brand-primary hover:bg-brand-primary/90 text-white"
+                  onClick={() => navigate(`/booking/${business.id}`)}>
+                  Book Now
+                </Button>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Desktop Layout */}
-        <div className="hidden lg:block">
-          <div className="mb-8 px-4 lg:px-0">
-            <div className="flex flex-col lg:flex-row gap-6">
-              {/* Left: Business Images */}
-              <div className="lg:w-1/2">
-                <div className="grid grid-cols-2 gap-4 h-96">
-                  <div className="col-span-2">
+          {/* Desktop Layout - keep existing code */}
+          <div className="hidden lg:block">
+            <div className="mb-8 px-4 lg:px-0">
+              <div className="flex flex-col lg:flex-row gap-6">
+                {/* Left: Business Images */}
+                <div className="lg:w-1/2">
+                  <div className="grid grid-cols-2 gap-4 h-96">
+                    <div className="col-span-2">
+                      <img
+                        src={displayImages[0]}
+                        alt={business.name}
+                        className="w-full h-48 object-cover rounded-2xl bg-muted"
+                        onError={(e) => {
+                          e.currentTarget.src = "/placeholder-business.png";
+                        }}
+                      />
+                    </div>
                     <img
-                      src={displayImages[0]}
+                      src={displayImages[1] || defaultPlaceholders[1]}
                       alt={business.name}
-                      className="w-full h-48 object-cover rounded-2xl bg-muted"
+                      className="w-full h-44 object-cover rounded-2xl bg-muted"
+                      onError={(e) => {
+                        e.currentTarget.src = "/placeholder-business.png";
+                      }}
+                    />
+                    <img
+                      src={displayImages[2] || defaultPlaceholders[2]}
+                      alt={business.name}
+                      className="w-full h-44 object-cover rounded-2xl bg-muted"
                       onError={(e) => {
                         e.currentTarget.src = "/placeholder-business.png";
                       }}
                     />
                   </div>
-                  <img
-                    src={displayImages[1] || defaultPlaceholders[1]}
-                    alt={business.name}
-                    className="w-full h-44 object-cover rounded-2xl bg-muted"
-                    onError={(e) => {
-                      e.currentTarget.src = "/placeholder-business.png";
-                    }}
-                  />
-                  <img
-                    src={displayImages[2] || defaultPlaceholders[2]}
-                    alt={business.name}
-                    className="w-full h-44 object-cover rounded-2xl bg-muted"
-                    onError={(e) => {
-                      e.currentTarget.src = "/placeholder-business.png";
-                    }}
-                  />
                 </div>
-              </div>
 
-              {/* Right: Logo and Contact Info, Description, Rating */}
-              <div className="lg:w-1/2 flex flex-col gap-6">
-                {/* Combined Logo, Contact Info and Book Now Card */}
-                <Card className="bg-white border border-border relative">
-                  {business.category && (
-                    <Badge 
-                      className="absolute top-4 right-4 bg-brand-primary/20 text-brand-primary border-brand-primary/30 hover:bg-brand-primary/30"
-                    >
-                      {business.category}
-                    </Badge>
-                  )}
-                  <CardContent className="p-6 space-y-6">
-                    <div className="flex gap-6">
-                      {/* Logo on Left */}
-                      {business.logo_url && (
-                        <div className="flex-shrink-0">
-                          <img
-                            src={business.logo_url}
-                            alt={`${business.name} logo`}
-                            className="w-32 h-32 object-cover rounded-full border-2 border-border bg-white"
-                            onError={(e) => {
-                              e.currentTarget.style.display = 'none';
-                            }}
-                          />
-                        </div>
-                      )}
-
-                      {/* Contact Info on Right */}
-                      <div className="flex-1 space-y-4">
-                        {/* Address */}
-                        <div className="flex items-start space-x-3">
-                          <MapPin className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
-                          <div>
-                            <h3 className="font-semibold text-brand-primary mb-1">Address</h3>
-                            <p className="text-muted-foreground text-sm">
-                              {[business.line1, business.city, business.postcode].filter(Boolean).join(", ")}
-                            </p>
+                {/* Right: Logo and Contact Info, Description, Rating */}
+                <div className="lg:w-1/2 flex flex-col gap-6">
+                  {/* Combined Logo, Contact Info and Book Now Card */}
+                  <Card className="bg-white border border-border relative">
+                    {business.category && (
+                      <Badge 
+                        className="absolute top-4 right-4 bg-brand-primary/20 text-brand-primary border-brand-primary/30 hover:bg-brand-primary/30"
+                      >
+                        {business.category}
+                      </Badge>
+                    )}
+                    <CardContent className="p-6 space-y-6">
+                      <div className="flex gap-6">
+                        {/* Logo on Left */}
+                        {business.logo_url && (
+                          <div className="flex-shrink-0">
+                            <img
+                              src={business.logo_url}
+                              alt={`${business.name} logo`}
+                              className="w-32 h-32 object-cover rounded-full border-2 border-border bg-white"
+                              onError={(e) => {
+                                e.currentTarget.style.display = 'none';
+                              }}
+                            />
                           </div>
-                        </div>
+                        )}
 
-                        {/* Phone Number */}
-                        {business.phone && (
+                        {/* Contact Info on Right */}
+                        <div className="flex-1 space-y-4">
+                          {/* Address */}
                           <div className="flex items-start space-x-3">
-                            <Phone className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
+                            <MapPin className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
                             <div>
-                              <h3 className="font-semibold text-brand-primary mb-1">Phone</h3>
-                              <p className="text-muted-foreground text-sm">{business.phone}</p>
+                              <h3 className="font-semibold text-brand-primary mb-1">Address</h3>
+                              <p className="text-muted-foreground text-sm">
+                                {[business.line1, business.city, business.postcode].filter(Boolean).join(", ")}
+                              </p>
                             </div>
                           </div>
+
+                          {/* Phone Number */}
+                          {business.phone && (
+                            <div className="flex items-start space-x-3">
+                              <Phone className="h-5 w-5 text-brand-primary mt-0.5 flex-shrink-0" />
+                              <div>
+                                <h3 className="font-semibold text-brand-primary mb-1">Phone</h3>
+                                <p className="text-muted-foreground text-sm">{business.phone}</p>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Rating and Book Now Section */}
+                      <div className="border-t pt-6">
+                        <div className="flex items-center space-x-2 mb-4">
+                          <div className="flex items-center">
+                            {renderStars(business.avg_rating)}
+                          </div>
+                          <span className="font-semibold">{business.avg_rating.toFixed(1)}</span>
+                          <span className="text-sm text-muted-foreground">({business.reviews_count})</span>
+                        </div>
+                        <Button 
+                          className="w-full mb-4" 
+                          size="lg"
+                          onClick={() => {
+                            console.log('Book now clicked, business ID:', business.id);
+                            console.log('Navigating to:', `/book/${business.id}`);
+                            navigate(`/book/${business.id}`);
+                          }}
+                        >
+                          Book now
+                        </Button>
+                        <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                          <Clock className="h-4 w-4" />
+                          <span>Closed - opens soon at 9:00am</span>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Description */}
+                  {business.description && (
+                    <div>
+                      <h3 className="font-semibold text-white mb-2">About</h3>
+                      <p className="text-muted-foreground leading-relaxed">
+                        {business.description}
+                      </p>
+                      
+                      {/* Social Media and Shoutout Buttons */}
+                      <div className="flex gap-3 mt-4">
+                        {business.instagram && (
+                          <a
+                            href={business.instagram}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-600 hover:to-pink-600 transition-all shadow-sm hover:shadow-md"
+                          >
+                            <Instagram className="h-4 w-4" />
+                            <span className="text-sm font-medium">Instagram</span>
+                          </a>
+                        )}
+                        {business.tiktok && (
+                          <a
+                            href={business.tiktok}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-foreground text-background hover:bg-foreground/90 transition-all shadow-sm hover:shadow-md"
+                          >
+                            <Music2 className="h-4 w-4" />
+                            <span className="text-sm font-medium">TikTok</span>
+                          </a>
+                        )}
+                        {shoutoutData && shoutoutData.show_replay_button && (
+                          <Button
+                            variant="outline"
+                            size="default"
+                            onClick={() => {
+                              setIsReplay(true);
+                              setShoutoutOpen(true);
+                            }}
+                            className="flex items-center gap-2"
+                          >
+                            <Megaphone className="h-4 w-4" />
+                            <span className="text-sm font-medium">Replay Shoutout</span>
+                          </Button>
                         )}
                       </div>
                     </div>
+                  )}
 
-                    {/* Rating and Book Now Section */}
-                    <div className="border-t pt-6">
-                      <div className="flex items-center space-x-2 mb-4">
-                        <div className="flex items-center">
+                  {/* Rating */}
+                  {business.avg_rating > 0 && (
+                    <div>
+                      <h3 className="font-semibold text-brand-primary mb-2">Rating</h3>
+                      <div className="flex items-center space-x-2">
+                        <div className="flex items-center space-x-1">
                           {renderStars(business.avg_rating)}
                         </div>
-                        <span className="font-semibold">{business.avg_rating.toFixed(1)}</span>
-                        <span className="text-sm text-muted-foreground">({business.reviews_count})</span>
-                      </div>
-                      <Button 
-                        className="w-full mb-4" 
-                        size="lg"
-                        onClick={() => {
-                          console.log('Book now clicked, business ID:', business.id);
-                          console.log('Navigating to:', `/book/${business.id}`);
-                          navigate(`/book/${business.id}`);
-                        }}
-                      >
-                        Book now
-                      </Button>
-                      <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                        <Clock className="h-4 w-4" />
-                        <span>Closed - opens soon at 9:00am</span>
+                        <span className="text-lg font-semibold text-brand-primary">
+                          {business.avg_rating.toFixed(1)}
+                        </span>
+                        <span className="text-muted-foreground">
+                          ({business.reviews_count} reviews)
+                        </span>
                       </div>
                     </div>
-                  </CardContent>
-                </Card>
-
-                {/* Description */}
-                {business.description && (
-                  <div>
-                    <h3 className="font-semibold text-white mb-2">About</h3>
-                    <p className="text-muted-foreground leading-relaxed">
-                      {business.description}
-                    </p>
-                    
-                    {/* Social Media and Shoutout Buttons */}
-                    <div className="flex gap-3 mt-4">
-                      {business.instagram && (
-                        <a
-                          href={business.instagram}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-600 hover:to-pink-600 transition-all shadow-sm hover:shadow-md"
-                        >
-                          <Instagram className="h-4 w-4" />
-                          <span className="text-sm font-medium">Instagram</span>
-                        </a>
-                      )}
-                      {business.tiktok && (
-                        <a
-                          href={business.tiktok}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-foreground text-background hover:bg-foreground/90 transition-all shadow-sm hover:shadow-md"
-                        >
-                          <Music2 className="h-4 w-4" />
-                          <span className="text-sm font-medium">TikTok</span>
-                        </a>
-                      )}
-                      {shoutoutData && shoutoutData.show_replay_button && (
-                        <Button
-                          variant="outline"
-                          size="default"
-                          onClick={() => {
-                            setIsReplay(true);
-                            setShoutoutOpen(true);
-                          }}
-                          className="flex items-center gap-2"
-                        >
-                          <Megaphone className="h-4 w-4" />
-                          <span className="text-sm font-medium">Replay Shoutout</span>
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {/* Rating */}
-                {business.avg_rating > 0 && (
-                  <div>
-                    <h3 className="font-semibold text-brand-primary mb-2">Rating</h3>
-                    <div className="flex items-center space-x-2">
-                      <div className="flex items-center space-x-1">
-                        {renderStars(business.avg_rating)}
-                      </div>
-                      <span className="text-lg font-semibold text-brand-primary">
-                        {business.avg_rating.toFixed(1)}
-                      </span>
-                      <span className="text-muted-foreground">
-                        ({business.reviews_count} reviews)
-                      </span>
-                    </div>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* White background section - tabs and content */}
+      {/* White background section - tabs onwards */}
       <div className="bg-white">
-        {/* Tabs */}
+        <div className="lg:hidden px-6 py-6 border-b border-border">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-bold text-foreground">About</h2>
+            {business.logo_url && (
+              <img src={business.logo_url} alt={`${business.name} logo`}
+                className="w-12 h-12 object-cover rounded-full border-2 border-border bg-white flex-shrink-0 shadow-sm"
+                onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+            )}
+          </div>
+          <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+            {business.description || "Professional beauty services available"}
+          </p>
+        </div>
+
+        {/* Tabs and content - keep existing code */}
         <div className="max-w-7xl mx-auto lg:px-8 pb-16">
           <div className="sticky top-16 z-10 bg-white border-b border-border lg:static flex justify-between gap-2 px-6 py-3 lg:py-0 lg:mb-8 lg:justify-start lg:space-x-4">
           <Button
@@ -723,7 +611,6 @@ export function BusinessDetail() {
         </div>
       </div>
 
-      {/* Shoutout Modal */}
       {shoutoutData && (
         <ShoutoutModal
           isOpen={shoutoutOpen}
