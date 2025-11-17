@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, MapPin, Users, Clock, Star, Building2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -83,6 +83,10 @@ export const ShopDetail = () => {
   const [activeTab, setActiveTab] = useState<'services' | 'opening-times' | 'reviews'>('services');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [touchStart, setTouchStart] = useState(0);
+  const [touchEnd, setTouchEnd] = useState(0);
+  const autoPlayRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     const fetchShopData = async () => {
@@ -289,6 +293,48 @@ export const ShopDetail = () => {
 
   const handleBack = () => navigate('/');
 
+  const shopImages = [
+    (shop as any)?.image_1_path,
+    (shop as any)?.image_2_path,
+    (shop as any)?.image_3_path
+  ].filter(Boolean);
+
+  const totalImages = shopImages.length || 1;
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchEnd = () => {
+    if (touchStart - touchEnd > 75) {
+      // Swiped left
+      setCurrentImageIndex((prev) => (prev + 1) % totalImages);
+    }
+    if (touchStart - touchEnd < -75) {
+      // Swiped right
+      setCurrentImageIndex((prev) => (prev - 1 + totalImages) % totalImages);
+    }
+  };
+
+  useEffect(() => {
+    // Auto-play carousel every 4 seconds
+    if (shopImages.length > 1) {
+      autoPlayRef.current = setInterval(() => {
+        setCurrentImageIndex((prev) => (prev + 1) % totalImages);
+      }, 4000);
+    }
+
+    return () => {
+      if (autoPlayRef.current) {
+        clearInterval(autoPlayRef.current);
+      }
+    };
+  }, [shopImages.length, totalImages]);
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
@@ -329,16 +375,48 @@ export const ShopDetail = () => {
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to search
             </Button>
-            <h1 className="text-xl lg:text-4xl font-bold text-white drop-shadow-lg">{shop.name}</h1>
+            <h1 className="hidden lg:block text-xl lg:text-4xl font-bold text-white drop-shadow-lg">{shop.name}</h1>
           </div>
 
           <div className="lg:hidden px-6 mb-4">
-            <div className="rounded-2xl overflow-hidden">
+            <div 
+              className="relative rounded-2xl overflow-hidden h-80"
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
+            >
               <img
-                src={(shop as any).image_1_path ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_1_path}` : shopImage1}
+                src={shopImages[currentImageIndex] ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${shopImages[currentImageIndex]}` : shopImage1}
                 alt={shop.name}
-                className="w-full h-64 object-cover"
+                className="w-full h-full object-cover"
               />
+              
+              {/* Logo overlay - top left */}
+              {shop.logo_path && (
+                <div className="absolute top-4 left-4 w-16 h-16 rounded-full border-2 border-white bg-white overflow-hidden shadow-lg">
+                  <img
+                    src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${shop.logo_path}`}
+                    alt={`${shop.name} logo`}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
+              
+              {/* Image counter - top right */}
+              <div className="absolute top-4 right-4 bg-black/70 text-white px-3 py-1.5 rounded-full text-sm font-medium">
+                {currentImageIndex + 1}/{totalImages}
+              </div>
+              
+              {/* Shop info overlay - bottom with gradient */}
+              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent p-4 pt-12">
+                <h2 className="text-white text-xl font-bold mb-1">{shop.name}</h2>
+                <div className="flex items-start gap-2 text-white/90">
+                  <MapPin className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                  <p className="text-sm">
+                    {shopLocation ? `${shopLocation.line1}, ${shopLocation.city}, ${shopLocation.postcode}` : 'Location not available'}
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -416,26 +494,6 @@ export const ShopDetail = () => {
       </header>
 
       <main className="bg-white">
-        <section className="lg:hidden mx-4 px-6 py-6 space-y-5 -mt-4 bg-white rounded-t-3xl shadow-sm">
-          {shop.logo_path && (
-            <div className="pb-5 border-b border-border">
-              <img
-                src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${shop.logo_path}`}
-                alt={`${shop.name} logo`}
-                className="w-12 h-12 object-cover rounded-full border border-border bg-white"
-              />
-            </div>
-          )}
-          <div className="flex items-start gap-3">
-            <MapPin className="h-5 w-5 text-foreground mt-0.5 flex-shrink-0" />
-            <div>
-              <p className="font-semibold text-foreground mb-0.5 text-sm">Address</p>
-              <p className="text-xs text-muted-foreground">
-                {shopLocation ? [shopLocation.line1, shopLocation.city, shopLocation.postcode].filter(Boolean).join(", ") : 'Location not available'}
-              </p>
-            </div>
-          </div>
-        </section>
 
         <section className="max-w-7xl mx-auto lg:px-8 py-16">
           <div className="px-6">
