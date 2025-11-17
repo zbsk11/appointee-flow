@@ -110,8 +110,14 @@ export const ShopDetail = () => {
           .eq('shop_id', shopData.id)
           .maybeSingle();
 
-        if (!locationError && locationData) {
+        if (locationError) {
+          console.error('Error fetching shop location:', locationError);
+        }
+        
+        if (locationData) {
           setShopLocation(locationData);
+        } else {
+          console.warn('No location data found for shop:', shopData.id);
         }
 
         const { data: membersData, error: membersError } = await supabase
@@ -423,7 +429,7 @@ export const ShopDetail = () => {
                     const providerImage = provider.logo_url || provider.profile_image_url;
                     const isSelected = selectedProvider?.id === provider.id;
                     
-                    // Calculate if provider is open now
+                    // Calculate if provider is open now and next opening
                     const now = new Date();
                     const currentDay = now.getDay();
                     const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
@@ -440,11 +446,49 @@ export const ShopDetail = () => {
                         statusText = `Closed • Opens ${formatTime(todayHours.start_time)}`;
                         statusColor = 'text-red-600';
                       } else {
-                        statusText = 'Closed';
+                        // Closed for today, find next opening
+                        let nextDay = (currentDay + 1) % 7;
+                        let daysChecked = 0;
+                        let nextOpening = null;
+                        
+                        while (daysChecked < 7 && !nextOpening) {
+                          const nextDayHours = provider.openingHours?.find(h => h.weekday === nextDay);
+                          if (nextDayHours) {
+                            nextOpening = { day: nextDay, time: nextDayHours.start_time };
+                          }
+                          nextDay = (nextDay + 1) % 7;
+                          daysChecked++;
+                        }
+                        
+                        if (nextOpening) {
+                          const dayName = getDayName(nextOpening.day);
+                          statusText = `Closed • Opens ${dayName} ${formatTime(nextOpening.time)}`;
+                        } else {
+                          statusText = 'Closed';
+                        }
                         statusColor = 'text-red-600';
                       }
                     } else {
-                      statusText = 'Closed';
+                      // Not open today, find next opening
+                      let nextDay = (currentDay + 1) % 7;
+                      let daysChecked = 0;
+                      let nextOpening = null;
+                      
+                      while (daysChecked < 7 && !nextOpening) {
+                        const nextDayHours = provider.openingHours?.find(h => h.weekday === nextDay);
+                        if (nextDayHours) {
+                          nextOpening = { day: nextDay, time: nextDayHours.start_time };
+                        }
+                        nextDay = (nextDay + 1) % 7;
+                        daysChecked++;
+                      }
+                      
+                      if (nextOpening) {
+                        const dayName = getDayName(nextOpening.day);
+                        statusText = `Closed • Opens ${dayName} ${formatTime(nextOpening.time)}`;
+                      } else {
+                        statusText = 'Closed';
+                      }
                       statusColor = 'text-red-600';
                     }
 
