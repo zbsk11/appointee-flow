@@ -208,7 +208,7 @@ export function ReservetLanding() {
 
         <div className="max-w-7xl mx-auto w-full relative z-[5]">
           <div className="text-center mb-12 md:mb-20">
-            <h1 className="text-3xl md:text-6xl lg:text-7xl font-light text-white mb-6 md:mb-12 tracking-tight px-2 leading-relaxed md:leading-normal drop-shadow-lg">
+            <h1 className="text-2xl md:text-6xl lg:text-7xl font-light text-white mb-6 md:mb-12 tracking-tight px-2 leading-relaxed md:leading-normal drop-shadow-lg">
               don't just book it <span className="font-bold">Reservet.</span>
             </h1>
           </div>
