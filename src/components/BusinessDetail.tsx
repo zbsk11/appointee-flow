@@ -202,15 +202,17 @@ export function BusinessDetail() {
       <Navigation />
       
       <div className="max-w-7xl mx-auto lg:px-8 pt-24 pb-16">
-        {/* Back Button */}
-        <Button
-          onClick={() => navigate('/')}
-          variant="outline"
-          className="mb-6 mx-4 lg:mx-0"
-        >
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to search
-        </Button>
+        {/* Back Button and Business Name Row */}
+        <div className="flex items-center justify-between mb-6 mx-4 lg:mx-0">
+          <Button
+            onClick={() => navigate('/')}
+            variant="outline"
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to search
+          </Button>
+          <h1 className="text-xl lg:text-4xl font-bold text-white drop-shadow-lg">{business.name}</h1>
+        </div>
 
         {/* Mobile Layout */}
         <div className="lg:hidden">
@@ -244,9 +246,8 @@ export function BusinessDetail() {
             </div>
           </div>
 
-          {/* Logo and Name Row */}
-          <div className="flex items-center justify-between px-6 mb-2">
-            <h1 className="text-xl font-bold text-white drop-shadow-lg">{business.name}</h1>
+          {/* Logo */}
+          <div className="flex items-center justify-end px-6 mb-2">
             {business.logo_url && (
               <img
                 src={business.logo_url}
@@ -379,11 +380,6 @@ export function BusinessDetail() {
         {/* Desktop Layout */}
         <div className="hidden lg:block">
           <div className="mb-8 px-4 lg:px-0">
-            {/* Name - Full Width Above */}
-            <div className="mb-6">
-              <h1 className="text-4xl font-bold text-white drop-shadow-lg">{business.name}</h1>
-            </div>
-
             <div className="flex flex-col lg:flex-row gap-6">
               {/* Left: Business Images */}
               <div className="lg:w-1/2">
