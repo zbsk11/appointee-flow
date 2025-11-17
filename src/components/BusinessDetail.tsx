@@ -270,16 +270,14 @@ export function BusinessDetail() {
                 {currentImageIndex + 1}/{displayImages.length}
               </div>
               
-              {/* Category badge - right side below counter */}
-              {business.category && (
-                <div className="absolute top-16 right-10">
-                  <Badge className="bg-primary/90 text-primary-foreground border-0 text-xs shadow-lg">{business.category}</Badge>
-                </div>
-              )}
-              
-              {/* Business name and description - bottom left */}
+              {/* Business name with category badge and description - bottom left */}
               <div className="absolute bottom-4 left-10 right-10 text-white z-10">
-                <h1 className="text-xl font-bold drop-shadow-lg mb-1">{business.name}</h1>
+                <div className="flex items-center gap-2 mb-1">
+                  <h1 className="text-xl font-bold drop-shadow-lg">{business.name}</h1>
+                  {business.category && (
+                    <Badge className="bg-primary/90 text-primary-foreground border-0 text-xs shadow-lg">{business.category}</Badge>
+                  )}
+                </div>
                 {business.description && (
                   <p className="text-xs drop-shadow-md line-clamp-2">{business.description}</p>
                 )}
