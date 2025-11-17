@@ -408,16 +408,22 @@ export function BusinessDetail() {
               {activeTab === "hours" && (
                 <div className="bg-white lg:border lg:rounded-lg w-full">
                   <div className="px-6 py-6 lg:p-6">
-                    <h2 className="text-lg lg:text-xl font-semibold text-primary mb-6">Opening times</h2>
-                    <div className="space-y-2">
+                    <h2 className="text-lg lg:text-xl font-semibold text-foreground mb-6">Opening times</h2>
+                    <div className="space-y-3">
                       {[0, 1, 2, 3, 4, 5, 6].map((d) => {
                         const oh = business.opening_hours?.find((h) => h.weekday === d);
                         const formatter = new Intl.DateTimeFormat(undefined, { weekday: "long" });
                         const day = formatter.format(new Date(2020, 5, d + 7));
+                        const isClosed = !oh;
                         return (
-                          <div key={d} className="flex items-center justify-between text-sm">
-                            <span className="text-muted-foreground">{day}</span>
-                            <span className="font-medium">{oh ? `${formatTime(oh.start_time)} - ${formatTime(oh.end_time)}` : "Closed"}</span>
+                          <div key={d} className="flex items-center justify-between text-sm bg-muted rounded-xl px-4 py-3">
+                            <div className="flex items-center gap-3">
+                              <span className={`h-2.5 w-2.5 rounded-full ${isClosed ? 'bg-muted-foreground/50' : 'bg-primary'}`} />
+                              <span className={`font-medium ${isClosed ? 'text-muted-foreground' : 'text-foreground'}`}>{day}</span>
+                            </div>
+                            <span className={`font-medium ${isClosed ? 'text-muted-foreground' : 'text-foreground'}`}>
+                              {oh ? `${formatTime(oh.start_time)} - ${formatTime(oh.end_time)}` : 'Closed'}
+                            </span>
                           </div>
                         );
                       })}
