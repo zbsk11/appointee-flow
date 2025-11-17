@@ -203,7 +203,7 @@ export function BusinessDetail() {
       
       <div className="max-w-7xl mx-auto lg:px-8 pt-24 pb-16">
         {/* Back Button and Business Name Row */}
-        <div className="flex items-center justify-between mb-6 mx-4 lg:mx-0">
+        <div className="flex items-center justify-between py-8 mb-8 mx-4 lg:mx-0">
           <Button
             onClick={() => navigate('/')}
             variant="outline"
