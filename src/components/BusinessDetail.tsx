@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
+import { SnowEffect } from "./SnowEffect";
 import { ReviewsSection } from "./ReviewsSection";
 import { ShoutoutModal } from "./ShoutoutModal";
 import { BusinessWithReviews } from "@/types/reservet";
@@ -196,7 +197,8 @@ export function BusinessDetail() {
     : defaultPlaceholders;
 
   return (
-    <div className="min-h-screen bg-background" style={{ background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 8%, #ffffff 18%)' }}>
+    <div className="min-h-screen bg-background" style={{ background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%)' }}>
+      <SnowEffect />
       <Navigation />
       
       <div className="max-w-7xl mx-auto lg:px-8 pt-24 pb-16">
@@ -244,7 +246,7 @@ export function BusinessDetail() {
 
           {/* Logo and Name Row */}
           <div className="flex items-center justify-between px-6 mb-2">
-            <h1 className="text-xl font-bold text-brand-primary">{business.name}</h1>
+            <h1 className="text-xl font-bold text-white drop-shadow-lg">{business.name}</h1>
             {business.logo_url && (
               <img
                 src={business.logo_url}
@@ -379,7 +381,7 @@ export function BusinessDetail() {
           <div className="mb-8 px-4 lg:px-0">
             {/* Name - Full Width Above */}
             <div className="mb-6">
-              <h1 className="text-4xl font-bold text-brand-primary">{business.name}</h1>
+              <h1 className="text-4xl font-bold text-white drop-shadow-lg">{business.name}</h1>
             </div>
 
             <div className="flex flex-col lg:flex-row gap-6">
