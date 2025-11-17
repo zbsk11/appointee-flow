@@ -4,10 +4,10 @@
 
 @keyframes snow {
   0% {
-    transform: translateY(-10vh) translateX(0);
+    transform: translateY(0) translateX(0);
   }
   100% {
-    transform: translateY(110vh) translateX(50px);
+    transform: translateY(100vh) translateX(50px);
   }
 }
 
