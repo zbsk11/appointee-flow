@@ -197,13 +197,15 @@ export function BusinessDetail() {
     : defaultPlaceholders;
 
   return (
-    <div className="min-h-screen" style={{ background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 18%, #ffffff 18%)' }}>
+    <div className="min-h-screen bg-white">
       <SnowEffect />
       <Navigation />
       
-      <div className="max-w-7xl mx-auto lg:px-8 pt-24 pb-16">
-        {/* Back Button and Business Name Row */}
-        <div className="flex items-center justify-between py-8 mb-8 mx-4 lg:mx-0">
+      {/* Dark gradient section - everything above tabs/category badge */}
+      <div style={{ background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 100%)' }}>
+        <div className="max-w-7xl mx-auto lg:px-8 pt-24 pb-8">
+          {/* Back Button and Business Name Row */}
+          <div className="flex items-center justify-between py-8 mb-8 mx-4 lg:mx-0">
           <Button
             onClick={() => navigate('/')}
             variant="outline"
@@ -275,7 +277,7 @@ export function BusinessDetail() {
             </p>
             
             {/* Social Media and Shoutout Buttons */}
-            <div className="flex gap-3 mt-4 flex-wrap">
+            <div className="flex gap-3 mt-4 flex-wrap pb-6">
               {business.instagram && (
                 <a
                   href={business.instagram}
@@ -314,7 +316,12 @@ export function BusinessDetail() {
               )}
             </div>
           </div>
+        </div>
+      </div>
 
+      {/* Mobile Contact Info Card - Outside dark gradient */}
+      <div className="lg:hidden">
+        <div className="max-w-7xl mx-auto">
           {/* Contact Info Card - Full Width */}
           <div className="bg-white border-t border-b border-border px-6 py-6 space-y-6">
             {business.category && (
@@ -377,7 +384,11 @@ export function BusinessDetail() {
             </div>
           </div>
         </div>
+      </div>
 
+      {/* Dark gradient section continues for desktop layout */}
+      <div style={{ background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 100%)' }}>
+        <div className="max-w-7xl mx-auto lg:px-8 pb-8">
         {/* Desktop Layout */}
         <div className="hidden lg:block">
           <div className="mb-8 px-4 lg:px-0">
@@ -566,7 +577,11 @@ export function BusinessDetail() {
             </div>
           </div>
         </div>
+        </div>
+      </div>
 
+      {/* White background section - from tabs onwards */}
+      <div className="max-w-7xl mx-auto lg:px-8 pb-16">
         {/* Tabs */}
         <div className="sticky top-16 z-10 bg-white lg:bg-transparent lg:static flex justify-between gap-2 px-6 py-3 lg:py-0 lg:mb-8 lg:justify-start lg:space-x-4">
           <Button
@@ -726,6 +741,8 @@ export function BusinessDetail() {
           isReplay={isReplay}
         />
       )}
+
+      </div>
 
       <Footer />
     </div>
