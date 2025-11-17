@@ -605,49 +605,70 @@ export const ShopDetail = () => {
 
                 {selectedProvider && (
                   <div>
-                    <div className="flex gap-4 mb-8">
-                      <Button onClick={() => setActiveTab('services')} variant={activeTab === 'services' ? 'default' : 'outline'}>Services</Button>
-                      <Button onClick={() => setActiveTab('opening-times')} variant={activeTab === 'opening-times' ? 'default' : 'outline'}>Opening times</Button>
-                      <Button onClick={() => setActiveTab('reviews')} variant={activeTab === 'reviews' ? 'default' : 'outline'}>Reviews</Button>
+                    <div className="flex gap-2 lg:gap-4 mb-8 overflow-x-auto pb-2">
+                      <Button 
+                        onClick={() => setActiveTab('services')} 
+                        variant={activeTab === 'services' ? 'default' : 'outline'}
+                        className="text-xs lg:text-sm whitespace-nowrap"
+                        size="sm"
+                      >
+                        Services
+                      </Button>
+                      <Button 
+                        onClick={() => setActiveTab('opening-times')} 
+                        variant={activeTab === 'opening-times' ? 'default' : 'outline'}
+                        className="text-xs lg:text-sm whitespace-nowrap"
+                        size="sm"
+                      >
+                        Opening times
+                      </Button>
+                      <Button 
+                        onClick={() => setActiveTab('reviews')} 
+                        variant={activeTab === 'reviews' ? 'default' : 'outline'}
+                        className="text-xs lg:text-sm whitespace-nowrap"
+                        size="sm"
+                      >
+                        Reviews
+                      </Button>
                     </div>
 
                     {activeTab === 'services' && (
                       <div className="space-y-4">
-                        <h3 className="text-xl font-semibold mb-4">Services</h3>
+                        <h3 className="text-lg lg:text-xl font-semibold mb-4">Services</h3>
                         {selectedProvider.services && selectedProvider.services.length > 0 ? (
                           selectedProvider.services.map((service) => (
-                            <div key={service.id} className="flex justify-between items-center p-4 border rounded-xl">
-                              <div className="flex-1">
-                                <h4 className="font-semibold">{service.name}</h4>
-                                {service.description && <p className="text-sm text-muted-foreground">{service.description}</p>}
+                            <div key={service.id} className="flex justify-between items-center p-3 lg:p-4 border rounded-xl">
+                              <div className="flex-1 pr-2">
+                                <h4 className="font-semibold text-sm lg:text-base">{service.name}</h4>
+                                {service.description && <p className="text-xs lg:text-sm text-muted-foreground">{service.description}</p>}
                                 <p className="text-xs text-muted-foreground mt-1">{service.duration_min} mins</p>
                               </div>
-                              <div className="text-right">
-                                <p className="font-semibold mb-2">£{service.price.toFixed(2)}</p>
-                                <Button size="sm" onClick={() => navigate(`/booking/${selectedProvider.id}?service=${service.id}`)}>Book</Button>
+                              <div className="text-right flex-shrink-0">
+                                <p className="font-semibold text-sm lg:text-base mb-2">£{service.price.toFixed(2)}</p>
+                                <Button size="sm" className="text-xs" onClick={() => navigate(`/booking/${selectedProvider.id}?service=${service.id}`)}>Book</Button>
                               </div>
                             </div>
                           ))
                         ) : (
-                          <p className="text-muted-foreground">No services available</p>
+                          <p className="text-muted-foreground text-sm">No services available</p>
                         )}
                       </div>
                     )}
 
                     {activeTab === 'opening-times' && (
                       <div>
-                        <h3 className="text-xl font-semibold mb-6">Opening times</h3>
+                        <h3 className="text-lg lg:text-xl font-semibold mb-6">Opening times</h3>
                         <div className="space-y-3">
                           {[0, 1, 2, 3, 4, 5, 6].map((d) => {
                             const oh = selectedProvider.openingHours?.find(h => h.weekday === d);
                             const isClosed = !oh;
                             return (
-                              <div key={d} className="flex items-center justify-between bg-muted rounded-xl px-4 py-3">
-                                <div className="flex items-center gap-3">
+                              <div key={d} className="flex items-center justify-between bg-muted rounded-xl px-3 lg:px-4 py-2.5 lg:py-3">
+                                <div className="flex items-center gap-2 lg:gap-3">
                                   <span className={`h-2.5 w-2.5 rounded-full ${isClosed ? 'bg-gray-400' : 'bg-green-500'}`} />
-                                  <span className="font-medium">{getDayName(d)}</span>
+                                  <span className="font-medium text-sm lg:text-base">{getDayName(d)}</span>
                                 </div>
-                                <span>{oh ? `${formatTime(oh.start_time)} - ${formatTime(oh.end_time)}` : 'Closed'}</span>
+                                <span className="text-sm lg:text-base">{oh ? `${formatTime(oh.start_time)} - ${formatTime(oh.end_time)}` : 'Closed'}</span>
                               </div>
                             );
                           })}
