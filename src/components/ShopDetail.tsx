@@ -395,7 +395,7 @@ export const ShopDetail = () => {
               </div>
               
               {/* Shop info overlay - bottom with gradient */}
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-4 pt-16">
+              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/70 to-transparent p-4 pt-20">
                 <h2 className="text-white text-xl font-bold mb-1">{shop.name}</h2>
                 <div className="flex items-start gap-2 text-white/90">
                   <MapPin className="h-4 w-4 mt-0.5 flex-shrink-0" />
@@ -506,6 +506,7 @@ export const ShopDetail = () => {
                     const isOpen = todayHours && currentTime >= todayHours.start_time && currentTime <= todayHours.end_time;
                     
                     let statusText = '';
+                    let mobileStatusText = isOpen ? 'Open' : 'Closed';
                     let statusColor = '';
                     if (todayHours) {
                       if (isOpen) {
@@ -583,7 +584,8 @@ export const ShopDetail = () => {
                             <p className="font-semibold text-sm">{provider.name}</p>
                             <div className="flex items-center justify-center gap-1.5 mt-1">
                               <span className={`h-2 w-2 rounded-full flex-shrink-0 ${isOpen ? 'bg-green-500' : 'bg-red-500'}`} />
-                              <p className="text-xs text-foreground">{statusText}</p>
+                              <p className="text-xs text-foreground lg:hidden">{mobileStatusText}</p>
+                              <p className="text-xs text-foreground hidden lg:block">{statusText}</p>
                             </div>
                             {provider.averageRating > 0 && (
                               <div className="flex items-center justify-center gap-1 mt-1">
