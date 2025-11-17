@@ -29,18 +29,26 @@ export function Navigation() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center">
-            <h1 className="text-2xl font-bold text-brand-primary">Reservet</h1>
+            <h1 className={`text-2xl font-bold transition-colors duration-300 ${
+              isScrolled || isOpen ? 'text-brand-primary' : 'text-white'
+            }`}>Reservet</h1>
           </div>
           
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-4">
-            <Button variant="ghost" className="text-brand-primary hover:text-brand-accent font-medium">
+            <Button variant="ghost" className={`font-medium transition-colors duration-300 ${
+              isScrolled || isOpen ? 'text-brand-primary hover:text-brand-accent' : 'text-white hover:text-white/80'
+            }`}>
               Pricing
             </Button>
-            <Button variant="ghost" className="text-brand-primary hover:text-brand-accent font-medium">
+            <Button variant="ghost" className={`font-medium transition-colors duration-300 ${
+              isScrolled || isOpen ? 'text-brand-primary hover:text-brand-accent' : 'text-white hover:text-white/80'
+            }`}>
               About
             </Button>
-            <Button variant="ghost" className="text-brand-primary hover:text-brand-accent font-medium">
+            <Button variant="ghost" className={`font-medium transition-colors duration-300 ${
+              isScrolled || isOpen ? 'text-brand-primary hover:text-brand-accent' : 'text-white hover:text-white/80'
+            }`}>
               Help
             </Button>
             <Link to="/business-signin">
@@ -56,7 +64,11 @@ export function Navigation() {
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className="text-brand-primary px-4 py-2 bg-white border border-gray-200 hover:bg-gray-50 rounded-full"
+                className={`px-4 py-2 border rounded-full transition-colors duration-300 ${
+                  isScrolled || isOpen 
+                    ? 'text-brand-primary bg-white border-gray-200 hover:bg-gray-50' 
+                    : 'text-white bg-white/10 border-white/20 hover:bg-white/20'
+                }`}
               >
                 Menu
                 <ChevronDown 
