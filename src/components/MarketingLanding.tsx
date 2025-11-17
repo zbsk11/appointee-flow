@@ -217,9 +217,10 @@ export function MarketingLanding() {
               <Button 
                 size="lg" 
                 variant="ghost" 
-                className="text-xs md:text-base px-4 py-2.5 md:px-9 md:py-6 hover:bg-gray-50 transition-all duration-300 ease-out rounded-xl font-medium text-gray-700"
+                className="text-xs md:text-base px-4 py-2.5 md:px-9 md:py-6 hover:bg-white/10 transition-all duration-300 ease-out rounded-xl font-medium text-white border border-white/20"
+                onClick={() => window.location.href = '/contact-enquiry'}
               >
-                Book a Demo
+                Request Callback
               </Button>
             </div>
           </div>
