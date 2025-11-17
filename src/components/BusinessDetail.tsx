@@ -47,6 +47,12 @@ interface BusinessDetailData extends BusinessWithReviews {
   opening_hours: OpeningHour[];
   reviews: Review[];
   images?: Array<{ id: string; url: string; caption?: string }>;
+  payment_method?: string;
+  deposit_required?: boolean;
+  deposit_amount?: number;
+  booking_notice_min?: number;
+  cancel_deadline_min?: number;
+  reschedule_deadline_min?: number;
 }
 
 const defaultPlaceholders = [
@@ -163,7 +169,7 @@ export function BusinessDetail() {
       {/* TOP (Dark): ends before tabs on desktop; ends before category badge on mobile */}
       <header className="relative" style={{ background: "linear-gradient(180deg, #0f172a 0%, #1e293b 100%)" }}>
         <SnowEffect />
-        <div className="max-w-7xl mx-auto lg:px-8 pt-24 pb-10">
+        <div className="max-w-7xl mx-auto lg:px-8 pt-24 pb-10 lg:pb-16">
           <div className="flex items-center justify-between py-6 mb-6 mx-4 lg:mx-0">
             <Button onClick={() => navigate("/")} variant="outline">
               <ArrowLeft className="h-4 w-4 mr-2" />
@@ -352,14 +358,14 @@ export function BusinessDetail() {
 
         {/* Tabs */}
         <section className="max-w-7xl mx-auto lg:px-8 pb-16">
-          <div className="sticky top-16 z-10 bg-white border-b border-border lg:static flex justify-between gap-2 px-6 py-3 lg:py-0 lg:mb-8 lg:justify-start lg:space-x-4">
+          <div className="sticky top-16 z-10 bg-white border-b border-border lg:static lg:border-b-0 flex justify-between gap-2 px-6 py-3 lg:py-0 lg:pt-12 lg:mb-8 lg:justify-start lg:space-x-4">
             <Button onClick={() => setActiveTab("services")} variant={activeTab === "services" ? "default" : "outline"} className={`flex-1 lg:flex-none text-sm lg:text-base ${activeTab === "services" ? "bg-primary text-primary-foreground" : "text-foreground"}`}>Services</Button>
             <Button onClick={() => setActiveTab("hours")} variant={activeTab === "hours" ? "default" : "outline"} className={`flex-1 lg:flex-none text-sm lg:text-base ${activeTab === "hours" ? "bg-primary text-primary-foreground" : "text-foreground"}`}>Opening times</Button>
             <Button onClick={() => setActiveTab("reviews")} variant={activeTab === "reviews" ? "default" : "outline"} className={`flex-1 lg:flex-none text-sm lg:text-base ${activeTab === "reviews" ? "bg-primary text-primary-foreground" : "text-foreground"}`}>Reviews</Button>
           </div>
 
           <div className="lg:grid lg:grid-cols-3 lg:gap-8 lg:px-4">
-            <div className="lg:col-span-2">
+            <div className="lg:col-span-2 lg:pr-4">
               {activeTab === "services" && (
                 <div className="bg-white lg:border lg:rounded-lg w-full">
                   <div className="px-6 py-6 lg:p-6">
@@ -443,7 +449,102 @@ export function BusinessDetail() {
                 </div>
               )}
             </div>
-            <aside className="hidden lg:block" />
+            
+            {/* Sticky Booking Info Sidebar - Desktop Only */}
+            <aside className="hidden lg:block">
+              <div className="sticky top-24">
+                <Card className="border border-border">
+                  <CardContent className="p-6 space-y-6">
+                    <div>
+                      <h3 className="font-semibold text-lg mb-4">Booking Information</h3>
+                      
+                      <div className="space-y-4">
+                        {/* Payment Method */}
+                        <div className="flex items-start gap-3">
+                          <div className="w-2 h-2 rounded-full bg-primary mt-2 flex-shrink-0" />
+                          <div>
+                            <p className="font-medium text-sm">Payment</p>
+                            <p className="text-sm text-muted-foreground">
+                              {business.deposit_required 
+                                ? `Deposit required (${business.deposit_amount ? `£${business.deposit_amount.toFixed(2)}` : 'Amount TBD'})`
+                                : business.payment_method === 'pay_at_venue' 
+                                ? 'Pay at venue' 
+                                : 'Pay online'}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Confirmation Type */}
+                        <div className="flex items-start gap-3">
+                          <div className="w-2 h-2 rounded-full bg-primary mt-2 flex-shrink-0" />
+                          <div>
+                            <p className="font-medium text-sm">Confirmation</p>
+                            <p className="text-sm text-muted-foreground">
+                              {business.payment_method === 'pay_at_venue' && !business.deposit_required
+                                ? 'Pending approval'
+                                : 'Instant confirmation'}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Booking Notice */}
+                        {business.booking_notice_min && business.booking_notice_min > 0 && (
+                          <div className="flex items-start gap-3">
+                            <div className="w-2 h-2 rounded-full bg-primary mt-2 flex-shrink-0" />
+                            <div>
+                              <p className="font-medium text-sm">Advance Notice</p>
+                              <p className="text-sm text-muted-foreground">
+                                Book at least {business.booking_notice_min >= 60 
+                                  ? `${Math.floor(business.booking_notice_min / 60)} hour${Math.floor(business.booking_notice_min / 60) > 1 ? 's' : ''}` 
+                                  : `${business.booking_notice_min} mins`} ahead
+                              </p>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Cancellation Policy */}
+                        {business.cancel_deadline_min !== null && business.cancel_deadline_min !== undefined && (
+                          <div className="flex items-start gap-3">
+                            <div className="w-2 h-2 rounded-full bg-primary mt-2 flex-shrink-0" />
+                            <div>
+                              <p className="font-medium text-sm">Cancellation</p>
+                              <p className="text-sm text-muted-foreground">
+                                {business.cancel_deadline_min === 0 
+                                  ? 'Cancel anytime'
+                                  : `Cancel up to ${business.cancel_deadline_min >= 60 
+                                    ? `${Math.floor(business.cancel_deadline_min / 60)} hour${Math.floor(business.cancel_deadline_min / 60) > 1 ? 's' : ''}` 
+                                    : `${business.cancel_deadline_min} mins`} before`}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Reschedule Policy */}
+                        {business.reschedule_deadline_min !== null && business.reschedule_deadline_min !== undefined && (
+                          <div className="flex items-start gap-3">
+                            <div className="w-2 h-2 rounded-full bg-primary mt-2 flex-shrink-0" />
+                            <div>
+                              <p className="font-medium text-sm">Rescheduling</p>
+                              <p className="text-sm text-muted-foreground">
+                                {business.reschedule_deadline_min === 0 
+                                  ? 'Reschedule anytime'
+                                  : `Reschedule up to ${business.reschedule_deadline_min >= 60 
+                                    ? `${Math.floor(business.reschedule_deadline_min / 60)} hour${Math.floor(business.reschedule_deadline_min / 60) > 1 ? 's' : ''}` 
+                                    : `${business.reschedule_deadline_min} mins`} before`}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <Button className="w-full" onClick={() => navigate(`/booking/${business.id}`)}>
+                      Book Now
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+            </aside>
           </div>
         </section>
       </main>
