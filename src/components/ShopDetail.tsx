@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Navigation } from './Navigation';
 import { Footer } from './Footer';
+import { SnowEffect } from './SnowEffect';
 
 // Import placeholder images
 import provider1 from '@/assets/provider-1.jpg';
@@ -354,19 +355,22 @@ export const ShopDetail = () => {
   }
 
   return (
-    <div className="min-h-screen lg:bg-background" style={{ background: 'linear-gradient(rgb(220, 238, 255) 0%, white 20%)' }}>
+    <div className="min-h-screen" style={{ background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 18%, #ffffff 18%)' }}>
+      <SnowEffect />
       <Navigation />
       
       <main className="container mx-auto px-4 pt-24 pb-16">
-        {/* Back Button */}
-        <Button 
-          onClick={handleBack}
-          variant="outline" 
-          className="mb-6"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Home
-        </Button>
+        {/* Back Button and Shop Name Row */}
+        <div className="flex items-center justify-between py-8 mb-8">
+          <Button 
+            onClick={handleBack}
+            variant="outline"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Home
+          </Button>
+          <h1 className="text-xl lg:text-4xl font-bold text-white drop-shadow-lg">{shop.name}</h1>
+        </div>
 
         {/* Shop Images & Info Section */}
         <div className="mb-8">
@@ -481,9 +485,8 @@ export const ShopDetail = () => {
           {/* Shop Info Card Below Images - Desktop Only */}
           <div className="hidden lg:block bg-white rounded-3xl p-4 md:p-6 shadow-sm">
             <div className="flex items-start gap-3 md:gap-6">
-              {/* Shop Name and Address */}
+              {/* Shop Address */}
               <div className="flex-1">
-                <h1 className="text-xl md:text-3xl font-bold text-gray-900 mb-2">{shop.name}</h1>
                 <div className="flex items-center text-gray-600">
                   <MapPin className="w-3 h-3 md:w-4 md:h-4 mr-2" />
                   <span className="text-xs md:text-sm">
