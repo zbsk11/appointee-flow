@@ -197,7 +197,7 @@ export function BusinessDetail() {
     : defaultPlaceholders;
 
   return (
-    <div className="min-h-screen" style={{ background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 13%, #ffffff 13.5%)' }}>
+    <div className="min-h-screen" style={{ background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 12%, #ffffff 12%)' }}>
       <SnowEffect />
       <Navigation />
       
