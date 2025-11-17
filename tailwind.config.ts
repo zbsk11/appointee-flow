@@ -147,11 +147,20 @@ export default {
             transform: "translateY(0)",
           },
         },
+        "fall": {
+          from: {
+            transform: "translateY(-100vh)",
+          },
+          to: {
+            transform: "translateY(100vh)",
+          },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "fade-in": "fade-in 0.4s ease-out",
+        "fall": "fall 10s linear infinite",
       },
     },
   },

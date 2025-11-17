@@ -170,22 +170,39 @@ export function MarketingLanding() {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-24 pb-16 md:pb-20 px-6 md:px-8 bg-white">
-        <div className="max-w-[1000px] mx-auto">
+      <section className="relative overflow-hidden pt-24 pb-16 md:pb-20 px-6 md:px-8 bg-gradient-to-b from-[#1e3a8a] via-[#3b82f6] to-[#93c5fd]">
+        {/* Snow Effect */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute inset-0 bg-gradient-to-b from-white/5 via-transparent to-transparent"></div>
+          {/* Snow particles */}
+          {[...Array(50)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute w-1 h-1 bg-white rounded-full animate-[fall_linear_infinite] opacity-70"
+              style={{
+                left: `${Math.random() * 100}%`,
+                animationDuration: `${5 + Math.random() * 10}s`,
+                animationDelay: `${Math.random() * 5}s`,
+              }}
+            />
+          ))}
+        </div>
+        
+        <div className="max-w-[1000px] mx-auto relative z-10">
           <div 
             className={`text-center transition-all duration-1200 ease-out ${
               isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
             }`}
           >
-            <Badge variant="secondary" className="mb-10 px-3 py-1 text-xs md:text-sm font-medium rounded-full bg-gray-100 hover:bg-gray-100 text-gray-900 border-0">
+            <Badge variant="secondary" className="mb-10 px-3 py-1 text-xs md:text-sm font-medium rounded-full bg-white/20 hover:bg-white/30 text-white border-0 backdrop-blur-sm">
               Beta
             </Badge>
             
-            <h1 className="text-[32px] md:text-[88px] lg:text-[108px] font-medium text-gray-900 mb-6 md:mb-8 tracking-[-0.03em] leading-[0.95] px-4">
+            <h1 className="text-[32px] md:text-[88px] lg:text-[108px] font-medium text-white mb-6 md:mb-8 tracking-[-0.03em] leading-[0.95] px-4 drop-shadow-lg">
               Your Seamless Booking Platform
             </h1>
             
-            <p className="text-[11px] md:text-[21px] text-gray-600 mb-6 md:mb-20 max-w-[680px] mx-auto leading-[1.6] font-normal px-4">
+            <p className="text-[11px] md:text-[21px] text-white/90 mb-6 md:mb-20 max-w-[680px] mx-auto leading-[1.6] font-normal px-4 drop-shadow-md">
               Empower your business with intelligent reservation management. The complete platform for bookings, clients, and growth — all in one place.
             </p>
             
