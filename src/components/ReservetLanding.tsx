@@ -104,6 +104,7 @@ export function ReservetLanding() {
   }, []);
 
   const handleSearch = async (params: SearchParams) => {
+    // This is now optional - SearchBar will navigate directly
     setSearchLoading(true);
     try {
       const [businessResults, shopResults] = await Promise.all([
