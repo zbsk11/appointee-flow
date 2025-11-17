@@ -104,18 +104,18 @@ export const ShopDetail = () => {
         
         setShop(shopData);
 
-        const { data: locationData, error: locationError } = await supabase
+        const { data: locations, error: locationError } = await supabase
           .from('shop_locations')
           .select('*')
           .eq('shop_id', shopData.id)
-          .maybeSingle();
+          .limit(1);
 
         if (locationError) {
           console.error('Error fetching shop location:', locationError);
         }
         
-        if (locationData) {
-          setShopLocation(locationData);
+        if (locations && locations.length > 0) {
+          setShopLocation(locations[0] as any);
         } else {
           console.warn('No location data found for shop:', shopData.id);
         }
@@ -169,15 +169,39 @@ export const ShopDetail = () => {
                 category: business.category,
                 averageRating,
                 reviewCount: reviews?.length || 0,
-              };
+              } as ShopProvider;
             })
           );
 
           const validProviders = providersWithRatings.filter(Boolean) as ShopProvider[];
-          setProviders(validProviders);
 
-          if (validProviders.length > 0) {
-            await handleProviderSelection(validProviders[0]);
+          // Fetch opening hours for all providers in one go so we can show status on cards
+          const businessIds = validProviders.map(p => p.id);
+          const { data: allHours, error: hoursErr } = await supabase
+            .from('provider_opening_hours')
+            .select('*')
+            .in('business_id', businessIds);
+
+          if (hoursErr) {
+            console.error('Error fetching providers opening hours:', hoursErr);
+          }
+
+          const hoursByBiz = new Map<string, OpeningHour[]>();
+          (allHours || []).forEach((h: any) => {
+            const arr = hoursByBiz.get(h.business_id) || [];
+            arr.push(h);
+            hoursByBiz.set(h.business_id, arr);
+          });
+
+          const enrichedProviders = validProviders.map(p => ({
+            ...p,
+            openingHours: hoursByBiz.get(p.id) || []
+          }));
+
+          setProviders(enrichedProviders);
+
+          if (enrichedProviders.length > 0) {
+            await handleProviderSelection(enrichedProviders[0]);
           }
         }
         
@@ -462,7 +486,8 @@ export const ShopDetail = () => {
                         
                         if (nextOpening) {
                           const dayName = getDayName(nextOpening.day);
-                          statusText = `Closed • Opens ${dayName} ${formatTime(nextOpening.time)}`;
+                          const label = nextOpening.day === ((currentDay + 1) % 7) ? 'tomorrow' : dayName;
+                          statusText = `Closed • Opens ${label} ${formatTime(nextOpening.time)}`;
                         } else {
                           statusText = 'Closed';
                         }
@@ -485,7 +510,8 @@ export const ShopDetail = () => {
                       
                       if (nextOpening) {
                         const dayName = getDayName(nextOpening.day);
-                        statusText = `Closed • Opens ${dayName} ${formatTime(nextOpening.time)}`;
+                        const label = nextOpening.day === ((currentDay + 1) % 7) ? 'tomorrow' : dayName;
+                        statusText = `Closed • Opens ${label} ${formatTime(nextOpening.time)}`;
                       } else {
                         statusText = 'Closed';
                       }
@@ -511,7 +537,7 @@ export const ShopDetail = () => {
                           <div>
                             <p className="font-semibold text-sm">{provider.name}</p>
                             <div className="flex items-center justify-center gap-1.5 mt-1">
-                              <span className={`h-2 w-2 rounded-full flex-shrink-0 ${statusColor === 'text-green-600' ? 'bg-green-500' : 'bg-gray-400'}`} />
+                              <span className={`h-2 w-2 rounded-full flex-shrink-0 ${isOpen ? 'bg-green-500' : 'bg-red-500'}`} />
                               <p className="text-xs text-foreground">{statusText}</p>
                             </div>
                             {provider.averageRating > 0 && (
