@@ -6,6 +6,7 @@ import { SearchBar } from "./SearchBar";
 import { BusinessCard } from "./BusinessCard";
 import { ShopCard } from "./ShopCard";
 import { Footer } from "./Footer";
+import { ChristmasHeroBackground } from "./ChristmasHeroBackground";
 import { Button } from "@/components/ui/button";
 import { SearchParams, BusinessWithReviews, ShopWithLocations } from "@/types/reservet";
 import { 
@@ -193,14 +194,26 @@ export function ReservetLanding() {
   }
 
   return (
-    <div className="min-h-screen lg:bg-background" style={{ background: 'linear-gradient(rgb(220, 238, 255) 0%, white 15%)' }}>
+    <div className="min-h-screen lg:bg-background">
       <Navigation />
       
-      {/* Hero Section */}
+      {/* Hero Section with Christmas Theme */}
       <section className="relative overflow-hidden pt-24 pb-12 md:pt-32 md:pb-20 min-h-[70vh] md:min-h-[85vh] flex items-center px-4 md:px-8">
-        <div className="max-w-7xl mx-auto w-full">
-          <div className="text-center mb-12 md:mb-20">
-            <h1 className="text-3xl md:text-6xl lg:text-7xl font-light text-brand-primary mb-6 md:mb-12 tracking-tight px-2 leading-relaxed md:leading-normal">
+        <ChristmasHeroBackground />
+        
+        <div className="relative z-10 max-w-7xl mx-auto w-full">
+          <div className="text-center mb-8 md:mb-12">
+            {/* Christmas offer banner */}
+            <div className="inline-block mb-6 md:mb-8 px-6 md:px-8 py-3 md:py-4 bg-white/95 backdrop-blur-sm rounded-full border-2 border-holiday-gold shadow-xl animate-pulse" style={{ animationDuration: '2s' }}>
+              <p className="text-sm md:text-lg font-bold text-holiday-red tracking-wide">
+                🎄 SPECIAL CHRISTMAS OFFER 🎄
+              </p>
+              <p className="text-xs md:text-sm text-muted-foreground mt-1">
+                First booking free until December 31st
+              </p>
+            </div>
+            
+            <h1 className="text-3xl md:text-6xl lg:text-7xl font-light text-white drop-shadow-2xl mb-6 md:mb-12 tracking-tight px-2 leading-relaxed md:leading-normal">
               don't just book it <span className="font-bold">Reservet.</span>
             </h1>
           </div>
@@ -214,9 +227,11 @@ export function ReservetLanding() {
           
           {/* Live stats below search */}
           <div className="text-center mt-8 md:mt-12">
-            <p className="text-sm md:text-lg text-brand-primary">
-              <span className="font-bold">{todayAppointmentsCount.toLocaleString()}</span> appointments booked today
-            </p>
+            <div className="inline-block px-6 py-2 bg-white/90 backdrop-blur-sm rounded-full shadow-lg">
+              <p className="text-sm md:text-lg text-holiday-red font-medium">
+                <span className="font-bold">{todayAppointmentsCount.toLocaleString()}</span> appointments booked today
+              </p>
+            </div>
           </div>
         </div>
       </section>
