@@ -270,11 +270,18 @@ export function BusinessDetail() {
                 {currentImageIndex + 1}/{displayImages.length}
               </div>
               
+              {/* Category badge - right side below counter */}
+              {business.category && (
+                <div className="absolute top-16 right-10">
+                  <Badge className="bg-primary/90 text-primary-foreground border-0 text-xs shadow-lg">{business.category}</Badge>
+                </div>
+              )}
+              
               {/* Business name and description - bottom left */}
               <div className="absolute bottom-4 left-10 right-10 text-white z-10">
-                <h1 className="text-2xl font-bold drop-shadow-lg mb-1">{business.name}</h1>
+                <h1 className="text-xl font-bold drop-shadow-lg mb-1">{business.name}</h1>
                 {business.description && (
-                  <p className="text-sm drop-shadow-md line-clamp-2">{business.description}</p>
+                  <p className="text-xs drop-shadow-md line-clamp-2">{business.description}</p>
                 )}
               </div>
             </div>
@@ -394,10 +401,6 @@ export function BusinessDetail() {
         {/* Mobile contact card */}
         <section className="lg:hidden">
           <div className="mx-4 px-6 py-6 space-y-5 -mt-4 bg-white rounded-t-3xl shadow-sm">
-            {business.category && (
-              <Badge className="bg-muted text-foreground border-0 text-xs">{business.category}</Badge>
-            )}
-
             {/* Address and Phone */}
             <div className="space-y-3">
               <div className="flex items-start gap-3">
