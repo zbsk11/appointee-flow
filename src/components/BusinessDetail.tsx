@@ -532,7 +532,13 @@ export function BusinessDetail() {
                           </div>
                         ))
                       ) : (
-                        <p className="text-sm text-muted-foreground">No reviews yet.</p>
+                        <div className="flex flex-col items-center justify-center py-12 text-center">
+                          <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
+                            <Star className="w-8 h-8 text-muted-foreground" />
+                          </div>
+                          <h3 className="font-semibold text-foreground mb-2">No reviews yet</h3>
+                          <p className="text-sm text-muted-foreground">Be the first to share your experience!</p>
+                        </div>
                       )}
                     </div>
                   </div>
