@@ -355,21 +355,51 @@ export const ShopDetail = () => {
   }
 
   return (
-    <div className="min-h-screen" style={{ background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 18%, #ffffff 18%)' }}>
+    <div className="min-h-screen" style={{ background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 25%, #ffffff 25%)' }}>
       <SnowEffect />
       <Navigation />
       
       <main className="container mx-auto px-4 pt-24 pb-16">
-        {/* Back Button and Shop Name Row */}
-        <div className="flex items-center justify-between py-8 mb-8">
+        {/* Back Button and Shop Info Row */}
+        <div className="flex items-start justify-between py-8 mb-8 gap-6">
           <Button 
             onClick={handleBack}
             variant="outline"
+            className="flex-shrink-0"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Home
           </Button>
-          <h1 className="text-xl lg:text-4xl font-bold text-white drop-shadow-lg">{shop.name}</h1>
+          
+          <div className="flex-1 flex items-start gap-4">
+            {/* Shop Logo */}
+            <div className="flex-shrink-0">
+              <div className="w-20 h-20 rounded-xl overflow-hidden bg-white border-2 border-white shadow-lg">
+                {shop.logo_path ? (
+                  <img 
+                    src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${shop.logo_path}`}
+                    alt={`${shop.name} logo`}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-primary/20 via-primary/10 to-accent/20 flex items-center justify-center">
+                    <Building2 className="w-8 h-8 text-primary/60" />
+                  </div>
+                )}
+              </div>
+            </div>
+            
+            {/* Shop Name and Address */}
+            <div className="flex-1 min-w-0">
+              <h1 className="text-2xl lg:text-4xl font-bold text-white drop-shadow-lg mb-2">{shop.name}</h1>
+              <div className="flex items-start text-white/90">
+                <MapPin className="w-4 h-4 mr-2 mt-1 flex-shrink-0" />
+                <span className="text-sm lg:text-base">
+                  {shopLocation ? [shopLocation.line1, shopLocation.line2, shopLocation.city, shopLocation.postcode].filter(Boolean).join(", ") : 'Location not available'}
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Shop Images & Info Section */}
@@ -477,36 +507,6 @@ export const ShopDetail = () => {
                     alt="Shop atmosphere"
                     className="w-full h-[192px] object-cover"
                   />
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Shop Info Card Below Images - Desktop Only */}
-          <div className="hidden lg:block bg-white rounded-3xl p-4 md:p-6 shadow-sm">
-            <div className="flex items-start gap-3 md:gap-6">
-              {/* Shop Address */}
-              <div className="flex-1">
-                <div className="flex items-center text-gray-600">
-                  <MapPin className="w-3 h-3 md:w-4 md:h-4 mr-2" />
-                  <span className="text-xs md:text-sm">
-                    {shopLocation ? [shopLocation.line1, shopLocation.line2, shopLocation.city, shopLocation.postcode].filter(Boolean).join(", ") : 'Location not available'}
-                  </span>
-                </div>
-              </div>
-
-              {/* Shop Logo */}
-              <div className="w-14 h-14 md:w-20 md:h-20 rounded-full md:rounded-2xl overflow-hidden bg-white flex-shrink-0 border-2 border-gray-100">
-                {shop.logo_path ? (
-                  <img 
-                    src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${shop.logo_path}`}
-                    alt={`${shop.name} logo`}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-primary/20 via-primary/10 to-accent/20 flex items-center justify-center">
-                    <Building2 className="w-5 h-5 md:w-8 md:h-8 text-primary/60" />
-                  </div>
                 )}
               </div>
             </div>
