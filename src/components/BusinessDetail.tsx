@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Clock, Instagram, MapPin, Megaphone, Phone, Star } from "lucide-react";
+import { ArrowLeft, CheckCircle, Clock, Instagram, MapPin, Megaphone, Phone, Star } from "lucide-react";
 import { Music2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -312,6 +312,7 @@ export function BusinessDetail() {
               </div>
             </div>
           </div>
+          <div className="hidden lg:block h-12" />
         </div>
       </header>
 
@@ -458,81 +459,66 @@ export function BusinessDetail() {
                     <div>
                       <h3 className="font-semibold text-lg mb-4">Booking Information</h3>
                       
-                      <div className="space-y-4">
-                        {/* Payment Method */}
-                        <div className="flex items-start gap-3">
-                          <div className="w-2 h-2 rounded-full bg-primary mt-2 flex-shrink-0" />
-                          <div>
-                            <p className="font-medium text-sm">Payment</p>
-                            <p className="text-sm text-muted-foreground">
-                              {business.deposit_required 
-                                ? `Deposit required (${business.deposit_amount ? `£${business.deposit_amount.toFixed(2)}` : 'Amount TBD'})`
-                                : business.payment_method === 'pay_at_venue' 
-                                ? 'Pay at venue' 
-                                : 'Pay online'}
-                            </p>
-                          </div>
+                      <div className="space-y-3">
+                        {/* Confirmation Type */}
+                        <div className="flex items-center gap-3">
+                          <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
+                          <p className="text-sm text-foreground">
+                            {business.payment_method === 'pay_at_venue' && !business.deposit_required
+                              ? 'Pending approval'
+                              : 'Instant Confirmation'}
+                          </p>
                         </div>
 
-                        {/* Confirmation Type */}
-                        <div className="flex items-start gap-3">
-                          <div className="w-2 h-2 rounded-full bg-primary mt-2 flex-shrink-0" />
-                          <div>
-                            <p className="font-medium text-sm">Confirmation</p>
-                            <p className="text-sm text-muted-foreground">
-                              {business.payment_method === 'pay_at_venue' && !business.deposit_required
-                                ? 'Pending approval'
-                                : 'Instant confirmation'}
-                            </p>
-                          </div>
+                        {/* Payment Method */}
+                        <div className="flex items-center gap-3">
+                          <CheckCircle className="w-5 h-5 text-blue-500 flex-shrink-0" />
+                          <p className="text-sm text-foreground">
+                            {business.deposit_required 
+                              ? `Deposit required (${business.deposit_amount ? `£${business.deposit_amount.toFixed(2)}` : 'Amount TBD'})`
+                              : business.payment_method === 'pay_at_venue' 
+                              ? 'Pay at venue' 
+                              : 'Pay by app'}
+                          </p>
                         </div>
 
                         {/* Booking Notice */}
                         {business.booking_notice_min && business.booking_notice_min > 0 && (
-                          <div className="flex items-start gap-3">
-                            <div className="w-2 h-2 rounded-full bg-primary mt-2 flex-shrink-0" />
-                            <div>
-                              <p className="font-medium text-sm">Advance Notice</p>
-                              <p className="text-sm text-muted-foreground">
-                                Book at least {business.booking_notice_min >= 60 
-                                  ? `${Math.floor(business.booking_notice_min / 60)} hour${Math.floor(business.booking_notice_min / 60) > 1 ? 's' : ''}` 
-                                  : `${business.booking_notice_min} mins`} ahead
-                              </p>
-                            </div>
+                          <div className="flex items-center gap-3">
+                            <CheckCircle className="w-5 h-5 text-primary flex-shrink-0" />
+                            <p className="text-sm text-foreground">
+                              Book at least {business.booking_notice_min >= 60 
+                                ? `${Math.floor(business.booking_notice_min / 60)} hour${Math.floor(business.booking_notice_min / 60) > 1 ? 's' : ''}` 
+                                : `${business.booking_notice_min} mins`} ahead
+                            </p>
                           </div>
                         )}
 
                         {/* Cancellation Policy */}
                         {business.cancel_deadline_min !== null && business.cancel_deadline_min !== undefined && (
-                          <div className="flex items-start gap-3">
-                            <div className="w-2 h-2 rounded-full bg-primary mt-2 flex-shrink-0" />
-                            <div>
-                              <p className="font-medium text-sm">Cancellation</p>
-                              <p className="text-sm text-muted-foreground">
-                                {business.cancel_deadline_min === 0 
-                                  ? 'Cancel anytime'
-                                  : `Cancel up to ${business.cancel_deadline_min >= 60 
-                                    ? `${Math.floor(business.cancel_deadline_min / 60)} hour${Math.floor(business.cancel_deadline_min / 60) > 1 ? 's' : ''}` 
-                                    : `${business.cancel_deadline_min} mins`} before`}
-                              </p>
-                            </div>
+                          <div className="flex items-center gap-3">
+                            <CheckCircle className="w-5 h-5 text-primary flex-shrink-0" />
+                            <p className="text-sm text-foreground">
+                              {business.cancel_deadline_min === 0 
+                                ? 'Cancel anytime'
+                                : `Cancel up to ${business.cancel_deadline_min >= 60 
+                                  ? `${Math.floor(business.cancel_deadline_min / 60)} hour${Math.floor(business.cancel_deadline_min / 60) > 1 ? 's' : ''}` 
+                                  : `${business.cancel_deadline_min} mins`} before`}
+                            </p>
                           </div>
                         )}
 
                         {/* Reschedule Policy */}
                         {business.reschedule_deadline_min !== null && business.reschedule_deadline_min !== undefined && (
-                          <div className="flex items-start gap-3">
-                            <div className="w-2 h-2 rounded-full bg-primary mt-2 flex-shrink-0" />
-                            <div>
-                              <p className="font-medium text-sm">Rescheduling</p>
-                              <p className="text-sm text-muted-foreground">
-                                {business.reschedule_deadline_min === 0 
-                                  ? 'Reschedule anytime'
-                                  : `Reschedule up to ${business.reschedule_deadline_min >= 60 
-                                    ? `${Math.floor(business.reschedule_deadline_min / 60)} hour${Math.floor(business.reschedule_deadline_min / 60) > 1 ? 's' : ''}` 
-                                    : `${business.reschedule_deadline_min} mins`} before`}
-                              </p>
-                            </div>
+                          <div className="flex items-center gap-3">
+                            <CheckCircle className="w-5 h-5 text-primary flex-shrink-0" />
+                            <p className="text-sm text-foreground">
+                              {business.reschedule_deadline_min === 0 
+                                ? 'Reschedule anytime'
+                                : `Reschedule up to ${business.reschedule_deadline_min >= 60 
+                                  ? `${Math.floor(business.reschedule_deadline_min / 60)} hour${Math.floor(business.reschedule_deadline_min / 60) > 1 ? 's' : ''}` 
+                                  : `${business.reschedule_deadline_min} mins`} before`}
+                            </p>
                           </div>
                         )}
                       </div>
