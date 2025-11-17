@@ -371,24 +371,22 @@ export function BusinessDetail() {
         <section className="lg:hidden">
           <div className="mx-4 px-6 py-6 space-y-5 -mt-4 bg-white rounded-t-3xl shadow-sm">
             {/* Logo and Description */}
-            <div className="flex gap-4">
-              <div className="flex-1">
-                {business.description && (
-                  <p className="text-sm text-muted-foreground leading-relaxed mb-4">{business.description}</p>
-                )}
-                {business.category && (
-                  <Badge className="bg-muted text-foreground border-0">{business.category}</Badge>
-                )}
-              </div>
+            <div className="space-y-3 pb-5 border-b border-border">
               {business.logo_url && (
-                <div className="flex-shrink-0">
+                <div>
                   <img
                     src={business.logo_url}
                     alt={`${business.name} logo`}
-                    className="w-16 h-16 object-cover rounded-full border border-border bg-white"
+                    className="w-12 h-12 object-cover rounded-full border border-border bg-white"
                     onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
                   />
                 </div>
+              )}
+              {business.description && (
+                <p className="text-xs text-muted-foreground leading-relaxed">{business.description}</p>
+              )}
+              {business.category && (
+                <Badge className="bg-muted text-foreground border-0 text-xs">{business.category}</Badge>
               )}
             </div>
 
