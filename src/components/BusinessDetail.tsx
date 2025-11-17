@@ -128,6 +128,55 @@ export function BusinessDetail() {
 
   const formatPrice = (price: number) => `£${price.toFixed(2)}`;
 
+  const getBusinessStatus = () => {
+    if (!business.opening_hours || business.opening_hours.length === 0) {
+      return { isOpen: false, message: 'Closed', nextChange: null };
+    }
+
+    const now = new Date();
+    const currentDay = now.getDay();
+    const currentTime = now.getHours() * 60 + now.getMinutes();
+
+    const todayHours = business.opening_hours.find(h => h.weekday === currentDay);
+
+    if (todayHours) {
+      const [startH, startM] = todayHours.start_time.split(':').map(Number);
+      const [endH, endM] = todayHours.end_time.split(':').map(Number);
+      const startMins = startH * 60 + startM;
+      const endMins = endH * 60 + endM;
+
+      if (currentTime >= startMins && currentTime < endMins) {
+        return { 
+          isOpen: true, 
+          message: 'Open', 
+          nextChange: `Closes at ${formatTime(todayHours.end_time)}` 
+        };
+      } else if (currentTime < startMins) {
+        return { 
+          isOpen: false, 
+          message: 'Closed', 
+          nextChange: `Opens at ${formatTime(todayHours.start_time)}` 
+        };
+      }
+    }
+
+    // Find next open day
+    for (let i = 1; i <= 7; i++) {
+      const nextDay = (currentDay + i) % 7;
+      const nextDayHours = business.opening_hours.find(h => h.weekday === nextDay);
+      if (nextDayHours) {
+        const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        return { 
+          isOpen: false, 
+          message: 'Closed', 
+          nextChange: `Opens ${i === 1 ? 'tomorrow' : dayNames[nextDay]} at ${formatTime(nextDayHours.start_time)}` 
+        };
+      }
+    }
+
+    return { isOpen: false, message: 'Closed', nextChange: null };
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
@@ -318,42 +367,78 @@ export function BusinessDetail() {
 
       {/* WHITE: mobile contact card + tabs/content */}
       <main className="bg-white">
-        {/* Mobile contact card (starts at category badge) */}
+        {/* Mobile contact card */}
         <section className="lg:hidden">
-          <div className="mx-4 px-6 py-6 space-y-6 -mt-4 bg-white rounded-t-3xl border border-border">
-            {business.category && (
-              <Badge className="bg-primary/10 text-primary border-primary/20">{business.category}</Badge>
-            )}
-            <div className="space-y-4">
-              <div className="flex items-start space-x-3">
-                <MapPin className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+          <div className="mx-4 px-6 py-6 space-y-5 -mt-4 bg-white rounded-t-3xl shadow-sm">
+            {/* Logo and Description */}
+            <div className="flex gap-4">
+              <div className="flex-1">
+                {business.description && (
+                  <p className="text-sm text-muted-foreground leading-relaxed mb-4">{business.description}</p>
+                )}
+                {business.category && (
+                  <Badge className="bg-muted text-foreground border-0">{business.category}</Badge>
+                )}
+              </div>
+              {business.logo_url && (
+                <div className="flex-shrink-0">
+                  <img
+                    src={business.logo_url}
+                    alt={`${business.name} logo`}
+                    className="w-16 h-16 object-cover rounded-full border border-border bg-white"
+                    onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Address and Phone - No borders */}
+            <div className="space-y-3">
+              <div className="flex items-start gap-3">
+                <MapPin className="h-5 w-5 text-foreground mt-0.5 flex-shrink-0" />
                 <div>
-                  <h3 className="font-semibold text-primary mb-1">Address</h3>
-                  <p className="text-muted-foreground text-sm">{[business.line1, business.city, business.postcode].filter(Boolean).join(", ")}</p>
+                  <p className="font-semibold text-foreground mb-0.5">Address</p>
+                  <p className="text-sm text-muted-foreground">{[business.line1, business.city, business.postcode].filter(Boolean).join(", ")}</p>
                 </div>
               </div>
               {business.phone && (
-                <div className="flex items-start space-x-3">
-                  <Phone className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                <div className="flex items-start gap-3">
+                  <Phone className="h-5 w-5 text-foreground mt-0.5 flex-shrink-0" />
                   <div>
-                    <h3 className="font-semibold text-primary mb-1">Phone</h3>
-                    <p className="text-muted-foreground text-sm">{business.phone}</p>
+                    <p className="font-semibold text-foreground mb-0.5">Phone</p>
+                    <p className="text-sm text-muted-foreground">{business.phone}</p>
                   </div>
                 </div>
               )}
             </div>
-            <div className="border-t pt-6">
-              <div className="flex items-center space-x-2 mb-4">
-                {renderStars(business.avg_rating)}
-                <span className="font-semibold">{business.avg_rating.toFixed(1)}</span>
-                <span className="text-muted-foreground">({business.reviews_count} reviews)</span>
-              </div>
-              <Button className="w-full" onClick={() => navigate(`/booking/${business.id}`)}>Book now</Button>
-              <div className="flex items-center space-x-2 text-sm text-muted-foreground mt-3">
-                <Clock className="h-4 w-4" />
-                <span>Opening times below</span>
-              </div>
+
+            {/* Open/Closed Status */}
+            {(() => {
+              const status = getBusinessStatus();
+              return (
+                <div className="flex items-center gap-2">
+                  <Clock className={`h-4 w-4 ${status.isOpen ? 'text-green-600' : 'text-red-600'}`} />
+                  <span className={`text-sm font-medium ${status.isOpen ? 'text-green-600' : 'text-red-600'}`}>
+                    {status.message}
+                  </span>
+                  {status.nextChange && (
+                    <span className="text-sm text-muted-foreground">- {status.nextChange}</span>
+                  )}
+                </div>
+              );
+            })()}
+
+            {/* Rating */}
+            <div className="flex items-center gap-2">
+              {renderStars(business.avg_rating)}
+              <span className="font-semibold text-sm">{business.avg_rating.toFixed(1)}</span>
+              <span className="text-sm text-muted-foreground">({business.reviews_count})</span>
             </div>
+
+            {/* Book Now Button */}
+            <Button className="w-full" onClick={() => navigate(`/booking/${business.id}`)}>
+              Book now
+            </Button>
           </div>
         </section>
 
@@ -418,7 +503,7 @@ export function BusinessDetail() {
                         return (
                           <div key={d} className="flex items-center justify-between text-sm bg-muted rounded-xl px-4 py-3">
                             <div className="flex items-center gap-3">
-                              <span className={`h-2.5 w-2.5 rounded-full ${isClosed ? 'bg-muted-foreground/50' : 'bg-primary'}`} />
+                              <span className={`h-2.5 w-2.5 rounded-full ${isClosed ? 'bg-gray-400' : 'bg-green-500'}`} />
                               <span className={`font-medium ${isClosed ? 'text-muted-foreground' : 'text-foreground'}`}>{day}</span>
                             </div>
                             <span className={`font-medium ${isClosed ? 'text-muted-foreground' : 'text-foreground'}`}>
