@@ -224,6 +224,37 @@ export function MarketingLanding() {
             </div>
           </div>
         </div>
+        
+        {/* Snow Ground with Trees */}
+        <div className="absolute bottom-0 left-0 right-0 pointer-events-none">
+          {/* Wavy snow ground */}
+          <svg className="w-full h-32 md:h-40" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M0,60 C300,100 600,20 900,60 C1050,80 1150,90 1200,85 L1200,120 L0,120 Z" fill="#f8fafc" opacity="0.95"/>
+          </svg>
+          
+          {/* Christmas Trees */}
+          <div className="absolute bottom-0 left-0 right-0 flex justify-between px-8 md:px-16 pb-4">
+            {/* Left trees */}
+            <div className="flex gap-4 items-end">
+              <svg className="w-12 h-16 md:w-16 md:h-20" viewBox="0 0 100 120" fill="#e2e8f0">
+                <polygon points="50,10 30,45 40,45 20,75 35,75 15,110 85,110 65,75 80,75 60,45 70,45" />
+              </svg>
+              <svg className="w-8 h-12 md:w-12 md:h-16" viewBox="0 0 100 120" fill="#e2e8f0">
+                <polygon points="50,10 30,45 40,45 20,75 35,75 15,110 85,110 65,75 80,75 60,45 70,45" />
+              </svg>
+            </div>
+            
+            {/* Right trees */}
+            <div className="flex gap-4 items-end">
+              <svg className="w-10 h-14 md:w-14 md:h-18" viewBox="0 0 100 120" fill="#e2e8f0">
+                <polygon points="50,10 30,45 40,45 20,75 35,75 15,110 85,110 65,75 80,75 60,45 70,45" />
+              </svg>
+              <svg className="w-12 h-16 md:w-16 md:h-20" viewBox="0 0 100 120" fill="#e2e8f0">
+                <polygon points="50,10 30,45 40,45 20,75 35,75 15,110 85,110 65,75 80,75 60,45 70,45" />
+              </svg>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* Features Section */}
