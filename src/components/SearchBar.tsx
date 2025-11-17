@@ -44,7 +44,7 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
-                className="h-10 md:h-14 pl-11 md:pl-14 pr-4 md:pr-6 bg-transparent border-0 text-sm md:text-base focus-visible:ring-0 focus-visible:ring-offset-0"
+                className="h-10 md:h-14 pl-11 md:pl-14 pr-4 md:pr-6 bg-transparent border-0 text-xs md:text-base focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-xs md:placeholder:text-sm"
               />
             </div>
           </div>
