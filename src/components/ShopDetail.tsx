@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, MapPin, Users, Clock, Star, Phone, Mail, Globe, Building2 } from 'lucide-react';
+import { ArrowLeft, MapPin, Users, Clock, Star, Building2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
 import { Navigation } from './Navigation';
 import { Footer } from './Footer';
 import { SnowEffect } from './SnowEffect';
@@ -89,7 +89,6 @@ export const ShopDetail = () => {
       try {
         setLoading(true);
         
-        // Fetch shop details
         let shopQuery = supabase.from('shops').select('*');
         
         if (shopSlug) {
@@ -101,91 +100,85 @@ export const ShopDetail = () => {
         const { data: shopData, error: shopError } = await shopQuery.single();
         
         if (shopError) throw shopError;
+        if (!shopData) throw new Error('Shop not found');
+        
         setShop(shopData);
 
-        // Fetch shop locations
-        const { data: locationsData, error: locationsError } = await supabase
+        const { data: locationData, error: locationError } = await supabase
           .from('shop_locations')
           .select('*')
           .eq('shop_id', shopData.id)
-          .order('label')
-          .limit(1);
+          .maybeSingle();
 
-        if (locationsError) throw locationsError;
-        if (locationsData && locationsData.length > 0) {
-          setShopLocation(locationsData[0]);
+        if (!locationError && locationData) {
+          setShopLocation(locationData);
         }
 
-        // Fetch approved providers in this shop using shop_roster view
-        const { data: providersData, error: providersError } = await supabase
-          .from('v_shop_roster')
-          .select('*')
+        const { data: membersData, error: membersError } = await supabase
+          .from('shop_members')
+          .select(`
+            business_id,
+            businesses:business_id (
+              id,
+              name,
+              description,
+              logo_url,
+              profile_image_path,
+              city,
+              postcode,
+              line1,
+              category
+            )
+          `)
           .eq('shop_id', shopData.id)
           .eq('status', 'approved');
 
-        if (providersError) throw providersError;
+        if (membersError) throw membersError;
 
-        // Get detailed business information for each provider
-        const businessIds = (providersData || []).map((p: any) => p.provider_id);
-        const { data: businessData, error: businessError } = await supabase
-          .from('businesses')
-          .select('id, name, description, logo_url, logo_path, profile_image_path, city, postcode, line1, category')
-          .in('id', businessIds);
+        if (membersData && membersData.length > 0) {
+          const providersWithRatings = await Promise.all(
+            membersData.map(async (member: any) => {
+              const business = member.businesses;
+              if (!business) return null;
 
-        if (businessError) throw businessError;
+              const { data: reviews } = await supabase
+                .from('reviews')
+                .select('rating')
+                .eq('business_id', business.id)
+                .eq('approved', true);
 
-        // Transform the data and fetch reviews and opening hours for each provider
-        const transformedProviders = await Promise.all(
-          (businessData || []).map(async (business: any) => {
-            // Fetch average rating and review count
-            const { data: reviewStats } = await supabase
-              .from('reviews')
-              .select('rating')
-              .eq('business_id', business.id)
-              .eq('approved', true);
+              const averageRating = reviews && reviews.length > 0
+                ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
+                : 0;
 
-            const ratings = reviewStats?.map(r => r.rating) || [];
-            const averageRating = ratings.length > 0 
-              ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length 
-              : 0;
+              return {
+                id: business.id,
+                name: business.name,
+                description: business.description,
+                logo_url: business.logo_url,
+                profile_image_url: business.profile_image_path,
+                city: business.city,
+                postcode: business.postcode,
+                line1: business.line1,
+                category: business.category,
+                averageRating,
+                reviewCount: reviews?.length || 0,
+              };
+            })
+          );
 
-            // Fetch opening hours
-            const { data: hoursData } = await supabase
-              .from('provider_opening_hours')
-              .select('*')
-              .eq('business_id', business.id)
-              .order('weekday', { ascending: true });
+          const validProviders = providersWithRatings.filter(Boolean) as ShopProvider[];
+          setProviders(validProviders);
 
-            // Get logo URL - try logo_url first, then logo_path
-            let profileImageUrl = null;
-            if (business.logo_url) {
-              profileImageUrl = business.logo_url;
-            } else if (business.logo_path) {
-              profileImageUrl = `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/business-images/${business.logo_path}`;
-            }
-
-            return {
-              id: business.id,
-              name: business.name,
-              description: business.description,
-              logo_url: business.logo_url,
-              profile_image_url: profileImageUrl,
-              city: business.city,
-              postcode: business.postcode,
-              line1: business.line1,
-              category: business.category,
-              averageRating: Math.round(averageRating * 10) / 10,
-              reviewCount: ratings.length,
-              openingHours: hoursData || [],
-            };
-          })
-        );
-
-        setProviders(transformedProviders);
-      } catch (error) {
-        console.error('Error fetching shop data:', error);
-        setError('Failed to load shop information');
-      } finally {
+          if (validProviders.length > 0) {
+            await handleProviderSelection(validProviders[0]);
+          }
+        }
+        
+        setLoading(false);
+      } catch (err: any) {
+        console.error('Error fetching shop data:', err);
+        setError(err.message);
         setLoading(false);
       }
     };
@@ -195,7 +188,6 @@ export const ShopDetail = () => {
 
   const fetchProviderDetails = async (providerId: string) => {
     try {
-      // Fetch services
       const { data: servicesData, error: servicesError } = await supabase
         .from('services')
         .select('*')
@@ -205,7 +197,6 @@ export const ShopDetail = () => {
 
       if (servicesError) throw servicesError;
 
-      // Fetch opening hours
       const { data: hoursData, error: hoursError } = await supabase
         .from('provider_opening_hours')
         .select('*')
@@ -214,7 +205,6 @@ export const ShopDetail = () => {
 
       if (hoursError) throw hoursError;
 
-      // Fetch reviews
       const { data: reviewsData, error: reviewsError } = await supabase
         .from('reviews')
         .select('*')
@@ -263,73 +253,24 @@ export const ShopDetail = () => {
     return days[weekday];
   };
 
-  const getProviderStatus = (provider: ShopProvider) => {
-    if (!provider.openingHours || provider.openingHours.length === 0) {
-      return { isOpen: false, message: 'Hours not available' };
-    }
+  const renderStars = (rating: number) => (
+    <div className="flex items-center">
+      {Array.from({ length: 5 }, (_, i) => (
+        <Star key={i} className={`h-4 w-4 ${i < Math.floor(rating) ? "fill-yellow-400 text-yellow-400" : "fill-muted text-muted"}`} />
+      ))}
+    </div>
+  );
 
-    const now = new Date();
-    const currentDay = now.getDay();
-    const currentTime = now.getHours() * 60 + now.getMinutes();
-
-    const todayHours = provider.openingHours.find(h => h.weekday === currentDay);
-    
-    if (todayHours) {
-      const [startHours, startMinutes] = todayHours.start_time.split(':').map(Number);
-      const [endHours, endMinutes] = todayHours.end_time.split(':').map(Number);
-      const startTime = startHours * 60 + startMinutes;
-      const endTime = endHours * 60 + endMinutes;
-
-      if (currentTime >= startTime && currentTime < endTime) {
-        return { isOpen: true, message: `Open until ${formatTime(todayHours.end_time)}` };
-      }
-    }
-
-    // Find next opening
-    for (let i = 1; i <= 7; i++) {
-      const nextDay = (currentDay + i) % 7;
-      const nextHours = provider.openingHours.find(h => h.weekday === nextDay);
-      if (nextHours) {
-        const dayName = getDayName(nextDay);
-        return { isOpen: false, message: `Opens ${i === 1 ? 'tomorrow' : dayName} at ${formatTime(nextHours.start_time)}` };
-      }
-    }
-
-    return { isOpen: false, message: 'Closed' };
-  };
-
-  const handleServiceBook = (serviceId: string) => {
-    if (selectedProvider) {
-      navigate(`/book/${selectedProvider.id}?service=${serviceId}`);
-    }
-  };
-
-  const handleMainBook = () => {
-    if (selectedProvider) {
-      navigate(`/book/${selectedProvider.id}`);
-    }
-  };
-
-  const handleBack = () => {
-    navigate('/');
-  };
+  const handleBack = () => navigate('/');
 
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
         <Navigation />
-        <div className="container mx-auto px-4 pt-24">
-          <div className="animate-pulse space-y-8">
-            <div className="h-8 bg-gray-300 rounded w-1/3"></div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[1, 2, 3].map(i => (
-                <div key={i} className="bg-white p-6 rounded-2xl border">
-                  <div className="h-20 bg-gray-300 rounded mb-4"></div>
-                  <div className="h-4 bg-gray-300 rounded mb-2"></div>
-                  <div className="h-3 bg-gray-300 rounded w-2/3"></div>
-                </div>
-              ))}
-            </div>
+        <div className="flex items-center justify-center h-96">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-muted-foreground">Loading shop details...</p>
           </div>
         </div>
       </div>
@@ -340,14 +281,10 @@ export const ShopDetail = () => {
     return (
       <div className="min-h-screen bg-background">
         <Navigation />
-        <div className="container mx-auto px-4 pt-24">
-          <div className="text-center bg-white rounded-2xl border p-8">
-            <h1 className="text-2xl font-bold text-gray-900 mb-4">Shop Not Found</h1>
-            <p className="text-gray-600 mb-8">{error || 'The shop you are looking for does not exist.'}</p>
-            <Button onClick={handleBack} variant="outline" className="border-primary text-primary hover:bg-primary/10">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Home
-            </Button>
+        <div className="flex items-center justify-center h-96">
+          <div className="text-center">
+            <h2 className="text-2xl font-semibold text-primary mb-4">Shop not found</h2>
+            <Button onClick={handleBack}>Return to Home</Button>
           </div>
         </div>
       </div>
@@ -355,423 +292,236 @@ export const ShopDetail = () => {
   }
 
   return (
-    <div className="min-h-screen" style={{ background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 25%, #ffffff 25%)' }}>
-      <SnowEffect />
+    <div className="min-h-screen bg-white">
       <Navigation />
-      
-      <main className="container mx-auto px-4 pt-24 pb-16">
-        {/* Back Button and Shop Info Row */}
-        <div className="flex items-start justify-between py-8 mb-8 gap-6">
-          <Button 
-            onClick={handleBack}
-            variant="outline"
-            className="flex-shrink-0"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Home
-          </Button>
-          
-          <div className="flex items-start gap-4 ml-auto">
-            {/* Shop Logo */}
-            <div className="flex-shrink-0">
-              <div className="w-20 h-20 rounded-xl overflow-hidden shadow-lg">
-                {shop.logo_path ? (
-                  <img 
-                    src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${shop.logo_path}`}
-                    alt={`${shop.name} logo`}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-primary/20 via-primary/10 to-accent/20 flex items-center justify-center">
-                    <Building2 className="w-8 h-8 text-primary/60" />
-                  </div>
-                )}
-              </div>
-            </div>
-            
-            {/* Shop Name and Address */}
-            <div className="min-w-0">
-              <h1 className="text-2xl lg:text-4xl font-bold text-white drop-shadow-lg mb-2">{shop.name}</h1>
-              <div className="flex items-start text-white/90">
-                <MapPin className="w-4 h-4 mr-2 mt-1 flex-shrink-0" />
-                <span className="text-sm lg:text-base">
-                  {shopLocation ? [shopLocation.line1, shopLocation.line2, shopLocation.city, shopLocation.postcode].filter(Boolean).join(", ") : 'Location not available'}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
 
-        {/* Shop Images & Info Section */}
-        <div className="mb-8">
-          {/* Mobile: Scrollable images with indicator */}
-          <div className="lg:hidden relative mb-6">
-            <div className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide rounded-3xl">
-              {[
-                (shop as any).image_1_path ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_1_path}` : shopImage1,
-                (shop as any).image_2_path ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_2_path}` : shopImage2,
-                (shop as any).image_3_path ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_3_path}` : shopImage3
-              ].map((src, idx) => (
-                <div key={idx} className="w-full flex-shrink-0 snap-center relative">
-                  <img 
-                    src={src}
-                    alt={`Shop image ${idx + 1}`}
-                    className="w-full h-[300px] object-cover rounded-3xl"
-                  />
-            {/* Black gradient fade at bottom */}
-            <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/70 via-black/30 to-transparent rounded-b-3xl" />
+      <header className="relative" style={{ background: "linear-gradient(180deg, #0f172a 0%, #1e293b 100%)" }}>
+        <SnowEffect />
+        <div className="max-w-7xl mx-auto lg:px-8 pt-24 pb-10 lg:pb-16">
+          <div className="flex items-center justify-between py-6 mb-6 mx-4 lg:mx-0">
+            <Button onClick={handleBack} variant="outline">
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to search
+            </Button>
+            <h1 className="text-xl lg:text-4xl font-bold text-white drop-shadow-lg">{shop.name}</h1>
           </div>
-        ))}
-      </div>
-      
-      {/* Shop Logo - Top Left */}
-      <div className="absolute top-4 left-4 z-10">
-        <div className="w-16 h-16 rounded-full overflow-hidden bg-white flex-shrink-0 border-2 border-white shadow-lg">
-          {shop.logo_path ? (
-            <img 
-              src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${shop.logo_path}`}
-              alt={`${shop.name} logo`}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full bg-gradient-to-br from-primary/20 via-primary/10 to-accent/20 flex items-center justify-center">
-              <Building2 className="w-4 h-4 text-primary/60" />
+
+          <div className="lg:hidden px-6 mb-4">
+            <div className="rounded-2xl overflow-hidden">
+              <img
+                src={(shop as any).image_1_path ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_1_path}` : shopImage1}
+                alt={shop.name}
+                className="w-full h-64 object-cover"
+              />
+            </div>
+          </div>
+
+          <div className="hidden lg:block px-4">
+            <div className="flex gap-8">
+              <div className="w-1/2">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="col-span-2 rounded-2xl overflow-hidden">
+                    <img
+                      src={(shop as any).image_1_path ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_1_path}` : shopImage1}
+                      alt={shop.name}
+                      className="w-full h-96 object-cover"
+                    />
+                  </div>
+                  <div className="rounded-2xl overflow-hidden">
+                    <img
+                      src={(shop as any).image_2_path ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_2_path}` : shopImage2}
+                      alt={shop.name}
+                      className="w-full h-44 object-cover"
+                    />
+                  </div>
+                  <div className="rounded-2xl overflow-hidden">
+                    <img
+                      src={(shop as any).image_3_path ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_3_path}` : shopImage3}
+                      alt={shop.name}
+                      className="w-full h-44 object-cover"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="w-1/2">
+                <Card className="bg-white border border-border">
+                  <CardContent className="p-6 space-y-6">
+                    {shop.logo_path && (
+                      <div>
+                        <img
+                          src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${shop.logo_path}`}
+                          alt={`${shop.name} logo`}
+                          className="w-32 h-32 object-cover rounded-full border-2 border-border bg-white"
+                        />
+                      </div>
+                    )}
+                    <div className="flex items-start space-x-3">
+                      <MapPin className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                      <div>
+                        <h3 className="font-semibold text-primary mb-1">Address</h3>
+                        <p className="text-muted-foreground text-sm">
+                          {shopLocation ? [shopLocation.line1, shopLocation.city, shopLocation.postcode].filter(Boolean).join(", ") : 'Location not available'}
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </div>
+          <div className="hidden lg:block h-20" />
+        </div>
+      </header>
+
+      <main className="bg-white">
+        <section className="lg:hidden mx-4 px-6 py-6 space-y-5 -mt-4 bg-white rounded-t-3xl shadow-sm">
+          {shop.logo_path && (
+            <div className="pb-5 border-b border-border">
+              <img
+                src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${shop.logo_path}`}
+                alt={`${shop.name} logo`}
+                className="w-12 h-12 object-cover rounded-full border border-border bg-white"
+              />
             </div>
           )}
-        </div>
-      </div>
-      
-      {/* Shop Name and Address - Bottom Left */}
-      <div className="absolute bottom-4 left-4 z-10 flex flex-col text-white max-w-[80%]">
-        <h2 className="text-lg font-bold mb-1 drop-shadow-lg">{shop.name}</h2>
-        <div className="flex items-start">
-          <MapPin className="w-3 h-3 mr-1 flex-shrink-0 mt-0.5 drop-shadow-lg" />
-          <span className="text-xs drop-shadow-lg">
-            {shopLocation ? [shopLocation.line1, shopLocation.line2, shopLocation.city, shopLocation.postcode].filter(Boolean).join(", ") : 'Location not available'}
-          </span>
-        </div>
-      </div>
-            
-            {/* Image counter - Top Right */}
-            <div className="absolute top-4 right-4 bg-black/60 text-white px-3 py-1 rounded-full text-sm">
-              1/3
+          <div className="flex items-start gap-3">
+            <MapPin className="h-5 w-5 text-foreground mt-0.5 flex-shrink-0" />
+            <div>
+              <p className="font-semibold text-foreground mb-0.5 text-sm">Address</p>
+              <p className="text-xs text-muted-foreground">
+                {shopLocation ? [shopLocation.line1, shopLocation.city, shopLocation.postcode].filter(Boolean).join(", ") : 'Location not available'}
+              </p>
             </div>
           </div>
+        </section>
 
-          {/* Desktop: Grid Layout */}
-          <div className="hidden lg:grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
-            {/* Large Image - Left Side */}
-            <div className="lg:col-span-2 rounded-3xl overflow-hidden">
-              {(shop as any).image_1_path ? (
-                <img 
-                  src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_1_path}`}
-                  alt="Shop interior"
-                  className="w-full h-[400px] object-cover"
-                />
-              ) : (
-                <img 
-                  src={shopImage1} 
-                  alt="Shop interior"
-                  className="w-full h-[400px] object-cover"
-                />
-              )}
-            </div>
-            
-            {/* Smaller Images Grid - Right Side */}
-            <div className="grid grid-cols-2 lg:grid-cols-1 gap-4">
-              <div className="rounded-3xl overflow-hidden">
-                {(shop as any).image_2_path ? (
-                  <img 
-                    src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_2_path}`}
-                    alt="Shop services"
-                    className="w-full h-[192px] object-cover"
-                  />
-                ) : (
-                  <img 
-                    src={shopImage2} 
-                    alt="Shop services"
-                    className="w-full h-[192px] object-cover"
-                  />
-                )}
-              </div>
-              <div className="rounded-3xl overflow-hidden">
-                {(shop as any).image_3_path ? (
-                  <img 
-                    src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${(shop as any).image_3_path}`}
-                    alt="Shop atmosphere"
-                    className="w-full h-[192px] object-cover"
-                  />
-                ) : (
-                  <img 
-                    src={shopImage3} 
-                    alt="Shop atmosphere"
-                    className="w-full h-[192px] object-cover"
-                  />
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
+        <section className="max-w-7xl mx-auto lg:px-8 py-16">
+          <div className="px-6">
+            <h2 className="text-2xl font-bold mb-8 text-foreground">Service Providers</h2>
 
-        {/* Providers Section */}
-        <div className="mb-8">
-          <h2 className="text-2xl font-bold mb-6 text-gray-900">Service Providers</h2>
-          
-          {providers.length === 0 ? (
-            <div className="bg-white rounded-3xl shadow-sm p-12 text-center">
-              <Users className="w-20 h-20 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-2xl font-semibold mb-3">No Providers Available</h3>
-              <p className="text-muted-foreground">This shop doesn't have any active service providers at the moment.</p>
-            </div>
-          ) : (
-            <div className="bg-white rounded-3xl shadow-sm p-2">
-              {/* Provider Cards Grid */}
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6 mb-8">
-                {providers.map((provider, index) => {
-                  const placeholderImages = [provider1, provider2, provider3];
-                  const providerImage = provider.profile_image_url || placeholderImages[index % placeholderImages.length];
-                  const isSelected = selectedProvider?.id === provider.id;
-                  const status = getProviderStatus(provider);
-                  
-                  return (
-                    <div
-                      key={provider.id}
-                      className={`cursor-pointer transition-all duration-300 p-3 md:p-5 rounded-2xl border-2 ${
-                        isSelected 
-                          ? 'bg-primary/5 border-primary shadow-sm' 
-                          : 'bg-gray-50 border-transparent hover:border-gray-200 hover:bg-white'
-                      }`}
-                      onClick={() => handleProviderSelection(provider)}
-                    >
-                      <div className="flex flex-col items-center text-center space-y-2 md:space-y-3">
-                        <div className={`w-14 h-14 md:w-20 md:h-20 rounded-full overflow-hidden border-3 transition-all duration-300 ${
-                          isSelected ? 'border-primary ring-2 ring-primary/20' : 'border-gray-200'
-                        }`}>
-                          <img 
-                            src={providerImage}
-                            alt={provider.name}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <div className="w-full space-y-1 md:space-y-2">
-                          <p className="font-semibold text-gray-900 text-xs md:text-sm">{provider.name}</p>
-                          
-                          {provider.averageRating > 0 && (
-                            <div className="flex items-center justify-center gap-1 text-xs md:text-sm">
-                              <Star className="w-3 h-3 md:w-4 md:h-4 fill-yellow-400 text-yellow-400" />
-                              <span className="font-medium">{provider.averageRating}</span>
-                              <span className="text-muted-foreground text-[10px] md:text-xs">({provider.reviewCount})</span>
-                            </div>
-                          )}
-                          
-                          {/* Status indicator */}
-                          <div className="flex items-center justify-center gap-1 md:gap-1.5 text-[10px] md:text-xs">
-                            <div className={`w-1.5 h-1.5 md:w-2 md:h-2 rounded-full ${status.isOpen ? 'bg-green-500' : 'bg-gray-400'}`}></div>
-                            <span className={status.isOpen ? 'text-green-700' : 'text-gray-600'}>
-                              <span className="md:hidden">{status.isOpen ? 'Open' : 'Closed'}</span>
-                              <span className="hidden md:inline">{status.message}</span>
-                            </span>
+            {providers.length === 0 ? (
+              <div className="text-center py-12">
+                <Users className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+                <p className="text-muted-foreground">No providers available</p>
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-12">
+                  {providers.map((provider, index) => {
+                    const placeholderImages = [provider1, provider2, provider3];
+                    const providerImage = provider.profile_image_url || provider.logo_url || placeholderImages[index % 3];
+                    const isSelected = selectedProvider?.id === provider.id;
+
+                    return (
+                      <div
+                        key={provider.id}
+                        className={`cursor-pointer p-4 rounded-xl border-2 transition-all ${isSelected ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}`}
+                        onClick={() => handleProviderSelection(provider)}
+                      >
+                        <div className="flex flex-col items-center text-center space-y-3">
+                          <div className={`w-16 h-16 rounded-full overflow-hidden border-2 ${isSelected ? 'border-primary' : 'border-border'}`}>
+                            <img src={providerImage} alt={provider.name} className="w-full h-full object-cover" />
+                          </div>
+                          <div>
+                            <p className="font-semibold text-sm">{provider.name}</p>
+                            {provider.averageRating > 0 && (
+                              <div className="flex items-center justify-center gap-1 mt-1">
+                                <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                                <span className="text-xs">{provider.averageRating.toFixed(1)}</span>
+                              </div>
+                            )}
                           </div>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
 
-              {/* Selected Provider Details */}
-              {selectedProvider ? (
-                <div className="border-t border-gray-200 pt-2 mt-2">
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    {/* Main Content - Services/Opening Times/Reviews */}
-                    <div className="lg:col-span-2">
-                      {/* Tab Navigation */}
-                      <div className="sticky top-16 z-10 bg-white lg:bg-transparent lg:static flex justify-center lg:justify-start gap-2 px-6 py-3 lg:py-0 lg:mb-8 lg:space-x-4">
-                        <Button
-                          onClick={() => setActiveTab('services')}
-                          variant={activeTab === 'services' ? "default" : "outline"}
-                          className={`flex-1 lg:flex-none text-sm lg:text-base ${activeTab === 'services' ? "bg-black text-white hover:bg-black" : "text-black"}`}
-                        >
-                          Services
-                        </Button>
-                        <Button
-                          onClick={() => setActiveTab('opening-times')}
-                          variant={activeTab === 'opening-times' ? "default" : "outline"}
-                          className={`flex-1 lg:flex-none text-sm lg:text-base ${activeTab === 'opening-times' ? "bg-black text-white hover:bg-black" : "text-black"}`}
-                        >
-                          <span className="hidden md:inline">Opening times</span>
-                          <span className="md:hidden">Hours</span>
-                        </Button>
-                        <Button
-                          onClick={() => setActiveTab('reviews')}
-                          variant={activeTab === 'reviews' ? "default" : "outline"}
-                          className={`flex-1 lg:flex-none text-sm lg:text-base ${activeTab === 'reviews' ? "bg-black text-white hover:bg-black" : "text-black"}`}
-                        >
-                          Reviews
-                        </Button>
+                {selectedProvider && (
+                  <div>
+                    <div className="flex gap-4 mb-8">
+                      <Button onClick={() => setActiveTab('services')} variant={activeTab === 'services' ? 'default' : 'outline'}>Services</Button>
+                      <Button onClick={() => setActiveTab('opening-times')} variant={activeTab === 'opening-times' ? 'default' : 'outline'}>Opening times</Button>
+                      <Button onClick={() => setActiveTab('reviews')} variant={activeTab === 'reviews' ? 'default' : 'outline'}>Reviews</Button>
+                    </div>
+
+                    {activeTab === 'services' && (
+                      <div className="space-y-4">
+                        <h3 className="text-xl font-semibold mb-4">Services</h3>
+                        {selectedProvider.services && selectedProvider.services.length > 0 ? (
+                          selectedProvider.services.map((service) => (
+                            <div key={service.id} className="flex justify-between items-center p-4 border rounded-xl">
+                              <div className="flex-1">
+                                <h4 className="font-semibold">{service.name}</h4>
+                                {service.description && <p className="text-sm text-muted-foreground">{service.description}</p>}
+                                <p className="text-xs text-muted-foreground mt-1">{service.duration_min} mins</p>
+                              </div>
+                              <div className="text-right">
+                                <p className="font-semibold mb-2">£{service.price.toFixed(2)}</p>
+                                <Button size="sm" onClick={() => navigate(`/booking/${selectedProvider.id}?service=${service.id}`)}>Book</Button>
+                              </div>
+                            </div>
+                          ))
+                        ) : (
+                          <p className="text-muted-foreground">No services available</p>
+                        )}
                       </div>
+                    )}
 
-                      {/* Tab Content */}
-                      {activeTab === 'services' && (
-                        <div className="w-full">
-                          <div className="py-6 lg:p-0">
-                            <h2 className="text-lg lg:text-xl font-semibold text-brand-primary mb-6">Services</h2>
-                            <div className="space-y-4">
-                              {selectedProvider.services?.map((service) => (
-                                <div key={service.id} className="flex justify-between items-center p-4 lg:p-4 bg-white/5 backdrop-blur-sm rounded-xl border">
-                                  <div className="flex-1 pr-3">
-                                    <h4 className="font-semibold text-brand-primary text-sm lg:text-sm mb-1">{service.name}</h4>
-                                    {service.description && (
-                                      <p className="text-xs lg:text-sm text-muted-foreground mb-1">{service.description}</p>
-                                    )}
-                                    <p className="text-xs lg:text-sm text-muted-foreground">{service.duration_min} mins</p>
-                                  </div>
-                                  <div className="text-right flex-shrink-0">
-                                    <p className="font-semibold text-brand-primary text-sm lg:text-sm mb-2">£{service.price}</p>
-                                    <Button 
-                                      size="sm" 
-                                      className="min-w-[60px] text-xs lg:text-sm px-3 py-1"
-                                      onClick={() => handleServiceBook(service.id)}
-                                    >
-                                      Book
-                                    </Button>
-                                  </div>
+                    {activeTab === 'opening-times' && (
+                      <div>
+                        <h3 className="text-xl font-semibold mb-6">Opening times</h3>
+                        <div className="space-y-3">
+                          {[0, 1, 2, 3, 4, 5, 6].map((d) => {
+                            const oh = selectedProvider.openingHours?.find(h => h.weekday === d);
+                            const isClosed = !oh;
+                            return (
+                              <div key={d} className="flex items-center justify-between bg-muted rounded-xl px-4 py-3">
+                                <div className="flex items-center gap-3">
+                                  <span className={`h-2.5 w-2.5 rounded-full ${isClosed ? 'bg-gray-400' : 'bg-green-500'}`} />
+                                  <span className="font-medium">{getDayName(d)}</span>
                                 </div>
-                              ))}
-                            </div>
-                          </div>
+                                <span>{oh ? `${formatTime(oh.start_time)} - ${formatTime(oh.end_time)}` : 'Closed'}</span>
+                              </div>
+                            );
+                          })}
                         </div>
-                      )}
+                      </div>
+                    )}
 
-                      {activeTab === 'opening-times' && (
-                        <div className="w-full">
-                          <div className="py-6 lg:p-0">
-                            <h2 className="text-lg lg:text-2xl font-semibold text-brand-primary mb-6">Opening times</h2>
-                            <div className="space-y-3">
-                              {getDayName ? [0, 1, 2, 3, 4, 5, 6].map((dayIndex) => {
-                                const hour = selectedProvider.openingHours?.find(h => h.weekday === dayIndex);
-                                const isOpen = !!hour;
-                                return (
-                                  <div key={dayIndex} className="flex justify-between items-center py-3 px-5 bg-gray-50 rounded-xl">
-                                    <div className="flex items-center gap-3">
-                                      <div className={`w-2 h-2 rounded-full ${isOpen ? 'bg-green-500' : 'bg-gray-400'}`}></div>
-                                      <span className="text-gray-700 font-medium text-sm lg:text-base">{getDayName(dayIndex)}</span>
-                                    </div>
-                                    <span className="text-gray-900 text-sm lg:text-base">
-                                      {hour ? `${formatTime(hour.start_time)} - ${formatTime(hour.end_time)}` : 'Closed'}
-                                    </span>
-                                  </div>
-                                );
-                              }) : null}
-                              {(!selectedProvider.openingHours || selectedProvider.openingHours.length === 0) && (
-                                <p className="text-gray-500 text-sm">No opening hours available</p>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {activeTab === 'reviews' && (
-                        <div className="w-full">
-                          <div className="py-6 lg:p-0">
-                            <h2 className="text-lg lg:text-2xl font-semibold text-brand-primary mb-6">Reviews</h2>
-                            <div className="space-y-4">
-                              {selectedProvider.reviews?.map((review) => (
-                                <div key={review.id} className="p-5 bg-gray-50 rounded-2xl">
-                                  <div className="flex items-center justify-between mb-2">
-                                    <span className="font-semibold text-gray-900">{review.full_name || 'Anonymous'}</span>
-                                    <div className="flex items-center">
-                                      {[...Array(5)].map((_, i) => (
-                                        <Star
-                                          key={i}
-                                          className={`w-4 h-4 ${
-                                            i < review.rating 
-                                              ? 'fill-yellow-400 text-yellow-400' 
-                                              : 'text-gray-300'
-                                          }`}
-                                        />
-                                      ))}
-                                    </div>
-                                  </div>
-                                  {review.review_text && (
-                                    <p className="text-gray-600 mb-2 text-sm">{review.review_text}</p>
-                                  )}
-                                  <p className="text-gray-500 text-xs">
-                                    {new Date(review.created_at).toLocaleDateString()}
-                                  </p>
+                    {activeTab === 'reviews' && (
+                      <div>
+                        <h3 className="text-xl font-semibold mb-6">Reviews</h3>
+                        {selectedProvider.reviews && selectedProvider.reviews.length > 0 ? (
+                          <div className="space-y-4">
+                            {selectedProvider.reviews.map((r) => (
+                              <div key={r.id} className="border rounded-lg p-4">
+                                <div className="flex items-center gap-2 mb-2">
+                                  {renderStars(r.rating)}
+                                  <span className="text-sm text-muted-foreground">{new Date(r.created_at).toLocaleDateString()}</span>
                                 </div>
-                              ))}
-                              {(!selectedProvider.reviews || selectedProvider.reviews.length === 0) && (
-                                <div className="text-center py-12">
-                                  <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted mb-4">
-                                    <Star className="h-8 w-8 text-muted-foreground" />
-                                  </div>
-                                  <h3 className="text-lg font-semibold mb-2">No reviews yet</h3>
-                                  <p className="text-muted-foreground">Be the first to share your experience!</p>
-                                </div>
-                              )}
-                            </div>
+                                {r.full_name && <p className="text-sm font-medium">{r.full_name}</p>}
+                                {r.review_text && <p className="text-sm text-muted-foreground">{r.review_text}</p>}
+                              </div>
+                            ))}
                           </div>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Sidebar - Provider Info & Booking */}
-                    <div className="hidden lg:block lg:col-span-1">
-                      <div className="bg-gray-50 rounded-2xl p-6 sticky top-4 border-2 border-gray-200">
-                        <h3 className="text-xl font-bold text-gray-900 mb-4">{selectedProvider.name}</h3>
-                        
-                        {selectedProvider.reviewCount > 0 && (
-                          <div className="flex items-center text-gray-600 mb-6">
-                            <div className="flex items-center">
-                              {[...Array(5)].map((_, i) => (
-                                <Star
-                                  key={i}
-                                  className={`w-5 h-5 ${
-                                    i < Math.floor(selectedProvider.averageRating || 0)
-                                      ? 'fill-yellow-400 text-yellow-400' 
-                                      : 'text-gray-300'
-                                  }`}
-                                />
-                              ))}
+                        ) : (
+                          <div className="flex flex-col items-center justify-center py-12 text-center">
+                            <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
+                              <Star className="w-8 h-8 text-muted-foreground" />
                             </div>
-                            <span className="ml-2 font-semibold">{selectedProvider.averageRating} ({selectedProvider.reviewCount})</span>
+                            <h3 className="font-semibold text-foreground mb-2">No reviews yet</h3>
+                            <p className="text-sm text-muted-foreground">Be the first to share your experience!</p>
                           </div>
                         )}
-
-                        <Button
-                          onClick={handleMainBook}
-                          className="w-full bg-primary hover:bg-primary/90 text-white py-4 rounded-xl mb-6 font-semibold text-lg"
-                        >
-                          Book now
-                        </Button>
-
-                        <div className="space-y-3 text-sm">
-                          <div className="flex items-center text-gray-600">
-                            <div className="w-2 h-2 bg-primary rounded-full mr-3"></div>
-                            <span>Verified business</span>
-                          </div>
-                          <div className="flex items-center text-gray-600">
-                            <div className="w-2 h-2 bg-green-500 rounded-full mr-3"></div>
-                            <span>Instant Confirmation</span>
-                          </div>
-                          <div className="flex items-center text-gray-600">
-                            <div className="w-2 h-2 bg-blue-500 rounded-full mr-3"></div>
-                            <span>Secure Payment</span>
-                          </div>
-                        </div>
                       </div>
-                    </div>
+                    )}
                   </div>
-                </div>
-              ) : (
-                <div className="border-t pt-8 text-center">
-                  <p className="text-gray-500">Select a service provider above to view their details</p>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+                )}
+              </>
+            )}
+          </div>
+        </section>
       </main>
 
       <Footer />
