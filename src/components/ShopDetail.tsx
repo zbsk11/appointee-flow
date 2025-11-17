@@ -371,10 +371,10 @@ export const ShopDetail = () => {
             Back to Home
           </Button>
           
-          <div className="flex-1 flex items-start gap-4">
+          <div className="flex items-start gap-4 ml-auto">
             {/* Shop Logo */}
             <div className="flex-shrink-0">
-              <div className="w-20 h-20 rounded-xl overflow-hidden bg-white border-2 border-white shadow-lg">
+              <div className="w-20 h-20 rounded-xl overflow-hidden shadow-lg">
                 {shop.logo_path ? (
                   <img 
                     src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${shop.logo_path}`}
@@ -390,7 +390,7 @@ export const ShopDetail = () => {
             </div>
             
             {/* Shop Name and Address */}
-            <div className="flex-1 min-w-0">
+            <div className="min-w-0">
               <h1 className="text-2xl lg:text-4xl font-bold text-white drop-shadow-lg mb-2">{shop.name}</h1>
               <div className="flex items-start text-white/90">
                 <MapPin className="w-4 h-4 mr-2 mt-1 flex-shrink-0" />
