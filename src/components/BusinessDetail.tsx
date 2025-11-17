@@ -497,7 +497,7 @@ export function BusinessDetail() {
                 {/* Description */}
                 {business.description && (
                   <div>
-                    <h3 className="font-semibold text-brand-primary mb-2">About</h3>
+                    <h3 className="font-semibold text-white mb-2">About</h3>
                     <p className="text-muted-foreground leading-relaxed">
                       {business.description}
                     </p>
