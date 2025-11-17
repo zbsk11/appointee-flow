@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CalendarIcon, MapPin } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -10,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 interface SearchBarProps {
   categories: string[];
-  onSearch: (params: {
+  onSearch?: (params: {
     treatment: string;
     category: string;
     location: string;
@@ -20,6 +21,7 @@ interface SearchBarProps {
 }
 
 export function SearchBar({ categories, onSearch }: SearchBarProps) {
+  const navigate = useNavigate();
   const [treatment, setTreatment] = useState("");
   const [category, setCategory] = useState("");
   const [location, setLocation] = useState("");
@@ -31,13 +33,27 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
   ];
 
   const handleSearch = () => {
-    onSearch({
-      treatment,
-      category,
-      location,
-      date,
-      time
-    });
+    // Build search params
+    const params = new URLSearchParams();
+    if (category) params.append("category", category);
+    if (location) params.append("location", location);
+    if (treatment) params.append("treatment", treatment);
+    if (date) params.append("date", format(date, "yyyy-MM-dd"));
+    if (time) params.append("time", time);
+
+    // Navigate to search results page
+    navigate(`/search?${params.toString()}`);
+    
+    // Call onSearch callback if provided (for backwards compatibility)
+    if (onSearch) {
+      onSearch({
+        treatment,
+        category,
+        location,
+        date,
+        time
+      });
+    }
   };
 
   const getCurrentLocation = () => {
@@ -83,6 +99,7 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
                 placeholder="Current location"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                 className="h-12 pl-14 bg-transparent border lg:border-0 border-gray-200 rounded-xl"
               />
             </div>
