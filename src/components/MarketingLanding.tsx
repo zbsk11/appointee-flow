@@ -122,7 +122,7 @@ export function MarketingLanding() {
           <Button 
             variant="outline" 
             size="sm" 
-            className="bg-white text-[hsl(355,78%,48%)] hover:bg-white/95 border-0 font-semibold text-xs py-1 px-3 h-auto shadow-sm hover:shadow-md transition-all duration-300"
+            className="hidden md:inline-flex bg-white text-[hsl(355,78%,48%)] hover:bg-white/95 border-0 font-semibold text-xs py-1 px-3 h-auto shadow-sm hover:shadow-md transition-all duration-300"
           >
             Claim Offer
           </Button>
