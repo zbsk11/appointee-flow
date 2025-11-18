@@ -8,10 +8,6 @@ import { Calendar, TrendingUp, BarChart3, CheckCircle, Quote, Sparkles, Gift, Ar
 import dashboardHero from "@/assets/dashboard-hero.jpg";
 import teamPhoto from "@/assets/team-photo.jpg";
 import devicesMockup from "@/assets/devices-mockup.jpg";
-import featureBooking from "@/assets/feature-booking.jpg";
-import featureAnalytics from "@/assets/feature-analytics.jpg";
-import featureAutomation from "@/assets/feature-automation.jpg";
-import featureClients from "@/assets/feature-clients.jpg";
 import holidayCta from "@/assets/holiday-cta-hero.jpg";
 import paymentPhone1 from "@/assets/payment-phone-1.png";
 import paymentPhone2 from "@/assets/payment-phone-2.png";
@@ -89,22 +85,22 @@ export function MarketingLanding() {
 
   const features = [
     {
-      image: featureBooking,
+      image: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/feature1.jpg",
       title: "Smart Booking",
       description: "Automate your scheduling with intelligent booking flows. Let customers book instantly while you manage everything from one elegant dashboard."
     },
     {
-      image: featureAnalytics,
+      image: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/feature2.jpg",
       title: "Analytics",
       description: "Real-time insights into your business performance. Track bookings, revenue, and customer behavior with beautiful visualizations."
     },
     {
-      image: featureAutomation,
+      image: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/feature3.jpg",
       title: "Automation",
       description: "Save hours every week with automated confirmations, reminders, and follow-ups. Focus on your business, not admin work."
     },
     {
-      image: featureClients,
+      image: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/feature4.jpg",
       title: "Client Management",
       description: "Build lasting relationships with integrated customer profiles, booking history, and personalized communication tools."
     }
@@ -263,8 +259,8 @@ export function MarketingLanding() {
         <div className="max-w-[1400px] mx-auto">
           <div className="text-center mb-8 md:mb-12">
             <p className="text-xs md:text-sm font-medium text-gray-500 mb-3 md:mb-4 tracking-wide uppercase">Features</p>
-            <h2 className="text-[28px] md:text-[56px] font-medium text-gray-900 mb-12 md:mb-20 tracking-[-0.02em] leading-[1.1]">
-              What can Reservet do<br />for you?
+            <h2 className="text-[22px] md:text-[56px] font-medium text-gray-900 mb-12 md:mb-20 tracking-[-0.02em] leading-[1.1]">
+              What can Reservet do for you?
             </h2>
           </div>
 
