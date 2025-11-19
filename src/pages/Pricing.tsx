@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Check, Gift, Loader2 } from "lucide-react";
-import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 
@@ -128,8 +127,6 @@ export function Pricing() {
           </div>
         </div>
       </nav>
-
-      <Navigation />
 
       {/* Pricing Section */}
       <section className="pt-32 md:pt-40 pb-16 md:pb-24 px-4 md:px-6 lg:px-8 bg-white">
