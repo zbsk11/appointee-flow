@@ -11,6 +11,9 @@ import devicesMockup from "@/assets/devices-mockup.jpg";
 import holidayCta from "@/assets/holiday-cta-hero.jpg";
 import paymentPhone1 from "@/assets/payment-phone-1.png";
 import paymentPhone2 from "@/assets/payment-phone-2.png";
+import provider1 from "@/assets/provider-1.jpg";
+import provider2 from "@/assets/provider-2.jpg";
+import provider3 from "@/assets/provider-3.jpg";
 import { CalendarPreview } from "@/components/features/CalendarPreview";
 import { SmartPricingPreview } from "@/components/features/SmartPricingPreview";
 import { BookingsPreview } from "@/components/features/BookingsPreview";
@@ -447,6 +450,123 @@ export function MarketingLanding() {
                     </p>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials Section */}
+      <section className="pt-12 md:pt-16 pb-16 md:pb-24 md:px-16 bg-white">
+        <div className="max-w-7xl mx-auto">
+          {/* Header */}
+          <div className="mb-8 md:mb-12 text-left md:text-center px-6 md:px-0">
+            <p className="text-[10px] md:text-xs text-gray-500 mb-2 md:mb-3 font-semibold tracking-wider uppercase">TESTIMONIALS</p>
+            <div className="flex flex-col md:flex-row md:items-baseline md:justify-between mb-2 gap-2 md:gap-0">
+              <h2 className="text-xl md:text-3xl lg:text-4xl font-semibold text-gray-900 md:flex-1 md:text-center">
+                What our users say
+              </h2>
+              <Button className="text-[10px] md:text-sm bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap md:absolute md:right-8 w-fit">
+                Read more stories <ArrowRight className="ml-1 h-3 w-3 md:h-4 md:w-4" />
+              </Button>
+            </div>
+            <p className="text-xs md:text-sm text-gray-600 max-w-2xl md:mx-auto">
+              Hear from professionals who transformed their booking experience with Reservet.
+            </p>
+          </div>
+
+          {/* Mobile: Horizontal scroll carousel */}
+          <div className="flex gap-4 md:gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-4 ml-6 md:hidden">
+            {/* Testimonial 1 */}
+            <div className="min-w-[280px] flex-shrink-0 snap-center bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200">
+              <div className="relative h-48">
+                <img src={provider1} alt="Testimonial" className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-white via-white/60 to-transparent"></div>
+                <Quote className="absolute top-4 left-4 h-8 w-8 text-gray-900" />
+              </div>
+              <div className="p-5">
+                <p className="text-sm font-bold text-gray-900 mb-4 leading-relaxed">
+                  He is super fast and creative, delivered the website design within a week. Highly skilled and professional designer!
+                </p>
+                <p className="text-xs text-gray-500">— Sarah, Kickflip</p>
+              </div>
+            </div>
+
+            {/* Testimonial 2 */}
+            <div className="min-w-[280px] flex-shrink-0 snap-center bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200">
+              <div className="relative h-48">
+                <img src={provider2} alt="Testimonial" className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-white via-white/60 to-transparent"></div>
+                <Quote className="absolute top-4 left-4 h-8 w-8 text-gray-900" />
+              </div>
+              <div className="p-5">
+                <p className="text-sm font-bold text-gray-900 mb-4 leading-relaxed">
+                  Impressed by the Professionalism and attention to details in UI design. Highly Recommended!
+                </p>
+                <p className="text-xs text-gray-500">— Martha, Unicell</p>
+              </div>
+            </div>
+
+            {/* Testimonial 3 */}
+            <div className="min-w-[280px] flex-shrink-0 snap-center bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200">
+              <div className="relative h-48">
+                <img src={provider3} alt="Testimonial" className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-white via-white/60 to-transparent"></div>
+                <Quote className="absolute top-4 left-4 h-8 w-8 text-gray-900" />
+              </div>
+              <div className="p-5">
+                <p className="text-sm font-bold text-gray-900 mb-4 leading-relaxed">
+                  A Seamless experience from start to finish. Josh made our app design and experience really impressive.
+                </p>
+                <p className="text-xs text-gray-500">— Victor, Horizone</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Desktop: Grid */}
+          <div className="hidden md:grid md:grid-cols-3 gap-6">
+            {/* Testimonial 1 */}
+            <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+              <div className="relative h-64">
+                <img src={provider1} alt="Testimonial" className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-white via-white/60 to-transparent"></div>
+                <Quote className="absolute top-6 left-6 h-10 w-10 text-gray-900" />
+              </div>
+              <div className="p-6">
+                <p className="text-base font-bold text-gray-900 mb-4 leading-relaxed">
+                  He is super fast and creative, delivered the website design within a week. Highly skilled and professional designer!
+                </p>
+                <p className="text-sm text-gray-500">— Sarah, Kickflip</p>
+              </div>
+            </div>
+
+            {/* Testimonial 2 */}
+            <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+              <div className="relative h-64">
+                <img src={provider2} alt="Testimonial" className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-white via-white/60 to-transparent"></div>
+                <Quote className="absolute top-6 left-6 h-10 w-10 text-gray-900" />
+              </div>
+              <div className="p-6">
+                <p className="text-base font-bold text-gray-900 mb-4 leading-relaxed">
+                  Impressed by the Professionalism and attention to details in UI design. Highly Recommended!
+                </p>
+                <p className="text-sm text-gray-500">— Martha, Unicell</p>
+              </div>
+            </div>
+
+            {/* Testimonial 3 */}
+            <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+              <div className="relative h-64">
+                <img src={provider3} alt="Testimonial" className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-white via-white/60 to-transparent"></div>
+                <Quote className="absolute top-6 left-6 h-10 w-10 text-gray-900" />
+              </div>
+              <div className="p-6">
+                <p className="text-base font-bold text-gray-900 mb-4 leading-relaxed">
+                  A Seamless experience from start to finish. Josh made our app design and experience really impressive.
+                </p>
+                <p className="text-sm text-gray-500">— Victor, Horizone</p>
               </div>
             </div>
           </div>
