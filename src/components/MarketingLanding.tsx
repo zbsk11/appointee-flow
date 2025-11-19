@@ -11,6 +11,9 @@ import devicesMockup from "@/assets/devices-mockup.jpg";
 import holidayCta from "@/assets/holiday-cta-hero.jpg";
 import paymentPhone1 from "@/assets/payment-phone-1.png";
 import paymentPhone2 from "@/assets/payment-phone-2.png";
+import { CalendarPreview } from "@/components/features/CalendarPreview";
+import { SmartPricingPreview } from "@/components/features/SmartPricingPreview";
+import { BookingsPreview } from "@/components/features/BookingsPreview";
 
 export function MarketingLanding() {
   const [isVisible, setIsVisible] = useState(false);
@@ -29,20 +32,20 @@ export function MarketingLanding() {
 
   const features = [
     {
-      image: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/1.png",
-      title: "Smart Booking",
-      description: "Automate your scheduling with intelligent booking flows. Let customers book instantly while you manage everything from one elegant dashboard."
+      title: "Calendar Management",
+      description: "Intuitive calendar view to manage all your bookings in one place. See availability, manage time slots, and handle appointments effortlessly.",
+      component: <CalendarPreview />,
     },
     {
-      image: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/2.png",
-      title: "Automation",
-      description: "Save hours every week with automated confirmations, reminders, and follow-ups. Focus on your business, not admin work."
+      title: "Smart Pricing",
+      description: "Dynamic pricing rules that automatically adjust based on demand, time of day, or season. Maximize revenue while staying competitive.",
+      component: <SmartPricingPreview />,
     },
     {
-      image: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/3.png",
       title: "Client Management",
-      description: "Build lasting relationships with integrated customer profiles, booking history, and personalized communication tools."
-    }
+      description: "Build lasting relationships with integrated customer profiles, booking history, and personalized communication tools.",
+      component: <BookingsPreview />,
+    },
   ];
 
   return (
@@ -203,24 +206,20 @@ export function MarketingLanding() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10 max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-16 max-w-7xl mx-auto">
             {features.map((feature, index) => (
               <div
                 key={index}
                 className="flex flex-col"
               >
-                <div className="aspect-square overflow-hidden mb-6 md:mb-8 w-full">
-                  <img
-                    src={feature.image}
-                    alt={feature.title}
-                    className="w-full h-full object-cover"
-                  />
+                <div className="mb-8">
+                  {feature.component}
                 </div>
-                <div className="flex flex-col gap-3 md:gap-4">
-                  <h3 className="text-lg md:text-2xl font-semibold text-gray-900 tracking-tight">
+                <div className="flex flex-col gap-4">
+                  <h3 className="text-xl md:text-2xl font-bold text-gray-900">
                     {feature.title}
                   </h3>
-                  <p className="text-sm md:text-base text-gray-600 leading-relaxed">
+                  <p className="text-base text-gray-600 leading-relaxed">
                     {feature.description}
                   </p>
                 </div>
