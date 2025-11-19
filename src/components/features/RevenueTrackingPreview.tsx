@@ -7,7 +7,7 @@ export const RevenueTrackingPreview = () => {
   ];
 
   return (
-    <div className="bg-background p-4 h-full flex flex-col rounded-lg border border-border overflow-hidden">
+    <div className="bg-background p-4 h-[500px] flex flex-col rounded-lg border border-border overflow-hidden">
       {/* Metric Cards */}
       <div className="grid grid-cols-5 gap-2 mb-3">
         <div className="bg-green-50 rounded-lg p-2 border border-green-200">

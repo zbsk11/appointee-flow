@@ -17,6 +17,7 @@ import { BookingsPreview } from "@/components/features/BookingsPreview";
 import { CalendarViewPreview } from "@/components/features/CalendarViewPreview";
 import { CustomerDashboardPreview } from "@/components/features/CustomerDashboardPreview";
 import { RevenueTrackingPreview } from "@/components/features/RevenueTrackingPreview";
+import { IPhoneMockup } from "@/components/features/IPhoneMockup";
 
 export function MarketingLanding() {
   const [isVisible, setIsVisible] = useState(false);
@@ -271,72 +272,72 @@ export function MarketingLanding() {
           </div>
 
           {/* Mobile Layout: 2 on top row, 1 bigger below */}
-          <div className="md:hidden space-y-6">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="group cursor-pointer">
-                <div className="bg-gradient-to-br from-blue-100 to-blue-200 rounded-2xl aspect-square mb-3 overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:shadow-xl">
+          <div className="md:hidden space-y-8">
+            <div className="grid grid-cols-2 gap-6">
+              <div className="group">
+                <div className="space-y-2 mb-4 text-center">
+                  <h3 className="text-base font-semibold text-gray-900">Live Calendar</h3>
+                  <p className="text-[10px] text-gray-600">Real-time view</p>
+                </div>
+                <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02]">
                   <CalendarViewPreview />
-                </div>
-                <div className="space-y-1 px-1">
-                  <p className="text-[10px] text-gray-500 font-medium">Booking Management</p>
-                  <h3 className="text-sm font-semibold text-gray-900">Smart Calendar View</h3>
-                </div>
+                </IPhoneMockup>
               </div>
 
-              <div className="group cursor-pointer">
-                <div className="bg-gradient-to-br from-green-100 to-green-200 rounded-2xl aspect-square mb-3 overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:shadow-xl">
+              <div className="group">
+                <div className="space-y-2 mb-4 text-center">
+                  <h3 className="text-base font-semibold text-gray-900">Revenue</h3>
+                  <p className="text-[10px] text-gray-600">Track earnings</p>
+                </div>
+                <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02]">
                   <RevenueTrackingPreview />
-                </div>
-                <div className="space-y-1 px-1">
-                  <p className="text-[10px] text-gray-500 font-medium">Analytics & Insights</p>
-                  <h3 className="text-sm font-semibold text-gray-900">Revenue Tracking</h3>
-                </div>
+                </IPhoneMockup>
               </div>
             </div>
 
-            <div className="group cursor-pointer">
-              <div className="bg-gradient-to-br from-purple-100 to-purple-200 rounded-2xl aspect-[16/10] mb-3 overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:shadow-xl">
+            <div className="group">
+              <div className="space-y-2 mb-4 text-center">
+                <h3 className="text-lg font-semibold text-gray-900">Bookings</h3>
+                <p className="text-xs text-gray-600">Manage appointments</p>
+              </div>
+              <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02]">
                 <CustomerDashboardPreview />
-              </div>
-              <div className="space-y-1 px-1">
-                <p className="text-[10px] text-gray-500 font-medium">Client Management</p>
-                <h3 className="text-sm font-semibold text-gray-900">Customer Dashboard</h3>
-              </div>
+              </IPhoneMockup>
             </div>
           </div>
 
           {/* Desktop Layout: 2 in left column, 1 in right column */}
-          <div className="hidden md:grid md:grid-cols-2 gap-8">
-            <div className="space-y-8">
-              <div className="group cursor-pointer animate-fade-in" style={{ animationDelay: '0.1s' }}>
-                <div className="bg-gradient-to-br from-blue-100 to-blue-200 rounded-3xl aspect-square mb-4 overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:shadow-xl">
+          <div className="hidden md:grid md:grid-cols-2 gap-12">
+            <div className="space-y-12">
+              <div className="group animate-fade-in" style={{ animationDelay: '0.1s' }}>
+                <div className="space-y-3 mb-6 text-center">
+                  <h3 className="text-xl font-semibold text-gray-900">Live Calendar</h3>
+                  <p className="text-sm text-gray-600">Real-time booking view</p>
+                </div>
+                <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02]">
                   <CalendarViewPreview />
-                </div>
-                <div className="space-y-1 px-2">
-                  <p className="text-xs text-gray-500 font-medium">Booking Management</p>
-                  <h3 className="text-lg font-semibold text-gray-900">Smart Calendar View</h3>
-                </div>
+                </IPhoneMockup>
               </div>
 
-              <div className="group cursor-pointer animate-fade-in" style={{ animationDelay: '0.2s' }}>
-                <div className="bg-gradient-to-br from-green-100 to-green-200 rounded-3xl aspect-square mb-4 overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:shadow-xl">
+              <div className="group animate-fade-in" style={{ animationDelay: '0.2s' }}>
+                <div className="space-y-3 mb-6 text-center">
+                  <h3 className="text-xl font-semibold text-gray-900">Revenue Tracking</h3>
+                  <p className="text-sm text-gray-600">Complete insights</p>
+                </div>
+                <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02]">
                   <RevenueTrackingPreview />
-                </div>
-                <div className="space-y-1 px-2">
-                  <p className="text-xs text-gray-500 font-medium">Analytics & Insights</p>
-                  <h3 className="text-lg font-semibold text-gray-900">Revenue Tracking</h3>
-                </div>
+                </IPhoneMockup>
               </div>
             </div>
 
-            <div className="group cursor-pointer h-full animate-fade-in" style={{ animationDelay: '0.3s' }}>
-              <div className="bg-gradient-to-br from-purple-100 to-purple-200 rounded-3xl h-full mb-4 overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:shadow-xl">
+            <div className="group h-full animate-fade-in" style={{ animationDelay: '0.3s' }}>
+              <div className="space-y-3 mb-6 text-center">
+                <h3 className="text-xl font-semibold text-gray-900">Booking Management</h3>
+                <p className="text-sm text-gray-600">Streamlined operations</p>
+              </div>
+              <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02]">
                 <CustomerDashboardPreview />
-              </div>
-              <div className="space-y-1 px-2">
-                <p className="text-xs text-gray-500 font-medium">Client Management</p>
-                <h3 className="text-lg font-semibold text-gray-900">Customer Dashboard</h3>
-              </div>
+              </IPhoneMockup>
             </div>
           </div>
         </div>
