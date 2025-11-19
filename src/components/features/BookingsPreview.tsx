@@ -5,7 +5,7 @@ import { Clock, Phone, Check } from "lucide-react";
 
 export const BookingsPreview = () => {
   return (
-    <div className="bg-background rounded-lg overflow-hidden shadow-sm p-4 h-[600px] flex flex-col">
+    <div className="bg-background rounded-lg overflow-hidden shadow-sm p-4 h-[480px] flex flex-col">
       {/* Needs Your Approval */}
       <div className="space-y-3 flex-1 flex flex-col">
         <div className="flex items-center gap-2">
