@@ -276,13 +276,13 @@ export function MarketingLanding() {
           </div>
 
           {/* Mobile: Horizontal scroll, Desktop: Grid */}
-          <div className="flex md:grid md:grid-cols-2 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory scrollbar-hide pb-4 mx-6 md:mx-0">
+          <div className="flex md:grid md:grid-cols-2 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory scrollbar-hide pb-4 ml-6 md:mx-0">
             {/* Card 1 - Seamless Booking Flow */}
             <div className="min-w-[70vw] md:min-w-0 bg-black rounded-3xl p-4 md:p-8 lg:p-12 shadow-sm hover:shadow-md transition-shadow duration-300 snap-center flex-shrink-0">
               <h3 className="text-base md:text-lg lg:text-xl font-semibold text-white mb-2 md:mb-3">
                 Seamless Booking Flow
               </h3>
-              <p className="text-[10px] md:text-xs lg:text-sm text-gray-300 mb-3 md:mb-4 max-w-md leading-relaxed">
+              <p className="text-[10px] md:text-xs lg:text-sm text-gray-300 mb-3 md:mb-4 max-w-[200px] md:max-w-md leading-relaxed">
                 Guide your customers through a smooth booking experience with service selection, add-ons, time slots, and instant confirmations.
               </p>
               <a href="#" className="inline-flex items-center text-blue-400 hover:text-blue-300 text-[10px] md:text-xs lg:text-sm font-medium hover:underline transition-all">
@@ -360,7 +360,7 @@ export function MarketingLanding() {
               <h3 className="text-base md:text-lg lg:text-xl font-semibold text-white mb-2 md:mb-3">
                 Secure Payment Processing
               </h3>
-              <p className="text-[10px] md:text-xs lg:text-sm text-gray-300 mb-3 md:mb-4 max-w-md leading-relaxed">
+              <p className="text-[10px] md:text-xs lg:text-sm text-gray-300 mb-3 md:mb-4 max-w-[200px] md:max-w-md leading-relaxed">
                 Accept deposits and full payments seamlessly. Integrated with Stripe for secure, fast, and reliable transactions with multiple payment methods.
               </p>
               <a href="#" className="inline-flex items-center text-blue-400 hover:text-blue-300 text-[10px] md:text-xs lg:text-sm font-medium hover:underline transition-all">
