@@ -4,40 +4,43 @@ interface Snowflake {
   id: number;
   left: number;
   animationDuration: number;
+  animationDelay: number;
   size: number;
   opacity: number;
-  startHeight: number;
 }
 
 export function SnowEffect() {
   const [snowflakes, setSnowflakes] = useState<Snowflake[]>([]);
 
   useEffect(() => {
-    const flakes: Snowflake[] = Array.from({ length: 50 }, (_, i) => ({
+    // Create varied snow with different speeds for natural effect
+    const flakes: Snowflake[] = Array.from({ length: 40 }, (_, i) => ({
       id: i,
       left: Math.random() * 100,
-      animationDuration: 10 + Math.random() * 15,
-      size: 3 + Math.random() * 3,
-      opacity: 0.7 + Math.random() * 0.3,
-      startHeight: -Math.random() * 50,
+      // Varied animation durations for natural falling
+      animationDuration: 8 + Math.random() * 12,
+      animationDelay: Math.random() * 8,
+      // Smaller, more natural snowflake sizes
+      size: 2 + Math.random() * 2,
+      opacity: 0.5 + Math.random() * 0.4,
     }));
     setSnowflakes(flakes);
   }, []);
 
   return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+    <div className="absolute inset-0 overflow-hidden pointer-events-none z-[3]">
       {snowflakes.map((flake) => (
         <div
           key={flake.id}
           className="absolute rounded-full bg-white animate-snow"
           style={{
             left: `${flake.left}%`,
-            top: `${flake.startHeight}vh`,
             width: `${flake.size}px`,
             height: `${flake.size}px`,
             opacity: flake.opacity,
             animationDuration: `${flake.animationDuration}s`,
-            animationDelay: `${Math.random() * 5}s`,
+            animationDelay: `${flake.animationDelay}s`,
+            boxShadow: '0 0 2px rgba(255, 255, 255, 0.8)',
           }}
         />
       ))}
