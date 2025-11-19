@@ -54,35 +54,38 @@ export function MarketingLanding() {
       
       {/* Sticky Glassmorphism Nav */}
       <nav 
-        className={`fixed top-0 left-0 right-0 z-[60] transition-all duration-500 ${
+        className={`fixed top-0 left-0 right-0 z-[60] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           showStickyNav 
-            ? 'translate-y-0 opacity-100' 
-            : '-translate-y-full opacity-0'
+            ? 'translate-y-0 opacity-100 scale-100' 
+            : '-translate-y-full opacity-0 scale-95'
         }`}
       >
-        <div className="max-w-6xl mx-auto px-4 md:px-6 pt-4 md:pt-6 pb-2 md:pb-3">
-          <div className="bg-white/80 backdrop-blur-xl border border-gray-200/50 rounded-2xl shadow-lg px-4 md:px-6 py-3 md:py-4">
+        <div className="max-w-5xl mx-auto px-4 md:px-6 pt-3 md:pt-4 pb-2 md:pb-3">
+          <div className="bg-white/95 backdrop-blur-2xl border border-gray-200/60 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.08)] hover:shadow-[0_12px_48px_rgba(0,0,0,0.12)] transition-all duration-300 px-5 md:px-8 py-3.5 md:py-4">
             <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="font-semibold text-base md:text-lg text-gray-900">Reservet</span>
+            <div className="flex items-center gap-2.5">
+              <div className="w-7 h-7 md:w-8 md:h-8 bg-gradient-to-br from-[hsl(355,78%,48%)] to-[hsl(355,78%,52%)] rounded-lg flex items-center justify-center shadow-sm">
+                <span className="text-white text-xs md:text-sm font-bold">R</span>
+              </div>
+              <span className="font-semibold text-base md:text-lg text-gray-900 tracking-tight">Reservet</span>
             </div>
               
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 md:gap-2">
                 <a 
                   href="#home" 
-                  className="text-xs md:text-sm font-medium text-gray-900 px-3 py-1.5 md:px-4 md:py-2 rounded-lg bg-gray-100 transition-all duration-300 hover:bg-gray-200"
+                  className="text-xs md:text-sm font-medium text-white bg-gray-900 px-3 py-1.5 md:px-4 md:py-2 rounded-lg transition-all duration-300 hover:bg-gray-800 shadow-sm"
                 >
                   Home
                 </a>
                 <a 
                   href="#pricing" 
-                  className="text-xs md:text-sm font-medium text-gray-600 px-3 py-1.5 md:px-4 md:py-2 rounded-lg transition-all duration-300 hover:text-gray-900 hover:bg-gray-100"
+                  className="text-xs md:text-sm font-medium text-gray-700 px-3 py-1.5 md:px-4 md:py-2 rounded-lg transition-all duration-300 hover:text-gray-900 hover:bg-gray-100"
                 >
                   Pricing
                 </a>
                 <a 
                   href="#faqs" 
-                  className="text-xs md:text-sm font-medium text-gray-600 px-3 py-1.5 md:px-4 md:py-2 rounded-lg transition-all duration-300 hover:text-gray-900 hover:bg-gray-100"
+                  className="text-xs md:text-sm font-medium text-gray-700 px-3 py-1.5 md:px-4 md:py-2 rounded-lg transition-all duration-300 hover:text-gray-900 hover:bg-gray-100"
                 >
                   FAQs
                 </a>
@@ -93,7 +96,7 @@ export function MarketingLanding() {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-16 pb-8 md:pb-12 px-6 md:px-8 bg-gradient-to-b from-[#b91c1c] via-[#dc2626] to-[#ef4444]">
+      <section className="relative overflow-hidden pt-20 pb-12 md:pt-16 md:pb-12 px-6 md:px-8 bg-gradient-to-b from-[#b91c1c] via-[#dc2626] to-[#ef4444]">
         {/* Snow Effect */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-b from-white/5 via-transparent to-transparent"></div>
