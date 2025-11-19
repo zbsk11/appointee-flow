@@ -276,7 +276,7 @@ export function MarketingLanding() {
           </div>
 
           {/* Mobile: Horizontal scroll, Desktop: Grid */}
-          <div className="flex md:grid md:grid-cols-2 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory scrollbar-hide pb-4 px-6 md:px-0">
+          <div className="flex md:grid md:grid-cols-2 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory scrollbar-hide pb-4 mx-6 md:mx-0">
             {/* Card 1 - Seamless Booking Flow */}
             <div className="min-w-[85vw] md:min-w-0 bg-black rounded-3xl p-6 md:p-8 lg:p-12 shadow-sm hover:shadow-md transition-shadow duration-300 snap-center flex-shrink-0">
               <h3 className="text-base md:text-lg lg:text-xl font-semibold text-white mb-2 md:mb-3">
