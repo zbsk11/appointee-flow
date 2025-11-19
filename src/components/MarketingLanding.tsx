@@ -495,16 +495,16 @@ export function MarketingLanding() {
         <div className="max-w-7xl mx-auto">
           {/* Header */}
           <div className="mb-8 md:mb-12 text-left md:text-center px-6 md:px-0">
-            <p className="text-[10px] md:text-xs text-gray-500 mb-2 md:mb-3 font-semibold tracking-wider uppercase">TESTIMONIALS</p>
+            <p className="text-[8px] md:text-xs text-gray-500 mb-1 md:mb-3 font-semibold tracking-wider uppercase">TESTIMONIALS</p>
             <div className="flex flex-col md:flex-row md:items-baseline md:justify-between mb-2 gap-2 md:gap-0">
-              <h2 className="text-xl md:text-3xl lg:text-4xl font-semibold text-gray-900 md:flex-1 md:text-center">
+              <h2 className="text-lg md:text-3xl lg:text-4xl font-semibold text-gray-900 md:flex-1 md:text-center">
                 What our users say
               </h2>
-              <Button className="text-[10px] md:text-sm bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap md:absolute md:right-8 w-fit">
-                Read more stories <ArrowRight className="ml-1 h-3 w-3 md:h-4 md:w-4" />
-              </Button>
+              <a href="#" className="text-[10px] md:text-sm text-blue-600 hover:text-blue-700 hover:underline transition-all whitespace-nowrap md:absolute md:right-8 w-fit">
+                Read more stories →
+              </a>
             </div>
-            <p className="text-xs md:text-sm text-gray-600 max-w-2xl md:mx-auto">
+            <p className="text-[10px] md:text-sm text-gray-600 max-w-2xl md:mx-auto">
               Hear from professionals who transformed their booking experience with Reservet.
             </p>
           </div>
