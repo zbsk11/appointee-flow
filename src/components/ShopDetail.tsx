@@ -586,7 +586,7 @@ export const ShopDetail = () => {
                           <div>
                             <p className="font-semibold text-sm">{provider.name}</p>
                             <div className="flex items-center justify-center gap-1.5 mt-1">
-                              <span className={`h-3 w-3 rounded-full flex-shrink-0 ${isOpen ? 'bg-green-500' : 'bg-red-500'}`} />
+                              <span className={`h-2 w-2 rounded-full flex-shrink-0 ${isOpen ? 'bg-green-500' : 'bg-red-500'}`} />
                               <p className="text-xs text-foreground lg:hidden">{mobileStatusText}</p>
                               <p className="text-xs text-foreground hidden lg:block">{statusText}</p>
                             </div>
