@@ -8,7 +8,6 @@ import { ShopCard } from "./ShopCard";
 import { Footer } from "./Footer";
 import { SnowEffect } from "./SnowEffect";
 import { Button } from "@/components/ui/button";
-import snowman from "@/assets/snowman.png";
 import snowGround from "@/assets/snow-ground.png";
 import { SearchParams, BusinessWithReviews, ShopWithLocations } from "@/types/reservet";
 import { 
@@ -213,13 +212,6 @@ export function ReservetLanding() {
           <svg className="w-full h-32 md:h-40" viewBox="0 0 1200 120" preserveAspectRatio="none">
             <path d="M0,60 C300,100 600,20 900,60 C1050,80 1150,90 1200,85 L1200,120 L0,120 Z" fill="#f8fafc" opacity="0.95" />
           </svg>
-          
-          {/* Snowman on snow ground */}
-          <img 
-            src={snowman} 
-            alt="" 
-            className="absolute bottom-8 md:bottom-12 left-[10%] md:left-[15%] w-16 h-16 md:w-24 md:h-24 object-contain"
-          />
         </div>
 
         <div className="max-w-7xl mx-auto w-full relative z-[5]">
