@@ -121,11 +121,9 @@ export function Pricing() {
         </div>
       </nav>
 
-      <Navigation />
-
       {/* Pricing Section */}
-      <section className="pt-32 md:pt-40 pb-16 md:pb-24 px-6 md:px-8 bg-gray-50">
-        <div className="max-w-7xl mx-auto">
+      <section className="pt-32 md:pt-40 pb-16 md:pb-24 px-4 md:px-6 lg:px-8 bg-white">
+        <div className="max-w-5xl mx-auto">
           {/* Header */}
           <div className="text-center mb-12 md:mb-16">
             <h1 className="text-4xl md:text-6xl font-semibold text-gray-900 mb-4 md:mb-6 tracking-tight">
@@ -137,63 +135,49 @@ export function Pricing() {
           </div>
 
           {/* Pricing Cards */}
-          <div className="grid md:grid-cols-3 gap-6 md:gap-8 max-w-6xl mx-auto">
+          <div className="grid md:grid-cols-3 gap-5 lg:gap-6">
             {pricingPlans.map((plan, index) => (
               <div
                 key={index}
-                className={`relative bg-white rounded-3xl p-8 md:p-10 shadow-sm border transition-all duration-300 ${
+                className={`relative rounded-2xl p-6 lg:p-8 shadow-sm border transition-all duration-300 ${
                   plan.highlighted
-                    ? 'border-gray-900 shadow-xl scale-105 bg-gradient-to-br from-blue-50/50 to-purple-50/50'
-                    : 'border-gray-200 hover:shadow-md'
+                    ? 'border-blue-200 shadow-lg bg-gradient-to-br from-blue-100/80 to-blue-50/50'
+                    : 'border-gray-200 bg-gray-50/50 hover:shadow-md'
                 }`}
               >
                 {/* Badge */}
-                <div className="mb-6">
-                  <span className={`inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide ${
-                    plan.highlighted
-                      ? 'bg-gray-900 text-white'
-                      : 'bg-gray-100 text-gray-700'
-                  }`}>
+                <div className="mb-8">
+                  <span className="inline-block px-3 py-1 rounded-md text-xs font-semibold tracking-wide uppercase bg-white text-gray-900 border border-gray-200">
                     {plan.name}
                   </span>
                 </div>
 
                 {/* Price */}
-                <div className="mb-6">
+                <div className="mb-6 pb-6 border-b border-gray-200">
                   <div className="flex items-baseline gap-1">
-                    <span className="text-5xl md:text-6xl font-bold text-gray-900">
+                    <span className="text-4xl lg:text-5xl font-bold text-gray-900">
                       {plan.price}
                     </span>
-                    <span className="text-lg text-gray-600">/month</span>
+                    <span className="text-base text-gray-600">/month</span>
                   </div>
-                  <p className="text-sm text-gray-600 mt-2">
+                  <p className="text-sm text-gray-600 mt-3">
                     {plan.description}
                   </p>
                 </div>
 
                 {/* CTA Button */}
                 <Button
-                  variant={plan.buttonVariant}
-                  className={`w-full py-6 rounded-xl text-base font-medium mb-8 ${
-                    plan.highlighted
-                      ? 'bg-gray-900 text-white hover:bg-gray-800'
-                      : 'border-gray-300 text-gray-900 hover:bg-gray-50'
-                  }`}
+                  variant="default"
+                  className="w-full py-6 rounded-full text-sm font-medium mb-6 bg-gray-900 text-white hover:bg-gray-800"
                 >
                   {plan.buttonText}
                 </Button>
 
                 {/* Features */}
-                <div className="space-y-4">
+                <div className="space-y-3">
                   {plan.features.map((feature, featureIndex) => (
-                    <div key={featureIndex} className="flex items-start gap-3">
-                      <div className={`flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center mt-0.5 ${
-                        plan.highlighted ? 'bg-gray-900' : 'bg-gray-200'
-                      }`}>
-                        <Check className={`w-3 h-3 ${
-                          plan.highlighted ? 'text-white' : 'text-gray-600'
-                        }`} />
-                      </div>
+                    <div key={featureIndex} className="flex items-start gap-2.5">
+                      <Check className="w-4 h-4 text-gray-900 flex-shrink-0 mt-0.5" />
                       <span className="text-sm text-gray-700">{feature}</span>
                     </div>
                   ))}
