@@ -6,7 +6,6 @@ import { SearchBar } from "./SearchBar";
 import { BusinessCard } from "./BusinessCard";
 import { ShopCard } from "./ShopCard";
 import { Footer } from "./Footer";
-import { SnowEffect } from "./SnowEffect";
 import { Button } from "@/components/ui/button";
 import { SearchParams, BusinessWithReviews, ShopWithLocations } from "@/types/reservet";
 import { 
@@ -17,8 +16,6 @@ import {
 } from "@/lib/supabase-queries";
 import { supabase } from "@/integrations/supabase/client";
 import snowmanCartoon from "@/assets/snowman-cartoon.png";
-import wreathCartoon from "@/assets/wreath-cartoon.png";
-import snowGround from "@/assets/snow-ground.png";
 
 export function ReservetLanding() {
   const [categories, setCategories] = useState<string[]>([]);
@@ -202,58 +199,29 @@ export function ReservetLanding() {
       <Navigation />
       
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-24 pb-0 md:pt-32 md:pb-0 min-h-[75vh] md:min-h-[85vh] flex items-center px-4 md:px-8"
-        style={{
-          background: 'linear-gradient(180deg, #991b1b 0%, #b91c1c 50%, #dc2626 100%)',
-        }}
-      >
-        {/* Subtle Snowflake Background Pattern */}
-        <div className="absolute inset-0 opacity-10 pointer-events-none z-[1]" style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='120' height='120' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M60 15 L60 105 M15 60 L105 60 M30 30 L90 90 M90 30 L30 90 M60 25 L55 20 M60 25 L65 20 M60 95 L55 100 M60 95 L65 100 M25 60 L20 55 M25 60 L20 65 M95 60 L100 55 M95 60 L100 65' stroke='%23fff' stroke-width='1.5' fill='none' opacity='0.6'/%3E%3C/svg%3E")`,
-          backgroundSize: '160px 160px',
-          backgroundRepeat: 'repeat',
-        }} />
-        <SnowEffect />
-        
-        {/* Snow Ground at Bottom - Natural flow into white section */}
-        <img 
-          src={snowGround} 
-          alt="" 
-          className="absolute bottom-0 left-0 right-0 w-full h-48 md:h-64 object-cover object-bottom z-[2] pointer-events-none"
-          style={{ 
-            filter: 'drop-shadow(0 -8px 16px rgba(0, 0, 0, 0.08))',
-            maskImage: 'linear-gradient(to bottom, transparent 0%, black 15%, black 100%)',
-            WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 15%, black 100%)',
-          }}
-        />
-        
-        {/* Snowman - Positioned on snow */}
-        <img 
-          src={snowmanCartoon} 
-          alt="Snowman" 
-          className="absolute bottom-12 md:bottom-16 left-6 md:left-16 lg:left-24 w-40 h-40 md:w-56 md:h-56 lg:w-64 lg:h-64 z-[4]"
-          style={{ 
-            filter: 'drop-shadow(0 20px 40px rgba(0, 0, 0, 0.3)) drop-shadow(0 10px 20px rgba(0, 0, 0, 0.2))',
-          }}
-        />
-        
-        {/* Wreath - Positioned near search area */}
-        <img 
-          src={wreathCartoon} 
-          alt="Holiday Wreath" 
-          className="absolute top-32 md:top-36 right-8 md:right-20 lg:right-32 w-28 h-28 md:w-36 md:h-36 lg:w-44 lg:h-44 z-[4]"
-          style={{ 
-            filter: 'drop-shadow(0 10px 25px rgba(0, 0, 0, 0.4)) drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3))',
-          }}
-        />
-
-        <div className="max-w-7xl mx-auto w-full relative z-[5]">
-          <div className="text-center mb-8 md:mb-16">
-            <h1 className="text-3xl md:text-6xl lg:text-7xl font-light text-white mb-8 md:mb-12 tracking-tight px-2 leading-relaxed md:leading-normal"
+      <section className="relative overflow-hidden pt-24 pb-16 md:pb-20 px-6 md:px-8 bg-gradient-to-b from-[#b91c1c] via-[#dc2626] to-[#ef4444]">
+        {/* Snow Effect */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-b from-white/5 via-transparent to-transparent"></div>
+          {/* Snow particles */}
+          {[...Array(50)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute w-1 h-1 bg-white rounded-full animate-[fall_linear_infinite] opacity-70"
               style={{
-                textShadow: '0 4px 12px rgba(0, 0, 0, 0.3), 0 2px 6px rgba(0, 0, 0, 0.2)',
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                animationDuration: `${5 + Math.random() * 10}s`,
+                animationDelay: `${-Math.random() * 15}s`,
               }}
-            >
+            />
+          ))}
+
+        </div>
+        
+        <div className="max-w-7xl mx-auto w-full relative z-10">
+          <div className="text-center mb-12 md:mb-20">
+            <h1 className="text-2xl md:text-6xl lg:text-7xl font-light text-white mb-6 md:mb-12 tracking-tight px-2 leading-relaxed md:leading-normal drop-shadow-lg">
               don't just book it <span className="font-bold">Reservet.</span>
             </h1>
           </div>
@@ -266,15 +234,29 @@ export function ReservetLanding() {
           </div>
           
           {/* Live stats below search */}
-          <div className="text-center mt-10 md:mt-14">
-            <p className="text-base md:text-xl text-white/95 font-medium"
-              style={{
-                textShadow: '0 2px 8px rgba(0, 0, 0, 0.3)',
-              }}
-            >
-              <span className="font-bold text-green-300">{todayAppointmentsCount.toLocaleString()}</span> appointments booked today
+          <div className="text-center mt-8 md:mt-12">
+            <p className="text-sm md:text-lg text-white/90 drop-shadow-md">
+              <span className="font-bold text-green-400">{todayAppointmentsCount.toLocaleString()}</span> appointments booked today
             </p>
           </div>
+        </div>
+        
+        {/* Snow Ground with Snowman */}
+        <div className="absolute bottom-0 left-0 right-0 pointer-events-none">
+          {/* Wavy snow ground */}
+          <svg className="w-full h-32 md:h-40" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M0,60 C300,100 600,20 900,60 C1050,80 1150,90 1200,85 L1200,120 L0,120 Z" fill="#f8fafc" opacity="0.95"/>
+          </svg>
+          
+          {/* Snowman on snow */}
+          <img 
+            src={snowmanCartoon} 
+            alt="Snowman" 
+            className="absolute bottom-0 left-8 md:left-20 lg:left-32 w-32 h-32 md:w-44 md:h-44 lg:w-52 lg:h-52 pointer-events-auto"
+            style={{ 
+              filter: 'drop-shadow(0 15px 30px rgba(0, 0, 0, 0.25))',
+            }}
+          />
         </div>
       </section>
 
