@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 
@@ -72,6 +72,7 @@ export function EnrollmentProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<EnrollmentData>(defaultData);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   // Load draft from localStorage on mount
   useEffect(() => {
@@ -106,7 +107,34 @@ export function EnrollmentProvider({ children }: { children: ReactNode }) {
         return false;
       }
 
-      // Create business
+      // Get Stripe session info from URL params
+      const sessionId = searchParams.get('session_id');
+      const plan = searchParams.get('plan') || 'free';
+      
+      let stripeCustomerId = null;
+      let stripeSubscriptionId = null;
+      let subscriptionStatus = 'active';
+
+      // Retrieve Stripe session if available
+      if (sessionId) {
+        try {
+          const { data: sessionData, error: sessionError } = await supabase.functions.invoke(
+            'retrieve-checkout-session',
+            { body: { sessionId } }
+          );
+
+          if (!sessionError && sessionData) {
+            stripeCustomerId = sessionData.customer;
+            stripeSubscriptionId = sessionData.subscription;
+            subscriptionStatus = sessionData.status;
+            console.log("Stripe session retrieved:", { stripeCustomerId, stripeSubscriptionId });
+          }
+        } catch (error) {
+          console.error("Error retrieving Stripe session:", error);
+        }
+      }
+
+      // Create business with subscription info
       const { data: business, error: businessError } = await supabase
         .from('businesses')
         .insert({
@@ -115,6 +143,10 @@ export function EnrollmentProvider({ children }: { children: ReactNode }) {
           country: data.country,
           category: data.categories[0] || null,
           user_id: user.user.id,
+          stripe_customer_id: stripeCustomerId,
+          stripe_subscription_id: stripeSubscriptionId,
+          subscription_plan: plan,
+          subscription_status: subscriptionStatus,
         })
         .select()
         .single();
