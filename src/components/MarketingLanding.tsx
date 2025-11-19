@@ -223,13 +223,13 @@ export function MarketingLanding() {
           </div>
 
           {/* Desktop Layout: All 3 in one row */}
-          <div className="hidden md:grid md:grid-cols-3 gap-8 lg:gap-12">
+          <div className="hidden md:grid md:grid-cols-3 gap-6 lg:gap-8">
             <div className="group animate-fade-in" style={{ animationDelay: '0.1s' }}>
               <div className="space-y-2 mb-4 text-center">
                 <h3 className="text-base font-semibold text-gray-900">Calendar Management</h3>
                 <p className="text-xs text-gray-600">Smart scheduling</p>
               </div>
-              <IPhoneMockup className="max-w-[260px] mx-auto">
+              <IPhoneMockup className="max-w-[280px] mx-auto">
                 <CalendarPreview />
               </IPhoneMockup>
             </div>
@@ -239,7 +239,7 @@ export function MarketingLanding() {
                 <h3 className="text-base font-semibold text-gray-900">Booking Management</h3>
                 <p className="text-xs text-gray-600">Streamlined workflow</p>
               </div>
-              <IPhoneMockup className="max-w-[260px] mx-auto">
+              <IPhoneMockup className="max-w-[280px] mx-auto">
                 <BookingsPreview />
               </IPhoneMockup>
             </div>
@@ -249,7 +249,7 @@ export function MarketingLanding() {
                 <h3 className="text-base font-semibold text-gray-900">Smart Pricing</h3>
                 <p className="text-xs text-gray-600">Dynamic pricing</p>
               </div>
-              <IPhoneMockup className="max-w-[260px] mx-auto">
+              <IPhoneMockup className="max-w-[280px] mx-auto">
                 <SmartPricingPreview />
               </IPhoneMockup>
             </div>
@@ -258,7 +258,7 @@ export function MarketingLanding() {
       </section>
 
       {/* Feature Essentials Section - Apple Style */}
-      <section className="pt-12 md:pt-16 pb-16 md:pb-24 px-8 md:px-8 bg-gray-50">
+      <section className="pt-12 md:pt-16 pb-16 md:pb-24 px-8 md:px-16 bg-gray-50">
         <div className="max-w-7xl mx-auto">
           <div className="mb-8 md:mb-12 text-left md:text-center">
             <p className="text-[10px] md:text-xs text-gray-500 mb-2 md:mb-3 font-semibold tracking-wider uppercase">Powerful Features</p>
@@ -282,7 +282,7 @@ export function MarketingLanding() {
               <h3 className="text-base md:text-lg lg:text-xl font-semibold text-white mb-2 md:mb-3">
                 Seamless Booking Flow
               </h3>
-              <p className="text-[10px] md:text-xs lg:text-sm text-gray-300 mb-3 md:mb-4 max-w-[200px] md:max-w-md leading-relaxed">
+              <p className="text-[10px] md:text-xs lg:text-sm text-gray-300 mb-3 md:mb-4 max-w-[180px] md:max-w-md leading-relaxed">
                 Guide your customers through a smooth booking experience with service selection, add-ons, time slots, and instant confirmations.
               </p>
               <a href="#" className="inline-flex items-center text-blue-400 hover:text-blue-300 text-[10px] md:text-xs lg:text-sm font-medium hover:underline transition-all">
@@ -360,7 +360,7 @@ export function MarketingLanding() {
               <h3 className="text-base md:text-lg lg:text-xl font-semibold text-white mb-2 md:mb-3">
                 Secure Payment Processing
               </h3>
-              <p className="text-[10px] md:text-xs lg:text-sm text-gray-300 mb-3 md:mb-4 max-w-[200px] md:max-w-md leading-relaxed">
+              <p className="text-[10px] md:text-xs lg:text-sm text-gray-300 mb-3 md:mb-4 max-w-[180px] md:max-w-md leading-relaxed">
                 Accept deposits and full payments seamlessly. Integrated with Stripe for secure, fast, and reliable transactions with multiple payment methods.
               </p>
               <a href="#" className="inline-flex items-center text-blue-400 hover:text-blue-300 text-[10px] md:text-xs lg:text-sm font-medium hover:underline transition-all">
