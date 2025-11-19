@@ -16,6 +16,8 @@ import {
   getNewBusinesses 
 } from "@/lib/supabase-queries";
 import { supabase } from "@/integrations/supabase/client";
+import snowman from "@/assets/snowman.png";
+import wreath from "@/assets/wreath.png";
 
 export function ReservetLanding() {
   const [categories, setCategories] = useState<string[]>([]);
@@ -205,6 +207,18 @@ export function ReservetLanding() {
         }}
       >
         <SnowEffect />
+        
+        {/* Festive Decorations */}
+        <img 
+          src={wreath} 
+          alt="Holiday Wreath" 
+          className="absolute top-4 md:top-8 right-4 md:right-12 w-16 h-16 md:w-24 md:h-24 lg:w-32 lg:h-32 z-[3] opacity-90 hover:opacity-100 transition-opacity"
+        />
+        <img 
+          src={snowman} 
+          alt="Snowman" 
+          className="absolute bottom-4 md:bottom-8 left-4 md:left-12 w-20 h-20 md:w-32 md:h-32 lg:w-40 lg:h-40 z-[3] opacity-90 hover:opacity-100 transition-opacity"
+        />
 
         <div className="max-w-7xl mx-auto w-full relative z-[5]">
           <div className="text-center mb-12 md:mb-20">
