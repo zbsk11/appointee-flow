@@ -208,45 +208,45 @@ export function MarketingLanding() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 max-w-7xl mx-auto">
             {/* Bookings Management - Left */}
-            <div className="flex flex-col space-y-4">
-              <div className="rounded-lg overflow-hidden border border-border">
+            <div className="flex flex-col space-y-4 items-start">
+              <div className="rounded-lg overflow-hidden border border-border w-full">
                 <BookingsPreview />
               </div>
-              <div className="space-y-2">
-                <h3 className="text-lg md:text-xl font-bold text-gray-900 text-left truncate">
+              <div className="space-y-2 max-w-sm">
+                <h3 className="text-xl md:text-2xl font-semibold text-gray-900 text-left font-sans">
                   {features[2].title}
                 </h3>
-                <p className="text-sm md:text-base text-gray-600 leading-relaxed text-left line-clamp-3">
+                <p className="text-sm md:text-base text-gray-600 leading-relaxed text-left font-sans font-normal">
                   {features[2].description}
                 </p>
               </div>
             </div>
 
             {/* Calendar View - Middle */}
-            <div className="flex flex-col space-y-4">
-              <div className="rounded-lg overflow-hidden border border-border">
+            <div className="flex flex-col space-y-4 items-start">
+              <div className="rounded-lg overflow-hidden border border-border w-full">
                 <CalendarPreview />
               </div>
-              <div className="space-y-2">
-                <h3 className="text-lg md:text-xl font-bold text-gray-900 text-left truncate">
+              <div className="space-y-2 max-w-sm">
+                <h3 className="text-xl md:text-2xl font-semibold text-gray-900 text-left font-sans">
                   {features[0].title}
                 </h3>
-                <p className="text-sm md:text-base text-gray-600 leading-relaxed text-left line-clamp-3">
+                <p className="text-sm md:text-base text-gray-600 leading-relaxed text-left font-sans font-normal">
                   {features[0].description}
                 </p>
               </div>
             </div>
 
             {/* Smart Pricing - Right */}
-            <div className="flex flex-col space-y-4">
-              <div className="rounded-lg overflow-hidden border border-border">
+            <div className="flex flex-col space-y-4 items-start">
+              <div className="rounded-lg overflow-hidden border border-border w-full">
                 <SmartPricingPreview />
               </div>
-              <div className="space-y-2">
-                <h3 className="text-lg md:text-xl font-bold text-gray-900 text-left truncate">
+              <div className="space-y-2 max-w-sm">
+                <h3 className="text-xl md:text-2xl font-semibold text-gray-900 text-left font-sans">
                   {features[1].title}
                 </h3>
-                <p className="text-sm md:text-base text-gray-600 leading-relaxed text-left line-clamp-3">
+                <p className="text-sm md:text-base text-gray-600 leading-relaxed text-left font-sans font-normal">
                   {features[1].description}
                 </p>
               </div>
