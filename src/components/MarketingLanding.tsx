@@ -255,6 +255,68 @@ export function MarketingLanding() {
         </div>
       </section>
 
+      {/* Feature Essentials Section - Apple Style */}
+      <section className="py-24 md:py-32 px-6 md:px-8 bg-gray-50">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-baseline justify-between mb-12 md:mb-16">
+            <h2 className="text-3xl md:text-5xl font-semibold text-gray-900">
+              Reservet essentials.
+            </h2>
+            <a href="#" className="text-sm md:text-base text-blue-600 hover:text-blue-700 hover:underline transition-all">
+              All features →
+            </a>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            {/* Card 1 - Advanced Analytics */}
+            <div className="bg-white rounded-3xl p-8 md:p-12 shadow-sm hover:shadow-md transition-shadow duration-300">
+              <h3 className="text-2xl md:text-3xl font-semibold text-gray-900 mb-4">
+                Advanced Analytics
+              </h3>
+              <p className="text-sm md:text-base text-gray-600 mb-6 max-w-md leading-relaxed">
+                Get deep insights into your business performance with real-time analytics, revenue tracking, and customer behavior patterns.
+              </p>
+              <a href="#" className="inline-flex items-center text-blue-600 hover:text-blue-700 text-sm md:text-base font-medium hover:underline transition-all">
+                Learn more →
+              </a>
+              
+              {/* Placeholder for visual content */}
+              <div className="mt-8 grid grid-cols-2 gap-4">
+                <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 aspect-square flex items-center justify-center">
+                  <TrendingUp className="h-12 w-12 text-blue-600" />
+                </div>
+                <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl p-6 aspect-square flex items-center justify-center">
+                  <BarChart3 className="h-12 w-12 text-purple-600" />
+                </div>
+              </div>
+            </div>
+
+            {/* Card 2 - Payment Processing */}
+            <div className="bg-white rounded-3xl p-8 md:p-12 shadow-sm hover:shadow-md transition-shadow duration-300">
+              <h3 className="text-2xl md:text-3xl font-semibold text-gray-900 mb-4">
+                Payment Processing
+              </h3>
+              <p className="text-sm md:text-base text-gray-600 mb-6 max-w-md leading-relaxed">
+                Accept deposits and full payments seamlessly. Integrated with Stripe for secure, fast, and reliable transactions.
+              </p>
+              <a href="#" className="inline-flex items-center text-blue-600 hover:text-blue-700 text-sm md:text-base font-medium hover:underline transition-all">
+                Start accepting payments →
+              </a>
+              
+              {/* Placeholder for visual content */}
+              <div className="mt-8 flex items-center justify-center gap-4">
+                <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-2xl p-8 flex items-center justify-center">
+                  <CreditCard className="h-16 w-16 text-green-600" />
+                </div>
+                <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-2xl p-6 aspect-square flex items-center justify-center">
+                  <CheckCircle className="h-12 w-12 text-emerald-600" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Holiday CTA Hero */}
       <section className="py-12 md:py-20 px-6 md:px-8 bg-white">
         <div className="max-w-[1400px] mx-auto">
