@@ -198,11 +198,11 @@ export function ReservetLanding() {
   }
 
   return (
-    <div className="min-h-screen lg:bg-background" style={{ background: 'linear-gradient(rgb(220, 238, 255) 0%, white 15%)' }}>
+    <div className="min-h-screen bg-background">
       <Navigation />
       
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-24 pb-12 md:pt-32 md:pb-20 min-h-[70vh] md:min-h-[85vh] flex items-center px-4 md:px-8"
+      <section className="relative overflow-hidden pt-24 pb-0 md:pt-32 md:pb-0 min-h-[70vh] md:min-h-[85vh] flex items-center px-4 md:px-8"
         style={{
           background: 'linear-gradient(135deg, #b91c1c 0%, #dc2626 40%, #ef4444 100%)',
         }}
@@ -215,23 +215,26 @@ export function ReservetLanding() {
         }} />
         <SnowEffect />
         
-        {/* Snow Ground at Bottom */}
+        {/* Snow Ground at Bottom - flows into white section */}
         <img 
           src={snowGround} 
           alt="" 
-          className="absolute bottom-0 left-0 right-0 w-full h-32 md:h-48 object-cover object-bottom z-[2] pointer-events-none"
+          className="absolute bottom-0 left-0 right-0 w-full h-40 md:h-56 object-cover object-bottom z-[2] pointer-events-none"
+          style={{ filter: 'drop-shadow(0 -10px 20px rgba(0, 0, 0, 0.1))' }}
         />
         
         {/* Festive Decorations */}
         <img 
           src={wreathCartoon} 
           alt="Holiday Wreath" 
-          className="absolute top-1/2 -translate-y-1/2 right-4 md:right-12 lg:right-20 w-24 h-24 md:w-32 md:h-32 lg:w-40 lg:h-40 z-[4] drop-shadow-lg"
+          className="absolute top-1/2 -translate-y-1/2 right-4 md:right-12 lg:right-20 w-24 h-24 md:w-32 md:h-32 lg:w-40 lg:h-40 z-[4]"
+          style={{ filter: 'drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2))' }}
         />
         <img 
           src={snowmanCartoon} 
           alt="Snowman" 
-          className="absolute bottom-8 md:bottom-12 left-4 md:left-12 lg:left-20 w-24 h-24 md:w-36 md:h-36 lg:w-44 lg:h-44 z-[4] drop-shadow-lg"
+          className="absolute bottom-16 md:bottom-20 left-4 md:left-12 lg:left-20 w-32 h-32 md:w-44 md:h-44 lg:w-52 lg:h-52 z-[3]"
+          style={{ filter: 'drop-shadow(0 12px 24px rgba(0, 0, 0, 0.25))' }}
         />
 
         <div className="max-w-7xl mx-auto w-full relative z-[5]">
