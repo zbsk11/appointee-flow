@@ -15,7 +15,7 @@ export const SmartPricingPreview = () => {
   const pricedTimes = ["15:00", "15:15", "15:30"];
 
   return (
-    <div className="bg-background rounded-lg overflow-hidden shadow-sm p-4 aspect-square flex flex-col">
+    <div className="bg-background rounded-lg overflow-hidden shadow-sm p-4 h-[600px] flex flex-col">
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-base font-bold truncate">Select Time</h3>
