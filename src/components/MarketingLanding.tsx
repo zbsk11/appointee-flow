@@ -46,9 +46,9 @@ export function MarketingLanding() {
           <p className="text-[10px] font-medium">
             Holiday Special: Save <span className="font-semibold">25%</span> on annual plans
           </p>
-          <button className="hidden md:inline-flex bg-white text-[hsl(355,78%,48%)] hover:bg-white/95 rounded px-2 py-0.5 text-[9px] font-semibold transition-all">
+          <Link to="/pricing" className="hidden md:inline-flex bg-white text-[hsl(355,78%,48%)] hover:bg-white/95 rounded px-2 py-0.5 text-[9px] font-semibold transition-all">
             Claim
-          </button>
+          </Link>
         </div>
       </div>
       
@@ -131,12 +131,14 @@ export function MarketingLanding() {
             </p>
             
             <div className="flex flex-row gap-2 md:gap-4 justify-center items-center mb-8 md:mb-16 px-4">
-              <Button 
-                size="lg" 
-                className="text-[10px] md:text-sm px-3 py-2 md:px-6 md:py-4 bg-gray-900 text-white hover:bg-gray-800 transition-all duration-300 ease-out rounded-xl shadow-sm hover:shadow-md font-medium"
-              >
-                Get Started
-              </Button>
+              <Link to="/pricing">
+                <Button 
+                  size="lg" 
+                  className="text-[10px] md:text-sm px-3 py-2 md:px-6 md:py-4 bg-gray-900 text-white hover:bg-gray-800 transition-all duration-300 ease-out rounded-xl shadow-sm hover:shadow-md font-medium"
+                >
+                  Get Started
+                </Button>
+              </Link>
               <Button 
                 size="lg" 
                 variant="ghost" 
@@ -635,12 +637,14 @@ export function MarketingLanding() {
                 </p>
                 
                 <div className="flex flex-row gap-2 md:gap-3">
-                  <Button 
-                    size="sm"
-                    className="text-[10px] md:text-sm px-3 py-2 md:px-6 md:py-4 bg-[hsl(355,78%,48%)] text-white hover:bg-[hsl(355,78%,44%)] transition-all duration-300 ease-out rounded-lg md:rounded-xl shadow-md hover:shadow-lg font-medium"
-                  >
-                    Claim Your Offer
-                  </Button>
+                  <Link to="/pricing">
+                    <Button 
+                      size="sm"
+                      className="text-[10px] md:text-sm px-3 py-2 md:px-6 md:py-4 bg-[hsl(355,78%,48%)] text-white hover:bg-[hsl(355,78%,44%)] transition-all duration-300 ease-out rounded-lg md:rounded-xl shadow-md hover:shadow-lg font-medium"
+                    >
+                      Claim Your Offer
+                    </Button>
+                  </Link>
                   <Button 
                     size="sm"
                     variant="outline"
@@ -744,13 +748,15 @@ export function MarketingLanding() {
             Ready to transform<br />
             <span className="font-semibold">your business?</span>
           </h2>
-          <Button 
-            size="lg" 
-            className="text-base px-12 py-7 bg-gray-900 text-white hover:bg-gray-800 transition-all duration-500 ease-out hover:scale-[1.02] rounded-xl shadow-lg hover:shadow-2xl font-medium group"
-          >
-            Get Started Today
-            <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
-          </Button>
+          <Link to="/pricing">
+            <Button 
+              size="lg" 
+              className="text-base px-12 py-7 bg-gray-900 text-white hover:bg-gray-800 transition-all duration-500 ease-out hover:scale-[1.02] rounded-xl shadow-lg hover:shadow-2xl font-medium group"
+            >
+              Get Started Today
+              <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
+            </Button>
+          </Link>
         </div>
       </section>
 
