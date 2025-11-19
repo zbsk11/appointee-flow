@@ -140,7 +140,7 @@ export function MarketingLanding() {
               <Button 
                 size="lg" 
                 variant="ghost" 
-                className="text-[10px] md:text-sm px-3 py-2 md:px-6 md:py-4 hover:bg-white/10 transition-all duration-300 ease-out rounded-xl font-medium text-white border border-white/20"
+                className="text-[10px] md:text-sm px-3 py-2 md:px-6 md:py-4 bg-white/10 backdrop-blur-md text-white border-white/30 hover:bg-white/20 transition-all duration-300 ease-out rounded-xl font-medium border"
                 onClick={() => window.location.href = '/contact-enquiry'}
               >
                 Request Callback
@@ -483,7 +483,7 @@ export function MarketingLanding() {
             <div className="min-w-[240px] max-w-[240px] flex-shrink-0 snap-center bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200">
               <div className="relative h-48">
                 <img src={provider1} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white via-white/80 to-transparent"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white via-white/80 to-transparent backdrop-blur-sm"></div>
                 <Quote className="absolute top-4 left-4 h-8 w-8 text-gray-900" />
               </div>
               <div className="p-5">
@@ -498,7 +498,7 @@ export function MarketingLanding() {
             <div className="min-w-[240px] max-w-[240px] flex-shrink-0 snap-center bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200">
               <div className="relative h-48">
                 <img src={provider2} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white via-white/80 to-transparent"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white via-white/80 to-transparent backdrop-blur-sm"></div>
                 <Quote className="absolute top-4 left-4 h-8 w-8 text-gray-900" />
               </div>
               <div className="p-5">
@@ -513,7 +513,7 @@ export function MarketingLanding() {
             <div className="min-w-[240px] max-w-[240px] flex-shrink-0 snap-center bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200">
               <div className="relative h-48">
                 <img src={provider3} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white via-white/80 to-transparent"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white via-white/80 to-transparent backdrop-blur-sm"></div>
                 <Quote className="absolute top-4 left-4 h-8 w-8 text-gray-900" />
               </div>
               <div className="p-5">
@@ -531,7 +531,7 @@ export function MarketingLanding() {
             <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
               <div className="relative h-64">
                 <img src={provider1} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white via-white/80 to-transparent"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white via-white/80 to-transparent backdrop-blur-sm"></div>
                 <Quote className="absolute top-6 left-6 h-10 w-10 text-gray-900" />
               </div>
               <div className="p-6">
@@ -546,7 +546,7 @@ export function MarketingLanding() {
             <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
               <div className="relative h-64">
                 <img src={provider2} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white via-white/80 to-transparent"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white via-white/80 to-transparent backdrop-blur-sm"></div>
                 <Quote className="absolute top-6 left-6 h-10 w-10 text-gray-900" />
               </div>
               <div className="p-6">
@@ -561,7 +561,7 @@ export function MarketingLanding() {
             <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
               <div className="relative h-64">
                 <img src={provider3} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white via-white/80 to-transparent"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white via-white/80 to-transparent backdrop-blur-sm"></div>
                 <Quote className="absolute top-6 left-6 h-10 w-10 text-gray-900" />
               </div>
               <div className="p-6">
@@ -615,8 +615,9 @@ export function MarketingLanding() {
                     size="sm"
                     variant="outline"
                     className="text-[10px] md:text-sm px-3 py-2 md:px-6 md:py-4 bg-white/10 backdrop-blur-md text-white border-white/30 hover:bg-white/20 transition-all duration-300 ease-out rounded-lg md:rounded-xl font-medium"
+                    onClick={() => window.location.href = '/contact-enquiry'}
                   >
-                    Watch Demo
+                    Request Callback
                   </Button>
                 </div>
               </div>
