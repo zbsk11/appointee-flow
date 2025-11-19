@@ -189,9 +189,9 @@ export function MarketingLanding() {
             </p>
           </div>
 
-          {/* Mobile Layout: 3 stacked */}
-          <div className="md:hidden space-y-8">
-            <div className="group">
+          {/* Mobile Layout: Horizontal scroll carousel */}
+          <div className="md:hidden flex gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-6 -mx-6 px-6">
+            <div className="group snap-center min-w-[280px] flex-shrink-0">
               <div className="space-y-2 mb-4 text-center">
                 <h3 className="text-base font-semibold text-gray-900">Calendar Management</h3>
                 <p className="text-[10px] text-gray-600">Smart scheduling</p>
@@ -201,7 +201,7 @@ export function MarketingLanding() {
               </IPhoneMockup>
             </div>
 
-            <div className="group">
+            <div className="group snap-center min-w-[280px] flex-shrink-0">
               <div className="space-y-2 mb-4 text-center">
                 <h3 className="text-base font-semibold text-gray-900">Booking Management</h3>
                 <p className="text-[10px] text-gray-600">Streamlined workflow</p>
@@ -211,7 +211,7 @@ export function MarketingLanding() {
               </IPhoneMockup>
             </div>
 
-            <div className="group">
+            <div className="group snap-center min-w-[280px] flex-shrink-0">
               <div className="space-y-2 mb-4 text-center">
                 <h3 className="text-base font-semibold text-gray-900">Smart Pricing</h3>
                 <p className="text-[10px] text-gray-600">Dynamic pricing</p>
@@ -274,64 +274,80 @@ export function MarketingLanding() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-6">
+          {/* Mobile: Horizontal scroll, Desktop: Grid */}
+          <div className="flex md:grid md:grid-cols-2 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory scrollbar-hide pb-4 -mx-6 px-6 md:mx-0 md:px-0">
             {/* Card 1 - Seamless Booking Flow */}
-            <div className="bg-white rounded-3xl p-8 md:p-12 shadow-sm hover:shadow-md transition-shadow duration-300">
-              <h3 className="text-2xl md:text-3xl font-semibold text-gray-900 mb-4">
+            <div className="min-w-[85vw] md:min-w-0 bg-white rounded-3xl p-6 md:p-8 lg:p-12 shadow-sm hover:shadow-md transition-shadow duration-300 snap-center">
+              <h3 className="text-xl md:text-2xl lg:text-3xl font-semibold text-gray-900 mb-3 md:mb-4">
                 Seamless Booking Flow
               </h3>
-              <p className="text-sm md:text-base text-gray-600 mb-6 max-w-md leading-relaxed">
+              <p className="text-xs md:text-sm lg:text-base text-gray-600 mb-4 md:mb-6 max-w-md leading-relaxed">
                 Guide your customers through a smooth booking experience with service selection, add-ons, time slots, and instant confirmations.
               </p>
-              <a href="#" className="inline-flex items-center text-blue-600 hover:text-blue-700 text-sm md:text-base font-medium hover:underline transition-all">
+              <a href="#" className="inline-flex items-center text-blue-600 hover:text-blue-700 text-xs md:text-sm lg:text-base font-medium hover:underline transition-all">
                 See how it works →
               </a>
               
               {/* Booking Flow Preview */}
-              <div className="mt-8 bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+              <div className="mt-8 bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm max-w-md mx-auto">
                 {/* Header */}
-                <div className="px-6 py-4 border-b border-gray-200">
-                  <h3 className="text-2xl font-bold text-gray-900">Services</h3>
+                <div className="px-4 py-3 border-b border-gray-200">
+                  <h3 className="text-xl md:text-2xl font-semibold text-gray-900">Services</h3>
                 </div>
                 
                 {/* Category Tabs */}
-                <div className="flex gap-2 px-6 py-4 overflow-x-auto border-b border-gray-100">
-                  <button className="px-4 py-2 rounded-lg bg-gray-900 text-white text-sm font-medium whitespace-nowrap">Beard</button>
-                  <button className="px-4 py-2 rounded-lg bg-white border border-gray-200 text-gray-700 text-sm font-medium whitespace-nowrap">Colour</button>
-                  <button className="px-4 py-2 rounded-lg bg-white border border-gray-200 text-gray-700 text-sm font-medium whitespace-nowrap">Hair</button>
+                <div className="flex gap-2 px-4 py-3 overflow-x-auto border-b border-gray-100 scrollbar-hide">
+                  <button className="px-3 py-1.5 rounded-lg bg-gray-900 text-white text-xs md:text-sm font-medium whitespace-nowrap">Beard</button>
+                  <button className="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-700 text-xs md:text-sm font-medium whitespace-nowrap">Colour</button>
+                  <button className="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-700 text-xs md:text-sm font-medium whitespace-nowrap">Hair</button>
                 </div>
                 
                 {/* Services List */}
-                <div className="p-6 space-y-4">
-                  <div className="text-xs font-semibold text-gray-500 tracking-wide uppercase">BEARD</div>
+                <div className="p-4 space-y-3">
+                  <div className="text-[10px] md:text-xs font-semibold text-gray-500 tracking-wide uppercase">BEARD</div>
                   
-                  {/* Service 1 */}
-                  <div className="flex items-start justify-between p-4 rounded-xl border border-gray-200 hover:border-gray-300 transition-colors">
+                  {/* Service 1 - Selected */}
+                  <div className="flex items-start justify-between p-3 rounded-xl border-2 border-gray-900 bg-gray-50 transition-all">
                     <div className="flex-1">
                       <div className="flex items-center justify-between mb-1">
-                        <h4 className="font-semibold text-gray-900">Mustache Trim</h4>
-                        <button className="w-6 h-6 rounded-full border-2 border-gray-300 flex items-center justify-center">
-                          <Plus className="w-4 h-4 text-gray-400" />
-                        </button>
+                        <h4 className="text-sm md:text-base font-semibold text-gray-900">Mustache Trim</h4>
+                        <div className="w-6 h-6 rounded-full bg-gray-900 flex items-center justify-center">
+                          <CheckCircle className="w-4 h-4 text-white fill-white" />
+                        </div>
                       </div>
-                      <p className="text-sm text-gray-500 mb-2">15 mins</p>
-                      <p className="font-bold text-gray-900">£25</p>
-                      <p className="text-sm text-gray-600 mt-1">Precision mustache styling</p>
+                      <p className="text-xs text-gray-500 mb-1.5">15 mins</p>
+                      <p className="text-sm md:text-base font-bold text-gray-900">£25</p>
+                      <p className="text-xs text-gray-600 mt-1">Precision mustache styling</p>
                     </div>
                   </div>
                   
                   {/* Service 2 */}
-                  <div className="flex items-start justify-between p-4 rounded-xl border border-gray-200 hover:border-gray-300 transition-colors">
+                  <div className="flex items-start justify-between p-3 rounded-xl border border-gray-200 hover:border-gray-300 transition-all">
                     <div className="flex-1">
                       <div className="flex items-center justify-between mb-1">
-                        <h4 className="font-semibold text-gray-900">Beard Shape</h4>
-                        <button className="w-6 h-6 rounded-full border-2 border-gray-300 flex items-center justify-center">
+                        <h4 className="text-sm md:text-base font-semibold text-gray-900">Beard Shape</h4>
+                        <button className="w-6 h-6 rounded-full border-2 border-gray-300 flex items-center justify-center hover:border-gray-400 transition-colors">
                           <Plus className="w-4 h-4 text-gray-400" />
                         </button>
                       </div>
-                      <p className="text-sm text-gray-500 mb-2">25 mins</p>
-                      <p className="font-bold text-gray-900">£38</p>
-                      <p className="text-sm text-gray-600 mt-1">Professional beard sculpting</p>
+                      <p className="text-xs text-gray-500 mb-1.5">25 mins</p>
+                      <p className="text-sm md:text-base font-bold text-gray-900">£38</p>
+                      <p className="text-xs text-gray-600 mt-1">Professional beard sculpting</p>
+                    </div>
+                  </div>
+                  
+                  {/* Service 3 */}
+                  <div className="flex items-start justify-between p-3 rounded-xl border border-gray-200 hover:border-gray-300 transition-all">
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between mb-1">
+                        <h4 className="text-sm md:text-base font-semibold text-gray-900">Face Time</h4>
+                        <button className="w-6 h-6 rounded-full border-2 border-gray-300 flex items-center justify-center hover:border-gray-400 transition-colors">
+                          <Plus className="w-4 h-4 text-gray-400" />
+                        </button>
+                      </div>
+                      <p className="text-xs text-gray-500 mb-1.5">20 mins</p>
+                      <p className="text-sm md:text-base font-bold text-gray-900">£33</p>
+                      <p className="text-xs text-gray-600 mt-1">Full beard trim and shape</p>
                     </div>
                   </div>
                 </div>
@@ -339,14 +355,14 @@ export function MarketingLanding() {
             </div>
 
             {/* Card 2 - Secure Payment Processing */}
-            <div className="bg-white rounded-3xl p-8 md:p-12 shadow-sm hover:shadow-md transition-shadow duration-300">
-              <h3 className="text-2xl md:text-3xl font-semibold text-gray-900 mb-4">
+            <div className="min-w-[85vw] md:min-w-0 bg-white rounded-3xl p-6 md:p-8 lg:p-12 shadow-sm hover:shadow-md transition-shadow duration-300 snap-center">
+              <h3 className="text-xl md:text-2xl lg:text-3xl font-semibold text-gray-900 mb-3 md:mb-4">
                 Secure Payment Processing
               </h3>
-              <p className="text-sm md:text-base text-gray-600 mb-6 max-w-md leading-relaxed">
+              <p className="text-xs md:text-sm lg:text-base text-gray-600 mb-4 md:mb-6 max-w-md leading-relaxed">
                 Accept deposits and full payments seamlessly. Integrated with Stripe for secure, fast, and reliable transactions with multiple payment methods.
               </p>
-              <a href="#" className="inline-flex items-center text-blue-600 hover:text-blue-700 text-sm md:text-base font-medium hover:underline transition-all">
+              <a href="#" className="inline-flex items-center text-blue-600 hover:text-blue-700 text-xs md:text-sm lg:text-base font-medium hover:underline transition-all">
                 Start accepting payments →
               </a>
               
