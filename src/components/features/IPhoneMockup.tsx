@@ -18,7 +18,7 @@ export const IPhoneMockup = ({ children, className = "" }: IPhoneMockupProps) =>
       </div>
       
       {/* White fade gradient overlay - covers entire mockup including black borders */}
-      <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-white via-white/90 to-transparent pointer-events-none z-20"></div>
+      <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white via-white/90 to-transparent pointer-events-none z-20"></div>
     </div>
   );
 };

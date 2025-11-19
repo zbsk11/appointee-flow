@@ -4,7 +4,7 @@ import { Clock } from "lucide-react";
 
 export const CalendarPreview = () => {
   return (
-    <div className="bg-background rounded-lg overflow-hidden shadow-sm p-4 aspect-square flex flex-col">
+    <div className="bg-background rounded-lg overflow-hidden shadow-sm p-4 h-[600px] flex flex-col">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-base font-bold truncate">Calendar</h3>
