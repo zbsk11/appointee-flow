@@ -6,6 +6,7 @@ import { SearchBar } from "./SearchBar";
 import { BusinessCard } from "./BusinessCard";
 import { ShopCard } from "./ShopCard";
 import { Footer } from "./Footer";
+import { SnowEffect } from "./SnowEffect";
 import { Button } from "@/components/ui/button";
 import { SearchParams, BusinessWithReviews, ShopWithLocations } from "@/types/reservet";
 import { 
@@ -15,7 +16,6 @@ import {
   getNewBusinesses 
 } from "@/lib/supabase-queries";
 import { supabase } from "@/integrations/supabase/client";
-import snowmanCartoon from "@/assets/snowman-cartoon.png";
 
 export function ReservetLanding() {
   const [categories, setCategories] = useState<string[]>([]);
@@ -195,38 +195,25 @@ export function ReservetLanding() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen lg:bg-background" style={{ background: 'linear-gradient(rgb(220, 238, 255) 0%, white 15%)' }}>
       <Navigation />
       
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-24 pb-16 md:pb-20 px-6 md:px-8 bg-gradient-to-b from-[#b91c1c] via-[#dc2626] to-[#ef4444]">
-        {/* Snow Effect */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-b from-white/5 via-transparent to-transparent"></div>
-          {/* Snow particles */}
-          {[...Array(50)].map((_, i) => (
-            <div
-              key={i}
-              className="absolute w-1 h-1 bg-white rounded-full animate-[fall_linear_infinite] opacity-70"
-              style={{
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-                animationDuration: `${5 + Math.random() * 10}s`,
-                animationDelay: `${-Math.random() * 15}s`,
-              }}
-            />
-          ))}
+      <section className="relative overflow-hidden pt-24 pb-12 md:pt-32 md:pb-20 min-h-[70vh] md:min-h-[85vh] flex items-center px-4 md:px-8"
+        style={{
+          background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%)',
+        }}
+      >
+        <SnowEffect />
 
-        </div>
-        
-        <div className="max-w-7xl mx-auto w-full relative z-10">
+        <div className="max-w-7xl mx-auto w-full relative z-[5]">
           <div className="text-center mb-12 md:mb-20">
             <h1 className="text-2xl md:text-6xl lg:text-7xl font-light text-white mb-6 md:mb-12 tracking-tight px-2 leading-relaxed md:leading-normal drop-shadow-lg">
               don't just book it <span className="font-bold">Reservet.</span>
             </h1>
           </div>
           
-          <div className="max-w-5xl mx-auto relative">
+          <div className="max-w-5xl mx-auto">
             <SearchBar 
               categories={categories} 
               onSearch={handleSearch}
@@ -239,24 +226,6 @@ export function ReservetLanding() {
               <span className="font-bold text-green-400">{todayAppointmentsCount.toLocaleString()}</span> appointments booked today
             </p>
           </div>
-        </div>
-        
-        {/* Snow Ground with Snowman */}
-        <div className="absolute bottom-0 left-0 right-0 pointer-events-none">
-          {/* Wavy snow ground */}
-          <svg className="w-full h-32 md:h-40" viewBox="0 0 1200 120" preserveAspectRatio="none">
-            <path d="M0,60 C300,100 600,20 900,60 C1050,80 1150,90 1200,85 L1200,120 L0,120 Z" fill="#f8fafc" opacity="0.95"/>
-          </svg>
-          
-          {/* Snowman on snow */}
-          <img 
-            src={snowmanCartoon} 
-            alt="Snowman" 
-            className="absolute bottom-0 left-8 md:left-20 lg:left-32 w-32 h-32 md:w-44 md:h-44 lg:w-52 lg:h-52 pointer-events-auto"
-            style={{ 
-              filter: 'drop-shadow(0 15px 30px rgba(0, 0, 0, 0.25))',
-            }}
-          />
         </div>
       </section>
 
