@@ -16,8 +16,9 @@ import {
   getNewBusinesses 
 } from "@/lib/supabase-queries";
 import { supabase } from "@/integrations/supabase/client";
-import snowman from "@/assets/snowman.png";
-import wreath from "@/assets/wreath.png";
+import snowmanCartoon from "@/assets/snowman-cartoon.png";
+import wreathCartoon from "@/assets/wreath-cartoon.png";
+import snowGround from "@/assets/snow-ground.png";
 
 export function ReservetLanding() {
   const [categories, setCategories] = useState<string[]>([]);
@@ -208,16 +209,23 @@ export function ReservetLanding() {
       >
         <SnowEffect />
         
+        {/* Snow Ground at Bottom */}
+        <img 
+          src={snowGround} 
+          alt="" 
+          className="absolute bottom-0 left-0 right-0 w-full h-32 md:h-48 object-cover object-bottom z-[2] pointer-events-none"
+        />
+        
         {/* Festive Decorations */}
         <img 
-          src={wreath} 
+          src={wreathCartoon} 
           alt="Holiday Wreath" 
-          className="absolute top-4 md:top-8 right-4 md:right-12 w-16 h-16 md:w-24 md:h-24 lg:w-32 lg:h-32 z-[3] opacity-90 hover:opacity-100 transition-opacity"
+          className="absolute top-1/2 -translate-y-1/2 right-4 md:right-12 lg:right-20 w-24 h-24 md:w-32 md:h-32 lg:w-40 lg:h-40 z-[4] drop-shadow-lg"
         />
         <img 
-          src={snowman} 
+          src={snowmanCartoon} 
           alt="Snowman" 
-          className="absolute bottom-4 md:bottom-8 left-4 md:left-12 w-20 h-20 md:w-32 md:h-32 lg:w-40 lg:h-40 z-[3] opacity-90 hover:opacity-100 transition-opacity"
+          className="absolute bottom-8 md:bottom-12 left-4 md:left-12 lg:left-20 w-24 h-24 md:w-36 md:h-36 lg:w-44 lg:h-44 z-[4] drop-shadow-lg"
         />
 
         <div className="max-w-7xl mx-auto w-full relative z-[5]">
@@ -227,7 +235,7 @@ export function ReservetLanding() {
             </h1>
           </div>
           
-          <div className="max-w-5xl mx-auto">
+          <div className="max-w-5xl mx-auto relative">
             <SearchBar 
               categories={categories} 
               onSearch={handleSearch}
