@@ -14,9 +14,6 @@ import paymentPhone2 from "@/assets/payment-phone-2.png";
 import { CalendarPreview } from "@/components/features/CalendarPreview";
 import { SmartPricingPreview } from "@/components/features/SmartPricingPreview";
 import { BookingsPreview } from "@/components/features/BookingsPreview";
-import { CalendarViewPreview } from "@/components/features/CalendarViewPreview";
-import { CustomerDashboardPreview } from "@/components/features/CustomerDashboardPreview";
-import { RevenueTrackingPreview } from "@/components/features/RevenueTrackingPreview";
 import { IPhoneMockup } from "@/components/features/IPhoneMockup";
 
 export function MarketingLanding() {
@@ -33,24 +30,6 @@ export function MarketingLanding() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  const features = [
-    {
-      title: "Calendar Management",
-      description: "Intuitive calendar view to manage all your bookings in one place. See availability, manage time slots, and handle appointments effortlessly.",
-      component: <CalendarPreview />,
-    },
-    {
-      title: "Smart Pricing",
-      description: "Dynamic pricing rules that automatically adjust based on demand, time of day, or season. Maximize revenue while staying competitive.",
-      component: <SmartPricingPreview />,
-    },
-    {
-      title: "Client Management",
-      description: "Build lasting relationships with integrated customer profiles, booking history, and personalized communication tools.",
-      component: <BookingsPreview />,
-    },
-  ];
 
   return (
     <div className="min-h-screen bg-white">
@@ -200,66 +179,7 @@ export function MarketingLanding() {
         </div>
       </section>
 
-      {/* Features Section */}
-      <section className="py-24 md:py-40 px-6 md:px-12 bg-gradient-to-b from-white to-gray-50">
-        <div className="max-w-[1400px] mx-auto">
-          <div className="text-center mb-16 md:mb-24 animate-fade-in">
-            <p className="text-xs md:text-sm font-medium text-gray-500 mb-4 md:mb-6 tracking-wide uppercase">Features</p>
-            <h2 className="text-2xl md:text-4xl font-medium text-gray-900 mb-4 md:mb-6 tracking-tight leading-[1.1]">
-              What can Reservet do for you?
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-16 max-w-7xl mx-auto">
-            {/* Bookings Management - Left */}
-            <div className="flex flex-col space-y-6 items-start group">
-              <div className="rounded-2xl overflow-hidden border border-gray-200 w-full shadow-sm hover:shadow-xl transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 animate-fade-in" style={{ animationDelay: '0.1s' }}>
-                <BookingsPreview />
-              </div>
-              <div className="space-y-3 max-w-sm">
-                <h3 className="text-lg md:text-xl font-semibold text-gray-900 text-left font-sans tracking-tight mb-2">
-                  {features[2].title}
-                </h3>
-                <p className="text-xs md:text-sm text-gray-600 leading-relaxed text-left font-sans font-normal max-w-sm">
-                  {features[2].description}
-                </p>
-              </div>
-            </div>
-
-            {/* Calendar View - Middle */}
-            <div className="flex flex-col space-y-6 items-start group">
-              <div className="rounded-2xl overflow-hidden border border-gray-200 w-full shadow-sm hover:shadow-xl transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 animate-fade-in" style={{ animationDelay: '0.2s' }}>
-                <CalendarPreview />
-              </div>
-              <div className="space-y-3 max-w-sm">
-                <h3 className="text-lg md:text-xl font-semibold text-gray-900 text-left font-sans tracking-tight mb-2">
-                  {features[0].title}
-                </h3>
-                <p className="text-xs md:text-sm text-gray-600 leading-relaxed text-left font-sans font-normal max-w-sm">
-                  {features[0].description}
-                </p>
-              </div>
-            </div>
-
-            {/* Smart Pricing - Right */}
-            <div className="flex flex-col space-y-6 items-start group">
-              <div className="rounded-2xl overflow-hidden border border-gray-200 w-full shadow-sm hover:shadow-xl transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 animate-fade-in" style={{ animationDelay: '0.3s' }}>
-                <SmartPricingPreview />
-              </div>
-              <div className="space-y-3 max-w-sm">
-                <h3 className="text-lg md:text-xl font-semibold text-gray-900 text-left font-sans tracking-tight mb-2">
-                  {features[1].title}
-                </h3>
-                <p className="text-xs md:text-sm text-gray-600 leading-relaxed text-left font-sans font-normal max-w-sm">
-                  {features[1].description}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Software Showcase Section - Moved here */}
+      {/* Software Showcase Section */}
       <section className="py-24 md:py-40 px-6 md:px-12 bg-white">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
@@ -271,72 +191,68 @@ export function MarketingLanding() {
             </p>
           </div>
 
-          {/* Mobile Layout: 2 on top row, 1 bigger below */}
+          {/* Mobile Layout: 3 stacked */}
           <div className="md:hidden space-y-8">
-            <div className="grid grid-cols-2 gap-6">
-              <div className="group">
-                <div className="space-y-2 mb-4 text-center">
-                  <h3 className="text-base font-semibold text-gray-900">Live Calendar</h3>
-                  <p className="text-[10px] text-gray-600">Real-time view</p>
-                </div>
-                <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02]">
-                  <CalendarViewPreview />
-                </IPhoneMockup>
+            <div className="group">
+              <div className="space-y-2 mb-4 text-center">
+                <h3 className="text-base font-semibold text-gray-900">Calendar Management</h3>
+                <p className="text-[10px] text-gray-600">Smart scheduling</p>
               </div>
-
-              <div className="group">
-                <div className="space-y-2 mb-4 text-center">
-                  <h3 className="text-base font-semibold text-gray-900">Revenue</h3>
-                  <p className="text-[10px] text-gray-600">Track earnings</p>
-                </div>
-                <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02]">
-                  <RevenueTrackingPreview />
-                </IPhoneMockup>
-              </div>
+              <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02] max-w-[280px] mx-auto">
+                <CalendarPreview />
+              </IPhoneMockup>
             </div>
 
             <div className="group">
               <div className="space-y-2 mb-4 text-center">
-                <h3 className="text-lg font-semibold text-gray-900">Bookings</h3>
-                <p className="text-xs text-gray-600">Manage appointments</p>
+                <h3 className="text-base font-semibold text-gray-900">Booking Management</h3>
+                <p className="text-[10px] text-gray-600">Streamlined workflow</p>
               </div>
-              <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02]">
-                <CustomerDashboardPreview />
+              <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02] max-w-[280px] mx-auto">
+                <BookingsPreview />
+              </IPhoneMockup>
+            </div>
+
+            <div className="group">
+              <div className="space-y-2 mb-4 text-center">
+                <h3 className="text-base font-semibold text-gray-900">Smart Pricing</h3>
+                <p className="text-[10px] text-gray-600">Dynamic pricing</p>
+              </div>
+              <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02] max-w-[280px] mx-auto">
+                <SmartPricingPreview />
               </IPhoneMockup>
             </div>
           </div>
 
-          {/* Desktop Layout: 2 in left column, 1 in right column */}
-          <div className="hidden md:grid md:grid-cols-2 gap-12">
-            <div className="space-y-12">
-              <div className="group animate-fade-in" style={{ animationDelay: '0.1s' }}>
-                <div className="space-y-3 mb-6 text-center">
-                  <h3 className="text-xl font-semibold text-gray-900">Live Calendar</h3>
-                  <p className="text-sm text-gray-600">Real-time booking view</p>
-                </div>
-                <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02]">
-                  <CalendarViewPreview />
-                </IPhoneMockup>
-              </div>
-
-              <div className="group animate-fade-in" style={{ animationDelay: '0.2s' }}>
-                <div className="space-y-3 mb-6 text-center">
-                  <h3 className="text-xl font-semibold text-gray-900">Revenue Tracking</h3>
-                  <p className="text-sm text-gray-600">Complete insights</p>
-                </div>
-                <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02]">
-                  <RevenueTrackingPreview />
-                </IPhoneMockup>
-              </div>
-            </div>
-
-            <div className="group h-full animate-fade-in" style={{ animationDelay: '0.3s' }}>
+          {/* Desktop Layout: All 3 in one row */}
+          <div className="hidden md:grid md:grid-cols-3 gap-8 lg:gap-12">
+            <div className="group animate-fade-in" style={{ animationDelay: '0.1s' }}>
               <div className="space-y-3 mb-6 text-center">
-                <h3 className="text-xl font-semibold text-gray-900">Booking Management</h3>
-                <p className="text-sm text-gray-600">Streamlined operations</p>
+                <h3 className="text-xl font-semibold text-gray-900">Calendar Management</h3>
+                <p className="text-sm text-gray-600">Smart scheduling</p>
               </div>
               <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02]">
-                <CustomerDashboardPreview />
+                <CalendarPreview />
+              </IPhoneMockup>
+            </div>
+
+            <div className="group animate-fade-in" style={{ animationDelay: '0.2s' }}>
+              <div className="space-y-3 mb-6 text-center">
+                <h3 className="text-xl font-semibold text-gray-900">Booking Management</h3>
+                <p className="text-sm text-gray-600">Streamlined workflow</p>
+              </div>
+              <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02]">
+                <BookingsPreview />
+              </IPhoneMockup>
+            </div>
+
+            <div className="group animate-fade-in" style={{ animationDelay: '0.3s' }}>
+              <div className="space-y-3 mb-6 text-center">
+                <h3 className="text-xl font-semibold text-gray-900">Smart Pricing</h3>
+                <p className="text-sm text-gray-600">Dynamic pricing</p>
+              </div>
+              <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02]">
+                <SmartPricingPreview />
               </IPhoneMockup>
             </div>
           </div>
