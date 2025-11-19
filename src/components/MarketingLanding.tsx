@@ -178,19 +178,19 @@ export function MarketingLanding() {
       </section>
 
       {/* Software Showcase Section */}
-      <section className="pt-24 md:pt-40 pb-16 md:pb-24 px-6 md:px-12 bg-white">
+      <section className="pt-24 md:pt-40 pb-0 px-6 md:px-12 bg-white">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
-          <div className="mb-16 md:mb-24 text-center animate-fade-in">
-            <p className="text-xs md:text-sm text-gray-500 mb-3 font-medium tracking-wide uppercase">Best platform</p>
-            <h2 className="text-2xl md:text-4xl font-semibold text-gray-900 mb-4 md:mb-6 tracking-tight">Reservet Software</h2>
-            <p className="text-sm md:text-base text-gray-600 max-w-2xl mx-auto leading-relaxed">
+          <div className="mb-16 md:mb-24 text-left md:text-center animate-fade-in">
+            <p className="text-[10px] md:text-xs text-gray-500 mb-2 md:mb-3 font-semibold tracking-wider uppercase">Best platform</p>
+            <h2 className="text-xl md:text-4xl font-semibold text-gray-900 mb-3 md:mb-6 tracking-tight">Reservet Software</h2>
+            <p className="text-xs md:text-base text-gray-600 max-w-2xl md:mx-auto leading-relaxed">
               Extraordinary ease of use, enjoy the powerful features, and experience the efficiency of modern booking management.
             </p>
           </div>
 
           {/* Mobile Layout: Horizontal scroll carousel */}
-          <div className="md:hidden flex gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-6 -mx-6 px-6">
+          <div className="md:hidden flex gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide -mx-6 px-6">
             <div className="group snap-center min-w-[280px] flex-shrink-0">
               <div className="space-y-2 mb-4 text-center">
                 <h3 className="text-base font-semibold text-gray-900">Calendar Management</h3>
@@ -260,16 +260,17 @@ export function MarketingLanding() {
       {/* Feature Essentials Section - Apple Style */}
       <section className="pt-0 pb-16 md:pb-24 px-6 md:px-8 bg-gray-50">
         <div className="max-w-7xl mx-auto">
-          <div className="mb-8 md:mb-12">
-            <div className="flex items-baseline justify-between mb-2">
-              <h2 className="text-2xl md:text-3xl lg:text-4xl font-semibold text-gray-900">
+          <div className="mb-8 md:mb-12 text-left md:text-center">
+            <p className="text-[10px] md:text-xs text-gray-500 mb-2 md:mb-3 font-semibold tracking-wider uppercase">Powerful Features</p>
+            <div className="flex flex-col md:flex-row md:items-baseline md:justify-between mb-2 gap-2 md:gap-0">
+              <h2 className="text-xl md:text-3xl lg:text-4xl font-semibold text-gray-900 md:flex-1 md:text-center">
                 Reservet essentials
               </h2>
-              <a href="#" className="text-xs md:text-sm text-blue-600 hover:text-blue-700 hover:underline transition-all whitespace-nowrap">
+              <a href="#" className="text-[10px] md:text-sm text-blue-600 hover:text-blue-700 hover:underline transition-all whitespace-nowrap md:absolute md:right-8">
                 All features →
               </a>
             </div>
-            <p className="text-xs md:text-sm text-gray-600 max-w-2xl">
+            <p className="text-[10px] md:text-sm text-gray-600 max-w-2xl md:mx-auto">
               Everything you need to run your business efficiently and grow your client base.
             </p>
           </div>
