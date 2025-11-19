@@ -1,75 +1,118 @@
-import { Badge } from "@/components/ui/badge";
-import { Check } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const SmartPricingPreview = () => {
-  const statusItems = [
-    { label: "Pale", color: "bg-gray-200", active: false },
-    { label: "linful", color: "bg-blue-200", active: false },
-    { label: "Depiest Pad", color: "bg-red-400", active: true },
-    { label: "Confirmed", color: "bg-yellow-400", active: false },
+  const days = [
+    { date: 10, day: "Mon" },
+    { date: 11, day: "Tue" },
+    { date: 12, day: "Wed" },
+    { date: 13, day: "Thu" },
+    { date: 14, day: "Fri", selected: true },
+    { date: 15, day: "Sat" },
+    { date: 16, day: "Sun" },
   ];
 
-  const timeSlots = [
-    { time: "08:30", status: "Available – Revoked", color: "text-green-500" },
-    { time: "06:30", status: "Available – Confirmed", color: "text-muted-foreground" },
-  ];
+  const normalTimes = ["14:15", "14:30", "14:45"];
+  const pricedTimes = ["15:00", "15:15", "15:30", "15:45", "16:00", "16:15"];
 
   return (
-    <div className="bg-background border border-border rounded-lg p-6 shadow-sm space-y-4">
-      {/* Status legend */}
-      <div className="flex flex-wrap gap-3 pb-4 border-b border-border">
-        {statusItems.map((item) => (
-          <div key={item.label} className="flex items-center gap-2 text-xs">
-            {item.active && <Check className="h-3 w-3 text-red-500" />}
-            <div className={cn("w-3 h-3 rounded-full", item.color)} />
-            <span className="text-muted-foreground">{item.label}</span>
-          </div>
+    <div className="bg-background rounded-lg overflow-hidden shadow-sm p-6 space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <Button variant="ghost" size="sm" className="gap-2">
+          <ArrowLeft className="h-4 w-4" />
+          Back
+        </Button>
+        
+        <div className="flex items-center gap-2">
+          {[1, 2, 3, 4].map((step) => (
+            <div
+              key={step}
+              className={cn(
+                "w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium",
+                step === 3
+                  ? "bg-foreground text-background"
+                  : step < 3
+                  ? "bg-muted text-muted-foreground"
+                  : "bg-muted/50 text-muted-foreground/50"
+              )}
+            >
+              {step}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Month selector */}
+      <div className="flex items-center justify-center gap-4 pb-4">
+        <Button variant="ghost" size="icon" className="h-8 w-8">
+          <ChevronLeft className="h-4 w-4" />
+        </Button>
+        <h3 className="text-base font-medium text-muted-foreground">November 2025</h3>
+        <Button variant="ghost" size="icon" className="h-8 w-8">
+          <ChevronRight className="h-4 w-4" />
+        </Button>
+      </div>
+
+      {/* Calendar dates */}
+      <div className="flex items-center justify-center gap-2">
+        {days.map((day) => (
+          <button
+            key={day.date}
+            className={cn(
+              "flex flex-col items-center justify-center rounded-lg p-2 min-w-[48px]",
+              day.selected
+                ? "bg-foreground text-background"
+                : "bg-muted/50 text-muted-foreground hover:bg-muted"
+            )}
+          >
+            <span className="text-lg font-semibold">{day.date}</span>
+            <span className="text-[10px]">{day.day}</span>
+          </button>
         ))}
       </div>
 
       {/* Time slots */}
-      <div className="space-y-2">
-        {timeSlots.map((slot, idx) => (
-          <div
-            key={idx}
-            className="flex items-center gap-3 py-2 text-sm"
+      <div className="grid grid-cols-3 gap-3">
+        {normalTimes.map((time) => (
+          <button
+            key={time}
+            className="py-3 px-4 text-sm rounded-lg border border-border bg-background hover:border-primary/50 transition-colors"
           >
-            <span className="font-medium w-16">{slot.time}</span>
-            <span className={slot.color}>{slot.status}</span>
-          </div>
+            {time}
+          </button>
+        ))}
+        
+        {pricedTimes.map((time) => (
+          <button
+            key={time}
+            className="relative py-3 px-4 text-sm rounded-lg border-2 border-orange-500 bg-background hover:bg-orange-50 dark:hover:bg-orange-950/20 transition-colors"
+          >
+            {time}
+            <span className="absolute -top-2 -right-2 bg-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+              £48
+            </span>
+          </button>
         ))}
       </div>
 
-      {/* Booking card */}
-      <div className="bg-purple-50 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-800 rounded-lg p-4">
-        <div className="flex items-start justify-between mb-3">
-          <div className="flex items-center gap-3">
-            <Avatar className="h-10 w-10">
-              <AvatarFallback className="bg-primary text-primary-foreground text-sm">
-                EM
-              </AvatarFallback>
-            </Avatar>
-            <div>
-              <p className="font-medium text-sm">Emily Martinez</p>
-              <Badge variant="outline" className="text-xs mt-1">Confirmed</Badge>
+      {/* Footer */}
+      <div className="pt-4 border-t border-border space-y-4">
+        <div className="flex items-center justify-between text-sm">
+          <div className="flex items-center gap-4 text-muted-foreground">
+            <span>2 items</span>
+            <div className="flex items-center gap-1">
+              <Clock className="h-3 w-3" />
+              <span>60 mins</span>
             </div>
           </div>
+          <span className="text-2xl font-bold">£32.00</span>
         </div>
         
-        <div className="space-y-1 text-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-purple-600 dark:text-purple-400 font-medium">PAYMENT ON SALE</span>
-          </div>
-          <p className="font-semibold text-base">Pedicure</p>
-          <div className="flex items-center justify-between">
-            <p className="text-xs text-muted-foreground">
-              00:30 — ⏰0:30 – 10:20
-            </p>
-            <p className="text-lg font-bold text-purple-900 dark:text-purple-100">£48</p>
-          </div>
-        </div>
+        <Button className="w-full bg-muted hover:bg-muted/80 text-foreground" size="lg">
+          Continue
+        </Button>
       </div>
     </div>
   );

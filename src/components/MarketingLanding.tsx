@@ -206,25 +206,51 @@ export function MarketingLanding() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-16 max-w-7xl mx-auto">
-            {features.map((feature, index) => (
-              <div
-                key={index}
-                className="flex flex-col"
-              >
-                <div className="mb-8">
-                  {feature.component}
-                </div>
-                <div className="flex flex-col gap-4">
-                  <h3 className="text-xl md:text-2xl font-bold text-gray-900">
-                    {feature.title}
-                  </h3>
-                  <p className="text-base text-gray-600 leading-relaxed">
-                    {feature.description}
-                  </p>
-                </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10 max-w-7xl mx-auto items-start">
+            {/* Bookings Management - Left */}
+            <div className="flex flex-col space-y-6">
+              <div className="rounded-lg overflow-hidden border border-border h-full">
+                <BookingsPreview />
               </div>
-            ))}
+              <div className="text-center space-y-3 px-4">
+                <h3 className="text-xl md:text-2xl font-bold text-gray-900">
+                  {features[2].title}
+                </h3>
+                <p className="text-base text-gray-600 leading-relaxed">
+                  {features[2].description}
+                </p>
+              </div>
+            </div>
+
+            {/* Calendar View - Middle (Taller) */}
+            <div className="flex flex-col space-y-6">
+              <div className="rounded-lg overflow-hidden border border-border">
+                <CalendarPreview />
+              </div>
+              <div className="text-center space-y-3 px-4">
+                <h3 className="text-xl md:text-2xl font-bold text-gray-900">
+                  {features[0].title}
+                </h3>
+                <p className="text-base text-gray-600 leading-relaxed">
+                  {features[0].description}
+                </p>
+              </div>
+            </div>
+
+            {/* Smart Pricing - Right */}
+            <div className="flex flex-col space-y-6">
+              <div className="rounded-lg overflow-hidden border border-border h-full">
+                <SmartPricingPreview />
+              </div>
+              <div className="text-center space-y-3 px-4">
+                <h3 className="text-xl md:text-2xl font-bold text-gray-900">
+                  {features[1].title}
+                </h3>
+                <p className="text-base text-gray-600 leading-relaxed">
+                  {features[1].description}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
