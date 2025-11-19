@@ -574,9 +574,9 @@ export function MarketingLanding() {
       </section>
 
       {/* Holiday CTA Hero */}
-      <section className="py-12 md:py-20 px-6 md:px-8 bg-white">
+      <section className="py-8 md:py-12 px-6 md:px-8 bg-white">
         <div className="max-w-[1400px] mx-auto">
-          <div className="relative rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl border border-gray-200/50 h-[420px] md:h-[600px]">
+          <div className="relative rounded-2xl md:rounded-3xl overflow-hidden shadow-xl border border-gray-200/50 h-[240px] md:h-[360px]">
             <img 
               src={holidayCta} 
               alt="Join Reservet this holiday season" 
@@ -584,34 +584,34 @@ export function MarketingLanding() {
             />
             <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-transparent"></div>
             
-            <div className="absolute inset-0 flex items-center px-6 md:px-16">
-              <div className="max-w-[600px]">
-                <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md text-white px-3 py-1.5 md:px-4 md:py-2 rounded-full mb-6 md:mb-8 border border-white/20">
-                  <Sparkles className="h-3 w-3 md:h-4 md:w-4" />
-                  <span className="text-xs md:text-sm font-medium">Holiday Special</span>
+            <div className="absolute inset-0 flex items-center px-4 md:px-12">
+              <div className="max-w-[500px]">
+                <div className="inline-flex items-center gap-1.5 md:gap-2 bg-white/10 backdrop-blur-md text-white px-2 py-1 md:px-3 md:py-1.5 rounded-full mb-3 md:mb-4 border border-white/20">
+                  <Sparkles className="h-2.5 w-2.5 md:h-3.5 md:w-3.5" />
+                  <span className="text-[10px] md:text-xs font-medium">Holiday Special</span>
                 </div>
                 
-                <h2 className="text-[24px] md:text-[64px] font-medium text-white mb-3 md:mb-6 tracking-[-0.02em] leading-[1.05]">
+                <h2 className="text-lg md:text-4xl font-medium text-white mb-2 md:mb-4 tracking-[-0.02em] leading-[1.1]">
                   This season,<br />
                   give your business<br />
                   the gift of time.
                 </h2>
                 
-                <p className="text-[11px] md:text-[21px] text-white/90 mb-5 md:mb-10 leading-relaxed font-light max-w-[500px]">
+                <p className="text-[9px] md:text-base text-white/90 mb-3 md:mb-6 leading-relaxed font-light max-w-[400px]">
                   Sign up before December 31st and save 25% on your first year.
                 </p>
                 
-                <div className="flex flex-row gap-2 md:gap-4">
+                <div className="flex flex-row gap-2 md:gap-3">
                   <Button 
-                    size="lg" 
-                    className="text-xs md:text-base px-4 py-3 md:px-9 md:py-6 bg-[hsl(355,78%,48%)] text-white hover:bg-[hsl(355,78%,44%)] transition-all duration-300 ease-out rounded-xl shadow-lg hover:shadow-xl font-medium"
+                    size="sm"
+                    className="text-[10px] md:text-sm px-3 py-2 md:px-6 md:py-4 bg-[hsl(355,78%,48%)] text-white hover:bg-[hsl(355,78%,44%)] transition-all duration-300 ease-out rounded-lg md:rounded-xl shadow-md hover:shadow-lg font-medium"
                   >
                     Claim Your Offer
                   </Button>
                   <Button 
-                    size="lg" 
+                    size="sm"
                     variant="outline"
-                    className="text-xs md:text-base px-4 py-3 md:px-9 md:py-6 bg-white/10 backdrop-blur-md text-white border-white/30 hover:bg-white/20 transition-all duration-300 ease-out rounded-xl font-medium"
+                    className="text-[10px] md:text-sm px-3 py-2 md:px-6 md:py-4 bg-white/10 backdrop-blur-md text-white border-white/30 hover:bg-white/20 transition-all duration-300 ease-out rounded-lg md:rounded-xl font-medium"
                   >
                     Watch Demo
                   </Button>
@@ -622,199 +622,16 @@ export function MarketingLanding() {
         </div>
       </section>
 
-      {/* Testimonials Section */}
-      <section className="py-16 md:py-32 px-6 md:px-8 bg-white relative overflow-hidden">
-        {/* Blueprint Background Pattern */}
-        <div className="absolute inset-0 opacity-[0.03] pointer-events-none">
-          {/* Grid pattern */}
-          <div className="absolute inset-0" style={{
-            backgroundImage: `
-              linear-gradient(to right, #6366f1 1px, transparent 1px),
-              linear-gradient(to bottom, #6366f1 1px, transparent 1px)
-            `,
-            backgroundSize: '40px 40px'
-          }} />
-          
-          {/* Geometric circles and shapes */}
-          <svg className="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
-            {/* Large circles */}
-            <circle cx="15%" cy="20%" r="120" fill="none" stroke="#6366f1" strokeWidth="1" />
-            <circle cx="15%" cy="20%" r="160" fill="none" stroke="#6366f1" strokeWidth="0.5" />
-            <circle cx="85%" cy="60%" r="140" fill="none" stroke="#6366f1" strokeWidth="1" />
-            <circle cx="85%" cy="60%" r="180" fill="none" stroke="#6366f1" strokeWidth="0.5" />
-            
-            {/* Diagonal lines */}
-            <line x1="0" y1="0" x2="100%" y2="100%" stroke="#6366f1" strokeWidth="0.5" />
-            <line x1="100%" y1="0" x2="0" y2="100%" stroke="#6366f1" strokeWidth="0.5" />
-            
-            {/* Small accent circles */}
-            <circle cx="50%" cy="30%" r="8" fill="#6366f1" />
-            <circle cx="70%" cy="70%" r="6" fill="#6366f1" />
-            <circle cx="30%" cy="80%" r="5" fill="#6366f1" />
-          </svg>
-        </div>
-
-        <div className="max-w-[1400px] mx-auto relative z-10">
-          <div className="mb-12 md:mb-16">
-            <p className="text-xs md:text-sm font-medium text-primary mb-3 md:mb-4 tracking-wide uppercase">Reviews</p>
-            <h2 className="text-[28px] md:text-[48px] font-normal text-gray-900 mb-3 md:mb-4 tracking-tight leading-tight">
-              Thousands of rave <span className="text-primary">reviews</span>
-            </h2>
-            <p className="text-[13px] md:text-[17px] text-gray-600 max-w-[600px] leading-relaxed">
-              Explore reader feedback praising our ebook for its clarity, practicality, and transformative impact on their design skills.
-            </p>
-          </div>
-
-          {/* Mobile: Staggered layout, Desktop: Grid */}
-          <div className="md:grid md:grid-cols-3 md:gap-6 flex flex-col gap-3 md:block">
-            {/* Row 1 */}
-            <div className="bg-white p-5 md:p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300">
-              <div className="flex gap-1 mb-3 md:mb-4">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="h-4 w-4 md:h-5 md:w-5 fill-yellow-400 text-yellow-400" />
-                ))}
-              </div>
-              <p className="text-[12px] md:text-[15px] mb-6 md:mb-8 text-gray-700 leading-relaxed">
-                Landify understands content creation. A partner that crafts engaging copy, making my content strategy smarter.
-              </p>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 md:gap-3">
-                  <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-blue-100 flex items-center justify-center text-gray-900 font-medium text-xs md:text-sm">
-                    AS
-                  </div>
-                  <div>
-                    <p className="font-medium text-gray-900 text-xs md:text-sm">Alex Smith</p>
-                    <p className="text-xs md:text-sm text-gray-500">alexsmith</p>
-                  </div>
-                </div>
-                <Twitter className="h-4 w-4 md:h-5 md:w-5 text-gray-300" />
-              </div>
-            </div>
-
-            <div className="bg-white p-5 md:p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300">
-              <div className="flex gap-1 mb-3 md:mb-4">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="h-4 w-4 md:h-5 md:w-5 fill-yellow-400 text-yellow-400" />
-                ))}
-              </div>
-              <p className="text-[12px] md:text-[15px] mb-6 md:mb-8 text-gray-700 leading-relaxed">
-                Optimized response times of Landify are a game-changer. Quick iterations and tailored solutions make it.
-              </p>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 md:gap-3">
-                  <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-red-100 flex items-center justify-center text-gray-900 font-medium text-xs md:text-sm">
-                    DV
-                  </div>
-                  <div>
-                    <p className="font-medium text-gray-900 text-xs md:text-sm">David Visionary</p>
-                    <p className="text-xs md:text-sm text-gray-500">davidvisionary</p>
-                  </div>
-                </div>
-                <Twitter className="h-4 w-4 md:h-5 md:w-5 text-gray-300" />
-              </div>
-            </div>
-
-            <div className="bg-white p-5 md:p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300">
-              <div className="flex gap-1 mb-3 md:mb-4">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="h-4 w-4 md:h-5 md:w-5 fill-yellow-400 text-yellow-400" />
-                ))}
-              </div>
-              <p className="text-[12px] md:text-[15px] mb-6 md:mb-8 text-gray-700 leading-relaxed">
-                Landify elevates our marketing strategy. Instantly generate compelling copy to enhance campaigns. Keeping us ahead of the curve.
-              </p>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 md:gap-3">
-                  <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-orange-100 flex items-center justify-center text-gray-900 font-medium text-xs md:text-sm">
-                    LC
-                  </div>
-                  <div>
-                    <p className="font-medium text-gray-900 text-xs md:text-sm">Lucas Carter</p>
-                    <p className="text-xs md:text-sm text-gray-500">lucascarter</p>
-                  </div>
-                </div>
-                <Twitter className="h-4 w-4 md:h-5 md:w-5 text-gray-300" />
-              </div>
-            </div>
-
-            {/* Row 2 */}
-            <div className="bg-white p-5 md:p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300">
-              <div className="flex gap-1 mb-3 md:mb-4">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="h-4 w-4 md:h-5 md:w-5 fill-yellow-400 text-yellow-400" />
-                ))}
-              </div>
-              <p className="text-[12px] md:text-[15px] mb-6 md:mb-8 text-gray-700 leading-relaxed">
-                For startups, time is crucial. Landify's speed and efficiency have proven invaluable, allowing rapid iteration and staying agile.
-              </p>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 md:gap-3">
-                  <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-yellow-100 flex items-center justify-center text-gray-900 font-medium text-xs md:text-sm">
-                    AT
-                  </div>
-                  <div>
-                    <p className="font-medium text-gray-900 text-xs md:text-sm">Ava Turner</p>
-                    <p className="text-xs md:text-sm text-gray-500">avaturner</p>
-                  </div>
-                </div>
-                <Twitter className="h-4 w-4 md:h-5 md:w-5 text-gray-300" />
-              </div>
-            </div>
-
-            <div className="bg-white p-5 md:p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300">
-              <div className="flex gap-1 mb-3 md:mb-4">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="h-4 w-4 md:h-5 md:w-5 fill-yellow-400 text-yellow-400" />
-                ))}
-              </div>
-              <p className="text-[12px] md:text-[15px] mb-6 md:mb-8 text-gray-700 leading-relaxed">
-                Landify transformed my design workflow! Instant content suggestions and real-time collaboration make it a game-changer.
-              </p>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 md:gap-3">
-                  <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-pink-100 flex items-center justify-center text-gray-900 font-medium text-xs md:text-sm">
-                    CH
-                  </div>
-                  <div>
-                    <p className="font-medium text-gray-900 text-xs md:text-sm">Chloe Harbor</p>
-                    <p className="text-xs md:text-sm text-gray-500">chloeharbor</p>
-                  </div>
-                </div>
-                <Twitter className="h-4 w-4 md:h-5 md:w-5 text-gray-300" />
-              </div>
-            </div>
-
-            <div className="bg-white p-5 md:p-8 rounded-2xl border border-gray-200/80 hover:border-gray-300 transition-all duration-300">
-              <div className="flex gap-1 mb-3 md:mb-4">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="h-4 w-4 md:h-5 md:w-5 fill-yellow-400 text-yellow-400" />
-                ))}
-              </div>
-              <p className="text-[12px] md:text-[15px] mb-6 md:mb-8 text-gray-700 leading-relaxed">
-                Landify brings a touch of magic to UX design. Real-time design suggestions and on-the-go creativity? A design wizard in your toolkit.
-              </p>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 md:gap-3">
-                  <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-purple-100 flex items-center justify-center text-gray-900 font-medium text-xs md:text-sm">
-                    OR
-                  </div>
-                  <div>
-                    <p className="font-medium text-gray-900 text-xs md:text-sm">Olivia Reynolds</p>
-                    <p className="text-xs md:text-sm text-gray-500">oliviareynolds</p>
-                  </div>
-                </div>
-                <Twitter className="h-4 w-4 md:h-5 md:w-5 text-gray-300" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
 
       {/* Final CTA */}
-      <section className="py-40 px-6 md:px-8">
-        <div className="max-w-5xl mx-auto text-center">
-          <h2 className="text-5xl md:text-7xl font-extralight text-gray-900 mb-12 tracking-tight leading-[1.15]">
+      <section className="py-40 px-6 md:px-8 relative overflow-hidden">
+        {/* Decorative blurred circles */}
+        <div className="absolute top-1/4 left-1/4 w-64 h-64 md:w-96 md:h-96 bg-black/5 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-72 h-72 md:w-[500px] md:h-[500px] bg-black/5 rounded-full blur-3xl"></div>
+        
+        <div className="max-w-5xl mx-auto text-center relative z-10">
+          <h2 className="text-3xl md:text-6xl font-extralight text-gray-900 mb-12 tracking-tight leading-[1.15]">
             Ready to transform<br />
             <span className="font-semibold">your business?</span>
           </h2>
