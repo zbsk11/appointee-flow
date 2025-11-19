@@ -190,7 +190,7 @@ export function MarketingLanding() {
           </div>
 
           {/* Mobile Layout: Horizontal scroll carousel */}
-          <div className="md:hidden flex gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide -mx-6 px-6">
+          <div className="flex gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide mx-6 lg:hidden">
             <div className="group snap-center min-w-[200px] flex-shrink-0">
               <div className="space-y-1 mb-3 text-center">
                 <h3 className="text-xs font-semibold text-gray-900">Calendar Management</h3>
@@ -223,13 +223,13 @@ export function MarketingLanding() {
           </div>
 
           {/* Desktop Layout: All 3 in one row */}
-          <div className="hidden md:grid md:grid-cols-3 gap-6 lg:gap-8">
+          <div className="hidden lg:grid lg:grid-cols-3 gap-4 px-8">
             <div className="group animate-fade-in" style={{ animationDelay: '0.1s' }}>
               <div className="space-y-2 mb-4 text-center">
                 <h3 className="text-base font-semibold text-gray-900">Calendar Management</h3>
                 <p className="text-xs text-gray-600">Smart scheduling</p>
               </div>
-              <IPhoneMockup className="max-w-[280px] mx-auto">
+              <IPhoneMockup className="max-w-[300px] mx-auto">
                 <CalendarPreview />
               </IPhoneMockup>
             </div>
@@ -239,7 +239,7 @@ export function MarketingLanding() {
                 <h3 className="text-base font-semibold text-gray-900">Booking Management</h3>
                 <p className="text-xs text-gray-600">Streamlined workflow</p>
               </div>
-              <IPhoneMockup className="max-w-[280px] mx-auto">
+              <IPhoneMockup className="max-w-[300px] mx-auto">
                 <BookingsPreview />
               </IPhoneMockup>
             </div>
@@ -249,7 +249,7 @@ export function MarketingLanding() {
                 <h3 className="text-base font-semibold text-gray-900">Smart Pricing</h3>
                 <p className="text-xs text-gray-600">Dynamic pricing</p>
               </div>
-              <IPhoneMockup className="max-w-[280px] mx-auto">
+              <IPhoneMockup className="max-w-[300px] mx-auto">
                 <SmartPricingPreview />
               </IPhoneMockup>
             </div>
@@ -292,19 +292,19 @@ export function MarketingLanding() {
               {/* Booking Flow Preview */}
               <div className="mt-4 md:mt-6 bg-white rounded-2xl overflow-hidden shadow-sm max-w-[220px] md:max-w-[280px] mx-auto border border-black">
                 {/* Header */}
-                <div className="px-2 md:px-2.5 py-1 md:py-1.5 border-b border-gray-200">
+                <div className="px-2.5 md:px-3 py-1.5 md:py-2 border-b border-gray-200">
                   <h3 className="text-[10px] md:text-xs font-semibold text-black">Services</h3>
                 </div>
                 
                 {/* Category Tabs */}
-                <div className="flex gap-1 md:gap-1 px-2 md:px-2.5 py-1 md:py-1.5 overflow-x-auto border-b border-gray-200 scrollbar-hide">
+                <div className="flex gap-1 md:gap-1 px-2.5 md:px-3 py-1.5 md:py-2 overflow-x-auto border-b border-gray-200 scrollbar-hide">
                   <button className="px-1 md:px-1.5 py-0.5 md:py-0.5 rounded-lg bg-black text-white text-[8px] md:text-[9px] font-medium whitespace-nowrap">Beard</button>
                   <button className="px-1 md:px-1.5 py-0.5 md:py-0.5 rounded-lg bg-white border border-gray-300 text-gray-700 text-[8px] md:text-[9px] font-medium whitespace-nowrap">Colour</button>
                   <button className="px-1 md:px-1.5 py-0.5 md:py-0.5 rounded-lg bg-white border border-gray-300 text-gray-700 text-[8px] md:text-[9px] font-medium whitespace-nowrap">Hair</button>
                 </div>
                 
                 {/* Services List */}
-                <div className="p-2 md:p-2.5 space-y-1 md:space-y-1.5">
+                <div className="p-2.5 md:p-3 space-y-1 md:space-y-1.5">
                   <div className="text-[6px] md:text-[7px] font-semibold text-gray-600 tracking-wide uppercase">BEARD</div>
                   
                   {/* Service 1 - Selected */}
@@ -370,12 +370,12 @@ export function MarketingLanding() {
               {/* Payment Flow Preview */}
               <div className="mt-4 md:mt-6 bg-white rounded-2xl overflow-hidden shadow-sm max-w-[220px] md:max-w-[280px] mx-auto border border-black">
                 {/* Header */}
-                <div className="px-2 md:px-2.5 py-1 md:py-1.5 border-b border-gray-200">
+                <div className="px-2.5 md:px-3 py-1.5 md:py-2 border-b border-gray-200">
                   <h3 className="text-[10px] md:text-xs font-semibold text-black">Customer Details</h3>
                 </div>
                 
                 {/* Form Content */}
-                <div className="p-2 md:p-2.5 space-y-1 md:space-y-1.5">
+                <div className="p-2.5 md:p-3 space-y-1 md:space-y-1.5">
                   {/* Full Name */}
                   <div>
                     <label className="block text-[7px] md:text-[8px] font-medium text-gray-600 mb-0.5">Full Name</label>
