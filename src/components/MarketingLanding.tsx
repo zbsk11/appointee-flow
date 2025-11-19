@@ -282,7 +282,7 @@ export function MarketingLanding() {
           {/* Mobile: Horizontal scroll, Desktop: Grid */}
           <div className="flex md:grid md:grid-cols-2 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory scrollbar-hide pb-4 ml-6 pr-6 md:mx-0">
             {/* Card 1 - Seamless Booking Flow */}
-            <div className="min-w-[70vw] md:min-w-0 bg-black/95 backdrop-blur-xl rounded-3xl p-4 md:p-8 lg:p-12 shadow-sm hover:shadow-md transition-shadow duration-300 snap-center flex-shrink-0 border border-white/10">
+            <div className="min-w-[70vw] md:min-w-0 bg-black/90 backdrop-blur-2xl rounded-3xl p-4 md:p-8 lg:p-12 shadow-sm hover:shadow-md transition-shadow duration-300 snap-center flex-shrink-0 border border-white/20">
               <h3 className="text-base md:text-lg lg:text-xl font-semibold text-white mb-2 md:mb-3">
                 Seamless Booking Flow
               </h3>
@@ -360,7 +360,7 @@ export function MarketingLanding() {
             </div>
 
             {/* Card 2 - Secure Payment Processing */}
-            <div className="min-w-[70vw] md:min-w-0 bg-black/95 backdrop-blur-xl rounded-3xl p-4 md:p-8 lg:p-12 shadow-sm hover:shadow-md transition-shadow duration-300 snap-center flex-shrink-0 border border-white/10">
+            <div className="min-w-[70vw] md:min-w-0 bg-black/90 backdrop-blur-2xl rounded-3xl p-4 md:p-8 lg:p-12 shadow-sm hover:shadow-md transition-shadow duration-300 snap-center flex-shrink-0 border border-white/20">
               <h3 className="text-base md:text-lg lg:text-xl font-semibold text-white mb-2 md:mb-3">
                 Secure Payment Processing
               </h3>
