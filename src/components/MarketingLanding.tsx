@@ -1,10 +1,10 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, TrendingUp, BarChart3, CheckCircle, Quote, Sparkles, Gift, ArrowRight, ChevronLeft, ChevronRight, Star, Twitter, CreditCard, Search } from "lucide-react";
+import { Calendar, TrendingUp, BarChart3, CheckCircle, Quote, Sparkles, Gift, ArrowRight, Star, Twitter, CreditCard, Search } from "lucide-react";
 import dashboardHero from "@/assets/dashboard-hero.jpg";
 import teamPhoto from "@/assets/team-photo.jpg";
 import devicesMockup from "@/assets/devices-mockup.jpg";
@@ -15,9 +15,6 @@ import paymentPhone2 from "@/assets/payment-phone-2.png";
 export function MarketingLanding() {
   const [isVisible, setIsVisible] = useState(false);
   const [showStickyNav, setShowStickyNav] = useState(false);
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
 
   useEffect(() => {
     setIsVisible(true);
@@ -29,59 +26,6 @@ export function MarketingLanding() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  // Auto-scroll effect for features
-  useEffect(() => {
-    const scrollContainer = scrollRef.current;
-    if (!scrollContainer) return;
-
-    let animationFrameId: number;
-    let lastTimestamp = 0;
-    const scrollSpeed = 0.5; // pixels per frame (slow speed)
-
-    const autoScroll = (timestamp: number) => {
-      if (!lastTimestamp) lastTimestamp = timestamp;
-      const delta = timestamp - lastTimestamp;
-      
-      if (delta > 16) { // ~60fps
-        if (scrollContainer.scrollLeft >= scrollContainer.scrollWidth / 2) {
-          // Reset to start for infinite loop
-          scrollContainer.scrollLeft = 0;
-        } else {
-          scrollContainer.scrollLeft += scrollSpeed;
-        }
-        lastTimestamp = timestamp;
-      }
-      
-      animationFrameId = requestAnimationFrame(autoScroll);
-    };
-
-    animationFrameId = requestAnimationFrame(autoScroll);
-
-    return () => {
-      if (animationFrameId) {
-        cancelAnimationFrame(animationFrameId);
-      }
-    };
-  }, []);
-
-  const checkScroll = () => {
-    if (scrollRef.current) {
-      const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
-      setCanScrollLeft(scrollLeft > 0);
-      setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 10);
-    }
-  };
-
-  const scroll = (direction: 'left' | 'right') => {
-    if (scrollRef.current) {
-      const scrollAmount = 420;
-      scrollRef.current.scrollBy({
-        left: direction === 'right' ? scrollAmount : -scrollAmount,
-        behavior: 'smooth'
-      });
-    }
-  };
 
   const features = [
     {
@@ -255,68 +199,40 @@ export function MarketingLanding() {
       </section>
 
       {/* Features Section */}
-      <section className="py-20 px-6 md:px-8 bg-gray-50">
+      <section className="py-16 md:py-24 px-6 md:px-8 bg-white">
         <div className="max-w-[1400px] mx-auto">
-          <div className="text-center mb-8 md:mb-12">
+          <div className="text-center mb-12 md:mb-16">
             <p className="text-xs md:text-sm font-medium text-gray-500 mb-3 md:mb-4 tracking-wide uppercase">Features</p>
-            <h2 className="text-[22px] md:text-[56px] font-medium text-gray-900 mb-12 md:mb-20 tracking-[-0.02em] leading-[1.1]">
+            <h2 className="text-[22px] md:text-[56px] font-medium text-gray-900 mb-8 md:mb-12 tracking-[-0.02em] leading-[1.1]">
               What can Reservet do for you?
             </h2>
           </div>
 
-          <div className="relative">
-            {canScrollLeft && (
-              <button
-                onClick={() => scroll('left')}
-                className="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 w-12 h-12 items-center justify-center rounded-full bg-white shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200"
-                aria-label="Scroll left"
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
+            {features.map((feature, index) => (
+              <div
+                key={index}
+                className="group"
               >
-                <ChevronLeft className="h-5 w-5 text-gray-900" />
-              </button>
-            )}
-
-            <div
-              ref={scrollRef}
-              onScroll={checkScroll}
-              className="flex gap-6 overflow-x-auto scrollbar-hide pb-4"
-              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-            >
-              {/* Duplicate features array for infinite scroll */}
-              {[...features, ...features].map((feature, index) => (
-                <div
-                  key={index}
-                  className="flex-none w-[280px] md:w-[400px] group"
-                >
-                  <div className="bg-white rounded-2xl md:rounded-3xl overflow-hidden border border-gray-200 hover:border-gray-300 transition-all duration-500 h-full">
-                    <div className="aspect-[5/6] md:aspect-[4/5] overflow-hidden bg-gradient-to-br from-gray-100 to-gray-50">
-                      <img
-                        src={feature.image}
-                        alt={feature.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                      />
-                    </div>
-                    <div className="p-5 md:p-8">
-                      <h3 className="text-[18px] md:text-[24px] font-medium text-gray-900 mb-2 md:mb-3 tracking-tight">
-                        {feature.title}
-                      </h3>
-                      <p className="text-[13px] md:text-[15px] text-gray-600 leading-relaxed">
-                        {feature.description}
-                      </p>
-                    </div>
+                <div className="bg-white rounded-xl overflow-hidden transition-all duration-500 h-full">
+                  <div className="aspect-square overflow-hidden mb-4 md:mb-6">
+                    <img
+                      src={feature.image}
+                      alt={feature.title}
+                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-700"
+                    />
+                  </div>
+                  <div className="px-2">
+                    <h3 className="text-[14px] md:text-[20px] font-medium text-gray-900 mb-2 md:mb-3 tracking-tight">
+                      {feature.title}
+                    </h3>
+                    <p className="text-[11px] md:text-[14px] text-gray-600 leading-relaxed">
+                      {feature.description}
+                    </p>
                   </div>
                 </div>
-              ))}
-            </div>
-
-            {canScrollRight && (
-              <button
-                onClick={() => scroll('right')}
-                className="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 w-12 h-12 items-center justify-center rounded-full bg-white shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200"
-                aria-label="Scroll right"
-              >
-                <ChevronRight className="h-5 w-5 text-gray-900" />
-              </button>
-            )}
+              </div>
+            ))}
           </div>
         </div>
       </section>
