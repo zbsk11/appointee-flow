@@ -4,7 +4,7 @@ import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, TrendingUp, BarChart3, CheckCircle, Quote, Sparkles, Gift, ArrowRight, Star, Twitter, CreditCard, Search } from "lucide-react";
+import { Calendar, TrendingUp, BarChart3, CheckCircle, Quote, Sparkles, Gift, ArrowRight, Star, Twitter, CreditCard, Search, ChevronLeft, ChevronRight } from "lucide-react";
 import dashboardHero from "@/assets/dashboard-hero.jpg";
 import teamPhoto from "@/assets/team-photo.jpg";
 import devicesMockup from "@/assets/devices-mockup.jpg";
@@ -14,13 +14,20 @@ import paymentPhone2 from "@/assets/payment-phone-2.png";
 import { CalendarPreview } from "@/components/features/CalendarPreview";
 import { SmartPricingPreview } from "@/components/features/SmartPricingPreview";
 import { BookingsPreview } from "@/components/features/BookingsPreview";
-import { CalendarViewPreview } from "@/components/features/CalendarViewPreview";
-import { CustomerDashboardPreview } from "@/components/features/CustomerDashboardPreview";
-import { RevenueTrackingPreview } from "@/components/features/RevenueTrackingPreview";
+import useEmblaCarousel from 'embla-carousel-react';
+import { useCallback } from 'react';
 
 export function MarketingLanding() {
   const [isVisible, setIsVisible] = useState(false);
   const [showStickyNav, setShowStickyNav] = useState(false);
+  const [emblaRef, emblaApi] = useEmblaCarousel({ 
+    loop: false, 
+    align: 'start',
+    slidesToScroll: 1,
+    breakpoints: {
+      '(min-width: 768px)': { slidesToScroll: 1 }
+    }
+  });
 
   useEffect(() => {
     setIsVisible(true);
@@ -33,20 +40,49 @@ export function MarketingLanding() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const scrollPrev = useCallback(() => {
+    if (emblaApi) emblaApi.scrollPrev();
+  }, [emblaApi]);
+
+  const scrollNext = useCallback(() => {
+    if (emblaApi) emblaApi.scrollNext();
+  }, [emblaApi]);
+
   const features = [
     {
       title: "Calendar Management",
+      label: "Booking Management",
       description: "Intuitive calendar view to manage all your bookings in one place. See availability, manage time slots, and handle appointments effortlessly.",
       component: <CalendarPreview />,
     },
     {
       title: "Smart Pricing",
+      label: "Revenue Optimization",
       description: "Dynamic pricing rules that automatically adjust based on demand, time of day, or season. Maximize revenue while staying competitive.",
       component: <SmartPricingPreview />,
     },
     {
       title: "Client Management",
+      label: "Customer Relations",
       description: "Build lasting relationships with integrated customer profiles, booking history, and personalized communication tools.",
+      component: <BookingsPreview />,
+    },
+    {
+      title: "Analytics & Reports",
+      label: "Business Intelligence",
+      description: "Comprehensive insights into your business performance with real-time analytics and detailed reporting tools.",
+      component: <CalendarPreview />,
+    },
+    {
+      title: "Payment Processing",
+      label: "Secure Transactions",
+      description: "Accept payments seamlessly with integrated payment processing. Secure, fast, and reliable for both you and your clients.",
+      component: <SmartPricingPreview />,
+    },
+    {
+      title: "Team Management",
+      label: "Staff Coordination",
+      description: "Efficiently manage your team with role-based access, scheduling tools, and performance tracking all in one place.",
       component: <BookingsPreview />,
     },
   ];
@@ -252,90 +288,6 @@ export function MarketingLanding() {
                 <p className="text-xs md:text-sm text-gray-600 leading-relaxed text-left font-sans font-normal max-w-sm">
                   {features[1].description}
                 </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Software Showcase Section - Moved here */}
-      <section className="py-24 md:py-40 px-6 md:px-12 bg-white">
-        <div className="max-w-7xl mx-auto">
-          {/* Header */}
-          <div className="mb-16 md:mb-24 text-center animate-fade-in">
-            <p className="text-xs md:text-sm text-gray-500 mb-3 font-medium tracking-wide uppercase">Best platform</p>
-            <h2 className="text-2xl md:text-4xl font-semibold text-gray-900 mb-4 md:mb-6 tracking-tight">Reservet Software</h2>
-            <p className="text-sm md:text-base text-gray-600 max-w-2xl mx-auto leading-relaxed">
-              Extraordinary ease of use, enjoy the powerful features, and experience the efficiency of modern booking management.
-            </p>
-          </div>
-
-          {/* Mobile Layout: 2 on top row, 1 bigger below */}
-          <div className="md:hidden space-y-6">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="group cursor-pointer">
-                <div className="bg-gradient-to-br from-blue-100 to-blue-200 rounded-2xl aspect-square mb-3 overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:shadow-xl">
-                  <CalendarViewPreview />
-                </div>
-                <div className="space-y-1 px-1">
-                  <p className="text-[10px] text-gray-500 font-medium">Booking Management</p>
-                  <h3 className="text-sm font-semibold text-gray-900">Smart Calendar View</h3>
-                </div>
-              </div>
-
-              <div className="group cursor-pointer">
-                <div className="bg-gradient-to-br from-green-100 to-green-200 rounded-2xl aspect-square mb-3 overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:shadow-xl">
-                  <RevenueTrackingPreview />
-                </div>
-                <div className="space-y-1 px-1">
-                  <p className="text-[10px] text-gray-500 font-medium">Analytics & Insights</p>
-                  <h3 className="text-sm font-semibold text-gray-900">Revenue Tracking</h3>
-                </div>
-              </div>
-            </div>
-
-            <div className="group cursor-pointer">
-              <div className="bg-gradient-to-br from-purple-100 to-purple-200 rounded-2xl aspect-[16/10] mb-3 overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:shadow-xl">
-                <CustomerDashboardPreview />
-              </div>
-              <div className="space-y-1 px-1">
-                <p className="text-[10px] text-gray-500 font-medium">Client Management</p>
-                <h3 className="text-sm font-semibold text-gray-900">Customer Dashboard</h3>
-              </div>
-            </div>
-          </div>
-
-          {/* Desktop Layout: 2 in left column, 1 in right column */}
-          <div className="hidden md:grid md:grid-cols-2 gap-8">
-            <div className="space-y-8">
-              <div className="group cursor-pointer animate-fade-in" style={{ animationDelay: '0.1s' }}>
-                <div className="bg-gradient-to-br from-blue-100 to-blue-200 rounded-3xl aspect-square mb-4 overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:shadow-xl">
-                  <CalendarViewPreview />
-                </div>
-                <div className="space-y-1 px-2">
-                  <p className="text-xs text-gray-500 font-medium">Booking Management</p>
-                  <h3 className="text-lg font-semibold text-gray-900">Smart Calendar View</h3>
-                </div>
-              </div>
-
-              <div className="group cursor-pointer animate-fade-in" style={{ animationDelay: '0.2s' }}>
-                <div className="bg-gradient-to-br from-green-100 to-green-200 rounded-3xl aspect-square mb-4 overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:shadow-xl">
-                  <RevenueTrackingPreview />
-                </div>
-                <div className="space-y-1 px-2">
-                  <p className="text-xs text-gray-500 font-medium">Analytics & Insights</p>
-                  <h3 className="text-lg font-semibold text-gray-900">Revenue Tracking</h3>
-                </div>
-              </div>
-            </div>
-
-            <div className="group cursor-pointer h-full animate-fade-in" style={{ animationDelay: '0.3s' }}>
-              <div className="bg-gradient-to-br from-purple-100 to-purple-200 rounded-3xl h-full mb-4 overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:shadow-xl">
-                <CustomerDashboardPreview />
-              </div>
-              <div className="space-y-1 px-2">
-                <p className="text-xs text-gray-500 font-medium">Client Management</p>
-                <h3 className="text-lg font-semibold text-gray-900">Customer Dashboard</h3>
               </div>
             </div>
           </div>
