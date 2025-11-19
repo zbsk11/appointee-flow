@@ -87,7 +87,7 @@ export function MarketingLanding() {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-24 pb-16 md:pb-20 px-6 md:px-8 bg-gradient-to-b from-[#b91c1c] via-[#dc2626] to-[#ef4444]">
+      <section className="relative overflow-hidden pt-16 pb-8 md:pb-12 px-6 md:px-8 bg-gradient-to-b from-[#b91c1c] via-[#dc2626] to-[#ef4444]">
         {/* Snow Effect */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-b from-white/5 via-transparent to-transparent"></div>
@@ -106,35 +106,35 @@ export function MarketingLanding() {
           ))}
         </div>
         
-        <div className="max-w-[1000px] mx-auto relative z-10">
+        <div className="max-w-[900px] mx-auto relative z-10">
           <div 
             className={`text-center transition-all duration-1200 ease-out ${
               isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
             }`}
           >
-            <Badge variant="secondary" className="mb-10 px-3 py-1 text-xs md:text-sm font-medium rounded-full bg-white/20 hover:bg-white/30 text-white border-0 backdrop-blur-sm">
+            <Badge variant="secondary" className="mb-4 px-2.5 py-0.5 text-[10px] md:text-xs font-medium rounded-full bg-white/20 hover:bg-white/30 text-white border-0 backdrop-blur-sm">
               Beta
             </Badge>
             
-            <h1 className="text-[32px] md:text-[88px] lg:text-[108px] font-medium text-white mb-6 md:mb-8 tracking-[-0.03em] leading-[0.95] px-4 drop-shadow-lg">
+            <h1 className="text-[28px] md:text-[64px] lg:text-[80px] font-medium text-white mb-3 md:mb-5 tracking-[-0.03em] leading-[0.95] px-4 drop-shadow-lg">
               Your Seamless Booking Platform
             </h1>
             
-            <p className="text-[11px] md:text-[21px] text-white/90 mb-6 md:mb-20 max-w-[680px] mx-auto leading-[1.6] font-normal px-4 drop-shadow-md">
+            <p className="text-[10px] md:text-[17px] text-white/90 mb-4 md:mb-12 max-w-[600px] mx-auto leading-[1.5] font-normal px-4 drop-shadow-md">
               Empower your business with intelligent reservation management. The complete platform for bookings, clients, and growth — all in one place.
             </p>
             
-            <div className="flex flex-row gap-2 md:gap-5 justify-center items-center mb-12 md:mb-32 px-4">
+            <div className="flex flex-row gap-2 md:gap-4 justify-center items-center mb-8 md:mb-16 px-4">
               <Button 
                 size="lg" 
-                className="text-xs md:text-base px-4 py-2.5 md:px-9 md:py-6 bg-gray-900 text-white hover:bg-gray-800 transition-all duration-300 ease-out rounded-xl shadow-sm hover:shadow-md font-medium"
+                className="text-[10px] md:text-sm px-3 py-2 md:px-6 md:py-4 bg-gray-900 text-white hover:bg-gray-800 transition-all duration-300 ease-out rounded-xl shadow-sm hover:shadow-md font-medium"
               >
                 Get Started
               </Button>
               <Button 
                 size="lg" 
                 variant="ghost" 
-                className="text-xs md:text-base px-4 py-2.5 md:px-9 md:py-6 hover:bg-white/10 transition-all duration-300 ease-out rounded-xl font-medium text-white border border-white/20"
+                className="text-[10px] md:text-sm px-3 py-2 md:px-6 md:py-4 hover:bg-white/10 transition-all duration-300 ease-out rounded-xl font-medium text-white border border-white/20"
                 onClick={() => window.location.href = '/contact-enquiry'}
               >
                 Request Callback
