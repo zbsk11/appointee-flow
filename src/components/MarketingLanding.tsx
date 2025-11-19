@@ -4,6 +4,7 @@ import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Calendar, TrendingUp, BarChart3, CheckCircle, Quote, Sparkles, Gift, ArrowRight, Star, Twitter, CreditCard, Search, Plus, ShieldCheck } from "lucide-react";
 import dashboardHero from "@/assets/dashboard-hero.jpg";
 import teamPhoto from "@/assets/team-photo.jpg";
@@ -281,7 +282,7 @@ export function MarketingLanding() {
           {/* Mobile: Horizontal scroll, Desktop: Grid */}
           <div className="flex md:grid md:grid-cols-2 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory scrollbar-hide pb-4 ml-6 pr-6 md:mx-0">
             {/* Card 1 - Seamless Booking Flow */}
-            <div className="min-w-[70vw] md:min-w-0 bg-black rounded-3xl p-4 md:p-8 lg:p-12 shadow-sm hover:shadow-md transition-shadow duration-300 snap-center flex-shrink-0">
+            <div className="min-w-[70vw] md:min-w-0 bg-black/95 backdrop-blur-xl rounded-3xl p-4 md:p-8 lg:p-12 shadow-sm hover:shadow-md transition-shadow duration-300 snap-center flex-shrink-0 border border-white/10">
               <h3 className="text-base md:text-lg lg:text-xl font-semibold text-white mb-2 md:mb-3">
                 Seamless Booking Flow
               </h3>
@@ -293,7 +294,7 @@ export function MarketingLanding() {
               </a>
 
               {/* Booking Flow Preview */}
-              <div className="mt-4 md:mt-6 bg-white rounded-2xl overflow-hidden shadow-sm max-w-[220px] md:max-w-[280px] mx-auto border border-black">
+              <div className="mt-4 md:mt-6 bg-white rounded-2xl overflow-hidden shadow-sm max-w-[220px] md:max-w-[320px] lg:max-w-[360px] mx-auto border border-black">
                 {/* Header */}
                 <div className="px-2.5 md:px-3 py-1.5 md:py-2 border-b border-gray-200">
                   <h3 className="text-[10px] md:text-xs font-semibold text-black">Services</h3>
@@ -359,7 +360,7 @@ export function MarketingLanding() {
             </div>
 
             {/* Card 2 - Secure Payment Processing */}
-            <div className="min-w-[70vw] md:min-w-0 bg-black rounded-3xl p-4 md:p-8 lg:p-12 shadow-sm hover:shadow-md transition-shadow duration-300 snap-center flex-shrink-0">
+            <div className="min-w-[70vw] md:min-w-0 bg-black/95 backdrop-blur-xl rounded-3xl p-4 md:p-8 lg:p-12 shadow-sm hover:shadow-md transition-shadow duration-300 snap-center flex-shrink-0 border border-white/10">
               <h3 className="text-base md:text-lg lg:text-xl font-semibold text-white mb-2 md:mb-3">
                 Secure Payment Processing
               </h3>
@@ -371,7 +372,7 @@ export function MarketingLanding() {
               </a>
               
               {/* Payment Flow Preview */}
-              <div className="mt-4 md:mt-6 bg-white rounded-2xl overflow-hidden shadow-sm max-w-[220px] md:max-w-[280px] mx-auto border border-black">
+              <div className="mt-4 md:mt-6 bg-white rounded-2xl overflow-hidden shadow-sm max-w-[220px] md:max-w-[320px] lg:max-w-[360px] mx-auto border border-black">
                 {/* Header */}
                 <div className="px-2.5 md:px-3 py-1.5 md:py-2 border-b border-gray-200">
                   <h3 className="text-[10px] md:text-xs font-semibold text-black">Customer Details</h3>
@@ -482,7 +483,7 @@ export function MarketingLanding() {
             <div className="min-w-[240px] max-w-[240px] flex-shrink-0 snap-center bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200">
               <div className="relative h-48">
                 <img src={provider1} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-white via-white/60 to-transparent"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white via-white/80 to-transparent"></div>
                 <Quote className="absolute top-4 left-4 h-8 w-8 text-gray-900" />
               </div>
               <div className="p-5">
@@ -497,7 +498,7 @@ export function MarketingLanding() {
             <div className="min-w-[240px] max-w-[240px] flex-shrink-0 snap-center bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200">
               <div className="relative h-48">
                 <img src={provider2} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-white via-white/60 to-transparent"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white via-white/80 to-transparent"></div>
                 <Quote className="absolute top-4 left-4 h-8 w-8 text-gray-900" />
               </div>
               <div className="p-5">
@@ -512,7 +513,7 @@ export function MarketingLanding() {
             <div className="min-w-[240px] max-w-[240px] flex-shrink-0 snap-center bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200">
               <div className="relative h-48">
                 <img src={provider3} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-white via-white/60 to-transparent"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white via-white/80 to-transparent"></div>
                 <Quote className="absolute top-4 left-4 h-8 w-8 text-gray-900" />
               </div>
               <div className="p-5">
@@ -530,7 +531,7 @@ export function MarketingLanding() {
             <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
               <div className="relative h-64">
                 <img src={provider1} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-white via-white/60 to-transparent"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white via-white/80 to-transparent"></div>
                 <Quote className="absolute top-6 left-6 h-10 w-10 text-gray-900" />
               </div>
               <div className="p-6">
@@ -545,7 +546,7 @@ export function MarketingLanding() {
             <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
               <div className="relative h-64">
                 <img src={provider2} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-white via-white/60 to-transparent"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white via-white/80 to-transparent"></div>
                 <Quote className="absolute top-6 left-6 h-10 w-10 text-gray-900" />
               </div>
               <div className="p-6">
@@ -560,7 +561,7 @@ export function MarketingLanding() {
             <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
               <div className="relative h-64">
                 <img src={provider3} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-white via-white/60 to-transparent"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white via-white/80 to-transparent"></div>
                 <Quote className="absolute top-6 left-6 h-10 w-10 text-gray-900" />
               </div>
               <div className="p-6">
@@ -584,6 +585,7 @@ export function MarketingLanding() {
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-transparent"></div>
+            <div className="absolute bottom-0 left-0 right-0 h-32 md:h-40 bg-gradient-to-t from-black/60 via-black/30 to-transparent"></div>
             
             <div className="absolute inset-0 flex items-center px-4 md:px-12">
               <div className="max-w-[500px]">
@@ -620,6 +622,76 @@ export function MarketingLanding() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* FAQ Section */}
+      <section className="py-16 md:py-24 px-6 md:px-8 bg-black">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-12 md:mb-16">
+            <h2 className="text-3xl md:text-5xl font-semibold text-white mb-4">
+              Frequently Asked Questions
+            </h2>
+            <p className="text-gray-400 text-sm md:text-base">
+              Everything you need to know about Reservet
+            </p>
+          </div>
+
+          <Accordion type="single" collapsible className="space-y-4">
+            <AccordionItem value="item-1" className="border border-white/10 rounded-2xl px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
+              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-base md:text-lg font-medium py-5">
+                What is Reservet?
+              </AccordionTrigger>
+              <AccordionContent className="text-gray-400 text-sm md:text-base pb-5">
+                Reservet is a comprehensive booking and business management platform designed for service professionals. It streamlines scheduling, payments, client management, and more in one powerful solution.
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="item-2" className="border border-white/10 rounded-2xl px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
+              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-base md:text-lg font-medium py-5">
+                How does the booking system work?
+              </AccordionTrigger>
+              <AccordionContent className="text-gray-400 text-sm md:text-base pb-5">
+                Customers can easily browse your services, select add-ons, choose their preferred time slots, and complete bookings with instant confirmations. The system integrates seamlessly with your calendar and sends automatic notifications.
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="item-3" className="border border-white/10 rounded-2xl px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
+              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-base md:text-lg font-medium py-5">
+                What payment methods do you support?
+              </AccordionTrigger>
+              <AccordionContent className="text-gray-400 text-sm md:text-base pb-5">
+                We integrate with Stripe to support all major payment methods including credit/debit cards, Klarna, Revolut, and Amazon Pay. You can accept both deposits and full payments securely.
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="item-4" className="border border-white/10 rounded-2xl px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
+              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-base md:text-lg font-medium py-5">
+                Can I manage multiple locations or staff members?
+              </AccordionTrigger>
+              <AccordionContent className="text-gray-400 text-sm md:text-base pb-5">
+                Yes! Reservet supports multi-location businesses and team management. You can assign services to specific staff members, manage individual schedules, and track performance across all your locations.
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="item-5" className="border border-white/10 rounded-2xl px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
+              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-base md:text-lg font-medium py-5">
+                Is there a free trial available?
+              </AccordionTrigger>
+              <AccordionContent className="text-gray-400 text-sm md:text-base pb-5">
+                Yes! We offer a 14-day free trial with full access to all features. No credit card required. Plus, with our holiday special, you can save 25% on annual plans when you're ready to upgrade.
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="item-6" className="border border-white/10 rounded-2xl px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
+              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-base md:text-lg font-medium py-5">
+                How does smart pricing work?
+              </AccordionTrigger>
+              <AccordionContent className="text-gray-400 text-sm md:text-base pb-5">
+                Our smart pricing feature allows you to set dynamic pricing rules based on time of day, day of week, or special dates. Maximize your revenue during peak hours and offer competitive rates during off-peak times automatically.
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </div>
       </section>
 
