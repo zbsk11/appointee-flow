@@ -203,13 +203,13 @@ export function MarketingLanding() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-16">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10 max-w-6xl mx-auto">
             {features.map((feature, index) => (
               <div
                 key={index}
                 className="flex flex-col"
               >
-                <div className="aspect-square overflow-hidden mb-6 md:mb-8">
+                <div className="aspect-square overflow-hidden mb-6 md:mb-8 w-full">
                   <img
                     src={feature.image}
                     alt={feature.title}
