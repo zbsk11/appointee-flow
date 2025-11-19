@@ -34,11 +34,6 @@ export function MarketingLanding() {
       description: "Automate your scheduling with intelligent booking flows. Let customers book instantly while you manage everything from one elegant dashboard."
     },
     {
-      image: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/feature2.jpg",
-      title: "Analytics",
-      description: "Real-time insights into your business performance. Track bookings, revenue, and customer behavior with beautiful visualizations."
-    },
-    {
       image: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/feature3.jpg",
       title: "Automation",
       description: "Save hours every week with automated confirmations, reminders, and follow-ups. Focus on your business, not admin work."
@@ -208,7 +203,7 @@ export function MarketingLanding() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-12">
             {features.map((feature, index) => (
               <div
                 key={index}
