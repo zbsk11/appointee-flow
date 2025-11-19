@@ -204,9 +204,15 @@ export function ReservetLanding() {
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-24 pb-12 md:pt-32 md:pb-20 min-h-[70vh] md:min-h-[85vh] flex items-center px-4 md:px-8"
         style={{
-          background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%)',
+          background: 'linear-gradient(135deg, #b91c1c 0%, #dc2626 40%, #ef4444 100%)',
         }}
       >
+        {/* Snowflake Background Pattern */}
+        <div className="absolute inset-0 opacity-20 pointer-events-none" style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M50 10 L50 90 M10 50 L90 50 M25 25 L75 75 M75 25 L25 75 M50 20 L45 15 M50 20 L55 15 M50 80 L45 85 M50 80 L55 85 M20 50 L15 45 M20 50 L15 55 M80 50 L85 45 M80 50 L85 55 M30 30 L25 25 M30 30 L35 25 M70 70 L65 75 M70 70 L75 75 M70 30 L65 25 M70 30 L75 25 M30 70 L25 75 M30 70 L35 75' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E")`,
+          backgroundSize: '120px 120px',
+          backgroundRepeat: 'repeat',
+        }} />
         <SnowEffect />
         
         {/* Snow Ground at Bottom */}
