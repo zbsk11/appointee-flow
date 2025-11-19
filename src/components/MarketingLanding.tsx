@@ -34,19 +34,15 @@ export function MarketingLanding() {
   return (
     <div className="min-h-screen bg-white">
       {/* Christmas Deal Banner - Not Sticky */}
-      <div className="bg-gradient-to-r from-[hsl(355,78%,48%)] to-[hsl(355,78%,52%)] text-white py-2 px-4 text-center border-b border-white/10">
-        <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 flex-wrap">
-          <Gift className="h-4 w-4 animate-pulse" />
-          <p className="text-xs md:text-sm font-medium">
-            Holiday Special: Save <span className="font-bold">25%</span> on annual plans
+      <div className="bg-gradient-to-r from-[hsl(355,78%,48%)] to-[hsl(355,78%,52%)] text-white py-1 px-3 text-center border-b border-white/10">
+        <div className="max-w-7xl mx-auto flex items-center justify-center gap-1.5 flex-wrap">
+          <Gift className="h-2.5 w-2.5 animate-pulse" />
+          <p className="text-[10px] font-medium">
+            Holiday Special: Save <span className="font-semibold">25%</span> on annual plans
           </p>
-          <Button 
-            variant="outline" 
-            size="sm" 
-            className="hidden md:inline-flex bg-white text-[hsl(355,78%,48%)] hover:bg-white/95 border-0 font-semibold text-xs py-1 px-3 h-auto shadow-sm hover:shadow-md transition-all duration-300"
-          >
-            Claim Offer
-          </Button>
+          <button className="hidden md:inline-flex bg-white text-[hsl(355,78%,48%)] hover:bg-white/95 rounded px-2 py-0.5 text-[9px] font-semibold transition-all">
+            Claim
+          </button>
         </div>
       </div>
       
