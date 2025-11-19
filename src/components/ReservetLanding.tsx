@@ -206,13 +206,13 @@ export function ReservetLanding() {
         }}
       >
         <SnowEffect />
-        
-        {/* Snow ground at bottom */}
-        <img 
-          src={snowGround} 
-          alt="" 
-          className="absolute bottom-0 left-0 right-0 w-full h-32 md:h-40 object-cover object-top pointer-events-none"
-        />
+
+        {/* Snow Ground - match /landing */}
+        <div className="absolute bottom-0 left-0 right-0 pointer-events-none">
+          <svg className="w-full h-32 md:h-40" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M0,60 C300,100 600,20 900,60 C1050,80 1150,90 1200,85 L1200,120 L0,120 Z" fill="#f8fafc" opacity="0.95" />
+          </svg>
+        </div>
 
         <div className="max-w-7xl mx-auto w-full relative z-[5]">
           <div className="text-center mb-12 md:mb-20">
