@@ -29,17 +29,17 @@ export function MarketingLanding() {
 
   const features = [
     {
-      image: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/feature1.jpg",
+      image: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/1.png",
       title: "Smart Booking",
       description: "Automate your scheduling with intelligent booking flows. Let customers book instantly while you manage everything from one elegant dashboard."
     },
     {
-      image: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/feature3.jpg",
+      image: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/2.png",
       title: "Automation",
       description: "Save hours every week with automated confirmations, reminders, and follow-ups. Focus on your business, not admin work."
     },
     {
-      image: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/feature4.jpg",
+      image: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/3.png",
       title: "Client Management",
       description: "Build lasting relationships with integrated customer profiles, booking history, and personalized communication tools."
     }
@@ -203,28 +203,26 @@ export function MarketingLanding() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-16">
             {features.map((feature, index) => (
               <div
                 key={index}
-                className="group"
+                className="flex flex-col"
               >
-                <div className="bg-white rounded-xl overflow-hidden transition-all duration-500 h-full">
-                  <div className="aspect-square overflow-hidden mb-4 md:mb-6">
-                    <img
-                      src={feature.image}
-                      alt={feature.title}
-                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-700"
-                    />
-                  </div>
-                  <div className="px-2">
-                    <h3 className="text-[14px] md:text-[20px] font-medium text-gray-900 mb-2 md:mb-3 tracking-tight">
-                      {feature.title}
-                    </h3>
-                    <p className="text-[11px] md:text-[14px] text-gray-600 leading-relaxed">
-                      {feature.description}
-                    </p>
-                  </div>
+                <div className="aspect-square overflow-hidden mb-6 md:mb-8">
+                  <img
+                    src={feature.image}
+                    alt={feature.title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="flex flex-col gap-3 md:gap-4">
+                  <h3 className="text-lg md:text-2xl font-semibold text-gray-900 tracking-tight">
+                    {feature.title}
+                  </h3>
+                  <p className="text-sm md:text-base text-gray-600 leading-relaxed">
+                    {feature.description}
+                  </p>
                 </div>
               </div>
             ))}
