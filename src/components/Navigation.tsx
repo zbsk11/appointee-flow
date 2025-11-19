@@ -38,11 +38,13 @@ export function Navigation() {
           
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-4">
-            <Button variant="ghost" className={`font-medium transition-colors duration-300 ${
-              isScrolled || isOpen ? 'text-brand-primary hover:text-brand-accent' : 'text-white hover:text-white/80'
-            }`}>
-              Pricing
-            </Button>
+            <Link to="/pricing">
+              <Button variant="ghost" className={`font-medium transition-colors duration-300 ${
+                isScrolled || isOpen ? 'text-brand-primary hover:text-brand-accent' : 'text-white hover:text-white/80'
+              }`}>
+                Pricing
+              </Button>
+            </Link>
             <Button variant="ghost" className={`font-medium transition-colors duration-300 ${
               isScrolled || isOpen ? 'text-brand-primary hover:text-brand-accent' : 'text-white hover:text-white/80'
             }`}>
@@ -79,8 +81,10 @@ export function Navigation() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56 bg-white border border-gray-200 rounded-xl z-50 p-2">
-              <DropdownMenuItem className="cursor-pointer text-brand-primary hover:text-brand-accent hover:bg-gray-50 rounded-lg">
-                Pricing
+              <DropdownMenuItem asChild className="cursor-pointer text-brand-primary hover:text-brand-accent hover:bg-gray-50 rounded-lg">
+                <Link to="/pricing" className="w-full">
+                  Pricing
+                </Link>
               </DropdownMenuItem>
               <DropdownMenuItem className="cursor-pointer text-brand-primary hover:text-brand-accent hover:bg-gray-50 rounded-lg">
                 About

@@ -75,7 +75,7 @@ export function MarketingLanding() {
                   Home
                 </a>
                 <a 
-                  href="#pricing" 
+                  href="/pricing" 
                   className="text-xs md:text-sm font-medium text-gray-700 px-3 py-1.5 md:px-4 md:py-2 rounded-lg transition-all duration-300 hover:text-gray-900 hover:bg-gray-100"
                 >
                   Pricing
