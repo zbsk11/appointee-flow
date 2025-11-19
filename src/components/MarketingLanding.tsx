@@ -200,9 +200,12 @@ export function MarketingLanding() {
                 <h3 className="text-xs font-semibold text-gray-900">Calendar Management</h3>
                 <p className="text-[8px] text-gray-600">Smart scheduling</p>
               </div>
-              <IPhoneMockup className="max-w-[200px] mx-auto">
-                <CalendarPreview />
-              </IPhoneMockup>
+              <div className="relative">
+                <IPhoneMockup className="max-w-[200px] mx-auto">
+                  <CalendarPreview />
+                </IPhoneMockup>
+                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px] pointer-events-none"></div>
+              </div>
             </div>
 
             <div className="group snap-center min-w-[200px] flex-shrink-0">
@@ -210,9 +213,12 @@ export function MarketingLanding() {
                 <h3 className="text-xs font-semibold text-gray-900">Booking Management</h3>
                 <p className="text-[8px] text-gray-600">Streamlined workflow</p>
               </div>
-              <IPhoneMockup className="max-w-[200px] mx-auto">
-                <BookingsPreview />
-              </IPhoneMockup>
+              <div className="relative">
+                <IPhoneMockup className="max-w-[200px] mx-auto">
+                  <BookingsPreview />
+                </IPhoneMockup>
+                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px] pointer-events-none"></div>
+              </div>
             </div>
 
             <div className="group snap-center min-w-[200px] flex-shrink-0">
@@ -220,9 +226,12 @@ export function MarketingLanding() {
                 <h3 className="text-xs font-semibold text-gray-900">Smart Pricing</h3>
                 <p className="text-[8px] text-gray-600">Dynamic pricing</p>
               </div>
-              <IPhoneMockup className="max-w-[200px] mx-auto">
-                <SmartPricingPreview />
-              </IPhoneMockup>
+              <div className="relative">
+                <IPhoneMockup className="max-w-[200px] mx-auto">
+                  <SmartPricingPreview />
+                </IPhoneMockup>
+                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px] pointer-events-none"></div>
+              </div>
             </div>
           </div>
 
@@ -233,9 +242,12 @@ export function MarketingLanding() {
                 <h3 className="text-base font-semibold text-gray-900">Calendar Management</h3>
                 <p className="text-xs text-gray-600">Smart scheduling</p>
               </div>
-              <IPhoneMockup className="max-w-[300px] mx-auto">
-                <CalendarPreview />
-              </IPhoneMockup>
+              <div className="relative">
+                <IPhoneMockup className="max-w-[300px] mx-auto">
+                  <CalendarPreview />
+                </IPhoneMockup>
+                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px] pointer-events-none"></div>
+              </div>
             </div>
 
             <div className="group animate-fade-in" style={{ animationDelay: '0.2s' }}>
@@ -243,9 +255,12 @@ export function MarketingLanding() {
                 <h3 className="text-base font-semibold text-gray-900">Booking Management</h3>
                 <p className="text-xs text-gray-600">Streamlined workflow</p>
               </div>
-              <IPhoneMockup className="max-w-[300px] mx-auto">
-                <BookingsPreview />
-              </IPhoneMockup>
+              <div className="relative">
+                <IPhoneMockup className="max-w-[300px] mx-auto">
+                  <BookingsPreview />
+                </IPhoneMockup>
+                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px] pointer-events-none"></div>
+              </div>
             </div>
 
             <div className="group animate-fade-in" style={{ animationDelay: '0.3s' }}>
@@ -253,9 +268,12 @@ export function MarketingLanding() {
                 <h3 className="text-base font-semibold text-gray-900">Smart Pricing</h3>
                 <p className="text-xs text-gray-600">Dynamic pricing</p>
               </div>
-              <IPhoneMockup className="max-w-[300px] mx-auto">
-                <SmartPricingPreview />
-              </IPhoneMockup>
+              <div className="relative">
+                <IPhoneMockup className="max-w-[300px] mx-auto">
+                  <SmartPricingPreview />
+                </IPhoneMockup>
+                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px] pointer-events-none"></div>
+              </div>
             </div>
           </div>
         </div>
