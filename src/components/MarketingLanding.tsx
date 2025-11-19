@@ -4,7 +4,7 @@ import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, TrendingUp, BarChart3, CheckCircle, Quote, Sparkles, Gift, ArrowRight, Star, Twitter, CreditCard, Search } from "lucide-react";
+import { Calendar, TrendingUp, BarChart3, CheckCircle, Quote, Sparkles, Gift, ArrowRight, Star, Twitter, CreditCard, Search, Plus, ShieldCheck } from "lucide-react";
 import dashboardHero from "@/assets/dashboard-hero.jpg";
 import teamPhoto from "@/assets/team-photo.jpg";
 import devicesMockup from "@/assets/devices-mockup.jpg";
@@ -288,15 +288,52 @@ export function MarketingLanding() {
               </a>
               
               {/* Booking Flow Preview */}
-              <div className="mt-8 flex justify-center">
-                <div className="w-full max-w-sm">
-                  <IPhoneMockup>
-                    <BookingServices 
-                      business={{ id: 'demo', name: 'Demo Business' }}
-                      selectedServices={[]}
-                      onServicesChange={() => {}}
-                    />
-                  </IPhoneMockup>
+              <div className="mt-8 bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+                {/* Header */}
+                <div className="px-6 py-4 border-b border-gray-200">
+                  <h3 className="text-2xl font-bold text-gray-900">Services</h3>
+                </div>
+                
+                {/* Category Tabs */}
+                <div className="flex gap-2 px-6 py-4 overflow-x-auto border-b border-gray-100">
+                  <button className="px-4 py-2 rounded-lg bg-gray-900 text-white text-sm font-medium whitespace-nowrap">Beard</button>
+                  <button className="px-4 py-2 rounded-lg bg-white border border-gray-200 text-gray-700 text-sm font-medium whitespace-nowrap">Colour</button>
+                  <button className="px-4 py-2 rounded-lg bg-white border border-gray-200 text-gray-700 text-sm font-medium whitespace-nowrap">Hair</button>
+                </div>
+                
+                {/* Services List */}
+                <div className="p-6 space-y-4">
+                  <div className="text-xs font-semibold text-gray-500 tracking-wide uppercase">BEARD</div>
+                  
+                  {/* Service 1 */}
+                  <div className="flex items-start justify-between p-4 rounded-xl border border-gray-200 hover:border-gray-300 transition-colors">
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between mb-1">
+                        <h4 className="font-semibold text-gray-900">Mustache Trim</h4>
+                        <button className="w-6 h-6 rounded-full border-2 border-gray-300 flex items-center justify-center">
+                          <Plus className="w-4 h-4 text-gray-400" />
+                        </button>
+                      </div>
+                      <p className="text-sm text-gray-500 mb-2">15 mins</p>
+                      <p className="font-bold text-gray-900">£25</p>
+                      <p className="text-sm text-gray-600 mt-1">Precision mustache styling</p>
+                    </div>
+                  </div>
+                  
+                  {/* Service 2 */}
+                  <div className="flex items-start justify-between p-4 rounded-xl border border-gray-200 hover:border-gray-300 transition-colors">
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between mb-1">
+                        <h4 className="font-semibold text-gray-900">Beard Shape</h4>
+                        <button className="w-6 h-6 rounded-full border-2 border-gray-300 flex items-center justify-center">
+                          <Plus className="w-4 h-4 text-gray-400" />
+                        </button>
+                      </div>
+                      <p className="text-sm text-gray-500 mb-2">25 mins</p>
+                      <p className="font-bold text-gray-900">£38</p>
+                      <p className="text-sm text-gray-600 mt-1">Professional beard sculpting</p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -314,30 +351,84 @@ export function MarketingLanding() {
               </a>
               
               {/* Payment Flow Preview */}
-              <div className="mt-8 flex justify-center">
-                <div className="w-full max-w-sm">
-                  <IPhoneMockup>
-                    <BookingPayment 
-                      business={{ id: 'demo', name: 'Demo Business' }}
-                      bookingData={{
-                        serviceId: 'demo-service',
-                        serviceName: 'Premium Cut',
-                        servicePrice: 45,
-                        serviceDuration: 60,
-                        startAt: new Date().toISOString(),
-                        endAt: new Date().toISOString(),
-                        staffId: 'demo-staff',
-                        customerName: 'John Smith',
-                        customerEmail: 'john@example.com',
-                        customerPhone: '+44 7700 900000',
-                        selectedAddons: [],
-                        totalPrice: 45,
-                        depositRequired: true,
-                        depositAmount: 10
-                      }}
-                      onPaymentSuccess={() => {}}
-                    />
-                  </IPhoneMockup>
+              <div className="mt-8 bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+                {/* Header */}
+                <div className="px-6 py-4 border-b border-gray-200">
+                  <h3 className="text-2xl font-bold text-gray-900">Your details</h3>
+                </div>
+                
+                {/* Form Content */}
+                <div className="p-6 space-y-4">
+                  {/* Full Name */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <div className="px-4 py-3 bg-blue-50 rounded-lg text-gray-900">james arthur</div>
+                  </div>
+                  
+                  {/* Email */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <div className="px-4 py-3 bg-blue-50 rounded-lg text-gray-900">zbedits1@gmail.com</div>
+                  </div>
+                  
+                  {/* Phone */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Telephone</label>
+                    <div className="flex gap-2">
+                      <div className="px-3 py-3 bg-white border border-gray-200 rounded-lg text-gray-900 w-20">+44</div>
+                      <div className="flex-1 px-4 py-3 bg-blue-50 rounded-lg text-gray-900">7379393184</div>
+                    </div>
+                  </div>
+                  
+                  {/* Success Message */}
+                  <div className="flex items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-lg">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <span className="text-sm text-green-700">Email verified successfully</span>
+                  </div>
+                  
+                  {/* Payment Section */}
+                  <div className="pt-4 space-y-4">
+                    <div className="flex items-start gap-3 p-4 bg-blue-50 rounded-xl">
+                      <CreditCard className="w-6 h-6 text-blue-600 mt-0.5" />
+                      <div>
+                        <div className="font-semibold text-gray-900">Payment Required</div>
+                        <div className="text-sm text-gray-600">Amount to pay: <span className="text-blue-600 font-semibold">£10.00</span></div>
+                      </div>
+                    </div>
+                    
+                    {/* Payment Methods */}
+                    <div className="grid grid-cols-4 gap-2">
+                      <button className="p-3 border-2 border-blue-600 bg-blue-50 rounded-lg text-center">
+                        <CreditCard className="w-5 h-5 mx-auto text-blue-600 mb-1" />
+                        <span className="text-xs font-medium text-blue-600">Card</span>
+                      </button>
+                      <button className="p-3 border border-gray-200 rounded-lg text-center">
+                        <div className="w-5 h-5 mx-auto bg-pink-100 rounded mb-1 flex items-center justify-center">
+                          <span className="text-xs font-bold text-pink-600">K</span>
+                        </div>
+                        <span className="text-xs text-gray-700">Klarna</span>
+                      </button>
+                      <button className="p-3 border border-gray-200 rounded-lg text-center">
+                        <div className="w-5 h-5 mx-auto bg-black rounded mb-1"></div>
+                        <span className="text-xs text-gray-700">Revolut</span>
+                      </button>
+                      <button className="p-3 border border-gray-200 rounded-lg text-center">
+                        <div className="w-5 h-5 mx-auto bg-gray-100 rounded mb-1"></div>
+                        <span className="text-xs text-gray-700">Amazon</span>
+                      </button>
+                    </div>
+                    
+                    {/* Complete Button */}
+                    <button className="w-full py-4 bg-gray-900 text-white rounded-xl font-semibold hover:bg-gray-800 transition-colors flex items-center justify-center gap-2">
+                      <ShieldCheck className="w-5 h-5" />
+                      Complete Booking & Pay
+                    </button>
+                    
+                    <p className="text-xs text-center text-gray-500">
+                      <ShieldCheck className="w-4 h-4 inline mr-1" />
+                      Secured by Stripe · Your payment info is encrypted
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
