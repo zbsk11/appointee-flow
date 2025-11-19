@@ -261,7 +261,7 @@ export function MarketingLanding() {
       </section>
 
       {/* Feature Essentials Section - Apple Style */}
-      <section className="pt-12 md:pt-16 pb-16 md:pb-24 md:px-16 bg-gray-50">
+      <section className="pt-12 md:pt-16 pb-8 md:pb-16 md:px-16 bg-gray-50">
         <div className="max-w-7xl mx-auto">
           <div className="mb-8 md:mb-12 text-left md:text-center px-6 md:px-0">
             <p className="text-[10px] md:text-xs text-gray-500 mb-2 md:mb-3 font-semibold tracking-wider uppercase">Powerful Features</p>
@@ -279,7 +279,7 @@ export function MarketingLanding() {
           </div>
 
           {/* Mobile: Horizontal scroll, Desktop: Grid */}
-          <div className="flex md:grid md:grid-cols-2 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory scrollbar-hide pb-4 ml-6 md:mx-0">
+          <div className="flex md:grid md:grid-cols-2 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory scrollbar-hide pb-4 ml-6 pr-6 md:mx-0">
             {/* Card 1 - Seamless Booking Flow */}
             <div className="min-w-[70vw] md:min-w-0 bg-black rounded-3xl p-4 md:p-8 lg:p-12 shadow-sm hover:shadow-md transition-shadow duration-300 snap-center flex-shrink-0">
               <h3 className="text-base md:text-lg lg:text-xl font-semibold text-white mb-2 md:mb-3">
@@ -457,7 +457,7 @@ export function MarketingLanding() {
       </section>
 
       {/* Testimonials Section */}
-      <section className="pt-12 md:pt-16 pb-16 md:pb-24 md:px-16 bg-white">
+      <section className="pt-12 md:pt-16 pb-8 md:pb-16 md:px-16 bg-white">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
           <div className="mb-8 md:mb-12 text-left md:text-center px-6 md:px-0">
@@ -476,7 +476,7 @@ export function MarketingLanding() {
           </div>
 
           {/* Mobile: Horizontal scroll carousel */}
-          <div className="flex gap-4 md:gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-4 ml-6 md:hidden">
+          <div className="flex gap-4 md:gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-4 ml-6 pr-6 md:hidden">
             {/* Testimonial 1 */}
             <div className="min-w-[280px] flex-shrink-0 snap-center bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200">
               <div className="relative h-48">
@@ -574,7 +574,7 @@ export function MarketingLanding() {
       </section>
 
       {/* Holiday CTA Hero */}
-      <section className="py-8 md:py-12 px-6 md:px-8 bg-white">
+      <section className="py-4 md:py-6 px-6 md:px-8 bg-white">
         <div className="max-w-[1400px] mx-auto">
           <div className="relative rounded-2xl md:rounded-3xl overflow-hidden shadow-xl border border-gray-200/50 h-[240px] md:h-[360px]">
             <img 
