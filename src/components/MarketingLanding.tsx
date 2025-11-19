@@ -196,7 +196,7 @@ export function MarketingLanding() {
                 <h3 className="text-base font-semibold text-gray-900">Calendar Management</h3>
                 <p className="text-[10px] text-gray-600">Smart scheduling</p>
               </div>
-              <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02] max-w-[280px] mx-auto">
+              <IPhoneMockup className="max-w-[280px] mx-auto">
                 <CalendarPreview />
               </IPhoneMockup>
             </div>
@@ -206,7 +206,7 @@ export function MarketingLanding() {
                 <h3 className="text-base font-semibold text-gray-900">Booking Management</h3>
                 <p className="text-[10px] text-gray-600">Streamlined workflow</p>
               </div>
-              <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02] max-w-[280px] mx-auto">
+              <IPhoneMockup className="max-w-[280px] mx-auto">
                 <BookingsPreview />
               </IPhoneMockup>
             </div>
@@ -216,7 +216,7 @@ export function MarketingLanding() {
                 <h3 className="text-base font-semibold text-gray-900">Smart Pricing</h3>
                 <p className="text-[10px] text-gray-600">Dynamic pricing</p>
               </div>
-              <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02] max-w-[280px] mx-auto">
+              <IPhoneMockup className="max-w-[280px] mx-auto">
                 <SmartPricingPreview />
               </IPhoneMockup>
             </div>
@@ -229,7 +229,7 @@ export function MarketingLanding() {
                 <h3 className="text-xl font-semibold text-gray-900">Calendar Management</h3>
                 <p className="text-sm text-gray-600">Smart scheduling</p>
               </div>
-              <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02]">
+              <IPhoneMockup>
                 <CalendarPreview />
               </IPhoneMockup>
             </div>
@@ -239,7 +239,7 @@ export function MarketingLanding() {
                 <h3 className="text-xl font-semibold text-gray-900">Booking Management</h3>
                 <p className="text-sm text-gray-600">Streamlined workflow</p>
               </div>
-              <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02]">
+              <IPhoneMockup>
                 <BookingsPreview />
               </IPhoneMockup>
             </div>
@@ -249,7 +249,7 @@ export function MarketingLanding() {
                 <h3 className="text-xl font-semibold text-gray-900">Smart Pricing</h3>
                 <p className="text-sm text-gray-600">Dynamic pricing</p>
               </div>
-              <IPhoneMockup className="transition-all duration-500 hover:scale-[1.02]">
+              <IPhoneMockup>
                 <SmartPricingPreview />
               </IPhoneMockup>
             </div>
@@ -258,7 +258,7 @@ export function MarketingLanding() {
       </section>
 
       {/* Feature Essentials Section - Apple Style */}
-      <section className="pt-0 pb-16 md:pb-24 px-6 md:px-8 bg-gray-50">
+      <section className="pt-12 md:pt-16 pb-16 md:pb-24 px-6 md:px-8 bg-gray-50">
         <div className="max-w-7xl mx-auto">
           <div className="mb-8 md:mb-12 text-left md:text-center">
             <p className="text-[10px] md:text-xs text-gray-500 mb-2 md:mb-3 font-semibold tracking-wider uppercase">Powerful Features</p>
@@ -290,65 +290,65 @@ export function MarketingLanding() {
               </a>
 
               {/* Booking Flow Preview */}
-              <div className="mt-6 md:mt-8 bg-white rounded-2xl overflow-hidden shadow-sm">
+              <div className="mt-6 md:mt-8 bg-white rounded-2xl overflow-hidden shadow-sm max-w-[320px] md:max-w-md mx-auto">
                 {/* Header */}
-                <div className="px-4 py-3 border-b border-gray-100">
-                  <h3 className="text-lg md:text-xl font-semibold text-gray-900">Services</h3>
+                <div className="px-3 md:px-4 py-2 md:py-3 border-b border-gray-100">
+                  <h3 className="text-sm md:text-lg font-semibold text-gray-900">Services</h3>
                 </div>
                 
                 {/* Category Tabs */}
-                <div className="flex gap-2 px-4 py-3 overflow-x-auto border-b border-gray-100 scrollbar-hide">
-                  <button className="px-3 py-1.5 rounded-lg bg-gray-900 text-white text-xs font-medium whitespace-nowrap">Beard</button>
-                  <button className="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-700 text-xs font-medium whitespace-nowrap">Colour</button>
-                  <button className="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-700 text-xs font-medium whitespace-nowrap">Hair</button>
+                <div className="flex gap-1.5 md:gap-2 px-3 md:px-4 py-2 md:py-3 overflow-x-auto border-b border-gray-100 scrollbar-hide">
+                  <button className="px-2 md:px-3 py-1 md:py-1.5 rounded-lg bg-gray-900 text-white text-[10px] md:text-xs font-medium whitespace-nowrap">Beard</button>
+                  <button className="px-2 md:px-3 py-1 md:py-1.5 rounded-lg bg-white border border-gray-200 text-gray-700 text-[10px] md:text-xs font-medium whitespace-nowrap">Colour</button>
+                  <button className="px-2 md:px-3 py-1 md:py-1.5 rounded-lg bg-white border border-gray-200 text-gray-700 text-[10px] md:text-xs font-medium whitespace-nowrap">Hair</button>
                 </div>
                 
                 {/* Services List */}
-                <div className="p-4 space-y-3">
-                  <div className="text-[9px] md:text-[10px] font-semibold text-gray-500 tracking-wide uppercase">BEARD</div>
+                <div className="p-3 md:p-4 space-y-2 md:space-y-3">
+                  <div className="text-[8px] md:text-[9px] font-semibold text-gray-500 tracking-wide uppercase">BEARD</div>
                   
                   {/* Service 1 - Selected */}
-                  <div className="flex items-start justify-between p-3 rounded-xl border-2 border-gray-900 bg-gray-50 transition-all">
+                  <div className="flex items-start justify-between p-2 md:p-3 rounded-xl border-2 border-gray-900 bg-gray-50 transition-all">
                     <div className="flex-1">
-                      <div className="flex items-center justify-between mb-1">
-                        <h4 className="text-xs md:text-sm font-semibold text-gray-900">Mustache Trim</h4>
-                        <div className="w-5 h-5 rounded-full bg-gray-900 flex items-center justify-center">
-                          <CheckCircle className="w-3.5 h-3.5 text-white fill-white" />
+                      <div className="flex items-center justify-between mb-0.5 md:mb-1">
+                        <h4 className="text-[11px] md:text-xs font-semibold text-gray-900">Mustache Trim</h4>
+                        <div className="w-4 h-4 md:w-5 md:h-5 rounded-full bg-gray-900 flex items-center justify-center flex-shrink-0">
+                          <CheckCircle className="w-3 h-3 md:w-3.5 md:h-3.5 text-white fill-white" />
                         </div>
                       </div>
-                      <p className="text-[10px] text-gray-500 mb-1">15 mins</p>
-                      <p className="text-xs md:text-sm font-bold text-gray-900">£25</p>
-                      <p className="text-[10px] text-gray-600 mt-1">Precision mustache styling</p>
+                      <p className="text-[9px] md:text-[10px] text-gray-500 mb-0.5 md:mb-1">15 mins</p>
+                      <p className="text-[11px] md:text-xs font-bold text-gray-900">£25</p>
+                      <p className="text-[9px] md:text-[10px] text-gray-600 mt-0.5 md:mt-1">Precision mustache styling</p>
                     </div>
                   </div>
                   
                   {/* Service 2 */}
-                  <div className="flex items-start justify-between p-3 rounded-xl border border-gray-200 hover:border-gray-300 transition-all">
+                  <div className="flex items-start justify-between p-2 md:p-3 rounded-xl border border-gray-200 hover:border-gray-300 transition-all">
                     <div className="flex-1">
-                      <div className="flex items-center justify-between mb-1">
-                        <h4 className="text-xs md:text-sm font-semibold text-gray-900">Beard Shape</h4>
-                        <button className="w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center hover:border-gray-400 transition-colors">
-                          <Plus className="w-3.5 h-3.5 text-gray-400" />
+                      <div className="flex items-center justify-between mb-0.5 md:mb-1">
+                        <h4 className="text-[11px] md:text-xs font-semibold text-gray-900">Beard Shape</h4>
+                        <button className="w-4 h-4 md:w-5 md:h-5 rounded-full border-2 border-gray-300 flex items-center justify-center hover:border-gray-400 transition-colors flex-shrink-0">
+                          <Plus className="w-3 h-3 md:w-3.5 md:h-3.5 text-gray-400" />
                         </button>
                       </div>
-                      <p className="text-[10px] text-gray-500 mb-1">25 mins</p>
-                      <p className="text-xs md:text-sm font-bold text-gray-900">£38</p>
-                      <p className="text-[10px] text-gray-600 mt-1">Professional beard sculpting</p>
+                      <p className="text-[9px] md:text-[10px] text-gray-500 mb-0.5 md:mb-1">25 mins</p>
+                      <p className="text-[11px] md:text-xs font-bold text-gray-900">£38</p>
+                      <p className="text-[9px] md:text-[10px] text-gray-600 mt-0.5 md:mt-1">Professional beard sculpting</p>
                     </div>
                   </div>
                   
                   {/* Service 3 */}
-                  <div className="flex items-start justify-between p-3 rounded-xl border border-gray-200 hover:border-gray-300 transition-all">
+                  <div className="flex items-start justify-between p-2 md:p-3 rounded-xl border border-gray-200 hover:border-gray-300 transition-all">
                     <div className="flex-1">
-                      <div className="flex items-center justify-between mb-1">
-                        <h4 className="text-xs md:text-sm font-semibold text-gray-900">Face Time</h4>
-                        <button className="w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center hover:border-gray-400 transition-colors">
-                          <Plus className="w-3.5 h-3.5 text-gray-400" />
+                      <div className="flex items-center justify-between mb-0.5 md:mb-1">
+                        <h4 className="text-[11px] md:text-xs font-semibold text-gray-900">Face Time</h4>
+                        <button className="w-4 h-4 md:w-5 md:h-5 rounded-full border-2 border-gray-300 flex items-center justify-center hover:border-gray-400 transition-colors flex-shrink-0">
+                          <Plus className="w-3 h-3 md:w-3.5 md:h-3.5 text-gray-400" />
                         </button>
                       </div>
-                      <p className="text-[10px] text-gray-500 mb-1">20 mins</p>
-                      <p className="text-xs md:text-sm font-bold text-gray-900">£33</p>
-                      <p className="text-[10px] text-gray-600 mt-1">Full beard trim and shape</p>
+                      <p className="text-[9px] md:text-[10px] text-gray-500 mb-0.5 md:mb-1">20 mins</p>
+                      <p className="text-[11px] md:text-xs font-bold text-gray-900">£33</p>
+                      <p className="text-[9px] md:text-[10px] text-gray-600 mt-0.5 md:mt-1">Full beard trim and shape</p>
                     </div>
                   </div>
                 </div>
@@ -368,80 +368,80 @@ export function MarketingLanding() {
               </a>
               
               {/* Payment Flow Preview */}
-              <div className="mt-6 md:mt-8 bg-white rounded-2xl overflow-hidden shadow-sm">
+              <div className="mt-6 md:mt-8 bg-white rounded-2xl overflow-hidden shadow-sm max-w-[320px] md:max-w-md mx-auto">
                 {/* Header */}
-                <div className="px-4 py-3 border-b border-gray-100">
-                  <h3 className="text-lg md:text-xl font-semibold text-gray-900">Customer Details</h3>
+                <div className="px-3 md:px-4 py-2 md:py-3 border-b border-gray-100">
+                  <h3 className="text-sm md:text-lg font-semibold text-gray-900">Customer Details</h3>
                 </div>
                 
                 {/* Form Content */}
-                <div className="p-4 space-y-3">
+                <div className="p-3 md:p-4 space-y-2 md:space-y-3">
                   {/* Full Name */}
                   <div>
-                    <label className="block text-[10px] font-medium text-gray-700 mb-1">Full Name</label>
-                    <div className="px-3 py-2 bg-blue-50 rounded-lg text-xs text-gray-900">Sarah Johnson</div>
+                    <label className="block text-[9px] md:text-[10px] font-medium text-gray-700 mb-0.5 md:mb-1">Full Name</label>
+                    <div className="px-2 md:px-3 py-1.5 md:py-2 bg-blue-50 rounded-lg text-[10px] md:text-xs text-gray-900">Sarah Johnson</div>
                   </div>
                   
                   {/* Email */}
                   <div>
-                    <label className="block text-[10px] font-medium text-gray-700 mb-1">Email</label>
-                    <div className="px-3 py-2 bg-blue-50 rounded-lg text-xs text-gray-900">sarah.j@email.com</div>
+                    <label className="block text-[9px] md:text-[10px] font-medium text-gray-700 mb-0.5 md:mb-1">Email</label>
+                    <div className="px-2 md:px-3 py-1.5 md:py-2 bg-blue-50 rounded-lg text-[10px] md:text-xs text-gray-900">sarah.j@email.com</div>
                   </div>
                   
                   {/* Phone */}
                   <div>
-                    <label className="block text-[10px] font-medium text-gray-700 mb-1">Telephone</label>
-                    <div className="flex gap-2">
-                      <div className="px-2 py-2 bg-white border border-gray-200 rounded-lg text-xs text-gray-900 w-16">+44</div>
-                      <div className="flex-1 px-3 py-2 bg-blue-50 rounded-lg text-xs text-gray-900">7912 345 678</div>
+                    <label className="block text-[9px] md:text-[10px] font-medium text-gray-700 mb-0.5 md:mb-1">Telephone</label>
+                    <div className="flex gap-1.5 md:gap-2">
+                      <div className="px-1.5 md:px-2 py-1.5 md:py-2 bg-white border border-gray-200 rounded-lg text-[10px] md:text-xs text-gray-900 w-12 md:w-16">+44</div>
+                      <div className="flex-1 px-2 md:px-3 py-1.5 md:py-2 bg-blue-50 rounded-lg text-[10px] md:text-xs text-gray-900">7912 345 678</div>
                     </div>
                   </div>
                   
                   {/* Success Message */}
-                  <div className="flex items-center gap-2 p-2.5 bg-green-50 border border-green-200 rounded-lg">
-                    <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0" />
-                    <span className="text-[10px] text-green-700">Email verified successfully</span>
+                  <div className="flex items-center gap-1.5 md:gap-2 p-2 md:p-2.5 bg-green-50 border border-green-200 rounded-lg">
+                    <CheckCircle className="w-3.5 h-3.5 md:w-4 md:h-4 text-green-600 flex-shrink-0" />
+                    <span className="text-[9px] md:text-[10px] text-green-700">Email verified successfully</span>
                   </div>
                   
                   {/* Payment Section */}
-                  <div className="pt-3 space-y-3">
-                    <div className="flex items-start gap-2.5 p-3 bg-blue-50 rounded-xl">
-                      <CreditCard className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                  <div className="pt-2 md:pt-3 space-y-2 md:space-y-3">
+                    <div className="flex items-start gap-2 md:gap-2.5 p-2 md:p-3 bg-blue-50 rounded-xl">
+                      <CreditCard className="w-4 h-4 md:w-5 md:h-5 text-blue-600 mt-0.5 flex-shrink-0" />
                       <div>
-                        <div className="text-xs font-semibold text-gray-900">Payment Required</div>
-                        <div className="text-[10px] text-gray-600">Amount to pay: <span className="text-blue-600 font-semibold">£10.00</span></div>
+                        <div className="text-[10px] md:text-xs font-semibold text-gray-900">Payment Required</div>
+                        <div className="text-[9px] md:text-[10px] text-gray-600">Amount to pay: <span className="text-blue-600 font-semibold">£10.00</span></div>
                       </div>
                     </div>
                     
                     {/* Payment Methods */}
-                    <div className="grid grid-cols-4 gap-2">
-                      <button className="p-2 border-2 border-blue-600 bg-blue-50 rounded-lg text-center">
-                        <CreditCard className="w-4 h-4 mx-auto text-blue-600 mb-0.5" />
-                        <span className="text-[9px] font-medium text-blue-600">Card</span>
+                    <div className="grid grid-cols-4 gap-1.5 md:gap-2">
+                      <button className="p-1.5 md:p-2 border-2 border-blue-600 bg-blue-50 rounded-lg text-center">
+                        <CreditCard className="w-3.5 h-3.5 md:w-4 md:h-4 mx-auto text-blue-600 mb-0.5" />
+                        <span className="text-[8px] md:text-[9px] font-medium text-blue-600">Card</span>
                       </button>
-                      <button className="p-2 border border-gray-200 rounded-lg text-center">
-                        <div className="w-4 h-4 mx-auto bg-pink-100 rounded mb-0.5 flex items-center justify-center">
-                          <span className="text-[9px] font-bold text-pink-600">K</span>
+                      <button className="p-1.5 md:p-2 border border-gray-200 rounded-lg text-center">
+                        <div className="w-3.5 h-3.5 md:w-4 md:h-4 mx-auto bg-pink-100 rounded mb-0.5 flex items-center justify-center">
+                          <span className="text-[8px] md:text-[9px] font-bold text-pink-600">K</span>
                         </div>
-                        <span className="text-[9px] text-gray-700">Klarna</span>
+                        <span className="text-[8px] md:text-[9px] text-gray-700">Klarna</span>
                       </button>
-                      <button className="p-2 border border-gray-200 rounded-lg text-center">
-                        <div className="w-4 h-4 mx-auto bg-black rounded mb-0.5"></div>
-                        <span className="text-[9px] text-gray-700">Revolut</span>
+                      <button className="p-1.5 md:p-2 border border-gray-200 rounded-lg text-center">
+                        <div className="w-3.5 h-3.5 md:w-4 md:h-4 mx-auto bg-black rounded mb-0.5"></div>
+                        <span className="text-[8px] md:text-[9px] text-gray-700">Revolut</span>
                       </button>
-                      <button className="p-2 border border-gray-200 rounded-lg text-center">
-                        <div className="w-4 h-4 mx-auto bg-gray-100 rounded mb-0.5"></div>
-                        <span className="text-[9px] text-gray-700">Amazon</span>
+                      <button className="p-1.5 md:p-2 border border-gray-200 rounded-lg text-center">
+                        <div className="w-3.5 h-3.5 md:w-4 md:h-4 mx-auto bg-gray-100 rounded mb-0.5"></div>
+                        <span className="text-[8px] md:text-[9px] text-gray-700">Amazon</span>
                       </button>
                     </div>
                     
                     {/* Complete Button */}
-                    <button className="w-full py-3 bg-gray-900 text-white rounded-xl text-xs font-semibold hover:bg-gray-800 transition-colors flex items-center justify-center gap-2">
-                      <ShieldCheck className="w-4 h-4" />
+                    <button className="w-full py-2 md:py-3 bg-gray-900 text-white rounded-xl text-[10px] md:text-xs font-semibold hover:bg-gray-800 transition-colors flex items-center justify-center gap-1.5 md:gap-2">
+                      <ShieldCheck className="w-3.5 h-3.5 md:w-4 md:h-4" />
                       Complete Booking & Pay
                     </button>
                     
-                    <p className="text-[9px] text-center text-gray-500 flex items-center justify-center gap-1">
+                    <p className="text-[8px] md:text-[9px] text-center text-gray-500 flex items-center justify-center gap-1">
                       <ShieldCheck className="w-3 h-3" />
                       Secured by Stripe · Your payment info is encrypted
                     </p>
