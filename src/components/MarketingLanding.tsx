@@ -194,7 +194,7 @@ export function MarketingLanding() {
           </div>
 
           {/* Mobile Layout: Horizontal scroll carousel */}
-          <div className="flex gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide ml-6 lg:hidden">
+          <div className="flex gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide px-6 lg:hidden">
             <div className="group snap-center min-w-[200px] flex-shrink-0">
               <div className="space-y-1 mb-3 text-center">
                 <h3 className="text-xs font-semibold text-gray-900">Calendar Management</h3>
@@ -262,7 +262,7 @@ export function MarketingLanding() {
       </section>
 
       {/* Feature Essentials Section - Apple Style */}
-      <section className="pt-12 md:pt-16 pb-8 md:pb-16 md:px-16 bg-gray-50">
+      <section className="pt-24 md:pt-40 pb-8 md:pb-16 md:px-16 bg-gray-50">
         <div className="max-w-7xl mx-auto">
           <div className="mb-8 md:mb-12 text-left md:text-center px-6 md:px-0">
             <p className="text-[10px] md:text-xs text-gray-500 mb-2 md:mb-3 font-semibold tracking-wider uppercase">Powerful Features</p>
@@ -483,7 +483,7 @@ export function MarketingLanding() {
             <div className="min-w-[240px] max-w-[240px] flex-shrink-0 snap-center bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200">
               <div className="relative h-48">
                 <img src={provider1} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white via-white/80 to-transparent backdrop-blur-sm"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px]"></div>
                 <Quote className="absolute top-4 left-4 h-8 w-8 text-gray-900" />
               </div>
               <div className="p-5">
@@ -498,7 +498,7 @@ export function MarketingLanding() {
             <div className="min-w-[240px] max-w-[240px] flex-shrink-0 snap-center bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200">
               <div className="relative h-48">
                 <img src={provider2} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white via-white/80 to-transparent backdrop-blur-sm"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px]"></div>
                 <Quote className="absolute top-4 left-4 h-8 w-8 text-gray-900" />
               </div>
               <div className="p-5">
@@ -513,7 +513,7 @@ export function MarketingLanding() {
             <div className="min-w-[240px] max-w-[240px] flex-shrink-0 snap-center bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200">
               <div className="relative h-48">
                 <img src={provider3} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white via-white/80 to-transparent backdrop-blur-sm"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px]"></div>
                 <Quote className="absolute top-4 left-4 h-8 w-8 text-gray-900" />
               </div>
               <div className="p-5">
@@ -531,7 +531,7 @@ export function MarketingLanding() {
             <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
               <div className="relative h-64">
                 <img src={provider1} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white via-white/80 to-transparent backdrop-blur-sm"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px]"></div>
                 <Quote className="absolute top-6 left-6 h-10 w-10 text-gray-900" />
               </div>
               <div className="p-6">
@@ -546,7 +546,7 @@ export function MarketingLanding() {
             <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
               <div className="relative h-64">
                 <img src={provider2} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white via-white/80 to-transparent backdrop-blur-sm"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px]"></div>
                 <Quote className="absolute top-6 left-6 h-10 w-10 text-gray-900" />
               </div>
               <div className="p-6">
@@ -561,7 +561,7 @@ export function MarketingLanding() {
             <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
               <div className="relative h-64">
                 <img src={provider3} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white via-white/80 to-transparent backdrop-blur-sm"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px]"></div>
                 <Quote className="absolute top-6 left-6 h-10 w-10 text-gray-900" />
               </div>
               <div className="p-6">
