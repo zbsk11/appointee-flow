@@ -204,8 +204,19 @@ export function ReservetLanding() {
           background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%)',
         }}
       >
-        <div className="absolute bottom-0 left-0 right-0 h-32 pointer-events-none">
-          <SnowEffect />
+        <SnowEffect />
+        
+        {/* Snow ground at bottom */}
+        <div className="absolute bottom-0 left-0 right-0 h-24 pointer-events-none"
+          style={{
+            background: 'linear-gradient(to top, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.6) 40%, transparent 100%)',
+          }}
+        >
+          <div className="absolute bottom-0 left-0 right-0 h-12"
+            style={{
+              background: 'radial-gradient(ellipse at bottom, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.7) 50%, transparent 100%)',
+            }}
+          />
         </div>
 
         <div className="max-w-7xl mx-auto w-full relative z-[5]">
