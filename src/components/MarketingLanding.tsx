@@ -456,6 +456,7 @@ export function MarketingLanding() {
         </div>
       </section>
 
+
       {/* Testimonials Section */}
       <section className="pt-12 md:pt-16 pb-8 md:pb-16 md:px-16 bg-white">
         <div className="max-w-7xl mx-auto">
@@ -478,7 +479,7 @@ export function MarketingLanding() {
           {/* Mobile: Horizontal scroll carousel */}
           <div className="flex gap-4 md:gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-4 ml-6 pr-6 md:hidden">
             {/* Testimonial 1 */}
-            <div className="min-w-[280px] flex-shrink-0 snap-center bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200">
+            <div className="min-w-[240px] max-w-[240px] flex-shrink-0 snap-center bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200">
               <div className="relative h-48">
                 <img src={provider1} alt="Testimonial" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-white via-white/60 to-transparent"></div>
@@ -493,7 +494,7 @@ export function MarketingLanding() {
             </div>
 
             {/* Testimonial 2 */}
-            <div className="min-w-[280px] flex-shrink-0 snap-center bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200">
+            <div className="min-w-[240px] max-w-[240px] flex-shrink-0 snap-center bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200">
               <div className="relative h-48">
                 <img src={provider2} alt="Testimonial" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-white via-white/60 to-transparent"></div>
@@ -508,7 +509,7 @@ export function MarketingLanding() {
             </div>
 
             {/* Testimonial 3 */}
-            <div className="min-w-[280px] flex-shrink-0 snap-center bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200">
+            <div className="min-w-[240px] max-w-[240px] flex-shrink-0 snap-center bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200">
               <div className="relative h-48">
                 <img src={provider3} alt="Testimonial" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-white via-white/60 to-transparent"></div>
