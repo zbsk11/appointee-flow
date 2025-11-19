@@ -206,50 +206,35 @@ export function Pricing() {
         </div>
 
         {/* Pricing Cards */}
-        <div className="grid md:grid-cols-3 gap-6 md:gap-8 mb-12">
+        <div className="grid md:grid-cols-3 gap-6 mb-12 max-w-5xl mx-auto">
           {pricingPlans.map((plan) => (
             <div
               key={plan.name}
-              className={`relative rounded-2xl border-2 p-8 transition-all duration-300 ${
+              className={`relative rounded-3xl p-8 transition-all duration-300 ${
                 plan.highlighted
-                  ? 'border-gray-900 shadow-xl scale-105'
-                  : 'border-gray-200 hover:border-gray-300 hover:shadow-lg'
+                  ? 'bg-gradient-to-b from-blue-50 to-purple-50 shadow-2xl'
+                  : 'bg-white shadow-lg'
               }`}
             >
-              {plan.highlighted && (
-                <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-4 py-1 rounded-full text-sm font-medium">
-                  Most Popular
-                </div>
-              )}
-
               <div className="mb-6">
-                <h3 className="text-xl font-bold mb-2 text-gray-900">{plan.name}</h3>
-                <p className="text-sm text-gray-600 mb-4">{plan.description}</p>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-4xl font-bold text-gray-900">{plan.price}</span>
-                  {plan.price !== "£0" && (
-                    <span className="text-gray-600">/month</span>
-                  )}
+                <p className="text-sm font-semibold text-gray-600 mb-4">{plan.name}</p>
+                
+                <div className="bg-gray-100 rounded-2xl px-6 py-4 mb-4 inline-block">
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-5xl font-bold text-gray-900">{plan.price}</span>
+                    {plan.price !== "£0" && (
+                      <span className="text-xl text-gray-600">/month</span>
+                    )}
+                  </div>
                 </div>
-              </div>
 
-              <ul className="space-y-3 mb-8">
-                {plan.features.map((feature, index) => (
-                  <li key={index} className="flex items-start gap-3">
-                    <Check className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                    <span className="text-sm text-gray-700">{feature}</span>
-                  </li>
-                ))}
-              </ul>
+                <p className="text-sm text-gray-700 mb-6">{plan.description}</p>
+              </div>
 
               <Button
                 onClick={() => handleSubscribe(plan.planKey, stripePriceIds[plan.planKey as keyof typeof stripePriceIds])}
                 disabled={checkoutLoading === plan.planKey}
-                className={`w-full ${
-                  plan.highlighted
-                    ? 'bg-gray-900 hover:bg-gray-800 text-white'
-                    : 'bg-white hover:bg-gray-50 text-gray-900 border-2 border-gray-900'
-                }`}
+                className="w-full bg-gray-900 hover:bg-gray-800 text-white rounded-full py-6 mb-6 text-base font-medium"
               >
                 {checkoutLoading === plan.planKey ? (
                   <>
@@ -260,6 +245,15 @@ export function Pricing() {
                   plan.buttonText
                 )}
               </Button>
+
+              <ul className="space-y-3">
+                {plan.features.map((feature, index) => (
+                  <li key={index} className="flex items-start gap-3">
+                    <Check className="w-5 h-5 text-gray-400 flex-shrink-0 mt-0.5" />
+                    <span className="text-sm text-gray-700">{feature}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           ))}
         </div>
