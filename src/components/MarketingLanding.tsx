@@ -50,38 +50,38 @@ export function MarketingLanding() {
 
   const features = [
     {
-      title: "Calendar Management",
-      label: "Booking Management",
+      title: "Beautiful and efficient, by design.",
+      label: "Innovation",
       description: "Intuitive calendar view to manage all your bookings in one place. See availability, manage time slots, and handle appointments effortlessly.",
       component: <CalendarPreview />,
     },
     {
-      title: "Smart Pricing",
+      title: "Smart pricing that works.",
       label: "Revenue Optimization",
       description: "Dynamic pricing rules that automatically adjust based on demand, time of day, or season. Maximize revenue while staying competitive.",
       component: <SmartPricingPreview />,
     },
     {
-      title: "Client Management",
+      title: "Connections that matter.",
       label: "Customer Relations",
       description: "Build lasting relationships with integrated customer profiles, booking history, and personalized communication tools.",
       component: <BookingsPreview />,
     },
     {
-      title: "Analytics & Reports",
+      title: "Insights you can act on.",
       label: "Business Intelligence",
       description: "Comprehensive insights into your business performance with real-time analytics and detailed reporting tools.",
       component: <CalendarPreview />,
     },
     {
-      title: "Payment Processing",
-      label: "Secure Transactions",
+      title: "Secure and seamless.",
+      label: "Payment Processing",
       description: "Accept payments seamlessly with integrated payment processing. Secure, fast, and reliable for both you and your clients.",
       component: <SmartPricingPreview />,
     },
     {
-      title: "Team Management",
-      label: "Staff Coordination",
+      title: "Teams that thrive.",
+      label: "Team Management",
       description: "Efficiently manage your team with role-based access, scheduling tools, and performance tracking all in one place.",
       component: <BookingsPreview />,
     },
@@ -235,60 +235,115 @@ export function MarketingLanding() {
         </div>
       </section>
 
-      {/* Features Section */}
-      <section className="py-24 md:py-40 px-6 md:px-12 bg-gradient-to-b from-white to-gray-50">
-        <div className="max-w-[1400px] mx-auto">
-          <div className="text-center mb-16 md:mb-24 animate-fade-in">
-            <p className="text-xs md:text-sm font-medium text-gray-500 mb-4 md:mb-6 tracking-wide uppercase">Features</p>
-            <h2 className="text-2xl md:text-4xl font-medium text-gray-900 mb-4 md:mb-6 tracking-tight leading-[1.1]">
-              What can Reservet do for you?
+      {/* Features Section - Apple Style */}
+      <section className="py-20 md:py-32 bg-white">
+        <div className="max-w-[1600px] mx-auto px-6 md:px-8">
+          {/* Header */}
+          <div className="mb-12 md:mb-16">
+            <h2 className="text-3xl md:text-5xl font-semibold text-gray-900 mb-4 tracking-tight">
+              Get to know Reservet.
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-16 max-w-7xl mx-auto">
-            {/* Bookings Management - Left */}
-            <div className="flex flex-col space-y-6 items-start group">
-              <div className="rounded-2xl overflow-hidden border border-gray-200 w-full shadow-sm hover:shadow-xl transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 animate-fade-in" style={{ animationDelay: '0.1s' }}>
-                <BookingsPreview />
-              </div>
-              <div className="space-y-3 max-w-sm">
-                <h3 className="text-lg md:text-xl font-semibold text-gray-900 text-left font-sans tracking-tight mb-2">
-                  {features[2].title}
-                </h3>
-                <p className="text-xs md:text-sm text-gray-600 leading-relaxed text-left font-sans font-normal max-w-sm">
-                  {features[2].description}
-                </p>
+          {/* Desktop Carousel */}
+          <div className="hidden md:block relative">
+            <div className="overflow-hidden" ref={emblaRef}>
+              <div className="flex gap-4">
+                {features.map((feature, index) => (
+                  <div key={index} className="flex-[0_0_28%] min-w-0">
+                    <div className="bg-black rounded-3xl overflow-hidden transition-all duration-500 hover:scale-[1.02] cursor-pointer group relative h-[600px] flex flex-col">
+                      {/* Text Content */}
+                      <div className="p-8 flex-shrink-0">
+                        <p className="text-sm font-medium text-gray-400 mb-3 tracking-wide">{feature.label}</p>
+                        <h3 className="text-3xl font-semibold text-white mb-4 tracking-tight leading-tight">{feature.title}</h3>
+                      </div>
+                      
+                      {/* Preview - takes remaining space */}
+                      <div className="flex-1 px-8 pb-8 overflow-hidden flex items-center justify-center">
+                        <div className="w-full h-full rounded-2xl overflow-hidden bg-white/5">
+                          {feature.component}
+                        </div>
+                      </div>
+
+                      {/* Plus Button */}
+                      <button className="absolute bottom-6 right-6 w-10 h-10 rounded-full bg-white/90 hover:bg-white flex items-center justify-center transition-colors duration-200">
+                        <svg className="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 
-            {/* Calendar View - Middle */}
-            <div className="flex flex-col space-y-6 items-start group">
-              <div className="rounded-2xl overflow-hidden border border-gray-200 w-full shadow-sm hover:shadow-xl transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 animate-fade-in" style={{ animationDelay: '0.2s' }}>
-                <CalendarPreview />
-              </div>
-              <div className="space-y-3 max-w-sm">
-                <h3 className="text-lg md:text-xl font-semibold text-gray-900 text-left font-sans tracking-tight mb-2">
-                  {features[0].title}
-                </h3>
-                <p className="text-xs md:text-sm text-gray-600 leading-relaxed text-left font-sans font-normal max-w-sm">
-                  {features[0].description}
-                </p>
+            {/* Navigation Arrows */}
+            <div className="flex gap-3 justify-end mt-6">
+              <button
+                onClick={scrollPrev}
+                className="w-11 h-11 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center transition-colors duration-200"
+                aria-label="Previous"
+              >
+                <ChevronLeft className="h-5 w-5 text-gray-700" />
+              </button>
+              <button
+                onClick={scrollNext}
+                className="w-11 h-11 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center transition-colors duration-200"
+                aria-label="Next"
+              >
+                <ChevronRight className="h-5 w-5 text-gray-700" />
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile Carousel */}
+          <div className="md:hidden relative">
+            <div className="overflow-hidden" ref={emblaRef}>
+              <div className="flex gap-3">
+                {features.map((feature, index) => (
+                  <div key={index} className="flex-[0_0_85%] min-w-0">
+                    <div className="bg-black rounded-2xl overflow-hidden transition-all duration-300 cursor-pointer relative h-[500px] flex flex-col">
+                      {/* Text Content */}
+                      <div className="p-6 flex-shrink-0">
+                        <p className="text-xs font-medium text-gray-400 mb-2 tracking-wide">{feature.label}</p>
+                        <h3 className="text-xl font-semibold text-white mb-3 tracking-tight leading-tight">{feature.title}</h3>
+                      </div>
+                      
+                      {/* Preview */}
+                      <div className="flex-1 px-6 pb-6 overflow-hidden flex items-center justify-center">
+                        <div className="w-full h-full rounded-xl overflow-hidden bg-white/5">
+                          {feature.component}
+                        </div>
+                      </div>
+
+                      {/* Plus Button */}
+                      <button className="absolute bottom-4 right-4 w-9 h-9 rounded-full bg-white/90 hover:bg-white flex items-center justify-center transition-colors duration-200">
+                        <svg className="w-4 h-4 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 
-            {/* Smart Pricing - Right */}
-            <div className="flex flex-col space-y-6 items-start group">
-              <div className="rounded-2xl overflow-hidden border border-gray-200 w-full shadow-sm hover:shadow-xl transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 animate-fade-in" style={{ animationDelay: '0.3s' }}>
-                <SmartPricingPreview />
-              </div>
-              <div className="space-y-3 max-w-sm">
-                <h3 className="text-lg md:text-xl font-semibold text-gray-900 text-left font-sans tracking-tight mb-2">
-                  {features[1].title}
-                </h3>
-                <p className="text-xs md:text-sm text-gray-600 leading-relaxed text-left font-sans font-normal max-w-sm">
-                  {features[1].description}
-                </p>
-              </div>
+            {/* Navigation Arrows */}
+            <div className="flex gap-2 justify-end mt-4">
+              <button
+                onClick={scrollPrev}
+                className="w-9 h-9 rounded-full bg-gray-200 active:bg-gray-300 flex items-center justify-center transition-colors duration-200"
+                aria-label="Previous"
+              >
+                <ChevronLeft className="h-4 w-4 text-gray-700" />
+              </button>
+              <button
+                onClick={scrollNext}
+                className="w-9 h-9 rounded-full bg-gray-200 active:bg-gray-300 flex items-center justify-center transition-colors duration-200"
+                aria-label="Next"
+              >
+                <ChevronRight className="h-4 w-4 text-gray-700" />
+              </button>
             </div>
           </div>
         </div>
