@@ -290,65 +290,65 @@ export function MarketingLanding() {
               </a>
 
               {/* Booking Flow Preview */}
-              <div className="mt-4 md:mt-6 bg-gray-900 rounded-2xl overflow-hidden shadow-sm max-w-[220px] md:max-w-[280px] mx-auto border border-gray-700">
+              <div className="mt-4 md:mt-6 bg-white rounded-2xl overflow-hidden shadow-sm max-w-[220px] md:max-w-[280px] mx-auto border border-black">
                 {/* Header */}
-                <div className="px-2 md:px-2.5 py-1 md:py-1.5 border-b border-gray-700">
-                  <h3 className="text-[10px] md:text-xs font-semibold text-white">Services</h3>
+                <div className="px-2 md:px-2.5 py-1 md:py-1.5 border-b border-gray-200">
+                  <h3 className="text-[10px] md:text-xs font-semibold text-black">Services</h3>
                 </div>
                 
                 {/* Category Tabs */}
-                <div className="flex gap-1 md:gap-1 px-2 md:px-2.5 py-1 md:py-1.5 overflow-x-auto border-b border-gray-700 scrollbar-hide">
-                  <button className="px-1 md:px-1.5 py-0.5 md:py-0.5 rounded-lg bg-white text-black text-[8px] md:text-[9px] font-medium whitespace-nowrap">Beard</button>
-                  <button className="px-1 md:px-1.5 py-0.5 md:py-0.5 rounded-lg bg-gray-800 border border-gray-600 text-gray-300 text-[8px] md:text-[9px] font-medium whitespace-nowrap">Colour</button>
-                  <button className="px-1 md:px-1.5 py-0.5 md:py-0.5 rounded-lg bg-gray-800 border border-gray-600 text-gray-300 text-[8px] md:text-[9px] font-medium whitespace-nowrap">Hair</button>
+                <div className="flex gap-1 md:gap-1 px-2 md:px-2.5 py-1 md:py-1.5 overflow-x-auto border-b border-gray-200 scrollbar-hide">
+                  <button className="px-1 md:px-1.5 py-0.5 md:py-0.5 rounded-lg bg-black text-white text-[8px] md:text-[9px] font-medium whitespace-nowrap">Beard</button>
+                  <button className="px-1 md:px-1.5 py-0.5 md:py-0.5 rounded-lg bg-white border border-gray-300 text-gray-700 text-[8px] md:text-[9px] font-medium whitespace-nowrap">Colour</button>
+                  <button className="px-1 md:px-1.5 py-0.5 md:py-0.5 rounded-lg bg-white border border-gray-300 text-gray-700 text-[8px] md:text-[9px] font-medium whitespace-nowrap">Hair</button>
                 </div>
                 
                 {/* Services List */}
                 <div className="p-2 md:p-2.5 space-y-1 md:space-y-1.5">
-                  <div className="text-[6px] md:text-[7px] font-semibold text-gray-400 tracking-wide uppercase">BEARD</div>
+                  <div className="text-[6px] md:text-[7px] font-semibold text-gray-600 tracking-wide uppercase">BEARD</div>
                   
                   {/* Service 1 - Selected */}
-                  <div className="flex items-start justify-between p-1 md:p-1.5 rounded-xl border-2 border-white bg-gray-800 transition-all">
+                  <div className="flex items-start justify-between p-1 md:p-1.5 rounded-xl border-2 border-black bg-gray-50 transition-all">
                     <div className="flex-1">
                       <div className="flex items-center justify-between mb-0.5">
-                        <h4 className="text-[8px] md:text-[10px] font-semibold text-white">Mustache Trim</h4>
-                        <div className="w-3 h-3 md:w-3.5 md:h-3.5 rounded-full bg-white flex items-center justify-center flex-shrink-0">
-                          <CheckCircle className="w-2 h-2 md:w-2.5 md:h-2.5 text-black fill-black" />
+                        <h4 className="text-[8px] md:text-[10px] font-semibold text-black">Mustache Trim</h4>
+                        <div className="w-3 h-3 md:w-3.5 md:h-3.5 rounded-full bg-black flex items-center justify-center flex-shrink-0">
+                          <CheckCircle className="w-2 h-2 md:w-2.5 md:h-2.5 text-white fill-white" />
                         </div>
                       </div>
-                      <p className="text-[7px] md:text-[8px] text-gray-400 mb-0.5">15 mins</p>
-                      <p className="text-[8px] md:text-[10px] font-bold text-white">£25</p>
-                      <p className="text-[7px] md:text-[8px] text-gray-300 mt-0.5">Precision mustache styling</p>
+                      <p className="text-[7px] md:text-[8px] text-gray-600 mb-0.5">15 mins</p>
+                      <p className="text-[8px] md:text-[10px] font-bold text-black">£25</p>
+                      <p className="text-[7px] md:text-[8px] text-gray-700 mt-0.5">Precision mustache styling</p>
                     </div>
                   </div>
                   
                   {/* Service 2 */}
-                  <div className="flex items-start justify-between p-1 md:p-1.5 rounded-xl border border-gray-600 hover:border-gray-500 transition-all">
+                  <div className="flex items-start justify-between p-1 md:p-1.5 rounded-xl border border-gray-300 hover:border-gray-500 transition-all">
                     <div className="flex-1">
                       <div className="flex items-center justify-between mb-0.5">
-                        <h4 className="text-[8px] md:text-[10px] font-semibold text-white">Beard Shape</h4>
-                        <button className="w-3 h-3 md:w-3.5 md:h-3.5 rounded-full border-2 border-gray-500 flex items-center justify-center hover:border-gray-400 transition-colors flex-shrink-0">
-                          <Plus className="w-2 h-2 md:w-2.5 md:h-2.5 text-gray-400" />
+                        <h4 className="text-[8px] md:text-[10px] font-semibold text-black">Beard Shape</h4>
+                        <button className="w-3 h-3 md:w-3.5 md:h-3.5 rounded-full border-2 border-gray-400 flex items-center justify-center hover:border-gray-600 transition-colors flex-shrink-0">
+                          <Plus className="w-2 h-2 md:w-2.5 md:h-2.5 text-gray-600" />
                         </button>
                       </div>
-                      <p className="text-[7px] md:text-[8px] text-gray-400 mb-0.5">25 mins</p>
-                      <p className="text-[8px] md:text-[10px] font-bold text-white">£38</p>
-                      <p className="text-[7px] md:text-[8px] text-gray-300 mt-0.5">Professional beard sculpting</p>
+                      <p className="text-[7px] md:text-[8px] text-gray-600 mb-0.5">25 mins</p>
+                      <p className="text-[8px] md:text-[10px] font-bold text-black">£38</p>
+                      <p className="text-[7px] md:text-[8px] text-gray-700 mt-0.5">Professional beard sculpting</p>
                     </div>
                   </div>
                   
                   {/* Service 3 */}
-                  <div className="flex items-start justify-between p-1 md:p-1.5 rounded-xl border border-gray-600 hover:border-gray-500 transition-all">
+                  <div className="flex items-start justify-between p-1 md:p-1.5 rounded-xl border border-gray-300 hover:border-gray-500 transition-all">
                     <div className="flex-1">
                       <div className="flex items-center justify-between mb-0.5">
-                        <h4 className="text-[8px] md:text-[10px] font-semibold text-white">Face Time</h4>
-                        <button className="w-3 h-3 md:w-3.5 md:h-3.5 rounded-full border-2 border-gray-500 flex items-center justify-center hover:border-gray-400 transition-colors flex-shrink-0">
-                          <Plus className="w-2 h-2 md:w-2.5 md:h-2.5 text-gray-400" />
+                        <h4 className="text-[8px] md:text-[10px] font-semibold text-black">Face Time</h4>
+                        <button className="w-3 h-3 md:w-3.5 md:h-3.5 rounded-full border-2 border-gray-400 flex items-center justify-center hover:border-gray-600 transition-colors flex-shrink-0">
+                          <Plus className="w-2 h-2 md:w-2.5 md:h-2.5 text-gray-600" />
                         </button>
                       </div>
-                      <p className="text-[7px] md:text-[8px] text-gray-400 mb-0.5">20 mins</p>
-                      <p className="text-[8px] md:text-[10px] font-bold text-white">£33</p>
-                      <p className="text-[7px] md:text-[8px] text-gray-300 mt-0.5">Full beard trim and shape</p>
+                      <p className="text-[7px] md:text-[8px] text-gray-600 mb-0.5">20 mins</p>
+                      <p className="text-[8px] md:text-[10px] font-bold text-black">£33</p>
+                      <p className="text-[7px] md:text-[8px] text-gray-700 mt-0.5">Full beard trim and shape</p>
                     </div>
                   </div>
                 </div>
@@ -368,80 +368,80 @@ export function MarketingLanding() {
               </a>
               
               {/* Payment Flow Preview */}
-              <div className="mt-4 md:mt-6 bg-gray-900 rounded-2xl overflow-hidden shadow-sm max-w-[220px] md:max-w-[280px] mx-auto border border-gray-700">
+              <div className="mt-4 md:mt-6 bg-white rounded-2xl overflow-hidden shadow-sm max-w-[220px] md:max-w-[280px] mx-auto border border-black">
                 {/* Header */}
-                <div className="px-2 md:px-2.5 py-1 md:py-1.5 border-b border-gray-700">
-                  <h3 className="text-[10px] md:text-xs font-semibold text-white">Customer Details</h3>
+                <div className="px-2 md:px-2.5 py-1 md:py-1.5 border-b border-gray-200">
+                  <h3 className="text-[10px] md:text-xs font-semibold text-black">Customer Details</h3>
                 </div>
                 
                 {/* Form Content */}
                 <div className="p-2 md:p-2.5 space-y-1 md:space-y-1.5">
                   {/* Full Name */}
                   <div>
-                    <label className="block text-[7px] md:text-[8px] font-medium text-gray-400 mb-0.5">Full Name</label>
-                    <div className="px-1 md:px-1.5 py-0.5 md:py-1 bg-gray-800 border border-gray-700 rounded-lg text-[8px] md:text-[9px] text-white">Sarah Johnson</div>
+                    <label className="block text-[7px] md:text-[8px] font-medium text-gray-600 mb-0.5">Full Name</label>
+                    <div className="px-1 md:px-1.5 py-0.5 md:py-1 bg-gray-50 border border-gray-300 rounded-lg text-[8px] md:text-[9px] text-black">Sarah Johnson</div>
                   </div>
                   
                   {/* Email */}
                   <div>
-                    <label className="block text-[7px] md:text-[8px] font-medium text-gray-400 mb-0.5">Email</label>
-                    <div className="px-1 md:px-1.5 py-0.5 md:py-1 bg-gray-800 border border-gray-700 rounded-lg text-[8px] md:text-[9px] text-white">sarah.j@email.com</div>
+                    <label className="block text-[7px] md:text-[8px] font-medium text-gray-600 mb-0.5">Email</label>
+                    <div className="px-1 md:px-1.5 py-0.5 md:py-1 bg-gray-50 border border-gray-300 rounded-lg text-[8px] md:text-[9px] text-black">sarah.j@email.com</div>
                   </div>
                   
                   {/* Phone */}
                   <div>
-                    <label className="block text-[7px] md:text-[8px] font-medium text-gray-400 mb-0.5">Telephone</label>
+                    <label className="block text-[7px] md:text-[8px] font-medium text-gray-600 mb-0.5">Telephone</label>
                     <div className="flex gap-0.5 md:gap-1">
-                      <div className="px-1 md:px-1 py-0.5 md:py-1 bg-gray-800 border border-gray-700 rounded-lg text-[8px] md:text-[9px] text-white w-8 md:w-10">+44</div>
-                      <div className="flex-1 px-1 md:px-1.5 py-0.5 md:py-1 bg-gray-800 border border-gray-700 rounded-lg text-[8px] md:text-[9px] text-white">7912 345 678</div>
+                      <div className="px-1 md:px-1 py-0.5 md:py-1 bg-gray-50 border border-gray-300 rounded-lg text-[8px] md:text-[9px] text-black w-8 md:w-10">+44</div>
+                      <div className="flex-1 px-1 md:px-1.5 py-0.5 md:py-1 bg-gray-50 border border-gray-300 rounded-lg text-[8px] md:text-[9px] text-black">7912 345 678</div>
                     </div>
                   </div>
                   
                   {/* Success Message */}
-                  <div className="flex items-center gap-0.5 md:gap-1 p-1 md:p-1.5 bg-green-900/30 border border-green-700 rounded-lg">
-                    <CheckCircle className="w-2.5 h-2.5 md:w-3 md:h-3 text-green-400 flex-shrink-0" />
-                    <span className="text-[7px] md:text-[8px] text-green-400">Email verified successfully</span>
+                  <div className="flex items-center gap-0.5 md:gap-1 p-1 md:p-1.5 bg-green-50 border border-green-300 rounded-lg">
+                    <CheckCircle className="w-2.5 h-2.5 md:w-3 md:h-3 text-green-600 flex-shrink-0" />
+                    <span className="text-[7px] md:text-[8px] text-green-700">Email verified successfully</span>
                   </div>
 
                   {/* Payment Section */}
                   <div className="pt-1 md:pt-1.5 space-y-1 md:space-y-1.5">
-                    <div className="flex items-start gap-1 md:gap-1.5 p-1 md:p-1.5 bg-blue-900/30 border border-blue-700 rounded-xl">
-                      <CreditCard className="w-3 h-3 md:w-3.5 md:h-3.5 text-blue-400 mt-0.5 flex-shrink-0" />
+                    <div className="flex items-start gap-1 md:gap-1.5 p-1 md:p-1.5 bg-blue-50 border border-blue-300 rounded-xl">
+                      <CreditCard className="w-3 h-3 md:w-3.5 md:h-3.5 text-blue-600 mt-0.5 flex-shrink-0" />
                       <div>
-                        <div className="text-[8px] md:text-[9px] font-semibold text-white">Payment Required</div>
-                        <div className="text-[7px] md:text-[8px] text-gray-300">Amount to pay: <span className="text-blue-400 font-semibold">£10.00</span></div>
+                        <div className="text-[8px] md:text-[9px] font-semibold text-black">Payment Required</div>
+                        <div className="text-[7px] md:text-[8px] text-gray-700">Amount to pay: <span className="text-blue-600 font-semibold">£10.00</span></div>
                       </div>
                     </div>
                     
                     {/* Payment Methods */}
                     <div className="grid grid-cols-4 gap-0.5 md:gap-1">
-                      <button className="p-0.5 md:p-1 border-2 border-white bg-gray-800 rounded-lg text-center">
-                        <CreditCard className="w-2.5 h-2.5 md:w-3 md:h-3 mx-auto text-white mb-0.5" />
-                        <span className="text-[6px] md:text-[7px] font-medium text-white">Card</span>
+                      <button className="p-0.5 md:p-1 border-2 border-black bg-gray-50 rounded-lg text-center">
+                        <CreditCard className="w-2.5 h-2.5 md:w-3 md:h-3 mx-auto text-black mb-0.5" />
+                        <span className="text-[6px] md:text-[7px] font-medium text-black">Card</span>
                       </button>
-                      <button className="p-0.5 md:p-1 border border-gray-600 rounded-lg text-center">
+                      <button className="p-0.5 md:p-1 border border-gray-300 rounded-lg text-center">
                         <div className="w-2.5 h-2.5 md:w-3 md:h-3 mx-auto bg-pink-500 rounded mb-0.5 flex items-center justify-center">
                           <span className="text-[6px] md:text-[7px] font-bold text-white">K</span>
                         </div>
-                        <span className="text-[6px] md:text-[7px] text-gray-400">Klarna</span>
+                        <span className="text-[6px] md:text-[7px] text-gray-600">Klarna</span>
                       </button>
-                      <button className="p-0.5 md:p-1 border border-gray-600 rounded-lg text-center">
-                        <div className="w-2.5 h-2.5 md:w-3 md:h-3 mx-auto bg-white rounded mb-0.5"></div>
-                        <span className="text-[6px] md:text-[7px] text-gray-400">Revolut</span>
+                      <button className="p-0.5 md:p-1 border border-gray-300 rounded-lg text-center">
+                        <div className="w-2.5 h-2.5 md:w-3 md:h-3 mx-auto bg-white border border-gray-300 rounded mb-0.5"></div>
+                        <span className="text-[6px] md:text-[7px] text-gray-600">Revolut</span>
                       </button>
-                      <button className="p-0.5 md:p-1 border border-gray-600 rounded-lg text-center">
+                      <button className="p-0.5 md:p-1 border border-gray-300 rounded-lg text-center">
                         <div className="w-2.5 h-2.5 md:w-3 md:h-3 mx-auto bg-gray-300 rounded mb-0.5"></div>
-                        <span className="text-[6px] md:text-[7px] text-gray-400">Amazon</span>
+                        <span className="text-[6px] md:text-[7px] text-gray-600">Amazon</span>
                       </button>
                     </div>
                     
                     {/* Complete Button */}
-                    <button className="w-full py-1 md:py-1.5 bg-white text-black rounded-xl text-[8px] md:text-[9px] font-semibold hover:bg-gray-100 transition-colors flex items-center justify-center gap-0.5 md:gap-1">
+                    <button className="w-full py-1 md:py-1.5 bg-black text-white rounded-xl text-[8px] md:text-[9px] font-semibold hover:bg-gray-800 transition-colors flex items-center justify-center gap-0.5 md:gap-1">
                       <ShieldCheck className="w-2.5 h-2.5 md:w-3 md:h-3" />
                       Complete Booking & Pay
                     </button>
                     
-                    <p className="text-[6px] md:text-[7px] text-center text-gray-400 flex items-center justify-center gap-0.5">
+                    <p className="text-[6px] md:text-[7px] text-center text-gray-600 flex items-center justify-center gap-0.5">
                       <ShieldCheck className="w-2 h-2 md:w-2.5 md:h-2.5" />
                       Secured by Stripe · Your payment info is encrypted
                     </p>
