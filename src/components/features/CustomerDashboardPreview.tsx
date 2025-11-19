@@ -8,7 +8,7 @@ export const CustomerDashboardPreview = () => {
   ];
 
   return (
-    <div className="bg-background p-4 h-full flex flex-col rounded-lg border border-border overflow-hidden">
+    <div className="bg-background p-4 h-[500px] flex flex-col rounded-lg border border-border overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <div>

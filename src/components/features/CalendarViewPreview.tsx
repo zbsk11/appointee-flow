@@ -8,7 +8,7 @@ export const CalendarViewPreview = () => {
   ];
 
   return (
-    <div className="bg-background p-4 h-full flex flex-col rounded-lg border border-border">
+    <div className="bg-background p-4 flex flex-col rounded-lg border border-border h-[500px]">
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
