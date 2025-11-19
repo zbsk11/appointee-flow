@@ -11,11 +11,17 @@ export const SmartPricingPreview = () => {
     { date: 16, day: "Sun" },
   ];
 
-  const normalTimes = ["14:15", "14:30", "14:45"];
+  const allTimes = [
+    "14:00", "14:15", "14:30",
+    "14:45", "15:00", "15:15",
+    "15:30", "15:45", "16:00",
+    "16:15", "16:30", "16:45"
+  ];
+  
   const pricedTimes = ["15:00", "15:15", "15:30"];
 
   return (
-    <div className="bg-background rounded-lg overflow-hidden shadow-sm p-4 h-[600px] flex flex-col">
+    <div className="bg-background rounded-lg overflow-hidden shadow-sm p-4 h-[480px] flex flex-col">
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-base font-bold truncate">Select Time</h3>
@@ -66,27 +72,28 @@ export const SmartPricingPreview = () => {
       </div>
 
       {/* Time slots */}
-      <div className="grid grid-cols-3 gap-2 flex-1">
-        {normalTimes.map((time) => (
-          <button
-            key={time}
-            className="py-2 px-2 text-xs rounded-lg border border-border bg-background transition-colors whitespace-nowrap"
-          >
-            {time}
-          </button>
-        ))}
-        
-        {pricedTimes.map((time) => (
-          <button
-            key={time}
-            className="relative py-2 px-2 text-xs rounded-lg border-2 border-orange-500 bg-background transition-colors whitespace-nowrap"
-          >
-            {time}
-            <span className="absolute -top-1.5 -right-1.5 bg-orange-500 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap">
-              £48
-            </span>
-          </button>
-        ))}
+      <div className="grid grid-cols-3 gap-2 flex-1 overflow-y-auto">
+        {allTimes.map((time) => {
+          const isPriced = pricedTimes.includes(time);
+          return (
+            <button
+              key={time}
+              className={cn(
+                "py-2 px-2 text-xs rounded-lg transition-colors whitespace-nowrap relative",
+                isPriced
+                  ? "border-2 border-orange-500 bg-background"
+                  : "border border-border bg-background"
+              )}
+            >
+              {time}
+              {isPriced && (
+                <span className="absolute -top-1.5 -right-1.5 bg-orange-500 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap">
+                  £48
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {/* Footer */}
