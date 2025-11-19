@@ -8,6 +8,7 @@ import { ShopCard } from "./ShopCard";
 import { Footer } from "./Footer";
 import { SnowEffect } from "./SnowEffect";
 import { Button } from "@/components/ui/button";
+import snowGround from "@/assets/snow-ground.png";
 import { SearchParams, BusinessWithReviews, ShopWithLocations } from "@/types/reservet";
 import { 
   getServiceCategories, 
@@ -207,17 +208,11 @@ export function ReservetLanding() {
         <SnowEffect />
         
         {/* Snow ground at bottom */}
-        <div className="absolute bottom-0 left-0 right-0 h-24 pointer-events-none"
-          style={{
-            background: 'linear-gradient(to top, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.6) 40%, transparent 100%)',
-          }}
-        >
-          <div className="absolute bottom-0 left-0 right-0 h-12"
-            style={{
-              background: 'radial-gradient(ellipse at bottom, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.7) 50%, transparent 100%)',
-            }}
-          />
-        </div>
+        <img 
+          src={snowGround} 
+          alt="" 
+          className="absolute bottom-0 left-0 right-0 w-full h-32 md:h-40 object-cover object-top pointer-events-none"
+        />
 
         <div className="max-w-7xl mx-auto w-full relative z-[5]">
           <div className="text-center mb-12 md:mb-20">
