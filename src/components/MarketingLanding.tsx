@@ -63,10 +63,7 @@ export function MarketingLanding() {
         <div className="max-w-5xl mx-auto px-4 md:px-6 pt-3 md:pt-4 pb-2 md:pb-3">
           <div className="bg-white/95 backdrop-blur-2xl border border-gray-200/60 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.08)] hover:shadow-[0_12px_48px_rgba(0,0,0,0.12)] transition-all duration-300 px-5 md:px-8 py-3.5 md:py-4">
             <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 md:w-8 md:h-8 bg-gradient-to-br from-[hsl(355,78%,48%)] to-[hsl(355,78%,52%)] rounded-lg flex items-center justify-center shadow-sm">
-                <span className="text-white text-xs md:text-sm font-bold">R</span>
-              </div>
+            <div className="flex items-center">
               <span className="font-semibold text-base md:text-lg text-gray-900 tracking-tight">Reservet</span>
             </div>
               
