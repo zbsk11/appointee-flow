@@ -626,68 +626,73 @@ export function MarketingLanding() {
       </section>
 
       {/* FAQ Section */}
-      <section className="py-16 md:py-24 px-6 md:px-8 bg-black">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-12 md:mb-16">
-            <h2 className="text-3xl md:text-5xl font-semibold text-white mb-4">
+      <section className="py-16 md:py-24 px-6 md:px-8 bg-black relative overflow-hidden">
+        {/* Decorative blurred circles */}
+        <div className="absolute top-20 left-10 w-64 h-64 bg-white/5 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-20 right-10 w-72 h-72 bg-white/5 rounded-full blur-3xl"></div>
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-white/3 rounded-full blur-3xl"></div>
+        
+        <div className="max-w-4xl mx-auto relative z-10">
+          <div className="text-center mb-8 md:mb-16">
+            <h2 className="text-2xl md:text-5xl font-semibold text-white mb-3 md:mb-4">
               Frequently Asked Questions
             </h2>
-            <p className="text-gray-400 text-sm md:text-base">
+            <p className="text-gray-400 text-xs md:text-base">
               Everything you need to know about Reservet
             </p>
           </div>
 
-          <Accordion type="single" collapsible className="space-y-4">
-            <AccordionItem value="item-1" className="border border-white/10 rounded-2xl px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
-              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-base md:text-lg font-medium py-5">
+          <Accordion type="single" collapsible className="space-y-3 md:space-y-4">
+            <AccordionItem value="item-1" className="border border-white/10 rounded-xl md:rounded-2xl px-4 md:px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
+              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-sm md:text-lg font-medium py-4 md:py-5">
                 What is Reservet?
               </AccordionTrigger>
-              <AccordionContent className="text-gray-400 text-sm md:text-base pb-5">
+              <AccordionContent className="text-gray-400 text-xs md:text-base pb-4 md:pb-5">
                 Reservet is a comprehensive booking and business management platform designed for service professionals. It streamlines scheduling, payments, client management, and more in one powerful solution.
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="item-2" className="border border-white/10 rounded-2xl px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
-              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-base md:text-lg font-medium py-5">
+            <AccordionItem value="item-2" className="border border-white/10 rounded-xl md:rounded-2xl px-4 md:px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
+              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-sm md:text-lg font-medium py-4 md:py-5">
                 How does the booking system work?
               </AccordionTrigger>
-              <AccordionContent className="text-gray-400 text-sm md:text-base pb-5">
+              <AccordionContent className="text-gray-400 text-xs md:text-base pb-4 md:pb-5">
                 Customers can easily browse your services, select add-ons, choose their preferred time slots, and complete bookings with instant confirmations. The system integrates seamlessly with your calendar and sends automatic notifications.
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="item-3" className="border border-white/10 rounded-2xl px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
-              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-base md:text-lg font-medium py-5">
+            <AccordionItem value="item-3" className="border border-white/10 rounded-xl md:rounded-2xl px-4 md:px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
+              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-sm md:text-lg font-medium py-4 md:py-5">
                 What payment methods do you support?
               </AccordionTrigger>
-              <AccordionContent className="text-gray-400 text-sm md:text-base pb-5">
+              <AccordionContent className="text-gray-400 text-xs md:text-base pb-4 md:pb-5">
                 We integrate with Stripe to support all major payment methods including credit/debit cards, Klarna, Revolut, and Amazon Pay. You can accept both deposits and full payments securely.
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="item-4" className="border border-white/10 rounded-2xl px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
-              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-base md:text-lg font-medium py-5">
+            <AccordionItem value="item-4" className="border border-white/10 rounded-xl md:rounded-2xl px-4 md:px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
+              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-sm md:text-lg font-medium py-4 md:py-5">
                 Can I manage multiple locations or staff members?
               </AccordionTrigger>
-              <AccordionContent className="text-gray-400 text-sm md:text-base pb-5">
+              <AccordionContent className="text-gray-400 text-xs md:text-base pb-4 md:pb-5">
                 Yes! Reservet supports multi-location businesses and team management. You can assign services to specific staff members, manage individual schedules, and track performance across all your locations.
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="item-5" className="border border-white/10 rounded-2xl px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
-              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-base md:text-lg font-medium py-5">
+            <AccordionItem value="item-5" className="border border-white/10 rounded-xl md:rounded-2xl px-4 md:px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
+              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-sm md:text-lg font-medium py-4 md:py-5">
                 Is there a free trial available?
               </AccordionTrigger>
-              <AccordionContent className="text-gray-400 text-sm md:text-base pb-5">
+              <AccordionContent className="text-gray-400 text-xs md:text-base pb-4 md:pb-5">
                 Yes! We offer a 14-day free trial with full access to all features. No credit card required. Plus, with our holiday special, you can save 25% on annual plans when you're ready to upgrade.
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="item-6" className="border border-white/10 rounded-2xl px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
-              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-base md:text-lg font-medium py-5">
+            <AccordionItem value="item-6" className="border border-white/10 rounded-xl md:rounded-2xl px-4 md:px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
+              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-sm md:text-lg font-medium py-4 md:py-5">
                 How does smart pricing work?
               </AccordionTrigger>
-              <AccordionContent className="text-gray-400 text-sm md:text-base pb-5">
+              <AccordionContent className="text-gray-400 text-xs md:text-base pb-4 md:pb-5">
                 Our smart pricing feature allows you to set dynamic pricing rules based on time of day, day of week, or special dates. Maximize your revenue during peak hours and offer competitive rates during off-peak times automatically.
               </AccordionContent>
             </AccordionItem>
