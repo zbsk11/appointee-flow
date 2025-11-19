@@ -204,7 +204,7 @@ export function MarketingLanding() {
                 <IPhoneMockup className="max-w-[200px] mx-auto">
                   <CalendarPreview />
                 </IPhoneMockup>
-                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px] pointer-events-none"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white/95 via-white/50 via-30% to-transparent backdrop-blur-[2px] pointer-events-none"></div>
               </div>
             </div>
 
@@ -217,7 +217,7 @@ export function MarketingLanding() {
                 <IPhoneMockup className="max-w-[200px] mx-auto">
                   <BookingsPreview />
                 </IPhoneMockup>
-                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px] pointer-events-none"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white/95 via-white/50 via-30% to-transparent backdrop-blur-[2px] pointer-events-none"></div>
               </div>
             </div>
 
@@ -230,7 +230,7 @@ export function MarketingLanding() {
                 <IPhoneMockup className="max-w-[200px] mx-auto">
                   <SmartPricingPreview />
                 </IPhoneMockup>
-                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px] pointer-events-none"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white/95 via-white/50 via-30% to-transparent backdrop-blur-[2px] pointer-events-none"></div>
               </div>
             </div>
           </div>
@@ -246,7 +246,7 @@ export function MarketingLanding() {
                 <IPhoneMockup className="max-w-[300px] mx-auto">
                   <CalendarPreview />
                 </IPhoneMockup>
-                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px] pointer-events-none"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white/95 via-white/50 via-30% to-transparent backdrop-blur-[2px] pointer-events-none"></div>
               </div>
             </div>
 
@@ -259,7 +259,7 @@ export function MarketingLanding() {
                 <IPhoneMockup className="max-w-[300px] mx-auto">
                   <BookingsPreview />
                 </IPhoneMockup>
-                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px] pointer-events-none"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white/95 via-white/50 via-30% to-transparent backdrop-blur-[2px] pointer-events-none"></div>
               </div>
             </div>
 
@@ -272,7 +272,7 @@ export function MarketingLanding() {
                 <IPhoneMockup className="max-w-[300px] mx-auto">
                   <SmartPricingPreview />
                 </IPhoneMockup>
-                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px] pointer-events-none"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white/95 via-white/50 via-30% to-transparent backdrop-blur-[2px] pointer-events-none"></div>
               </div>
             </div>
           </div>
@@ -300,7 +300,12 @@ export function MarketingLanding() {
           {/* Mobile: Horizontal scroll, Desktop: Grid */}
           <div className="flex md:grid md:grid-cols-2 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory scrollbar-hide pb-4 ml-6 pr-6 md:mx-0">
             {/* Card 1 - Seamless Booking Flow */}
-            <div className="min-w-[70vw] md:min-w-0 bg-black/90 backdrop-blur-2xl rounded-3xl p-4 md:p-8 lg:p-12 shadow-sm hover:shadow-md transition-shadow duration-300 snap-center flex-shrink-0 border border-white/20">
+            <div className="min-w-[70vw] md:min-w-0 bg-black/90 backdrop-blur-2xl rounded-3xl p-4 md:p-8 lg:p-12 shadow-sm hover:shadow-md transition-shadow duration-300 snap-center flex-shrink-0 border border-white/20 relative overflow-hidden">
+              {/* Corner glow effects */}
+              <div className="absolute top-0 left-0 w-32 h-32 bg-white/5 rounded-full blur-3xl"></div>
+              <div className="absolute bottom-0 right-0 w-40 h-40 bg-white/5 rounded-full blur-3xl"></div>
+              
+              <div className="relative z-10">
               <h3 className="text-base md:text-lg lg:text-xl font-semibold text-white mb-2 md:mb-3">
                 Seamless Booking Flow
               </h3>
@@ -375,10 +380,16 @@ export function MarketingLanding() {
                   </div>
                 </div>
               </div>
+              </div>
             </div>
 
             {/* Card 2 - Secure Payment Processing */}
-            <div className="min-w-[70vw] md:min-w-0 bg-black/90 backdrop-blur-2xl rounded-3xl p-4 md:p-8 lg:p-12 shadow-sm hover:shadow-md transition-shadow duration-300 snap-center flex-shrink-0 border border-white/20">
+            <div className="min-w-[70vw] md:min-w-0 bg-black/90 backdrop-blur-2xl rounded-3xl p-4 md:p-8 lg:p-12 shadow-sm hover:shadow-md transition-shadow duration-300 snap-center flex-shrink-0 border border-white/20 relative overflow-hidden">
+              {/* Corner glow effects */}
+              <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full blur-3xl"></div>
+              <div className="absolute bottom-0 left-0 w-40 h-40 bg-white/5 rounded-full blur-3xl"></div>
+              
+              <div className="relative z-10">
               <h3 className="text-base md:text-lg lg:text-xl font-semibold text-white mb-2 md:mb-3">
                 Secure Payment Processing
               </h3>
@@ -470,6 +481,7 @@ export function MarketingLanding() {
                   </div>
                 </div>
               </div>
+              </div>
             </div>
           </div>
         </div>
@@ -501,7 +513,7 @@ export function MarketingLanding() {
             <div className="min-w-[240px] max-w-[240px] flex-shrink-0 snap-center bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200">
               <div className="relative h-48">
                 <img src={provider1} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px]"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white/95 via-white/50 via-30% to-transparent backdrop-blur-[2px]"></div>
                 <Quote className="absolute top-4 left-4 h-8 w-8 text-gray-900" />
               </div>
               <div className="p-5">
@@ -516,7 +528,7 @@ export function MarketingLanding() {
             <div className="min-w-[240px] max-w-[240px] flex-shrink-0 snap-center bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200">
               <div className="relative h-48">
                 <img src={provider2} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px]"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white/95 via-white/50 via-30% to-transparent backdrop-blur-[2px]"></div>
                 <Quote className="absolute top-4 left-4 h-8 w-8 text-gray-900" />
               </div>
               <div className="p-5">
@@ -531,7 +543,7 @@ export function MarketingLanding() {
             <div className="min-w-[240px] max-w-[240px] flex-shrink-0 snap-center bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200">
               <div className="relative h-48">
                 <img src={provider3} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px]"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white/95 via-white/50 via-30% to-transparent backdrop-blur-[2px]"></div>
                 <Quote className="absolute top-4 left-4 h-8 w-8 text-gray-900" />
               </div>
               <div className="p-5">
@@ -549,7 +561,7 @@ export function MarketingLanding() {
             <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
               <div className="relative h-64">
                 <img src={provider1} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px]"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white/95 via-white/50 via-30% to-transparent backdrop-blur-[2px]"></div>
                 <Quote className="absolute top-6 left-6 h-10 w-10 text-gray-900" />
               </div>
               <div className="p-6">
@@ -564,7 +576,7 @@ export function MarketingLanding() {
             <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
               <div className="relative h-64">
                 <img src={provider2} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px]"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white/95 via-white/50 via-30% to-transparent backdrop-blur-[2px]"></div>
                 <Quote className="absolute top-6 left-6 h-10 w-10 text-gray-900" />
               </div>
               <div className="p-6">
@@ -579,7 +591,7 @@ export function MarketingLanding() {
             <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
               <div className="relative h-64">
                 <img src={provider3} alt="Testimonial" className="w-full h-full object-cover" />
-                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white/95 via-white/60 to-transparent backdrop-blur-[2px]"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white/95 via-white/50 via-30% to-transparent backdrop-blur-[2px]"></div>
                 <Quote className="absolute top-6 left-6 h-10 w-10 text-gray-900" />
               </div>
               <div className="p-6">
