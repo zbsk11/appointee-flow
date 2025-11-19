@@ -17,7 +17,6 @@ import { BookingsPreview } from "@/components/features/BookingsPreview";
 import { CalendarViewPreview } from "@/components/features/CalendarViewPreview";
 import { CustomerDashboardPreview } from "@/components/features/CustomerDashboardPreview";
 import { RevenueTrackingPreview } from "@/components/features/RevenueTrackingPreview";
-import { ServiceSetupPreview } from "@/components/features/ServiceSetupPreview";
 
 export function MarketingLanding() {
   const [isVisible, setIsVisible] = useState(false);
@@ -201,11 +200,11 @@ export function MarketingLanding() {
       </section>
 
       {/* Features Section */}
-      <section className="py-20 md:py-32 px-6 md:px-8 bg-gradient-to-b from-white to-gray-50">
+      <section className="py-24 md:py-40 px-6 md:px-12 bg-gradient-to-b from-white to-gray-50">
         <div className="max-w-[1400px] mx-auto">
           <div className="text-center mb-16 md:mb-24 animate-fade-in">
             <p className="text-xs md:text-sm font-medium text-gray-500 mb-4 md:mb-6 tracking-wide uppercase">Features</p>
-            <h2 className="text-[28px] md:text-[56px] font-medium text-gray-900 mb-6 md:mb-8 tracking-[-0.02em] leading-[1.1]">
+            <h2 className="text-2xl md:text-4xl font-medium text-gray-900 mb-4 md:mb-6 tracking-tight leading-[1.1]">
               What can Reservet do for you?
             </h2>
           </div>
@@ -217,10 +216,10 @@ export function MarketingLanding() {
                 <BookingsPreview />
               </div>
               <div className="space-y-3 max-w-sm">
-                <h3 className="text-2xl md:text-3xl font-semibold text-gray-900 text-left font-sans tracking-tight">
+                <h3 className="text-lg md:text-xl font-semibold text-gray-900 text-left font-sans tracking-tight mb-2">
                   {features[2].title}
                 </h3>
-                <p className="text-sm md:text-base text-gray-600 leading-relaxed text-left font-sans font-normal">
+                <p className="text-xs md:text-sm text-gray-600 leading-relaxed text-left font-sans font-normal max-w-sm">
                   {features[2].description}
                 </p>
               </div>
@@ -232,10 +231,10 @@ export function MarketingLanding() {
                 <CalendarPreview />
               </div>
               <div className="space-y-3 max-w-sm">
-                <h3 className="text-2xl md:text-3xl font-semibold text-gray-900 text-left font-sans tracking-tight">
+                <h3 className="text-lg md:text-xl font-semibold text-gray-900 text-left font-sans tracking-tight mb-2">
                   {features[0].title}
                 </h3>
-                <p className="text-sm md:text-base text-gray-600 leading-relaxed text-left font-sans font-normal">
+                <p className="text-xs md:text-sm text-gray-600 leading-relaxed text-left font-sans font-normal max-w-sm">
                   {features[0].description}
                 </p>
               </div>
@@ -247,10 +246,10 @@ export function MarketingLanding() {
                 <SmartPricingPreview />
               </div>
               <div className="space-y-3 max-w-sm">
-                <h3 className="text-2xl md:text-3xl font-semibold text-gray-900 text-left font-sans tracking-tight">
+                <h3 className="text-lg md:text-xl font-semibold text-gray-900 text-left font-sans tracking-tight mb-2">
                   {features[1].title}
                 </h3>
-                <p className="text-sm md:text-base text-gray-600 leading-relaxed text-left font-sans font-normal">
+                <p className="text-xs md:text-sm text-gray-600 leading-relaxed text-left font-sans font-normal max-w-sm">
                   {features[1].description}
                 </p>
               </div>
@@ -260,60 +259,83 @@ export function MarketingLanding() {
       </section>
 
       {/* Software Showcase Section - Moved here */}
-      <section className="py-20 md:py-32 px-6 md:px-8 bg-white">
+      <section className="py-24 md:py-40 px-6 md:px-12 bg-white">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
-          <div className="mb-12 md:mb-20 text-center md:text-left animate-fade-in">
-            <p className="text-xs md:text-sm text-gray-500 mb-3 md:mb-4 font-medium tracking-wide uppercase">Best platform</p>
-            <h2 className="text-[32px] md:text-[56px] font-medium text-gray-900 mb-4 md:mb-6 tracking-[-0.02em] leading-[1.1]">Reservet Software</h2>
-            <p className="text-sm md:text-lg text-gray-600 max-w-2xl mx-auto md:mx-0 leading-relaxed">
+          <div className="mb-16 md:mb-24 text-center animate-fade-in">
+            <p className="text-xs md:text-sm text-gray-500 mb-3 font-medium tracking-wide uppercase">Best platform</p>
+            <h2 className="text-2xl md:text-4xl font-semibold text-gray-900 mb-4 md:mb-6 tracking-tight">Reservet Software</h2>
+            <p className="text-sm md:text-base text-gray-600 max-w-2xl mx-auto leading-relaxed">
               Extraordinary ease of use, enjoy the powerful features, and experience the efficiency of modern booking management.
             </p>
           </div>
 
-          {/* 4 Showcase Cards - Improved Grid Layout */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-            {/* Card 1 - Calendar View */}
-            <div className="relative group overflow-hidden rounded-2xl md:rounded-3xl aspect-[16/9] md:aspect-[3/2] bg-gradient-to-br from-blue-100 to-blue-50 shadow-lg hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] animate-fade-in" style={{ animationDelay: '0.1s' }}>
-              <CalendarViewPreview />
-              <div className="absolute inset-0 flex items-end p-6 md:p-8 bg-gradient-to-t from-black/60 via-black/20 to-transparent pointer-events-none">
-                <div>
-                  <p className="text-white/90 text-xs md:text-sm mb-1 md:mb-2 font-medium">Booking Management</p>
-                  <p className="text-white text-base md:text-xl font-semibold">Smart Calendar View</p>
+          {/* Mobile Layout: 2 on top row, 1 bigger below */}
+          <div className="md:hidden space-y-6">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="group cursor-pointer">
+                <div className="bg-gradient-to-br from-blue-100 to-blue-200 rounded-2xl aspect-square mb-3 overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:shadow-xl">
+                  <CalendarViewPreview />
+                </div>
+                <div className="space-y-1 px-1">
+                  <p className="text-[10px] text-gray-500 font-medium">Booking Management</p>
+                  <h3 className="text-sm font-semibold text-gray-900">Smart Calendar View</h3>
+                </div>
+              </div>
+
+              <div className="group cursor-pointer">
+                <div className="bg-gradient-to-br from-green-100 to-green-200 rounded-2xl aspect-square mb-3 overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:shadow-xl">
+                  <RevenueTrackingPreview />
+                </div>
+                <div className="space-y-1 px-1">
+                  <p className="text-[10px] text-gray-500 font-medium">Analytics & Insights</p>
+                  <h3 className="text-sm font-semibold text-gray-900">Revenue Tracking</h3>
                 </div>
               </div>
             </div>
 
-            {/* Card 2 - Customer Dashboard */}
-            <div className="relative group overflow-hidden rounded-2xl md:rounded-3xl aspect-square md:aspect-[3/2] bg-gradient-to-br from-purple-100 to-purple-50 shadow-lg hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] animate-fade-in" style={{ animationDelay: '0.2s' }}>
-              <CustomerDashboardPreview />
-              <div className="absolute inset-0 flex items-end p-6 md:p-8 bg-gradient-to-t from-black/60 via-black/20 to-transparent pointer-events-none">
-                <div>
-                  <p className="text-white/90 text-xs md:text-sm mb-1 md:mb-2 font-medium">Client Management</p>
-                  <p className="text-white text-base md:text-xl font-semibold">Customer Dashboard</p>
+            <div className="group cursor-pointer">
+              <div className="bg-gradient-to-br from-purple-100 to-purple-200 rounded-2xl aspect-[16/10] mb-3 overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:shadow-xl">
+                <CustomerDashboardPreview />
+              </div>
+              <div className="space-y-1 px-1">
+                <p className="text-[10px] text-gray-500 font-medium">Client Management</p>
+                <h3 className="text-sm font-semibold text-gray-900">Customer Dashboard</h3>
+              </div>
+            </div>
+          </div>
+
+          {/* Desktop Layout: 2 in left column, 1 in right column */}
+          <div className="hidden md:grid md:grid-cols-2 gap-8">
+            <div className="space-y-8">
+              <div className="group cursor-pointer animate-fade-in" style={{ animationDelay: '0.1s' }}>
+                <div className="bg-gradient-to-br from-blue-100 to-blue-200 rounded-3xl aspect-square mb-4 overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:shadow-xl">
+                  <CalendarViewPreview />
+                </div>
+                <div className="space-y-1 px-2">
+                  <p className="text-xs text-gray-500 font-medium">Booking Management</p>
+                  <h3 className="text-lg font-semibold text-gray-900">Smart Calendar View</h3>
+                </div>
+              </div>
+
+              <div className="group cursor-pointer animate-fade-in" style={{ animationDelay: '0.2s' }}>
+                <div className="bg-gradient-to-br from-green-100 to-green-200 rounded-3xl aspect-square mb-4 overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:shadow-xl">
+                  <RevenueTrackingPreview />
+                </div>
+                <div className="space-y-1 px-2">
+                  <p className="text-xs text-gray-500 font-medium">Analytics & Insights</p>
+                  <h3 className="text-lg font-semibold text-gray-900">Revenue Tracking</h3>
                 </div>
               </div>
             </div>
 
-            {/* Card 3 - Revenue Tracking */}
-            <div className="relative group overflow-hidden rounded-2xl md:rounded-3xl aspect-square md:aspect-[3/2] bg-gradient-to-br from-green-100 to-green-50 shadow-lg hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] animate-fade-in" style={{ animationDelay: '0.3s' }}>
-              <RevenueTrackingPreview />
-              <div className="absolute inset-0 flex items-end p-6 md:p-8 bg-gradient-to-t from-black/60 via-black/20 to-transparent pointer-events-none">
-                <div>
-                  <p className="text-white/90 text-xs md:text-sm mb-1 md:mb-2 font-medium">Analytics & Insights</p>
-                  <p className="text-white text-base md:text-xl font-semibold">Revenue Tracking</p>
-                </div>
+            <div className="group cursor-pointer h-full animate-fade-in" style={{ animationDelay: '0.3s' }}>
+              <div className="bg-gradient-to-br from-purple-100 to-purple-200 rounded-3xl h-full mb-4 overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:shadow-xl">
+                <CustomerDashboardPreview />
               </div>
-            </div>
-
-            {/* Card 4 - Service Setup */}
-            <div className="relative group overflow-hidden rounded-2xl md:rounded-3xl aspect-[16/9] md:aspect-[3/2] bg-gradient-to-br from-orange-100 to-orange-50 shadow-lg hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] animate-fade-in" style={{ animationDelay: '0.4s' }}>
-              <ServiceSetupPreview />
-              <div className="absolute inset-0 flex items-end p-6 md:p-8 bg-gradient-to-t from-black/60 via-black/20 to-transparent pointer-events-none">
-                <div>
-                  <p className="text-white/90 text-xs md:text-sm mb-1 md:mb-2 font-medium">Service Management</p>
-                  <p className="text-white text-base md:text-xl font-semibold">Quick Service Setup</p>
-                </div>
+              <div className="space-y-1 px-2">
+                <p className="text-xs text-gray-500 font-medium">Client Management</p>
+                <h3 className="text-lg font-semibold text-gray-900">Customer Dashboard</h3>
               </div>
             </div>
           </div>
