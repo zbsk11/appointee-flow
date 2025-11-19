@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Loader2 } from "lucide-react";
-import { Navigation } from "@/components/Navigation";
+import { ArrowRight, Loader2, Gift } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -32,6 +31,19 @@ export function FAQs() {
 
   return (
     <div className="min-h-screen bg-white">
+      {/* Christmas Deal Banner */}
+      <div className="bg-gradient-to-r from-[hsl(355,78%,48%)] to-[hsl(355,78%,52%)] text-white py-1 px-3 text-center border-b border-white/10">
+        <div className="max-w-7xl mx-auto flex items-center justify-center gap-1.5 flex-wrap">
+          <Gift className="h-2.5 w-2.5 animate-pulse" />
+          <p className="text-[10px] font-medium">
+            Holiday Special: Save <span className="font-semibold">25%</span> on annual plans
+          </p>
+          <button className="hidden md:inline-flex bg-white text-[hsl(355,78%,48%)] hover:bg-white/95 rounded px-2 py-0.5 text-[9px] font-semibold transition-all">
+            Claim
+          </button>
+        </div>
+      </div>
+
       {/* Sticky Glassmorphism Nav */}
       <nav 
         className={`fixed top-0 left-0 right-0 z-[60] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
@@ -71,8 +83,6 @@ export function FAQs() {
           </div>
         </div>
       </nav>
-
-      <Navigation />
 
       {/* How-To Guides Section */}
       <section className="pt-32 md:pt-40 pb-24 px-4 md:px-6 lg:px-8 bg-white">
