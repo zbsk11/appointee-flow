@@ -178,10 +178,10 @@ export function MarketingLanding() {
       </section>
 
       {/* Software Showcase Section */}
-      <section className="pt-24 md:pt-40 pb-0 px-12 md:px-20 bg-white">
+      <section className="pt-24 md:pt-40 pb-0 md:px-20 bg-white">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
-          <div className="mb-16 md:mb-24 text-left md:text-center animate-fade-in">
+          <div className="mb-16 md:mb-24 text-left md:text-center animate-fade-in px-6 md:px-0">
             <p className="text-[10px] md:text-xs text-gray-500 mb-2 md:mb-3 font-semibold tracking-wider uppercase">Best platform</p>
             <h2 className="text-xl md:text-4xl font-semibold text-gray-900 mb-3 md:mb-6 tracking-tight">Reservet Software</h2>
             <p className="text-xs md:text-base text-gray-600 max-w-2xl md:mx-auto leading-relaxed">
@@ -190,7 +190,7 @@ export function MarketingLanding() {
           </div>
 
           {/* Mobile Layout: Horizontal scroll carousel */}
-          <div className="flex gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide mx-6 lg:hidden">
+          <div className="flex gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide ml-6 lg:hidden">
             <div className="group snap-center min-w-[200px] flex-shrink-0">
               <div className="space-y-1 mb-3 text-center">
                 <h3 className="text-xs font-semibold text-gray-900">Calendar Management</h3>
@@ -258,9 +258,9 @@ export function MarketingLanding() {
       </section>
 
       {/* Feature Essentials Section - Apple Style */}
-      <section className="pt-12 md:pt-16 pb-16 md:pb-24 px-8 md:px-16 bg-gray-50">
+      <section className="pt-12 md:pt-16 pb-16 md:pb-24 md:px-16 bg-gray-50">
         <div className="max-w-7xl mx-auto">
-          <div className="mb-8 md:mb-12 text-left md:text-center">
+          <div className="mb-8 md:mb-12 text-left md:text-center px-6 md:px-0">
             <p className="text-[10px] md:text-xs text-gray-500 mb-2 md:mb-3 font-semibold tracking-wider uppercase">Powerful Features</p>
             <div className="flex flex-col md:flex-row md:items-baseline md:justify-between mb-2 gap-2 md:gap-0">
               <h2 className="text-xl md:text-3xl lg:text-4xl font-semibold text-gray-900 md:flex-1 md:text-center">
