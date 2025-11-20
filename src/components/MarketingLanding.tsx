@@ -251,26 +251,26 @@ export function MarketingLanding() {
           </div>
 
           {/* Features with Mockups */}
-          <div className="space-y-24 md:space-y-40">
+          <div className="space-y-20 md:space-y-40">
             {/* Calendar Feature */}
-            <div className="grid grid-cols-2 gap-4 md:gap-16 items-center">
+            <div className="grid grid-cols-2 gap-3 md:gap-16 items-center">
               <div className="order-2 md:order-1">
-                <div className="inline-block px-2 py-1 md:px-4 md:py-2 bg-blue-100 text-blue-900 rounded-full text-[8px] md:text-sm font-semibold mb-2 md:mb-4">
+                <div className="inline-block px-1.5 py-0.5 md:px-4 md:py-2 bg-blue-100 text-blue-900 rounded-full text-[7px] md:text-sm font-semibold mb-1.5 md:mb-4">
                   Smart Scheduling
                 </div>
-                <h3 className="text-sm md:text-4xl lg:text-5xl font-bold text-gray-900 mb-2 md:mb-6 leading-tight">
+                <h3 className="text-xs md:text-4xl lg:text-5xl font-bold text-gray-900 mb-1.5 md:mb-6 leading-tight">
                   Powerful calendar with unlimited bookings
                 </h3>
-                <ul className="space-y-1.5 md:space-y-4">
+                <ul className="space-y-1 md:space-y-4">
                   {[
                     'Manage unlimited bookings, clients, and locations',
                     'Real-time availability across all channels',
                     'Smart conflict detection and prevention',
                     'Customizable time slots and buffer times'
                   ].map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-1.5 md:gap-3">
-                      <CheckCircle className="h-3 w-3 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-[10px] md:text-base lg:text-lg text-gray-700 leading-tight">{feature}</span>
+                    <li key={idx} className="flex items-start gap-1 md:gap-3">
+                      <CheckCircle className="h-2.5 w-2.5 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
+                      <span className="text-[8px] md:text-base lg:text-lg text-gray-700 leading-tight">{feature}</span>
                     </li>
                   ))}
                 </ul>
@@ -283,54 +283,54 @@ export function MarketingLanding() {
             </div>
 
             {/* Bookings Feature */}
-            <div className="grid grid-cols-2 gap-4 md:gap-16 items-center">
-              <div>
-                <IPhoneMockup className="max-w-[140px] md:max-w-sm mx-auto">
-                  <BookingsPreview />
-                </IPhoneMockup>
-              </div>
-              <div>
-                <div className="inline-block px-2 py-1 md:px-4 md:py-2 bg-blue-100 text-blue-900 rounded-full text-[8px] md:text-sm font-semibold mb-2 md:mb-4">
+            <div className="grid grid-cols-2 gap-3 md:gap-16 items-center">
+              <div className="order-2 md:order-1">
+                <div className="inline-block px-1.5 py-0.5 md:px-4 md:py-2 bg-blue-100 text-blue-900 rounded-full text-[7px] md:text-sm font-semibold mb-1.5 md:mb-4">
                   Streamlined Workflow
                 </div>
-                <h3 className="text-sm md:text-4xl lg:text-5xl font-bold text-gray-900 mb-2 md:mb-6 leading-tight">
+                <h3 className="text-xs md:text-4xl lg:text-5xl font-bold text-gray-900 mb-1.5 md:mb-6 leading-tight">
                   Advanced insights providing a 360° view
                 </h3>
-                <ul className="space-y-1.5 md:space-y-4">
+                <ul className="space-y-1 md:space-y-4">
                   {[
                     'Track booking behaviors and preferences',
                     'Monitor client lifetime value',
                     'Analyze booking patterns and trends',
                     'Make data-driven business decisions'
                   ].map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-1.5 md:gap-3">
-                      <CheckCircle className="h-3 w-3 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-[10px] md:text-base lg:text-lg text-gray-700 leading-tight">{feature}</span>
+                    <li key={idx} className="flex items-start gap-1 md:gap-3">
+                      <CheckCircle className="h-2.5 w-2.5 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
+                      <span className="text-[8px] md:text-base lg:text-lg text-gray-700 leading-tight">{feature}</span>
                     </li>
                   ))}
                 </ul>
               </div>
+              <div className="order-1 md:order-2">
+                <IPhoneMockup className="max-w-[140px] md:max-w-sm mx-auto">
+                  <BookingsPreview />
+                </IPhoneMockup>
+              </div>
             </div>
 
             {/* Smart Pricing Feature */}
-            <div className="grid grid-cols-2 gap-4 md:gap-16 items-center">
+            <div className="grid grid-cols-2 gap-3 md:gap-16 items-center">
               <div className="order-2 md:order-1">
-                <div className="inline-block px-2 py-1 md:px-4 md:py-2 bg-blue-100 text-blue-900 rounded-full text-[8px] md:text-sm font-semibold mb-2 md:mb-4">
+                <div className="inline-block px-1.5 py-0.5 md:px-4 md:py-2 bg-blue-100 text-blue-900 rounded-full text-[7px] md:text-sm font-semibold mb-1.5 md:mb-4">
                   Dynamic Pricing
                 </div>
-                <h3 className="text-sm md:text-4xl lg:text-5xl font-bold text-gray-900 mb-2 md:mb-6 leading-tight">
+                <h3 className="text-xs md:text-4xl lg:text-5xl font-bold text-gray-900 mb-1.5 md:mb-6 leading-tight">
                   Maximize revenue with smart pricing
                 </h3>
-                <ul className="space-y-1.5 md:space-y-4">
+                <ul className="space-y-1 md:space-y-4">
                   {[
                     'Time-based pricing for peak hours',
                     'Service-specific pricing rules',
                     'Seasonal and promotional pricing',
                     'Automatic price adjustments'
                   ].map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-1.5 md:gap-3">
-                      <CheckCircle className="h-3 w-3 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-[10px] md:text-base lg:text-lg text-gray-700 leading-tight">{feature}</span>
+                    <li key={idx} className="flex items-start gap-1 md:gap-3">
+                      <CheckCircle className="h-2.5 w-2.5 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
+                      <span className="text-[8px] md:text-base lg:text-lg text-gray-700 leading-tight">{feature}</span>
                     </li>
                   ))}
                 </ul>
