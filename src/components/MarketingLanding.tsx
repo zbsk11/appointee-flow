@@ -206,7 +206,6 @@ export function MarketingLanding() {
                 <IPhoneMockup className="max-w-[200px] mx-auto">
                   <CalendarPreview />
                 </IPhoneMockup>
-                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white/95 via-white/50 via-30% to-transparent backdrop-blur-[2px] pointer-events-none"></div>
               </div>
             </div>
 
@@ -219,7 +218,6 @@ export function MarketingLanding() {
                 <IPhoneMockup className="max-w-[200px] mx-auto">
                   <BookingsPreview />
                 </IPhoneMockup>
-                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white/95 via-white/50 via-30% to-transparent backdrop-blur-[2px] pointer-events-none"></div>
               </div>
             </div>
 
@@ -232,7 +230,6 @@ export function MarketingLanding() {
                 <IPhoneMockup className="max-w-[200px] mx-auto">
                   <SmartPricingPreview />
                 </IPhoneMockup>
-                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white/95 via-white/50 via-30% to-transparent backdrop-blur-[2px] pointer-events-none"></div>
               </div>
             </div>
           </div>
@@ -248,7 +245,6 @@ export function MarketingLanding() {
                 <IPhoneMockup className="max-w-[300px] mx-auto">
                   <CalendarPreview />
                 </IPhoneMockup>
-                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white/95 via-white/50 via-30% to-transparent backdrop-blur-[2px] pointer-events-none"></div>
               </div>
             </div>
 
@@ -261,7 +257,6 @@ export function MarketingLanding() {
                 <IPhoneMockup className="max-w-[300px] mx-auto">
                   <BookingsPreview />
                 </IPhoneMockup>
-                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white/95 via-white/50 via-30% to-transparent backdrop-blur-[2px] pointer-events-none"></div>
               </div>
             </div>
 
@@ -274,7 +269,6 @@ export function MarketingLanding() {
                 <IPhoneMockup className="max-w-[300px] mx-auto">
                   <SmartPricingPreview />
                 </IPhoneMockup>
-                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white/95 via-white/50 via-30% to-transparent backdrop-blur-[2px] pointer-events-none"></div>
               </div>
             </div>
           </div>
