@@ -5,7 +5,7 @@ import { Footer } from "./Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Calendar, TrendingUp, BarChart3, CheckCircle, Quote, Sparkles, Gift, ArrowRight, Star, Twitter, CreditCard, Search, Plus, ShieldCheck } from "lucide-react";
+import { Calendar, TrendingUp, BarChart3, CheckCircle, Quote, Sparkles, Gift, ArrowRight, Star, Twitter, CreditCard, Search, Plus, ShieldCheck, Users, Clock, Zap, Heart, Target, Trophy } from "lucide-react";
 import dashboardHero from "@/assets/dashboard-hero.jpg";
 import teamPhoto from "@/assets/team-photo.jpg";
 import devicesMockup from "@/assets/devices-mockup.jpg";
@@ -183,94 +183,227 @@ export function MarketingLanding() {
         </div>
       </section>
 
-      {/* Software Showcase Section */}
-      <section className="pt-24 md:pt-40 pb-0 md:px-20 bg-white">
+      {/* One Platform, Infinite Possibilities Section */}
+      <section className="py-16 md:py-24 px-6 md:px-8 bg-white">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
-          <div className="mb-16 md:mb-24 text-left md:text-center animate-fade-in px-6 md:px-0">
-            <p className="text-[10px] md:text-xs text-gray-500 mb-2 md:mb-3 font-semibold tracking-wider uppercase">Best platform</p>
-            <h2 className="text-xl md:text-4xl font-semibold text-gray-900 mb-3 md:mb-6 tracking-tight">Reservet Software</h2>
-            <p className="text-xs md:text-base text-gray-600 max-w-2xl md:mx-auto leading-relaxed">
-              Extraordinary ease of use, enjoy the powerful features, and experience the efficiency of modern booking management.
+          <div className="text-center mb-12 md:mb-16 animate-fade-in">
+            <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-4 md:mb-6">
+              One platform, infinite possibilities
+            </h2>
+            <p className="text-base md:text-lg lg:text-xl text-gray-600 max-w-4xl mx-auto leading-relaxed">
+              Everything you need to grow and thrive. Reservet is packed with tools to boost bookings, manage your calendar, and retain clients, so you can focus on what you do best.
+            </p>
+            <div className="mt-8 md:mt-10">
+              <Link to="/business-enrollment">
+                <Button className="bg-gray-900 hover:bg-gray-800 text-white px-8 py-6 text-base md:text-lg rounded-full shadow-lg hover:shadow-xl transition-all duration-300">
+                  Get started now <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+
+          {/* Service Categories Grid */}
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+            {[
+              { name: 'Hair Salon', icon: '💇', bg: 'from-pink-50 to-purple-50' },
+              { name: 'Barber', icon: '✂️', bg: 'from-blue-50 to-indigo-50' },
+              { name: 'Nails', icon: '💅', bg: 'from-red-50 to-pink-50' },
+              { name: 'Spa & Sauna', icon: '🧘', bg: 'from-green-50 to-emerald-50' },
+              { name: 'Medspa', icon: '💆', bg: 'from-purple-50 to-pink-50' },
+              { name: 'Massage', icon: '💆‍♂️', bg: 'from-cyan-50 to-blue-50' },
+              { name: 'Fitness', icon: '💪', bg: 'from-orange-50 to-red-50' },
+              { name: 'Physical Therapy', icon: '🏥', bg: 'from-teal-50 to-cyan-50' },
+              { name: 'Health Practice', icon: '⚕️', bg: 'from-blue-50 to-cyan-50' },
+              { name: 'Tattoo & Piercing', icon: '🎨', bg: 'from-gray-50 to-slate-50' },
+              { name: 'Pet Grooming', icon: '🐕', bg: 'from-amber-50 to-orange-50' },
+              { name: 'Tanning Studio', icon: '☀️', bg: 'from-yellow-50 to-orange-50' }
+            ].map((service, idx) => (
+              <div
+                key={idx}
+                className={`group relative bg-gradient-to-br ${service.bg} rounded-3xl p-6 md:p-8 hover:shadow-2xl transition-all duration-300 cursor-pointer overflow-hidden`}
+              >
+                <div className="absolute inset-0 bg-gradient-to-br from-transparent to-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div className="relative z-10">
+                  <div className="text-4xl md:text-5xl mb-3 md:mb-4 transform group-hover:scale-110 transition-transform duration-300">
+                    {service.icon}
+                  </div>
+                  <h3 className="text-base md:text-lg font-semibold text-gray-900">
+                    {service.name}
+                  </h3>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Software Features Showcase - Apple Style */}
+      <section className="py-16 md:py-24 bg-gradient-to-b from-gray-50 to-white">
+        <div className="max-w-7xl mx-auto px-6 md:px-8">
+          {/* Header */}
+          <div className="text-center mb-16 md:mb-20">
+            <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-4 md:mb-6">
+              All-in-one <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">software</span> to run your business
+            </h2>
+            <p className="text-base md:text-lg text-gray-600 max-w-3xl mx-auto">
+              Most loved and the top-rated booking software for salons, spas, and other beauty and wellness businesses
             </p>
           </div>
 
-          {/* Mobile Layout: Horizontal scroll carousel */}
-          <div className="flex gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide px-6 lg:hidden">
-            <div className="group snap-center min-w-[200px] flex-shrink-0">
-              <div className="space-y-1 mb-3 text-center">
-                <h3 className="text-xs font-semibold text-gray-900">Calendar Management</h3>
-                <p className="text-[8px] text-gray-600">Smart scheduling</p>
+          {/* Features with Mockups */}
+          <div className="space-y-32 md:space-y-40">
+            {/* Calendar Feature */}
+            <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
+              <div className="order-2 md:order-1">
+                <div className="inline-block px-4 py-2 bg-purple-100 text-purple-900 rounded-full text-sm font-semibold mb-4">
+                  Smart Scheduling
+                </div>
+                <h3 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
+                  Powerful calendar with unlimited bookings
+                </h3>
+                <ul className="space-y-4">
+                  {[
+                    'Manage unlimited bookings, clients, and locations',
+                    'Real-time availability across all channels',
+                    'Smart conflict detection and prevention',
+                    'Customizable time slots and buffer times'
+                  ].map((feature, idx) => (
+                    <li key={idx} className="flex items-start gap-3">
+                      <CheckCircle className="h-6 w-6 text-green-600 flex-shrink-0 mt-0.5" />
+                      <span className="text-base md:text-lg text-gray-700">{feature}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <div className="relative">
-                <IPhoneMockup className="max-w-[200px] mx-auto">
-                  <CalendarPreview />
-                </IPhoneMockup>
+              <div className="order-1 md:order-2">
+                <div className="relative">
+                  <div className="absolute inset-0 bg-gradient-to-r from-purple-200 to-pink-200 rounded-3xl blur-3xl opacity-30"></div>
+                  <IPhoneMockup className="relative max-w-sm mx-auto">
+                    <CalendarPreview />
+                  </IPhoneMockup>
+                </div>
               </div>
             </div>
 
-            <div className="group snap-center min-w-[200px] flex-shrink-0">
-              <div className="space-y-1 mb-3 text-center">
-                <h3 className="text-xs font-semibold text-gray-900">Booking Management</h3>
-                <p className="text-[8px] text-gray-600">Streamlined workflow</p>
-              </div>
+            {/* Bookings Feature */}
+            <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
               <div className="relative">
-                <IPhoneMockup className="max-w-[200px] mx-auto">
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-200 to-cyan-200 rounded-3xl blur-3xl opacity-30"></div>
+                <IPhoneMockup className="relative max-w-sm mx-auto">
                   <BookingsPreview />
                 </IPhoneMockup>
               </div>
+              <div>
+                <div className="inline-block px-4 py-2 bg-blue-100 text-blue-900 rounded-full text-sm font-semibold mb-4">
+                  Streamlined Workflow
+                </div>
+                <h3 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
+                  Advanced insights providing a 360° view
+                </h3>
+                <ul className="space-y-4">
+                  {[
+                    'Track booking behaviors and preferences',
+                    'Monitor client lifetime value',
+                    'Analyze booking patterns and trends',
+                    'Make data-driven business decisions'
+                  ].map((feature, idx) => (
+                    <li key={idx} className="flex items-start gap-3">
+                      <CheckCircle className="h-6 w-6 text-green-600 flex-shrink-0 mt-0.5" />
+                      <span className="text-base md:text-lg text-gray-700">{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
 
-            <div className="group snap-center min-w-[200px] flex-shrink-0">
-              <div className="space-y-1 mb-3 text-center">
-                <h3 className="text-xs font-semibold text-gray-900">Smart Pricing</h3>
-                <p className="text-[8px] text-gray-600">Dynamic pricing</p>
+            {/* Smart Pricing Feature */}
+            <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
+              <div className="order-2 md:order-1">
+                <div className="inline-block px-4 py-2 bg-amber-100 text-amber-900 rounded-full text-sm font-semibold mb-4">
+                  Dynamic Pricing
+                </div>
+                <h3 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
+                  Maximize revenue with smart pricing
+                </h3>
+                <ul className="space-y-4">
+                  {[
+                    'Automated price adjustments based on demand',
+                    'Peak hour and off-peak pricing rules',
+                    'Seasonal pricing configurations',
+                    'Service-specific pricing strategies'
+                  ].map((feature, idx) => (
+                    <li key={idx} className="flex items-start gap-3">
+                      <CheckCircle className="h-6 w-6 text-green-600 flex-shrink-0 mt-0.5" />
+                      <span className="text-base md:text-lg text-gray-700">{feature}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <div className="relative">
-                <IPhoneMockup className="max-w-[200px] mx-auto">
-                  <SmartPricingPreview />
-                </IPhoneMockup>
+              <div className="order-1 md:order-2">
+                <div className="relative">
+                  <div className="absolute inset-0 bg-gradient-to-r from-amber-200 to-orange-200 rounded-3xl blur-3xl opacity-30"></div>
+                  <IPhoneMockup className="relative max-w-sm mx-auto">
+                    <SmartPricingPreview />
+                  </IPhoneMockup>
+                </div>
               </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Desktop Layout: All 3 in one row */}
-          <div className="hidden lg:grid lg:grid-cols-3 gap-4 px-8">
-            <div className="group animate-fade-in" style={{ animationDelay: '0.1s' }}>
-              <div className="space-y-2 mb-4 text-center">
-                <h3 className="text-base font-semibold text-gray-900">Calendar Management</h3>
-                <p className="text-xs text-gray-600">Smart scheduling</p>
-              </div>
-              <div className="relative">
-                <IPhoneMockup className="max-w-[300px] mx-auto">
-                  <CalendarPreview />
-                </IPhoneMockup>
-              </div>
-            </div>
+      {/* Built for Growth - Statistics Section */}
+      <section className="py-16 md:py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-6 md:px-8">
+          <div className="text-center mb-12 md:mb-16">
+            <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-4">
+              Built for growth
+            </h2>
+            <p className="text-base md:text-lg text-gray-600 max-w-2xl mx-auto">
+              See how businesses are thriving with Reservet
+            </p>
+          </div>
 
-            <div className="group animate-fade-in" style={{ animationDelay: '0.2s' }}>
-              <div className="space-y-2 mb-4 text-center">
-                <h3 className="text-base font-semibold text-gray-900">Booking Management</h3>
-                <p className="text-xs text-gray-600">Streamlined workflow</p>
+          <div className="grid md:grid-cols-3 gap-8 md:gap-12">
+            {[
+              {
+                stat: '89%',
+                label: 'Fewer no-shows',
+                description: 'Reduce no-shows and cancellations by taking a deposit or full payment upfront',
+                icon: Target
+              },
+              {
+                stat: '3x',
+                label: 'More bookings',
+                description: 'Increase bookings with 24/7 online booking and automated reminders',
+                icon: TrendingUp
+              },
+              {
+                stat: '50%',
+                label: 'Time saved',
+                description: 'Save hours every week with automated scheduling and client management',
+                icon: Clock
+              }
+            ].map((item, idx) => (
+              <div
+                key={idx}
+                className="relative group bg-gradient-to-br from-gray-50 to-white rounded-3xl p-8 md:p-10 border border-gray-200 hover:border-gray-300 hover:shadow-2xl transition-all duration-300"
+              >
+                <div className="absolute top-6 right-6 w-12 h-12 rounded-full bg-gradient-to-br from-purple-100 to-pink-100 flex items-center justify-center">
+                  <item.icon className="h-6 w-6 text-purple-600" />
+                </div>
+                <div className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-4">
+                  {item.stat}
+                </div>
+                <h3 className="text-xl md:text-2xl font-bold text-gray-900 mb-3">
+                  {item.label}
+                </h3>
+                <p className="text-base text-gray-600 leading-relaxed">
+                  {item.description}
+                </p>
               </div>
-              <div className="relative">
-                <IPhoneMockup className="max-w-[300px] mx-auto">
-                  <BookingsPreview />
-                </IPhoneMockup>
-              </div>
-            </div>
-
-            <div className="group animate-fade-in" style={{ animationDelay: '0.3s' }}>
-              <div className="space-y-2 mb-4 text-center">
-                <h3 className="text-base font-semibold text-gray-900">Smart Pricing</h3>
-                <p className="text-xs text-gray-600">Dynamic pricing</p>
-              </div>
-              <div className="relative">
-                <IPhoneMockup className="max-w-[300px] mx-auto">
-                  <SmartPricingPreview />
-                </IPhoneMockup>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
@@ -731,24 +864,29 @@ export function MarketingLanding() {
 
 
 
-      {/* Final CTA */}
-      <section className="py-40 px-6 md:px-8 relative overflow-hidden">
-        {/* Decorative blurred circles */}
-        <div className="absolute top-1/4 left-1/4 w-64 h-64 md:w-96 md:h-96 bg-black/5 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-72 h-72 md:w-[500px] md:h-[500px] bg-black/5 rounded-full blur-3xl"></div>
+      {/* Final CTA - Apple Style Gradient */}
+      <section className="py-24 md:py-32 px-6 md:px-8 relative overflow-hidden bg-gradient-to-br from-purple-600 via-pink-500 to-purple-700">
+        {/* Decorative elements */}
+        <div className="absolute top-0 left-0 w-full h-full opacity-30">
+          <div className="absolute top-10 left-10 w-72 h-72 bg-white/20 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-10 right-10 w-96 h-96 bg-white/20 rounded-full blur-3xl"></div>
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-white/10 rounded-full blur-3xl"></div>
+        </div>
         
-        <div className="max-w-5xl mx-auto text-center relative z-10">
-          <h2 className="text-3xl md:text-6xl font-extralight text-gray-900 mb-12 tracking-tight leading-[1.15]">
-            Ready to transform<br />
-            <span className="font-semibold">your business?</span>
+        <div className="max-w-4xl mx-auto text-center relative z-10">
+          <h2 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-6 md:mb-8 tracking-tight leading-[1.1]">
+            What are you waiting for?
           </h2>
-          <Link to="/pricing">
+          <p className="text-lg md:text-xl lg:text-2xl text-white/90 mb-10 md:mb-12 font-light max-w-2xl mx-auto">
+            Partner with Reservet and start growing your business today
+          </p>
+          <Link to="/business-enrollment">
             <Button 
               size="lg" 
-              className="text-base px-12 py-7 bg-gray-900 text-white hover:bg-gray-800 transition-all duration-500 ease-out hover:scale-[1.02] rounded-xl shadow-lg hover:shadow-2xl font-medium group"
+              className="text-base md:text-lg px-10 md:px-14 py-6 md:py-8 bg-white text-purple-600 hover:bg-gray-50 transition-all duration-300 ease-out hover:scale-105 rounded-full shadow-2xl font-semibold group"
             >
-              Get Started Today
-              <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
+              Get started now
+              <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform duration-300" />
             </Button>
           </Link>
         </div>
