@@ -5,7 +5,8 @@ import { Footer } from "./Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Calendar, TrendingUp, BarChart3, CheckCircle, Quote, Sparkles, Gift, ArrowRight, Star, Twitter, CreditCard, Search, Plus, ShieldCheck, Users, Clock, Zap, Heart, Target, Trophy } from "lucide-react";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import { Calendar, TrendingUp, BarChart3, CheckCircle, Quote, Sparkles, Gift, ArrowRight, Star, Twitter, CreditCard, Search, Plus, ShieldCheck, Users, Clock, Zap, Heart, Target, Trophy, Scissors, ShoppingBag, Dumbbell, Dog, Stethoscope, Palette, Package, Baby, GraduationCap, Home, Utensils } from "lucide-react";
 import dashboardHero from "@/assets/dashboard-hero.jpg";
 import teamPhoto from "@/assets/team-photo.jpg";
 import devicesMockup from "@/assets/devices-mockup.jpg";
@@ -191,7 +192,7 @@ export function MarketingLanding() {
             <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-4 md:mb-6">
               One platform, infinite possibilities
             </h2>
-            <p className="text-base md:text-lg lg:text-xl text-gray-600 max-w-4xl mx-auto leading-relaxed">
+            <p className="text-sm md:text-lg lg:text-xl text-gray-600 max-w-4xl mx-auto leading-relaxed">
               Everything you need to grow and thrive. Reservet is packed with tools to boost bookings, manage your calendar, and retain clients, so you can focus on what you do best.
             </p>
             <div className="mt-8 md:mt-10">
@@ -206,18 +207,18 @@ export function MarketingLanding() {
           {/* Service Categories Grid */}
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
             {[
-              { name: 'Hair Salon', icon: '💇', bg: 'from-pink-50 to-purple-50' },
-              { name: 'Barber', icon: '✂️', bg: 'from-blue-50 to-indigo-50' },
-              { name: 'Nails', icon: '💅', bg: 'from-red-50 to-pink-50' },
-              { name: 'Spa & Sauna', icon: '🧘', bg: 'from-green-50 to-emerald-50' },
-              { name: 'Medspa', icon: '💆', bg: 'from-purple-50 to-pink-50' },
-              { name: 'Massage', icon: '💆‍♂️', bg: 'from-cyan-50 to-blue-50' },
-              { name: 'Fitness', icon: '💪', bg: 'from-orange-50 to-red-50' },
-              { name: 'Physical Therapy', icon: '🏥', bg: 'from-teal-50 to-cyan-50' },
-              { name: 'Health Practice', icon: '⚕️', bg: 'from-blue-50 to-cyan-50' },
-              { name: 'Tattoo & Piercing', icon: '🎨', bg: 'from-gray-50 to-slate-50' },
-              { name: 'Pet Grooming', icon: '🐕', bg: 'from-amber-50 to-orange-50' },
-              { name: 'Tanning Studio', icon: '☀️', bg: 'from-yellow-50 to-orange-50' }
+              { name: 'Hair Salon', Icon: Scissors, bg: 'from-blue-50 to-cyan-50' },
+              { name: 'Barber', Icon: Scissors, bg: 'from-indigo-50 to-blue-50' },
+              { name: 'Nails', Icon: Sparkles, bg: 'from-cyan-50 to-blue-50' },
+              { name: 'Spa & Sauna', Icon: Heart, bg: 'from-blue-50 to-purple-50' },
+              { name: 'Medspa', Icon: Stethoscope, bg: 'from-blue-50 to-indigo-50' },
+              { name: 'Massage', Icon: Heart, bg: 'from-cyan-50 to-blue-50' },
+              { name: 'Fitness', Icon: Dumbbell, bg: 'from-indigo-50 to-blue-50' },
+              { name: 'Physical Therapy', Icon: Stethoscope, bg: 'from-blue-50 to-cyan-50' },
+              { name: 'Health Practice', Icon: Stethoscope, bg: 'from-cyan-50 to-blue-50' },
+              { name: 'Tattoo & Piercing', Icon: Palette, bg: 'from-blue-50 to-indigo-50' },
+              { name: 'Pet Grooming', Icon: Dog, bg: 'from-blue-50 to-cyan-50' },
+              { name: 'Tanning Studio', Icon: Sparkles, bg: 'from-cyan-50 to-blue-50' }
             ].map((service, idx) => (
               <div
                 key={idx}
@@ -225,9 +226,7 @@ export function MarketingLanding() {
               >
                 <div className="absolute inset-0 bg-gradient-to-br from-transparent to-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 <div className="relative z-10">
-                  <div className="text-4xl md:text-5xl mb-3 md:mb-4 transform group-hover:scale-110 transition-transform duration-300">
-                    {service.icon}
-                  </div>
+                  <service.Icon className="w-10 h-10 md:w-12 md:h-12 mb-3 md:mb-4 text-blue-600 transform group-hover:scale-110 transition-transform duration-300" />
                   <h3 className="text-base md:text-lg font-semibold text-gray-900">
                     {service.name}
                   </h3>
@@ -256,13 +255,13 @@ export function MarketingLanding() {
             {/* Calendar Feature */}
             <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
               <div className="order-2 md:order-1">
-                <div className="inline-block px-4 py-2 bg-purple-100 text-purple-900 rounded-full text-sm font-semibold mb-4">
+                <div className="inline-block px-4 py-2 bg-purple-100 text-purple-900 rounded-full text-xs md:text-sm font-semibold mb-4">
                   Smart Scheduling
                 </div>
-                <h3 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
+                <h3 className="text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 md:mb-6">
                   Powerful calendar with unlimited bookings
                 </h3>
-                <ul className="space-y-4">
+                <ul className="space-y-3 md:space-y-4">
                   {[
                     'Manage unlimited bookings, clients, and locations',
                     'Real-time availability across all channels',
@@ -270,8 +269,8 @@ export function MarketingLanding() {
                     'Customizable time slots and buffer times'
                   ].map((feature, idx) => (
                     <li key={idx} className="flex items-start gap-3">
-                      <CheckCircle className="h-6 w-6 text-green-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-base md:text-lg text-gray-700">{feature}</span>
+                      <CheckCircle className="h-5 w-5 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
+                      <span className="text-sm md:text-base lg:text-lg text-gray-700">{feature}</span>
                     </li>
                   ))}
                 </ul>
@@ -295,13 +294,13 @@ export function MarketingLanding() {
                 </IPhoneMockup>
               </div>
               <div>
-                <div className="inline-block px-4 py-2 bg-blue-100 text-blue-900 rounded-full text-sm font-semibold mb-4">
+                <div className="inline-block px-4 py-2 bg-blue-100 text-blue-900 rounded-full text-xs md:text-sm font-semibold mb-4">
                   Streamlined Workflow
                 </div>
-                <h3 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
+                <h3 className="text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 md:mb-6">
                   Advanced insights providing a 360° view
                 </h3>
-                <ul className="space-y-4">
+                <ul className="space-y-3 md:space-y-4">
                   {[
                     'Track booking behaviors and preferences',
                     'Monitor client lifetime value',
@@ -309,8 +308,8 @@ export function MarketingLanding() {
                     'Make data-driven business decisions'
                   ].map((feature, idx) => (
                     <li key={idx} className="flex items-start gap-3">
-                      <CheckCircle className="h-6 w-6 text-green-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-base md:text-lg text-gray-700">{feature}</span>
+                      <CheckCircle className="h-5 w-5 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
+                      <span className="text-sm md:text-base lg:text-lg text-gray-700">{feature}</span>
                     </li>
                   ))}
                 </ul>
@@ -320,13 +319,13 @@ export function MarketingLanding() {
             {/* Smart Pricing Feature */}
             <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
               <div className="order-2 md:order-1">
-                <div className="inline-block px-4 py-2 bg-amber-100 text-amber-900 rounded-full text-sm font-semibold mb-4">
+                <div className="inline-block px-4 py-2 bg-cyan-100 text-cyan-900 rounded-full text-xs md:text-sm font-semibold mb-4">
                   Dynamic Pricing
                 </div>
-                <h3 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
+                <h3 className="text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 md:mb-6">
                   Maximize revenue with smart pricing
                 </h3>
-                <ul className="space-y-4">
+                <ul className="space-y-3 md:space-y-4">
                   {[
                     'Automated price adjustments based on demand',
                     'Peak hour and off-peak pricing rules',
@@ -334,8 +333,8 @@ export function MarketingLanding() {
                     'Service-specific pricing strategies'
                   ].map((feature, idx) => (
                     <li key={idx} className="flex items-start gap-3">
-                      <CheckCircle className="h-6 w-6 text-green-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-base md:text-lg text-gray-700">{feature}</span>
+                      <CheckCircle className="h-5 w-5 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
+                      <span className="text-sm md:text-base lg:text-lg text-gray-700">{feature}</span>
                     </li>
                   ))}
                 </ul>
@@ -365,7 +364,8 @@ export function MarketingLanding() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8 md:gap-12">
+          {/* Desktop Grid */}
+          <div className="hidden md:grid md:grid-cols-3 gap-8 md:gap-12">
             {[
               {
                 stat: '89%',
@@ -390,10 +390,10 @@ export function MarketingLanding() {
                 key={idx}
                 className="relative group bg-gradient-to-br from-gray-50 to-white rounded-3xl p-8 md:p-10 border border-gray-200 hover:border-gray-300 hover:shadow-2xl transition-all duration-300"
               >
-                <div className="absolute top-6 right-6 w-12 h-12 rounded-full bg-gradient-to-br from-purple-100 to-pink-100 flex items-center justify-center">
-                  <item.icon className="h-6 w-6 text-purple-600" />
+                <div className="absolute top-6 right-6 w-12 h-12 rounded-full bg-gradient-to-br from-blue-100 to-cyan-100 flex items-center justify-center">
+                  <item.icon className="h-6 w-6 text-blue-600" />
                 </div>
-                <div className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-4">
+                <div className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent mb-4">
                   {item.stat}
                 </div>
                 <h3 className="text-xl md:text-2xl font-bold text-gray-900 mb-3">
@@ -404,6 +404,53 @@ export function MarketingLanding() {
                 </p>
               </div>
             ))}
+          </div>
+
+          {/* Mobile Carousel */}
+          <div className="md:hidden">
+            <Carousel className="w-full">
+              <CarouselContent>
+                {[
+                  {
+                    stat: '89%',
+                    label: 'Fewer no-shows',
+                    description: 'Reduce no-shows and cancellations by taking a deposit or full payment upfront',
+                    icon: Target
+                  },
+                  {
+                    stat: '3x',
+                    label: 'More bookings',
+                    description: 'Increase bookings with 24/7 online booking and automated reminders',
+                    icon: TrendingUp
+                  },
+                  {
+                    stat: '50%',
+                    label: 'Time saved',
+                    description: 'Save hours every week with automated scheduling and client management',
+                    icon: Clock
+                  }
+                ].map((item, idx) => (
+                  <CarouselItem key={idx}>
+                    <div className="relative group bg-gradient-to-br from-gray-50 to-white rounded-3xl p-8 border border-gray-200 mx-2">
+                      <div className="absolute top-6 right-6 w-12 h-12 rounded-full bg-gradient-to-br from-blue-100 to-cyan-100 flex items-center justify-center">
+                        <item.icon className="h-6 w-6 text-blue-600" />
+                      </div>
+                      <div className="text-5xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent mb-4">
+                        {item.stat}
+                      </div>
+                      <h3 className="text-xl font-bold text-gray-900 mb-3">
+                        {item.label}
+                      </h3>
+                      <p className="text-sm text-gray-600 leading-relaxed">
+                        {item.description}
+                      </p>
+                    </div>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious className="left-0" />
+              <CarouselNext className="right-0" />
+            </Carousel>
           </div>
         </div>
       </section>
@@ -865,7 +912,7 @@ export function MarketingLanding() {
 
 
       {/* Final CTA - Apple Style Gradient */}
-      <section className="py-24 md:py-32 px-6 md:px-8 relative overflow-hidden bg-gradient-to-br from-purple-600 via-pink-500 to-purple-700">
+      <section className="py-24 md:py-32 px-6 md:px-8 relative overflow-hidden bg-gradient-to-br from-blue-600 via-cyan-500 to-blue-700">
         {/* Decorative elements */}
         <div className="absolute top-0 left-0 w-full h-full opacity-30">
           <div className="absolute top-10 left-10 w-72 h-72 bg-white/20 rounded-full blur-3xl"></div>
