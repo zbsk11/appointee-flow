@@ -205,20 +205,14 @@ export function MarketingLanding() {
           </div>
 
           {/* Service Categories Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
             {[
-              { name: 'Hair Salon', Icon: Scissors, bg: 'from-blue-50 to-cyan-50' },
+              { name: 'Hair', Icon: Scissors, bg: 'from-blue-50 to-cyan-50' },
               { name: 'Barber', Icon: Scissors, bg: 'from-indigo-50 to-blue-50' },
               { name: 'Nails', Icon: Sparkles, bg: 'from-cyan-50 to-blue-50' },
-              { name: 'Spa & Sauna', Icon: Heart, bg: 'from-blue-50 to-purple-50' },
-              { name: 'Medspa', Icon: Stethoscope, bg: 'from-blue-50 to-indigo-50' },
-              { name: 'Massage', Icon: Heart, bg: 'from-cyan-50 to-blue-50' },
-              { name: 'Fitness', Icon: Dumbbell, bg: 'from-indigo-50 to-blue-50' },
-              { name: 'Physical Therapy', Icon: Stethoscope, bg: 'from-blue-50 to-cyan-50' },
-              { name: 'Health Practice', Icon: Stethoscope, bg: 'from-cyan-50 to-blue-50' },
-              { name: 'Tattoo & Piercing', Icon: Palette, bg: 'from-blue-50 to-indigo-50' },
-              { name: 'Pet Grooming', Icon: Dog, bg: 'from-blue-50 to-cyan-50' },
-              { name: 'Tanning Studio', Icon: Sparkles, bg: 'from-cyan-50 to-blue-50' }
+              { name: 'Lashes', Icon: Sparkles, bg: 'from-blue-50 to-indigo-50' },
+              { name: 'Makeup', Icon: Palette, bg: 'from-indigo-50 to-cyan-50' },
+              { name: 'Beauty', Icon: Heart, bg: 'from-blue-50 to-purple-50' }
             ].map((service, idx) => (
               <div
                 key={idx}
@@ -227,7 +221,7 @@ export function MarketingLanding() {
                 <div className="absolute inset-0 bg-gradient-to-br from-transparent to-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 <div className="relative z-10">
                   <service.Icon className="w-10 h-10 md:w-12 md:h-12 mb-3 md:mb-4 text-blue-600 transform group-hover:scale-110 transition-transform duration-300" />
-                  <h3 className="text-base md:text-lg font-semibold text-gray-900">
+                  <h3 className="text-sm md:text-lg font-semibold text-gray-900">
                     {service.name}
                   </h3>
                 </div>
@@ -243,9 +237,9 @@ export function MarketingLanding() {
           {/* Header */}
           <div className="text-center mb-16 md:mb-20">
             <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-4 md:mb-6">
-              All-in-one <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">software</span> to run your business
+              All-in-one <span className="bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">software</span> to run your business
             </h2>
-            <p className="text-base md:text-lg text-gray-600 max-w-3xl mx-auto">
+            <p className="text-sm md:text-lg text-gray-600 max-w-3xl mx-auto">
               Most loved and the top-rated booking software for salons, spas, and other beauty and wellness businesses
             </p>
           </div>
@@ -255,11 +249,11 @@ export function MarketingLanding() {
             {/* Calendar Feature */}
             <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
               <div className="order-2 md:order-1">
-                <div className="inline-block px-4 py-2 bg-purple-100 text-purple-900 rounded-full text-xs md:text-sm font-semibold mb-4">
+                <div className="inline-block px-4 py-2 bg-blue-100 text-blue-900 rounded-full text-xs md:text-sm font-semibold mb-4">
                   Smart Scheduling
                 </div>
                 <h3 className="text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 md:mb-6">
-                  Powerful calendar with unlimited bookings
+                  Powerful <span className="bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">calendar</span> with unlimited bookings
                 </h3>
                 <ul className="space-y-3 md:space-y-4">
                   {[
@@ -269,8 +263,8 @@ export function MarketingLanding() {
                     'Customizable time slots and buffer times'
                   ].map((feature, idx) => (
                     <li key={idx} className="flex items-start gap-3">
-                      <CheckCircle className="h-5 w-5 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-sm md:text-base lg:text-lg text-gray-700">{feature}</span>
+                      <CheckCircle className="h-4 w-4 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
+                      <span className="text-xs md:text-base lg:text-lg text-gray-700">{feature}</span>
                     </li>
                   ))}
                 </ul>
@@ -298,7 +292,7 @@ export function MarketingLanding() {
                   Streamlined Workflow
                 </div>
                 <h3 className="text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 md:mb-6">
-                  Advanced insights providing a 360° view
+                  Advanced <span className="bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">insights</span> providing a 360° view
                 </h3>
                 <ul className="space-y-3 md:space-y-4">
                   {[
@@ -308,8 +302,8 @@ export function MarketingLanding() {
                     'Make data-driven business decisions'
                   ].map((feature, idx) => (
                     <li key={idx} className="flex items-start gap-3">
-                      <CheckCircle className="h-5 w-5 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-sm md:text-base lg:text-lg text-gray-700">{feature}</span>
+                      <CheckCircle className="h-4 w-4 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
+                      <span className="text-xs md:text-base lg:text-lg text-gray-700">{feature}</span>
                     </li>
                   ))}
                 </ul>
@@ -319,11 +313,11 @@ export function MarketingLanding() {
             {/* Smart Pricing Feature */}
             <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
               <div className="order-2 md:order-1">
-                <div className="inline-block px-4 py-2 bg-cyan-100 text-cyan-900 rounded-full text-xs md:text-sm font-semibold mb-4">
+                <div className="inline-block px-4 py-2 bg-blue-100 text-blue-900 rounded-full text-xs md:text-sm font-semibold mb-4">
                   Dynamic Pricing
                 </div>
                 <h3 className="text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 md:mb-6">
-                  Maximize revenue with smart pricing
+                  Maximize revenue with smart <span className="bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">pricing</span>
                 </h3>
                 <ul className="space-y-3 md:space-y-4">
                   {[
@@ -333,8 +327,8 @@ export function MarketingLanding() {
                     'Service-specific pricing strategies'
                   ].map((feature, idx) => (
                     <li key={idx} className="flex items-start gap-3">
-                      <CheckCircle className="h-5 w-5 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-sm md:text-base lg:text-lg text-gray-700">{feature}</span>
+                      <CheckCircle className="h-4 w-4 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
+                      <span className="text-xs md:text-base lg:text-lg text-gray-700">{feature}</span>
                     </li>
                   ))}
                 </ul>
@@ -359,7 +353,7 @@ export function MarketingLanding() {
             <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-4">
               Built for growth
             </h2>
-            <p className="text-base md:text-lg text-gray-600 max-w-2xl mx-auto">
+            <p className="text-sm md:text-lg text-gray-600 max-w-2xl mx-auto">
               See how businesses are thriving with Reservet
             </p>
           </div>
@@ -930,7 +924,7 @@ export function MarketingLanding() {
           <Link to="/business-enrollment">
             <Button 
               size="lg" 
-              className="text-base md:text-lg px-10 md:px-14 py-6 md:py-8 bg-white text-purple-600 hover:bg-gray-50 transition-all duration-300 ease-out hover:scale-105 rounded-full shadow-2xl font-semibold group"
+              className="text-base md:text-lg px-10 md:px-14 py-6 md:py-8 bg-white text-black hover:bg-gray-50 transition-all duration-300 ease-out hover:scale-105 rounded-full shadow-2xl font-semibold group"
             >
               Get started now
               <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform duration-300" />
