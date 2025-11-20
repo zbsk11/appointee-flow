@@ -189,10 +189,13 @@ export function MarketingLanding() {
         <div className="max-w-7xl mx-auto">
           {/* Header */}
           <div className="text-center mb-12 md:mb-16 animate-fade-in">
-            <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-4 md:mb-6">
+            <p className="text-[10px] md:text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 md:mb-4">
+              FOR EVERY BUSINESS TYPE
+            </p>
+            <h2 className="text-2xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-3 md:mb-6">
               One platform, infinite possibilities
             </h2>
-            <p className="text-sm md:text-lg lg:text-xl text-gray-600 max-w-4xl mx-auto leading-relaxed">
+            <p className="text-xs md:text-lg lg:text-xl text-gray-600 max-w-4xl mx-auto leading-relaxed">
               Everything you need to grow and thrive. Reservet is packed with tools to boost bookings, manage your calendar, and retain clients, so you can focus on what you do best.
             </p>
             <div className="mt-8 md:mt-10">
@@ -236,10 +239,13 @@ export function MarketingLanding() {
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           {/* Header */}
           <div className="text-center mb-16 md:mb-20">
-            <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-4 md:mb-6">
+            <p className="text-[10px] md:text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 md:mb-4">
+              COMPLETE BUSINESS SOLUTION
+            </p>
+            <h2 className="text-2xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-3 md:mb-6">
               All-in-one <span className="bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">software</span> to run your business
             </h2>
-            <p className="text-sm md:text-lg text-gray-600 max-w-3xl mx-auto">
+            <p className="text-xs md:text-lg text-gray-600 max-w-3xl mx-auto">
               Most loved and the top-rated booking software for salons, spas, and other beauty and wellness businesses
             </p>
           </div>
@@ -249,21 +255,21 @@ export function MarketingLanding() {
             {/* Calendar Feature */}
             <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
               <div className="order-2 md:order-1">
-                <div className="inline-block px-4 py-2 bg-blue-100 text-blue-900 rounded-full text-xs md:text-sm font-semibold mb-4">
+                <div className="inline-block px-3 py-1.5 md:px-4 md:py-2 bg-blue-100 text-blue-900 rounded-full text-[10px] md:text-sm font-semibold mb-3 md:mb-4">
                   Smart Scheduling
                 </div>
-                <h3 className="text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 md:mb-6">
-                  Powerful <span className="bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">calendar</span> with unlimited bookings
+                <h3 className="text-xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-3 md:mb-6">
+                  Powerful calendar with unlimited bookings
                 </h3>
-                <ul className="space-y-3 md:space-y-4">
+                <ul className="space-y-2 md:space-y-4">
                   {[
                     'Manage unlimited bookings, clients, and locations',
                     'Real-time availability across all channels',
                     'Smart conflict detection and prevention',
                     'Customizable time slots and buffer times'
                   ].map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-3">
-                      <CheckCircle className="h-4 w-4 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
+                    <li key={idx} className="flex items-start gap-2 md:gap-3">
+                      <CheckCircle className="h-3.5 w-3.5 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
                       <span className="text-xs md:text-base lg:text-lg text-gray-700">{feature}</span>
                     </li>
                   ))}
@@ -288,21 +294,21 @@ export function MarketingLanding() {
                 </IPhoneMockup>
               </div>
               <div>
-                <div className="inline-block px-4 py-2 bg-blue-100 text-blue-900 rounded-full text-xs md:text-sm font-semibold mb-4">
+                <div className="inline-block px-3 py-1.5 md:px-4 md:py-2 bg-blue-100 text-blue-900 rounded-full text-[10px] md:text-sm font-semibold mb-3 md:mb-4">
                   Streamlined Workflow
                 </div>
-                <h3 className="text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 md:mb-6">
-                  Advanced <span className="bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">insights</span> providing a 360° view
+                <h3 className="text-xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-3 md:mb-6">
+                  Advanced insights providing a 360° view
                 </h3>
-                <ul className="space-y-3 md:space-y-4">
+                <ul className="space-y-2 md:space-y-4">
                   {[
                     'Track booking behaviors and preferences',
                     'Monitor client lifetime value',
                     'Analyze booking patterns and trends',
                     'Make data-driven business decisions'
                   ].map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-3">
-                      <CheckCircle className="h-4 w-4 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
+                    <li key={idx} className="flex items-start gap-2 md:gap-3">
+                      <CheckCircle className="h-3.5 w-3.5 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
                       <span className="text-xs md:text-base lg:text-lg text-gray-700">{feature}</span>
                     </li>
                   ))}
@@ -313,21 +319,21 @@ export function MarketingLanding() {
             {/* Smart Pricing Feature */}
             <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
               <div className="order-2 md:order-1">
-                <div className="inline-block px-4 py-2 bg-blue-100 text-blue-900 rounded-full text-xs md:text-sm font-semibold mb-4">
+                <div className="inline-block px-3 py-1.5 md:px-4 md:py-2 bg-blue-100 text-blue-900 rounded-full text-[10px] md:text-sm font-semibold mb-3 md:mb-4">
                   Dynamic Pricing
                 </div>
-                <h3 className="text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 md:mb-6">
-                  Maximize revenue with smart <span className="bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">pricing</span>
+                <h3 className="text-xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-3 md:mb-6">
+                  Maximize revenue with smart pricing
                 </h3>
-                <ul className="space-y-3 md:space-y-4">
+                <ul className="space-y-2 md:space-y-4">
                   {[
                     'Automated price adjustments based on demand',
                     'Peak hour and off-peak pricing rules',
                     'Seasonal pricing configurations',
                     'Service-specific pricing strategies'
                   ].map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-3">
-                      <CheckCircle className="h-4 w-4 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
+                    <li key={idx} className="flex items-start gap-2 md:gap-3">
+                      <CheckCircle className="h-3.5 w-3.5 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
                       <span className="text-xs md:text-base lg:text-lg text-gray-700">{feature}</span>
                     </li>
                   ))}
@@ -350,10 +356,13 @@ export function MarketingLanding() {
       <section className="py-16 md:py-24 bg-white">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <div className="text-center mb-12 md:mb-16">
-            <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-4">
+            <p className="text-[10px] md:text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 md:mb-4">
+              PROVEN RESULTS
+            </p>
+            <h2 className="text-2xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-3 md:mb-4">
               Built for growth
             </h2>
-            <p className="text-sm md:text-lg text-gray-600 max-w-2xl mx-auto">
+            <p className="text-xs md:text-lg text-gray-600 max-w-2xl mx-auto">
               See how businesses are thriving with Reservet
             </p>
           </div>
@@ -876,6 +885,9 @@ const applyPricingRules = async (serviceId, dateTime) => {
         
         <div className="max-w-4xl mx-auto relative z-10">
           <div className="text-center mb-8 md:mb-16">
+            <p className="text-[10px] md:text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 md:mb-4">
+              SUPPORT CENTER
+            </p>
             <h2 className="text-2xl md:text-5xl font-semibold text-white mb-3 md:mb-4">
               Frequently Asked Questions
             </h2>
@@ -954,10 +966,13 @@ const applyPricingRules = async (serviceId, dateTime) => {
         </div>
         
         <div className="max-w-4xl mx-auto text-center relative z-10">
-          <h2 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-6 md:mb-8 tracking-tight leading-[1.1]">
+          <p className="text-xs md:text-sm font-semibold text-white/70 uppercase tracking-wider mb-4 md:mb-6">
+            START YOUR JOURNEY
+          </p>
+          <h2 className="text-3xl md:text-6xl lg:text-7xl font-bold text-white mb-4 md:mb-8 tracking-tight leading-[1.1]">
             What are you waiting for?
           </h2>
-          <p className="text-lg md:text-xl lg:text-2xl text-white/90 mb-10 md:mb-12 font-light max-w-2xl mx-auto">
+          <p className="text-sm md:text-xl lg:text-2xl text-white/90 mb-8 md:mb-12 font-light max-w-2xl mx-auto">
             Partner with Reservet and start growing your business today
           </p>
           <Link to="/business-enrollment">
