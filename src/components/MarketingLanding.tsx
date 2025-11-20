@@ -449,208 +449,247 @@ export function MarketingLanding() {
         </div>
       </section>
 
-      {/* Feature Essentials Section - Apple Style */}
-      <section className="pt-24 md:pt-40 pb-8 md:pb-16 md:px-16 bg-gray-50">
-        <div className="max-w-7xl mx-auto">
-          <div className="mb-8 md:mb-12 text-left md:text-center px-6 md:px-0">
-            <p className="text-[10px] md:text-xs text-gray-500 mb-2 md:mb-3 font-semibold tracking-wider uppercase">Powerful Features</p>
-            <div className="flex flex-col md:flex-row md:items-baseline md:justify-between mb-2 gap-2 md:gap-0">
-              <h2 className="text-xl md:text-3xl lg:text-4xl font-semibold text-gray-900 md:flex-1 md:text-center">
-                Reservet essentials
-              </h2>
-              <a href="#" className="text-[10px] md:text-sm text-blue-600 hover:text-blue-700 hover:underline transition-all whitespace-nowrap md:absolute md:right-8">
-                All features →
-              </a>
-            </div>
-            <p className="text-xs md:text-sm text-gray-600 max-w-2xl md:mx-auto">
+      {/* Reservet Essentials Section - Redesigned Black Apple Style */}
+      <section className="py-16 md:py-32 bg-black">
+        <div className="max-w-7xl mx-auto px-6 md:px-8">
+          {/* Header */}
+          <div className="mb-12 md:mb-20 text-center">
+            <p className="text-xs md:text-sm text-gray-400 mb-3 md:mb-4 font-medium tracking-wider uppercase">
+              Powerful Features
+            </p>
+            <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-4 md:mb-6">
+              Reservet <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">essentials</span>
+            </h2>
+            <p className="text-sm md:text-lg text-gray-400 max-w-3xl mx-auto">
               Everything you need to run your business efficiently and grow your client base.
             </p>
           </div>
 
-          {/* Mobile: Horizontal scroll, Desktop: Grid */}
-          <div className="flex md:grid md:grid-cols-2 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory scrollbar-hide pb-4 ml-6 pr-6 md:mx-0">
-            {/* Card 1 - Seamless Booking Flow */}
-            <div className="min-w-[70vw] md:min-w-0 bg-black/90 backdrop-blur-2xl rounded-3xl p-4 md:p-8 lg:p-12 shadow-sm hover:shadow-md transition-shadow duration-300 snap-center flex-shrink-0 border border-white/20 relative overflow-hidden">
-              {/* Corner glow effects */}
-              <div className="absolute top-0 left-0 w-32 h-32 bg-white/5 rounded-full blur-3xl"></div>
-              <div className="absolute bottom-0 right-0 w-40 h-40 bg-white/5 rounded-full blur-3xl"></div>
-              
-              <div className="relative z-10">
-              <h3 className="text-base md:text-lg lg:text-xl font-semibold text-white mb-2 md:mb-3">
-                Seamless Booking Flow
-              </h3>
-              <p className="text-[10px] md:text-xs lg:text-sm text-gray-300 mb-3 md:mb-4 max-w-[180px] md:max-w-md leading-relaxed">
-                Guide your customers through a smooth booking experience with service selection, add-ons, time slots, and instant confirmations.
-              </p>
-              <a href="#" className="inline-flex items-center text-blue-400 hover:text-blue-300 text-[10px] md:text-xs lg:text-sm font-medium hover:underline transition-all">
-                See how it works →
-              </a>
+          {/* Code Previews Carousel - Mobile & Desktop */}
+          <div className="relative">
+            {/* Mobile Carousel */}
+            <div className="md:hidden">
+              <Carousel className="w-full">
+                <CarouselContent className="-ml-4">
+                  {/* Booking API Preview */}
+                  <CarouselItem className="pl-4 basis-[85%]">
+                    <div className="space-y-4">
+                      <div className="text-left px-2">
+                        <h3 className="text-lg md:text-xl font-semibold text-white mb-2">
+                          Booking API Integration
+                        </h3>
+                        <p className="text-xs text-gray-400">
+                          Complete booking flow with real-time availability checks
+                        </p>
+                      </div>
+                      <div className="bg-gradient-to-br from-gray-900 to-black rounded-2xl overflow-hidden border border-gray-800 shadow-2xl">
+                        <div className="px-3 py-2 bg-gray-800/50 border-b border-gray-700 flex items-center gap-2">
+                          <div className="flex gap-1.5">
+                            <div className="w-2.5 h-2.5 rounded-full bg-red-500"></div>
+                            <div className="w-2.5 h-2.5 rounded-full bg-yellow-500"></div>
+                            <div className="w-2.5 h-2.5 rounded-full bg-green-500"></div>
+                          </div>
+                          <span className="text-[10px] text-gray-400 font-mono ml-2">create-appointment.ts</span>
+                        </div>
+                        <div className="p-4 font-mono text-[9px] md:text-[10px] leading-relaxed overflow-x-auto">
+                          <pre className="text-gray-300">
+{`// Create new appointment
+const { data: appointment, error } = await supabase
+  .from('appointments')
+  .insert({
+    business_id: businessId,
+    customer_id: customerId,
+    service_id: serviceId,
+    staff_id: staffId,
+    start_at: startTime,
+    end_at: endTime,
+    total_price: calculatedPrice,
+    status: 'confirmed',
+    notes_customer: customerNotes
+  })
+  .select(\`
+    *,
+    services (name, duration_min, price),
+    customers (full_name, email, phone)
+  \`)
+  .single();
 
-              {/* Booking Flow Preview */}
-              <div className="mt-4 md:mt-6 bg-white rounded-2xl overflow-hidden shadow-sm max-w-[220px] md:max-w-[320px] lg:max-w-[360px] mx-auto border border-black">
-                {/* Header */}
-                <div className="px-2.5 md:px-3 py-1.5 md:py-2 border-b border-gray-200">
-                  <h3 className="text-[10px] md:text-xs font-semibold text-black">Services</h3>
-                </div>
-                
-                {/* Category Tabs */}
-                <div className="flex gap-1 md:gap-1 px-2.5 md:px-3 py-1.5 md:py-2 overflow-x-auto border-b border-gray-200 scrollbar-hide">
-                  <button className="px-1 md:px-1.5 py-0.5 md:py-0.5 rounded-lg bg-black text-white text-[8px] md:text-[9px] font-medium whitespace-nowrap">Beard</button>
-                  <button className="px-1 md:px-1.5 py-0.5 md:py-0.5 rounded-lg bg-white border border-gray-300 text-gray-700 text-[8px] md:text-[9px] font-medium whitespace-nowrap">Colour</button>
-                  <button className="px-1 md:px-1.5 py-0.5 md:py-0.5 rounded-lg bg-white border border-gray-300 text-gray-700 text-[8px] md:text-[9px] font-medium whitespace-nowrap">Hair</button>
-                </div>
-                
-                {/* Services List */}
-                <div className="p-2.5 md:p-3 space-y-1 md:space-y-1.5">
-                  <div className="text-[6px] md:text-[7px] font-semibold text-gray-600 tracking-wide uppercase">BEARD</div>
-                  
-                  {/* Service 1 - Selected */}
-                  <div className="flex items-start justify-between p-1 md:p-1.5 rounded-xl border-2 border-black bg-gray-50 transition-all">
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between mb-0.5">
-                        <h4 className="text-[8px] md:text-[10px] font-semibold text-black">Mustache Trim</h4>
-                        <div className="w-3 h-3 md:w-3.5 md:h-3.5 rounded-full bg-black flex items-center justify-center flex-shrink-0">
-                          <CheckCircle className="w-2 h-2 md:w-2.5 md:h-2.5 text-white fill-white" />
+// Send confirmation email
+await supabase.functions.invoke(
+  'send-booking-confirmation',
+  { body: { appointmentId: appointment.id } }
+);`}</pre>
                         </div>
                       </div>
-                      <p className="text-[7px] md:text-[8px] text-gray-600 mb-0.5">15 mins</p>
-                      <p className="text-[8px] md:text-[10px] font-bold text-black">£25</p>
-                      <p className="text-[7px] md:text-[8px] text-gray-700 mt-0.5">Precision mustache styling</p>
                     </div>
-                  </div>
-                  
-                  {/* Service 2 */}
-                  <div className="flex items-start justify-between p-1 md:p-1.5 rounded-xl border border-gray-300 hover:border-gray-500 transition-all">
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between mb-0.5">
-                        <h4 className="text-[8px] md:text-[10px] font-semibold text-black">Beard Shape</h4>
-                        <button className="w-3 h-3 md:w-3.5 md:h-3.5 rounded-full border-2 border-gray-400 flex items-center justify-center hover:border-gray-600 transition-colors flex-shrink-0">
-                          <Plus className="w-2 h-2 md:w-2.5 md:h-2.5 text-gray-600" />
-                        </button>
+                  </CarouselItem>
+
+                  {/* Smart Pricing Engine Preview */}
+                  <CarouselItem className="pl-4 basis-[85%]">
+                    <div className="space-y-4">
+                      <div className="text-left px-2">
+                        <h3 className="text-lg md:text-xl font-semibold text-white mb-2">
+                          Dynamic Pricing Engine
+                        </h3>
+                        <p className="text-xs text-gray-400">
+                          Intelligent pricing rules based on time and demand
+                        </p>
                       </div>
-                      <p className="text-[7px] md:text-[8px] text-gray-600 mb-0.5">25 mins</p>
-                      <p className="text-[8px] md:text-[10px] font-bold text-black">£38</p>
-                      <p className="text-[7px] md:text-[8px] text-gray-700 mt-0.5">Professional beard sculpting</p>
-                    </div>
-                  </div>
-                  
-                  {/* Service 3 */}
-                  <div className="flex items-start justify-between p-1 md:p-1.5 rounded-xl border border-gray-300 hover:border-gray-500 transition-all">
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between mb-0.5">
-                        <h4 className="text-[8px] md:text-[10px] font-semibold text-black">Face Time</h4>
-                        <button className="w-3 h-3 md:w-3.5 md:h-3.5 rounded-full border-2 border-gray-400 flex items-center justify-center hover:border-gray-600 transition-colors flex-shrink-0">
-                          <Plus className="w-2 h-2 md:w-2.5 md:h-2.5 text-gray-600" />
-                        </button>
+                      <div className="bg-gradient-to-br from-gray-900 to-black rounded-2xl overflow-hidden border border-gray-800 shadow-2xl">
+                        <div className="px-3 py-2 bg-gray-800/50 border-b border-gray-700 flex items-center gap-2">
+                          <div className="flex gap-1.5">
+                            <div className="w-2.5 h-2.5 rounded-full bg-red-500"></div>
+                            <div className="w-2.5 h-2.5 rounded-full bg-yellow-500"></div>
+                            <div className="w-2.5 h-2.5 rounded-full bg-green-500"></div>
+                          </div>
+                          <span className="text-[10px] text-gray-400 font-mono ml-2">pricing-rules.ts</span>
+                        </div>
+                        <div className="p-4 font-mono text-[9px] md:text-[10px] leading-relaxed overflow-x-auto">
+                          <pre className="text-gray-300">
+{`// Calculate dynamic pricing
+const applyPricingRules = async (serviceId, dateTime) => {
+  const { data: rules } = await supabase
+    .from('pricing_rules')
+    .select('*')
+    .eq('service_id', serviceId)
+    .eq('active', true);
+  
+  let finalPrice = basePrice;
+  const dayOfWeek = dateTime.getDay();
+  const hour = dateTime.getHours();
+  
+  rules.forEach(rule => {
+    // Peak hour pricing (evenings & weekends)
+    if (rule.day_of_week === dayOfWeek && 
+        hour >= rule.start_hour && 
+        hour < rule.end_hour) {
+      finalPrice *= (1 + rule.price_modifier_value);
+    }
+    
+    // Seasonal adjustments
+    if (isWithinDateRange(dateTime, rule)) {
+      finalPrice *= rule.price_modifier_value;
+    }
+  });
+  
+  return Math.round(finalPrice * 100) / 100;
+};`}</pre>
+                        </div>
                       </div>
-                      <p className="text-[7px] md:text-[8px] text-gray-600 mb-0.5">20 mins</p>
-                      <p className="text-[8px] md:text-[10px] font-bold text-black">£33</p>
-                      <p className="text-[7px] md:text-[8px] text-gray-700 mt-0.5">Full beard trim and shape</p>
                     </div>
-                  </div>
+                  </CarouselItem>
+                </CarouselContent>
+                <div className="flex justify-center gap-2 mt-6">
+                  <CarouselPrevious className="relative left-0 translate-y-0 bg-gray-800 hover:bg-gray-700 border-gray-700 text-white" />
+                  <CarouselNext className="relative right-0 translate-y-0 bg-gray-800 hover:bg-gray-700 border-gray-700 text-white" />
                 </div>
-              </div>
-              </div>
+              </Carousel>
             </div>
 
-            {/* Card 2 - Secure Payment Processing */}
-            <div className="min-w-[70vw] md:min-w-0 bg-black/90 backdrop-blur-2xl rounded-3xl p-4 md:p-8 lg:p-12 shadow-sm hover:shadow-md transition-shadow duration-300 snap-center flex-shrink-0 border border-white/20 relative overflow-hidden">
-              {/* Corner glow effects */}
-              <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full blur-3xl"></div>
-              <div className="absolute bottom-0 left-0 w-40 h-40 bg-white/5 rounded-full blur-3xl"></div>
-              
-              <div className="relative z-10">
-              <h3 className="text-base md:text-lg lg:text-xl font-semibold text-white mb-2 md:mb-3">
-                Secure Payment Processing
-              </h3>
-              <p className="text-[10px] md:text-xs lg:text-sm text-gray-300 mb-3 md:mb-4 max-w-[180px] md:max-w-md leading-relaxed">
-                Accept deposits and full payments seamlessly. Integrated with Stripe for secure, fast, and reliable transactions with multiple payment methods.
-              </p>
-              <a href="#" className="inline-flex items-center text-blue-400 hover:text-blue-300 text-[10px] md:text-xs lg:text-sm font-medium hover:underline transition-all">
-                Start accepting payments →
-              </a>
-              
-              {/* Payment Flow Preview */}
-              <div className="mt-4 md:mt-6 bg-white rounded-2xl overflow-hidden shadow-sm max-w-[220px] md:max-w-[320px] lg:max-w-[360px] mx-auto border border-black">
-                {/* Header */}
-                <div className="px-2.5 md:px-3 py-1.5 md:py-2 border-b border-gray-200">
-                  <h3 className="text-[10px] md:text-xs font-semibold text-black">Customer Details</h3>
+            {/* Desktop Grid */}
+            <div className="hidden md:grid md:grid-cols-2 gap-8">
+              {/* Booking API Preview */}
+              <div className="space-y-6">
+                <div className="text-left">
+                  <h3 className="text-2xl font-semibold text-white mb-3">
+                    Booking API Integration
+                  </h3>
+                  <p className="text-base text-gray-400">
+                    Complete booking flow with real-time availability checks and automated confirmations
+                  </p>
                 </div>
-                
-                {/* Form Content */}
-                <div className="p-2.5 md:p-3 space-y-1 md:space-y-1.5">
-                  {/* Full Name */}
-                  <div>
-                    <label className="block text-[7px] md:text-[8px] font-medium text-gray-600 mb-0.5">Full Name</label>
-                    <div className="px-1 md:px-1.5 py-0.5 md:py-1 bg-gray-50 border border-gray-300 rounded-lg text-[8px] md:text-[9px] text-black">Sarah Johnson</div>
-                  </div>
-                  
-                  {/* Email */}
-                  <div>
-                    <label className="block text-[7px] md:text-[8px] font-medium text-gray-600 mb-0.5">Email</label>
-                    <div className="px-1 md:px-1.5 py-0.5 md:py-1 bg-gray-50 border border-gray-300 rounded-lg text-[8px] md:text-[9px] text-black">sarah.j@email.com</div>
-                  </div>
-                  
-                  {/* Phone */}
-                  <div>
-                    <label className="block text-[7px] md:text-[8px] font-medium text-gray-600 mb-0.5">Telephone</label>
-                    <div className="flex gap-0.5 md:gap-1">
-                      <div className="px-1 md:px-1 py-0.5 md:py-1 bg-gray-50 border border-gray-300 rounded-lg text-[8px] md:text-[9px] text-black w-8 md:w-10">+44</div>
-                      <div className="flex-1 px-1 md:px-1.5 py-0.5 md:py-1 bg-gray-50 border border-gray-300 rounded-lg text-[8px] md:text-[9px] text-black">7912 345 678</div>
+                <div className="bg-gradient-to-br from-gray-900 to-black rounded-2xl overflow-hidden border border-gray-800 shadow-2xl hover:border-gray-700 transition-colors">
+                  <div className="px-4 py-3 bg-gray-800/50 border-b border-gray-700 flex items-center gap-2">
+                    <div className="flex gap-2">
+                      <div className="w-3 h-3 rounded-full bg-red-500"></div>
+                      <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+                      <div className="w-3 h-3 rounded-full bg-green-500"></div>
                     </div>
+                    <span className="text-xs text-gray-400 font-mono ml-2">create-appointment.ts</span>
                   </div>
-                  
-                  {/* Success Message */}
-                  <div className="flex items-center gap-0.5 md:gap-1 p-1 md:p-1.5 bg-green-50 border border-green-300 rounded-lg">
-                    <CheckCircle className="w-2.5 h-2.5 md:w-3 md:h-3 text-green-600 flex-shrink-0" />
-                    <span className="text-[7px] md:text-[8px] text-green-700">Email verified successfully</span>
-                  </div>
+                  <div className="p-6 font-mono text-xs leading-relaxed overflow-x-auto">
+                    <pre className="text-gray-300">
+{`// Create new appointment
+const { data: appointment, error } = await supabase
+  .from('appointments')
+  .insert({
+    business_id: businessId,
+    customer_id: customerId,
+    service_id: serviceId,
+    staff_id: staffId,
+    start_at: startTime,
+    end_at: endTime,
+    total_price: calculatedPrice,
+    status: 'confirmed',
+    notes_customer: customerNotes
+  })
+  .select(\`
+    *,
+    services (name, duration_min, price),
+    customers (full_name, email, phone)
+  \`)
+  .single();
 
-                  {/* Payment Section */}
-                  <div className="pt-1 md:pt-1.5 space-y-1 md:space-y-1.5">
-                    <div className="flex items-start gap-1 md:gap-1.5 p-1 md:p-1.5 bg-blue-50 border border-blue-300 rounded-xl">
-                      <CreditCard className="w-3 h-3 md:w-3.5 md:h-3.5 text-blue-600 mt-0.5 flex-shrink-0" />
-                      <div>
-                        <div className="text-[8px] md:text-[9px] font-semibold text-black">Payment Required</div>
-                        <div className="text-[7px] md:text-[8px] text-gray-700">Amount to pay: <span className="text-blue-600 font-semibold">£10.00</span></div>
-                      </div>
-                    </div>
-                    
-                    {/* Payment Methods */}
-                    <div className="grid grid-cols-4 gap-0.5 md:gap-1">
-                      <button className="p-0.5 md:p-1 border-2 border-black bg-gray-50 rounded-lg text-center">
-                        <CreditCard className="w-2.5 h-2.5 md:w-3 md:h-3 mx-auto text-black mb-0.5" />
-                        <span className="text-[6px] md:text-[7px] font-medium text-black">Card</span>
-                      </button>
-                      <button className="p-0.5 md:p-1 border border-gray-300 rounded-lg text-center">
-                        <div className="w-2.5 h-2.5 md:w-3 md:h-3 mx-auto bg-pink-500 rounded mb-0.5 flex items-center justify-center">
-                          <span className="text-[6px] md:text-[7px] font-bold text-white">K</span>
-                        </div>
-                        <span className="text-[6px] md:text-[7px] text-gray-600">Klarna</span>
-                      </button>
-                      <button className="p-0.5 md:p-1 border border-gray-300 rounded-lg text-center">
-                        <div className="w-2.5 h-2.5 md:w-3 md:h-3 mx-auto bg-white border border-gray-300 rounded mb-0.5"></div>
-                        <span className="text-[6px] md:text-[7px] text-gray-600">Revolut</span>
-                      </button>
-                      <button className="p-0.5 md:p-1 border border-gray-300 rounded-lg text-center">
-                        <div className="w-2.5 h-2.5 md:w-3 md:h-3 mx-auto bg-gray-300 rounded mb-0.5"></div>
-                        <span className="text-[6px] md:text-[7px] text-gray-600">Amazon</span>
-                      </button>
-                    </div>
-                    
-                    {/* Complete Button */}
-                    <button className="w-full py-1 md:py-1.5 bg-black text-white rounded-xl text-[8px] md:text-[9px] font-semibold hover:bg-gray-800 transition-colors flex items-center justify-center gap-0.5 md:gap-1">
-                      <ShieldCheck className="w-2.5 h-2.5 md:w-3 md:h-3" />
-                      Complete Booking & Pay
-                    </button>
-                    
-                    <p className="text-[6px] md:text-[7px] text-center text-gray-600 flex items-center justify-center gap-0.5">
-                      <ShieldCheck className="w-2 h-2 md:w-2.5 md:h-2.5" />
-                      Secured by Stripe · Your payment info is encrypted
-                    </p>
+// Send confirmation email
+await supabase.functions.invoke(
+  'send-booking-confirmation',
+  { body: { appointmentId: appointment.id } }
+);`}</pre>
                   </div>
                 </div>
               </div>
+
+              {/* Smart Pricing Engine Preview */}
+              <div className="space-y-6">
+                <div className="text-left">
+                  <h3 className="text-2xl font-semibold text-white mb-3">
+                    Dynamic Pricing Engine
+                  </h3>
+                  <p className="text-base text-gray-400">
+                    Intelligent pricing rules based on time, demand, and custom business logic
+                  </p>
+                </div>
+                <div className="bg-gradient-to-br from-gray-900 to-black rounded-2xl overflow-hidden border border-gray-800 shadow-2xl hover:border-gray-700 transition-colors">
+                  <div className="px-4 py-3 bg-gray-800/50 border-b border-gray-700 flex items-center gap-2">
+                    <div className="flex gap-2">
+                      <div className="w-3 h-3 rounded-full bg-red-500"></div>
+                      <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+                      <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                    </div>
+                    <span className="text-xs text-gray-400 font-mono ml-2">pricing-rules.ts</span>
+                  </div>
+                  <div className="p-6 font-mono text-xs leading-relaxed overflow-x-auto">
+                    <pre className="text-gray-300">
+{`// Calculate dynamic pricing
+const applyPricingRules = async (serviceId, dateTime) => {
+  const { data: rules } = await supabase
+    .from('pricing_rules')
+    .select('*')
+    .eq('service_id', serviceId)
+    .eq('active', true);
+  
+  let finalPrice = basePrice;
+  const dayOfWeek = dateTime.getDay();
+  const hour = dateTime.getHours();
+  
+  rules.forEach(rule => {
+    // Peak hour pricing (evenings & weekends)
+    if (rule.day_of_week === dayOfWeek && 
+        hour >= rule.start_hour && 
+        hour < rule.end_hour) {
+      finalPrice *= (1 + rule.price_modifier_value);
+    }
+    
+    // Seasonal adjustments
+    if (isWithinDateRange(dateTime, rule)) {
+      finalPrice *= rule.price_modifier_value;
+    }
+  });
+  
+  return Math.round(finalPrice * 100) / 100;
+};`}</pre>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
