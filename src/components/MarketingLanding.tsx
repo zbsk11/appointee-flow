@@ -251,65 +251,61 @@ export function MarketingLanding() {
           </div>
 
           {/* Features with Mockups */}
-          <div className="space-y-32 md:space-y-40">
+          <div className="space-y-24 md:space-y-40">
             {/* Calendar Feature */}
-            <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
+            <div className="grid grid-cols-2 gap-4 md:gap-16 items-center">
               <div className="order-2 md:order-1">
-                <div className="inline-block px-3 py-1.5 md:px-4 md:py-2 bg-blue-100 text-blue-900 rounded-full text-[10px] md:text-sm font-semibold mb-3 md:mb-4">
+                <div className="inline-block px-2 py-1 md:px-4 md:py-2 bg-blue-100 text-blue-900 rounded-full text-[8px] md:text-sm font-semibold mb-2 md:mb-4">
                   Smart Scheduling
                 </div>
-                <h3 className="text-xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-3 md:mb-6">
+                <h3 className="text-sm md:text-4xl lg:text-5xl font-bold text-gray-900 mb-2 md:mb-6 leading-tight">
                   Powerful calendar with unlimited bookings
                 </h3>
-                <ul className="space-y-2 md:space-y-4">
+                <ul className="space-y-1.5 md:space-y-4">
                   {[
                     'Manage unlimited bookings, clients, and locations',
                     'Real-time availability across all channels',
                     'Smart conflict detection and prevention',
                     'Customizable time slots and buffer times'
                   ].map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-2 md:gap-3">
-                      <CheckCircle className="h-3.5 w-3.5 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-xs md:text-base lg:text-lg text-gray-700">{feature}</span>
+                    <li key={idx} className="flex items-start gap-1.5 md:gap-3">
+                      <CheckCircle className="h-3 w-3 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
+                      <span className="text-[10px] md:text-base lg:text-lg text-gray-700 leading-tight">{feature}</span>
                     </li>
                   ))}
                 </ul>
               </div>
               <div className="order-1 md:order-2">
-                <div className="relative">
-                  <div className="absolute inset-0 bg-gradient-to-r from-purple-200 to-pink-200 rounded-3xl blur-3xl opacity-30"></div>
-                  <IPhoneMockup className="relative max-w-sm mx-auto">
-                    <CalendarPreview />
-                  </IPhoneMockup>
-                </div>
+                <IPhoneMockup className="max-w-[140px] md:max-w-sm mx-auto">
+                  <CalendarPreview />
+                </IPhoneMockup>
               </div>
             </div>
 
             {/* Bookings Feature */}
-            <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-200 to-cyan-200 rounded-3xl blur-3xl opacity-30"></div>
-                <IPhoneMockup className="relative max-w-sm mx-auto">
+            <div className="grid grid-cols-2 gap-4 md:gap-16 items-center">
+              <div>
+                <IPhoneMockup className="max-w-[140px] md:max-w-sm mx-auto">
                   <BookingsPreview />
                 </IPhoneMockup>
               </div>
               <div>
-                <div className="inline-block px-3 py-1.5 md:px-4 md:py-2 bg-blue-100 text-blue-900 rounded-full text-[10px] md:text-sm font-semibold mb-3 md:mb-4">
+                <div className="inline-block px-2 py-1 md:px-4 md:py-2 bg-blue-100 text-blue-900 rounded-full text-[8px] md:text-sm font-semibold mb-2 md:mb-4">
                   Streamlined Workflow
                 </div>
-                <h3 className="text-xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-3 md:mb-6">
+                <h3 className="text-sm md:text-4xl lg:text-5xl font-bold text-gray-900 mb-2 md:mb-6 leading-tight">
                   Advanced insights providing a 360° view
                 </h3>
-                <ul className="space-y-2 md:space-y-4">
+                <ul className="space-y-1.5 md:space-y-4">
                   {[
                     'Track booking behaviors and preferences',
                     'Monitor client lifetime value',
                     'Analyze booking patterns and trends',
                     'Make data-driven business decisions'
                   ].map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-2 md:gap-3">
-                      <CheckCircle className="h-3.5 w-3.5 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-xs md:text-base lg:text-lg text-gray-700">{feature}</span>
+                    <li key={idx} className="flex items-start gap-1.5 md:gap-3">
+                      <CheckCircle className="h-3 w-3 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
+                      <span className="text-[10px] md:text-base lg:text-lg text-gray-700 leading-tight">{feature}</span>
                     </li>
                   ))}
                 </ul>
@@ -317,35 +313,32 @@ export function MarketingLanding() {
             </div>
 
             {/* Smart Pricing Feature */}
-            <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
+            <div className="grid grid-cols-2 gap-4 md:gap-16 items-center">
               <div className="order-2 md:order-1">
-                <div className="inline-block px-3 py-1.5 md:px-4 md:py-2 bg-blue-100 text-blue-900 rounded-full text-[10px] md:text-sm font-semibold mb-3 md:mb-4">
+                <div className="inline-block px-2 py-1 md:px-4 md:py-2 bg-blue-100 text-blue-900 rounded-full text-[8px] md:text-sm font-semibold mb-2 md:mb-4">
                   Dynamic Pricing
                 </div>
-                <h3 className="text-xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-3 md:mb-6">
+                <h3 className="text-sm md:text-4xl lg:text-5xl font-bold text-gray-900 mb-2 md:mb-6 leading-tight">
                   Maximize revenue with smart pricing
                 </h3>
-                <ul className="space-y-2 md:space-y-4">
+                <ul className="space-y-1.5 md:space-y-4">
                   {[
-                    'Automated price adjustments based on demand',
-                    'Peak hour and off-peak pricing rules',
-                    'Seasonal pricing configurations',
-                    'Service-specific pricing strategies'
+                    'Time-based pricing for peak hours',
+                    'Service-specific pricing rules',
+                    'Seasonal and promotional pricing',
+                    'Automatic price adjustments'
                   ].map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-2 md:gap-3">
-                      <CheckCircle className="h-3.5 w-3.5 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-xs md:text-base lg:text-lg text-gray-700">{feature}</span>
+                    <li key={idx} className="flex items-start gap-1.5 md:gap-3">
+                      <CheckCircle className="h-3 w-3 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
+                      <span className="text-[10px] md:text-base lg:text-lg text-gray-700 leading-tight">{feature}</span>
                     </li>
                   ))}
                 </ul>
               </div>
               <div className="order-1 md:order-2">
-                <div className="relative">
-                  <div className="absolute inset-0 bg-gradient-to-r from-amber-200 to-orange-200 rounded-3xl blur-3xl opacity-30"></div>
-                  <IPhoneMockup className="relative max-w-sm mx-auto">
-                    <SmartPricingPreview />
-                  </IPhoneMockup>
-                </div>
+                <IPhoneMockup className="max-w-[140px] md:max-w-sm mx-auto">
+                  <SmartPricingPreview />
+                </IPhoneMockup>
               </div>
             </div>
           </div>
