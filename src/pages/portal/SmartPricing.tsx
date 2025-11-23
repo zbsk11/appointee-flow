@@ -341,13 +341,13 @@ export default function SmartPricing() {
     <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto">
       <div className="flex items-center justify-between">
         <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold text-foreground">Smart Pricing</h1>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Smart Pricing</h1>
             <Badge variant="outline" className="bg-green-100 text-green-800 border-green-200 font-medium">
               Beta
             </Badge>
           </div>
-          <p className="text-muted-foreground mt-1">Manage dynamic pricing rules for your services</p>
+          <p className="text-sm sm:text-base text-muted-foreground mt-1">Manage dynamic pricing rules for your services</p>
         </div>
         <Button onClick={() => navigate('/portal/pricing/add')}>
           <Plus className="w-4 h-4 mr-2" />
@@ -359,8 +359,8 @@ export default function SmartPricing() {
         <CardContent className="pt-6">
           <div className="flex items-center justify-between">
             <div>
-              <Label className="text-base font-semibold text-foreground">Enable Smart Pricing</Label>
-              <p className="text-sm text-muted-foreground mt-1">
+              <Label className="text-sm sm:text-base font-semibold text-foreground">Enable Smart Pricing</Label>
+              <p className="text-xs sm:text-sm text-muted-foreground mt-1">
                 Apply dynamic pricing rules to your services
               </p>
             </div>
@@ -387,7 +387,7 @@ export default function SmartPricing() {
         </Card>
       ) : (
         <div className="space-y-6">
-          <h2 className="text-xl font-bold text-foreground mb-2">Active Rules</h2>
+          <h2 className="text-lg sm:text-xl font-bold text-foreground mb-2">Active Rules</h2>
           {rules.map((rule) => {
             const Icon = getRuleIcon(rule);
             const demoSlots = generateDemoSlots(rule);
@@ -425,13 +425,13 @@ export default function SmartPricing() {
                                 {direction === 'increase' ? '↑' : '↓'} {modifier}
                               </Badge>
                             </div>
-                            <p className="text-base font-bold text-foreground">
+                            <p className="text-sm sm:text-base font-bold text-foreground">
                               {getServiceName(rule.service_id)}
                             </p>
                           </div>
                           
                           {rule.start_time && rule.end_time && (
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs sm:text-sm">
                               <div className="flex items-center gap-1.5 text-muted-foreground">
                                 <Clock className="w-4 h-4" />
                                 <span className="font-medium">
@@ -479,7 +479,7 @@ export default function SmartPricing() {
                     </div>
 
                     {rule.start_time && rule.end_time && (
-                      <div className="bg-gradient-to-br from-muted/30 to-muted/50 rounded-xl p-4 sm:p-6">
+                      <div className="bg-gradient-to-br from-muted/30 to-muted/50 rounded-xl p-3 sm:p-6">
                         <div className="flex items-center justify-between mb-4">
                           <div className="flex items-center gap-2">
                             <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
@@ -496,28 +496,28 @@ export default function SmartPricing() {
                             </Button>
                           )}
                         </div>
-                        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
+                        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2 sm:gap-3">
                           {visibleSlots.map((slot, idx) => (
                             <div
                               key={idx}
-                              className={`relative text-center p-2.5 rounded-lg transition-all ${
+                              className={`relative text-center p-2 sm:p-2.5 rounded-lg transition-all ${
                                 slot.isAffected
                                   ? 'bg-background border-2 border-orange-500 shadow-sm'
                                   : 'bg-muted border border-border'
                               }`}
                             >
-                              <div className="text-xs font-semibold text-foreground">
+                              <div className="text-[10px] sm:text-xs font-semibold text-foreground">
                                 {formatTime(slot.time)}
                               </div>
                               {slot.isAffected && slot.adjustment && (
-                                <div className="absolute -top-1.5 -right-1.5 bg-orange-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow-md">
+                                <div className="absolute -top-1.5 -right-1.5 bg-orange-500 text-white text-[8px] sm:text-[10px] font-bold px-1 sm:px-1.5 py-0.5 rounded-full shadow-md">
                                   {slot.adjustment}
                                 </div>
                               )}
                             </div>
                           ))}
                         </div>
-                        <p className="text-xs text-muted-foreground mt-3 text-center">
+                        <p className="text-[10px] sm:text-xs text-muted-foreground mt-2 sm:mt-3 text-center">
                           {demoSlots.filter(s => s.isAffected).length} slot(s) affected • Base price: £50
                         </p>
                       </div>

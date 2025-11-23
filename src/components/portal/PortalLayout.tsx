@@ -117,7 +117,7 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
   };
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-sidebar-border">
+    <Sidebar collapsible="icon" className="border-r border-sidebar-border min-w-[60px]">
       <SidebarHeader>
         <div className="flex items-center space-x-3">
           <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
@@ -135,9 +135,11 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
       <SidebarContent>
         {sidebarGroups.map((group, groupIndex) => (
           <SidebarGroup key={group.label}>
-            <SidebarGroupLabel className="text-xs text-muted-foreground font-medium px-2">
-              {group.label}
-            </SidebarGroupLabel>
+            {!isCollapsed && (
+              <SidebarGroupLabel className="text-xs text-muted-foreground font-medium px-2">
+                {group.label}
+              </SidebarGroupLabel>
+            )}
             <SidebarGroupContent>
               <SidebarMenu>
                 {group.items.map((item) => {
@@ -155,7 +157,9 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
                         <button onClick={() => handleNavigation(item.path)} className="flex items-center justify-between w-full">
                           <div className="flex items-center gap-2">
                             <Icon className={`w-4 h-4 ${isActive ? "text-primary" : ""}`} />
-                            <span className={isActive ? "text-primary font-medium" : ""}>{item.label}</span>
+                            {!isCollapsed && (
+                              <span className={isActive ? "text-primary font-medium" : ""}>{item.label}</span>
+                            )}
                           </div>
                           {!isCollapsed && (item as any).badge && (
                             <Badge className={(item as any).badge.className}>
@@ -189,7 +193,7 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
                 }}
               >
                 <LogOut className="text-destructive" />
-                <span>Logout</span>
+                {!isCollapsed && <span>Logout</span>}
               </button>
             </SidebarMenuButton>
           </SidebarMenuItem>

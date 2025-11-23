@@ -38,6 +38,7 @@ import SubscriptionPricing from "./pages/portal/SubscriptionPricing";
 import Settings from "./pages/portal/Settings";
 import PasswordChange from "./pages/portal/PasswordChange";
 import Shoutouts from "./pages/portal/Shoutouts";
+import Permissions from "./pages/portal/Permissions";
 import SetupBusinessUsers from "./pages/SetupBusinessUsers";
 import RescheduleApproval from "./pages/RescheduleApproval";
 import { AuthProvider } from "./hooks/useAuth";
@@ -69,7 +70,7 @@ const App = () => (
             <Route path="/business/:businessId" element={<BusinessDetail />} />
             <Route path="/shop/:shopSlug" element={<ShopDetail />} />
             <Route path="/shop/:shopId" element={<ShopDetail />} />
-            <Route path="/book/:businessId" element={<BookingPage />} />
+            <Route path="/book/:businessId/service/:serviceId" element={<BookingPage />} />
             <Route path="/reschedule-approve/:changeId" element={<RescheduleApproval />} />
             <Route path="/setup-users" element={<SetupBusinessUsers />} />
             <Route path="/portal/loading" element={<BusinessPortalLoading />} />
@@ -92,6 +93,7 @@ const App = () => (
               <Route path="payments" element={<Payments />} />
               <Route path="reviews" element={<Reviews />} />
               <Route path="profile" element={<Profile />} />
+              <Route path="permissions/:businessId" element={<Permissions />} />
               <Route path="settings" element={<Settings />} />
               <Route path="shoutouts" element={<Shoutouts />} />
               <Route index element={<Dashboard />} />

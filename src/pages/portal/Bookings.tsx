@@ -187,8 +187,6 @@ export default function Bookings() {
           return bookingDate > endOfToday && booking.status !== "cancelled" && booking.status !== "completed";
         case "past":
           return bookingDate < startOfToday || booking.status === "completed";
-        case "pending":
-          return booking.status === "pending";
         default:
           return true;
       }
@@ -216,9 +214,7 @@ export default function Bookings() {
       const now = new Date();
       const startOfToday = new Date(now.setHours(0, 0, 0, 0));
       return bookingDate < startOfToday || b.status === "completed";
-    }).length,
-    pending: bookings.filter(b => b.status === "pending").length,
-    awaitingApproval: awaitingApproval.length
+    }).length
   };
 
   if (loading) {
@@ -263,20 +259,39 @@ export default function Bookings() {
 
       {/* Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-4 h-auto p-1">
+        <TabsList className="grid w-full grid-cols-3 h-auto p-1">
           <TabsTrigger 
             value="today" 
-            className="data-[state=active]:bg-blue-500/10 data-[state=active]:text-blue-600 dark:data-[state=active]:text-blue-400 flex flex-col gap-1 py-2"
+            className="data-[state=active]:bg-blue-500/10 data-[state=active]:text-blue-600 dark:data-[state=active]:text-blue-400 flex flex-col gap-1 py-2 relative"
           >
             <span className="text-xs lg:text-sm font-medium">Today</span>
             <span className="text-lg lg:text-xl font-bold">{stats.today}</span>
+            {/* Show indicator if there are pending items for today */}
+            {filteredBookings.filter(b => {
+              const bookingDate = new Date(b.start_at);
+              const now = new Date();
+              const startOfToday = new Date(now.setHours(0, 0, 0, 0));
+              const endOfToday = new Date(now.setHours(23, 59, 59, 999));
+              return b.status === "pending" && bookingDate >= startOfToday && bookingDate <= endOfToday;
+            }).length > 0 && (
+              <span className="absolute top-1 right-1 w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
+            )}
           </TabsTrigger>
           <TabsTrigger 
             value="upcoming" 
-            className="data-[state=active]:bg-purple-500/10 data-[state=active]:text-purple-600 dark:data-[state=active]:text-purple-400 flex flex-col gap-1 py-2"
+            className="data-[state=active]:bg-purple-500/10 data-[state=active]:text-purple-600 dark:data-[state=active]:text-purple-400 flex flex-col gap-1 py-2 relative"
           >
             <span className="text-xs lg:text-sm font-medium">Upcoming</span>
             <span className="text-lg lg:text-xl font-bold">{stats.upcoming}</span>
+            {/* Show indicator if there are pending items for upcoming */}
+            {filteredBookings.filter(b => {
+              const bookingDate = new Date(b.start_at);
+              const now = new Date();
+              const endOfToday = new Date(now.setHours(23, 59, 59, 999));
+              return b.status === "pending" && bookingDate > endOfToday;
+            }).length > 0 && (
+              <span className="absolute top-1 right-1 w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
+            )}
           </TabsTrigger>
           <TabsTrigger 
             value="past" 
@@ -285,21 +300,306 @@ export default function Bookings() {
             <span className="text-xs lg:text-sm font-medium">Past</span>
             <span className="text-lg lg:text-xl font-bold">{stats.past}</span>
           </TabsTrigger>
-          <TabsTrigger 
-            value="pending" 
-            className="data-[state=active]:bg-amber-500/10 data-[state=active]:text-amber-600 dark:data-[state=active]:text-amber-400 flex flex-col gap-1 py-2 relative"
-          >
-            <span className="text-xs lg:text-sm font-medium">Pending</span>
-            <span className="text-lg lg:text-xl font-bold">{stats.pending + stats.awaitingApproval}</span>
-            {(stats.pending > 0 || stats.awaitingApproval > 0) && (
-              <span className="absolute top-1 right-1 w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
-            )}
-          </TabsTrigger>
         </TabsList>
 
         {/* Today, Upcoming, Past Tabs */}
         {["today", "upcoming", "past"].map(tab => (
           <TabsContent key={tab} value={tab} className="mt-6">
+            {/* Show approval sections for today and upcoming tabs */}
+            {(tab === "today" || tab === "upcoming") && (
+              <div className="space-y-6 mb-6">
+                {/* Needs Your Approval Section */}
+                {filteredBookings.filter(b => b.status === "pending").length > 0 && (
+                  <div>
+                    <div className="flex items-center gap-2 mb-4">
+                      <div className="h-8 w-1 bg-amber-500 rounded-full" />
+                      <div>
+                        <h3 className="text-base lg:text-lg font-semibold text-card-foreground">Needs Your Approval</h3>
+                        <p className="text-xs lg:text-sm text-muted-foreground">Review and approve these bookings</p>
+                      </div>
+                    </div>
+                    <div className="space-y-3">
+                      {filteredBookings
+                        .filter(b => b.status === "pending")
+                        .map((booking) => {
+                          const isPast = new Date(booking.start_at) < new Date();
+                          return (
+                            <Card 
+                              key={booking.id} 
+                              className={`${isPast ? 'bg-red-500/5 border-red-500/20' : 'bg-amber-500/5 border-amber-500/20'} hover:bg-muted/50 transition-colors`}
+                            >
+                              <CardContent className="p-3 lg:p-4">
+                                {/* Mobile Layout */}
+                                <div className="lg:hidden space-y-3">
+                                  <div className="flex items-center gap-3">
+                                    <Avatar className="w-10 h-10 flex-shrink-0">
+                                      <AvatarImage src="" />
+                                      <AvatarFallback className="bg-primary text-primary-foreground text-xs">
+                                        {booking.customers?.full_name?.split(' ').map((n: string) => n[0]).join('') || 'C'}
+                                      </AvatarFallback>
+                                    </Avatar>
+                                    <div className="flex-1 min-w-0">
+                                      <h4 className="font-semibold text-sm text-card-foreground truncate">
+                                        {booking.customers?.full_name || 'Unknown Customer'}
+                                      </h4>
+                                      <Badge className={`${getStatusColor(booking.status, new Date(booking.start_at))} text-[10px] px-1.5 py-0 mt-1`}>
+                                        {isPast ? 'MISSED' : 'PENDING'}
+                                      </Badge>
+                                    </div>
+                                  </div>
+                                  
+                                  <div className="space-y-2 text-xs">
+                                    <div className="flex items-center gap-2 text-muted-foreground">
+                                      <Calendar className="w-3 h-3 flex-shrink-0" />
+                                      <span className="truncate">{new Date(booking.start_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                                      <span>•</span>
+                                      <Clock className="w-3 h-3 flex-shrink-0" />
+                                      <span>{new Date(booking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                    </div>
+                                    <div className="text-muted-foreground truncate">
+                                      {booking.services?.name}
+                                    </div>
+                                  </div>
+
+                                  <div className="flex gap-2 pt-2 border-t border-border/50">
+                                    {booking.customers?.phone && (
+                                      <Button 
+                                        variant="outline" 
+                                        size="sm"
+                                        className="flex-1 h-8 text-xs"
+                                        asChild
+                                      >
+                                        <a href={`tel:${booking.customers.phone}`} className="flex items-center gap-1">
+                                          <Phone className="w-3 h-3" />
+                                          <span>Call</span>
+                                        </a>
+                                      </Button>
+                                    )}
+                                    {!isPast && (
+                                      <Button 
+                                        variant="default" 
+                                        size="sm"
+                                        className="flex-1 h-8 text-xs"
+                                        onClick={() => handleApprove(booking.id)}
+                                      >
+                                        <Check className="w-3 h-3 mr-1" />
+                                        Approve
+                                      </Button>
+                                    )}
+                                  </div>
+                                </div>
+
+                                {/* Desktop Layout */}
+                                <div className="hidden lg:flex items-center gap-4">
+                                  <Avatar className="w-12 h-12">
+                                    <AvatarImage src="" />
+                                    <AvatarFallback className="bg-primary text-primary-foreground">
+                                      {booking.customers?.full_name?.split(' ').map((n: string) => n[0]).join('') || 'C'}
+                                    </AvatarFallback>
+                                  </Avatar>
+                                  
+                                  <div className="flex-1">
+                                    <div className="flex items-center justify-between mb-1">
+                                      <h4 className="font-semibold text-card-foreground">
+                                        {booking.customers?.full_name || 'Unknown Customer'}
+                                      </h4>
+                                      <Badge className={getStatusColor(booking.status, new Date(booking.start_at))}>
+                                        {isPast ? 'MISSED' : 'PENDING'}
+                                      </Badge>
+                                    </div>
+                                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                                      <span className="flex items-center gap-1">
+                                        <Calendar className="w-3 h-3" />
+                                        {new Date(booking.start_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                                      </span>
+                                      <span className="flex items-center gap-1">
+                                        <Clock className="w-3 h-3" />
+                                        {new Date(booking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                      </span>
+                                      <span>{booking.services?.name}</span>
+                                    </div>
+                                  </div>
+
+                                  <div className="flex items-center gap-2">
+                                    {booking.customers?.phone && (
+                                      <Button 
+                                        variant="outline" 
+                                        size="sm"
+                                        asChild
+                                      >
+                                        <a href={`tel:${booking.customers.phone}`}>
+                                          <Phone className="w-4 h-4" />
+                                        </a>
+                                      </Button>
+                                    )}
+                                    {!isPast && (
+                                      <Button 
+                                        variant="default" 
+                                        size="sm"
+                                        onClick={() => handleApprove(booking.id)}
+                                      >
+                                        <Check className="w-4 h-4 mr-2" />
+                                        Approve
+                                      </Button>
+                                    )}
+                                  </div>
+                                </div>
+                              </CardContent>
+                            </Card>
+                          );
+                        })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Awaiting Customer Confirmation Section */}
+                {awaitingApproval.filter(change => {
+                  const changeDate = new Date(change.proposed_start);
+                  const now = new Date();
+                  const startOfToday = new Date(now.setHours(0, 0, 0, 0));
+                  const endOfToday = new Date(now.setHours(23, 59, 59, 999));
+                  
+                  return tab === "today" ?
+                    (changeDate >= startOfToday && changeDate <= endOfToday) :
+                    (changeDate > endOfToday);
+                }).length > 0 && (
+                  <div className="pt-6 border-t border-border">
+                    <div className="flex items-center gap-2 mb-4">
+                      <div className="h-8 w-1 bg-orange-500 rounded-full" />
+                      <div>
+                        <h3 className="text-base lg:text-lg font-semibold text-card-foreground">Awaiting Customer Confirmation</h3>
+                        <p className="text-xs lg:text-sm text-muted-foreground">Customer needs to confirm these reschedules</p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      {awaitingApproval
+                        .filter(change => {
+                          const changeDate = new Date(change.proposed_start);
+                          const now = new Date();
+                          const startOfToday = new Date(now.setHours(0, 0, 0, 0));
+                          const endOfToday = new Date(now.setHours(23, 59, 59, 999));
+                          
+                          return tab === "today" ?
+                            (changeDate >= startOfToday && changeDate <= endOfToday) :
+                            (changeDate > endOfToday);
+                        })
+                        .map((change: any) => (
+                          <Card key={change.id} className="bg-orange-500/5 border-orange-500/20">
+                            <CardContent className="p-3 lg:p-4">
+                              {/* Reuse existing awaiting confirmation card content */}
+                              <div className="lg:hidden space-y-3">
+                                <div className="flex items-start gap-3">
+                                  <div className="p-1.5 bg-orange-500/10 rounded-lg flex-shrink-0">
+                                    <AlertCircle className="w-4 h-4 text-orange-600" />
+                                  </div>
+                                  <div className="flex-1 min-w-0">
+                                    <h4 className="font-semibold text-sm text-card-foreground truncate">
+                                      {change.appointments.customers?.full_name}
+                                    </h4>
+                                    <p className="text-xs text-muted-foreground truncate">
+                                      {change.appointments.services?.name}
+                                    </p>
+                                  </div>
+                                </div>
+                                
+                                <div className="space-y-2">
+                                  <div className="bg-background/50 p-2 rounded">
+                                    <Label className="text-[10px] text-muted-foreground">Original</Label>
+                                    <p className="text-xs font-medium line-through text-muted-foreground mt-0.5">
+                                      {new Date(change.appointments.start_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} • {new Date(change.appointments.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                    </p>
+                                  </div>
+                                  <div className="bg-orange-500/5 p-2 rounded border border-orange-500/20">
+                                    <Label className="text-[10px] text-orange-600 dark:text-orange-400">New (Pending)</Label>
+                                    <p className="text-xs font-semibold text-orange-600 dark:text-orange-400 mt-0.5">
+                                      {new Date(change.proposed_start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} • {new Date(change.proposed_start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center gap-2 pt-2 border-t border-border/50">
+                                  <span className="text-xs text-muted-foreground truncate flex-1">
+                                    {change.appointments.customers?.email}
+                                  </span>
+                                  {change.appointments.customers?.phone && (
+                                    <Button 
+                                      variant="outline" 
+                                      size="sm"
+                                      className="h-7 text-xs flex-shrink-0"
+                                      asChild
+                                    >
+                                      <a href={`tel:${change.appointments.customers.phone}`} className="flex items-center gap-1">
+                                        <Phone className="w-3 h-3" />
+                                      </a>
+                                    </Button>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Desktop Layout */}
+                              <div className="hidden lg:flex items-start gap-4">
+                                <div className="p-2 bg-orange-500/10 rounded-lg flex-shrink-0">
+                                  <AlertCircle className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+                                </div>
+                                <div className="flex-1 space-y-3">
+                                  <div>
+                                    <h4 className="font-semibold text-card-foreground mb-1">
+                                      {change.appointments.customers?.full_name}
+                                    </h4>
+                                    <p className="text-sm text-muted-foreground">
+                                      Service: {change.appointments.services?.name}
+                                    </p>
+                                  </div>
+                                  
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    <div className="bg-background/50 p-3 rounded-lg">
+                                      <Label className="text-xs text-muted-foreground">Original Time</Label>
+                                      <p className="text-sm font-medium line-through text-muted-foreground mt-1">
+                                        {new Date(change.appointments.start_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} at{' '}
+                                        {new Date(change.appointments.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                      </p>
+                                    </div>
+                                    <div className="bg-orange-500/5 p-3 rounded-lg border border-orange-500/20">
+                                      <Label className="text-xs text-orange-600 dark:text-orange-400">New Time (Pending)</Label>
+                                      <p className="text-sm font-semibold text-orange-600 dark:text-orange-400 mt-1">
+                                        {new Date(change.proposed_start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} at{' '}
+                                        {new Date(change.proposed_start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                      </p>
+                                    </div>
+                                  </div>
+
+                                  <div className="flex items-center gap-3 pt-2 border-t border-border/50">
+                                    <span className="text-sm text-muted-foreground flex items-center gap-1">
+                                      <User className="w-3 h-3" />
+                                      {change.appointments.customers?.email}
+                                    </span>
+                                    {change.appointments.customers?.phone && (
+                                      <Button 
+                                        variant="outline" 
+                                        size="sm"
+                                        asChild
+                                        className="ml-auto"
+                                      >
+                                        <a href={`tel:${change.appointments.customers.phone}`} className="flex items-center gap-2">
+                                          <Phone className="w-3 h-3" />
+                                          Call
+                                        </a>
+                                      </Button>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Regular bookings list */}
             {filteredBookings.length > 0 ? (
               <>
                 {/* Mobile Card View */}
@@ -577,290 +877,6 @@ export default function Bookings() {
             )}
           </TabsContent>
         ))}
-
-        {/* Pending & Awaiting Combined Tab */}
-        <TabsContent value="pending" className="mt-6">
-          <div className="space-y-6">
-            {/* Pending Bookings Section */}
-            <div>
-              <div className="flex items-center gap-2 mb-4">
-                <div className="h-8 w-1 bg-amber-500 rounded-full" />
-                <div>
-                  <h3 className="text-base lg:text-lg font-semibold text-card-foreground">Needs Your Approval</h3>
-                  <p className="text-xs lg:text-sm text-muted-foreground">Review and approve these bookings</p>
-                </div>
-              </div>
-              
-              {filteredBookings.length > 0 ? (
-                <div className="space-y-3">
-                  {filteredBookings.map((booking) => {
-                    const isPast = new Date(booking.start_at) < new Date();
-                    return (
-                      <Card 
-                        key={booking.id} 
-                        className={`${isPast ? 'bg-red-500/5 border-red-500/20' : 'bg-amber-500/5 border-amber-500/20'} hover:bg-muted/50 transition-colors`}
-                      >
-                        <CardContent className="p-3 lg:p-4">
-                          {/* Mobile Layout */}
-                          <div className="lg:hidden space-y-3">
-                            <div className="flex items-center gap-3">
-                              <Avatar className="w-10 h-10 flex-shrink-0">
-                                <AvatarImage src="" />
-                                <AvatarFallback className="bg-primary text-primary-foreground text-xs">
-                                  {booking.customers?.full_name?.split(' ').map((n: string) => n[0]).join('') || 'C'}
-                                </AvatarFallback>
-                              </Avatar>
-                              <div className="flex-1 min-w-0">
-                                <h4 className="font-semibold text-sm text-card-foreground truncate">
-                                  {booking.customers?.full_name || 'Unknown Customer'}
-                                </h4>
-                                <Badge className={`${getStatusColor(booking.status, new Date(booking.start_at))} text-[10px] px-1.5 py-0 mt-1`}>
-                                  {isPast ? 'MISSED' : 'PENDING'}
-                                </Badge>
-                              </div>
-                            </div>
-                            
-                            <div className="space-y-2 text-xs">
-                              <div className="flex items-center gap-2 text-muted-foreground">
-                                <Calendar className="w-3 h-3 flex-shrink-0" />
-                                <span className="truncate">{new Date(booking.start_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-                                <span>•</span>
-                                <Clock className="w-3 h-3 flex-shrink-0" />
-                                <span>{new Date(booking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                              </div>
-                              <div className="text-muted-foreground truncate">
-                                {booking.services?.name}
-                              </div>
-                            </div>
-
-                            <div className="flex gap-2 pt-2 border-t border-border/50">
-                              {booking.customers?.phone && (
-                                <Button 
-                                  variant="outline" 
-                                  size="sm"
-                                  className="flex-1 h-8 text-xs"
-                                  asChild
-                                >
-                                  <a href={`tel:${booking.customers.phone}`} className="flex items-center gap-1">
-                                    <Phone className="w-3 h-3" />
-                                    <span>Call</span>
-                                  </a>
-                                </Button>
-                              )}
-                              {!isPast && (
-                                <Button 
-                                  variant="default" 
-                                  size="sm"
-                                  className="flex-1 h-8 text-xs"
-                                  onClick={() => handleApprove(booking.id)}
-                                >
-                                  <Check className="w-3 h-3 mr-1" />
-                                  Approve
-                                </Button>
-                              )}
-                            </div>
-                          </div>
-
-                          {/* Desktop Layout */}
-                          <div className="hidden lg:flex items-center gap-4">
-                            <Avatar className="w-12 h-12">
-                              <AvatarImage src="" />
-                              <AvatarFallback className="bg-primary text-primary-foreground">
-                                {booking.customers?.full_name?.split(' ').map((n: string) => n[0]).join('') || 'C'}
-                              </AvatarFallback>
-                            </Avatar>
-                            
-                            <div className="flex-1">
-                              <div className="flex items-center justify-between mb-1">
-                                <h4 className="font-semibold text-card-foreground">
-                                  {booking.customers?.full_name || 'Unknown Customer'}
-                                </h4>
-                                <Badge className={getStatusColor(booking.status, new Date(booking.start_at))}>
-                                  {isPast ? 'MISSED' : 'PENDING'}
-                                </Badge>
-                              </div>
-                              <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                                <span className="flex items-center gap-1">
-                                  <Calendar className="w-3 h-3" />
-                                  {new Date(booking.start_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
-                                </span>
-                                <span className="flex items-center gap-1">
-                                  <Clock className="w-3 h-3" />
-                                  {new Date(booking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                </span>
-                                <span>{booking.services?.name}</span>
-                              </div>
-                            </div>
-
-                            <div className="flex items-center gap-2">
-                              {booking.customers?.phone && (
-                                <Button 
-                                  variant="outline" 
-                                  size="sm"
-                                  asChild
-                                >
-                                  <a href={`tel:${booking.customers.phone}`}>
-                                    <Phone className="w-4 h-4" />
-                                  </a>
-                                </Button>
-                              )}
-                              {!isPast && (
-                                <Button 
-                                  variant="default" 
-                                  size="sm"
-                                  onClick={() => handleApprove(booking.id)}
-                                >
-                                  <Check className="w-4 h-4 mr-2" />
-                                  Approve
-                                </Button>
-                              )}
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="text-center py-8 bg-muted/30 rounded-lg">
-                  <Check className="w-12 h-12 text-muted-foreground mx-auto mb-2" />
-                  <p className="text-sm text-muted-foreground">No pending bookings</p>
-                </div>
-              )}
-            </div>
-
-            {/* Awaiting Customer Confirmation Section */}
-            <div className="pt-6 border-t border-border">
-              <div className="flex items-center gap-2 mb-4">
-                <div className="h-8 w-1 bg-orange-500 rounded-full" />
-                <div>
-                  <h3 className="text-base lg:text-lg font-semibold text-card-foreground">Awaiting Customer Confirmation</h3>
-                  <p className="text-xs lg:text-sm text-muted-foreground">Customer needs to confirm these reschedules</p>
-                </div>
-              </div>
-
-              {awaitingApproval.length > 0 ? (
-                <div className="space-y-3">
-                  {awaitingApproval.map((change: any) => (
-                    <Card key={change.id} className="bg-orange-500/5 border-orange-500/20">
-                      <CardContent className="p-3 lg:p-4">
-                        {/* Mobile Layout */}
-                        <div className="lg:hidden space-y-3">
-                          <div className="flex items-start gap-3">
-                            <div className="p-1.5 bg-orange-500/10 rounded-lg flex-shrink-0">
-                              <AlertCircle className="w-4 h-4 text-orange-600 dark:text-orange-400" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <h4 className="font-semibold text-sm text-card-foreground truncate">
-                                {change.appointments.customers?.full_name}
-                              </h4>
-                              <p className="text-xs text-muted-foreground truncate">
-                                {change.appointments.services?.name}
-                              </p>
-                            </div>
-                          </div>
-                          
-                          <div className="space-y-2">
-                            <div className="bg-background/50 p-2 rounded">
-                              <Label className="text-[10px] text-muted-foreground">Original</Label>
-                              <p className="text-xs font-medium line-through text-muted-foreground mt-0.5">
-                                {new Date(change.appointments.start_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} • {new Date(change.appointments.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                              </p>
-                            </div>
-                            <div className="bg-orange-500/5 p-2 rounded border border-orange-500/20">
-                              <Label className="text-[10px] text-orange-600 dark:text-orange-400">New (Pending)</Label>
-                              <p className="text-xs font-semibold text-orange-600 dark:text-orange-400 mt-0.5">
-                                {new Date(change.proposed_start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} • {new Date(change.proposed_start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-2 pt-2 border-t border-border/50">
-                            <span className="text-xs text-muted-foreground truncate flex-1">
-                              {change.appointments.customers?.email}
-                            </span>
-                            {change.appointments.customers?.phone && (
-                              <Button 
-                                variant="outline" 
-                                size="sm"
-                                className="h-7 text-xs flex-shrink-0"
-                                asChild
-                              >
-                                <a href={`tel:${change.appointments.customers.phone}`} className="flex items-center gap-1">
-                                  <Phone className="w-3 h-3" />
-                                </a>
-                              </Button>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Desktop Layout */}
-                        <div className="hidden lg:flex items-start gap-4">
-                          <div className="p-2 bg-orange-500/10 rounded-lg flex-shrink-0">
-                            <AlertCircle className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-                          </div>
-                          <div className="flex-1 space-y-3">
-                            <div>
-                              <h4 className="font-semibold text-card-foreground mb-1">
-                                {change.appointments.customers?.full_name}
-                              </h4>
-                              <p className="text-sm text-muted-foreground">
-                                Service: {change.appointments.services?.name}
-                              </p>
-                            </div>
-                            
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                              <div className="bg-background/50 p-3 rounded-lg">
-                                <Label className="text-xs text-muted-foreground">Original Time</Label>
-                                <p className="text-sm font-medium line-through text-muted-foreground mt-1">
-                                  {new Date(change.appointments.start_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} at{' '}
-                                  {new Date(change.appointments.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                </p>
-                              </div>
-                              <div className="bg-orange-500/5 p-3 rounded-lg border border-orange-500/20">
-                                <Label className="text-xs text-orange-600 dark:text-orange-400">New Time (Pending)</Label>
-                                <p className="text-sm font-semibold text-orange-600 dark:text-orange-400 mt-1">
-                                  {new Date(change.proposed_start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} at{' '}
-                                  {new Date(change.proposed_start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                </p>
-                              </div>
-                            </div>
-
-                            <div className="flex items-center gap-3 pt-2 border-t border-border/50">
-                              <span className="text-sm text-muted-foreground flex items-center gap-1">
-                                <User className="w-3 h-3" />
-                                {change.appointments.customers?.email}
-                              </span>
-                              {change.appointments.customers?.phone && (
-                                <Button 
-                                  variant="outline" 
-                                  size="sm"
-                                  asChild
-                                  className="ml-auto"
-                                >
-                                  <a href={`tel:${change.appointments.customers.phone}`} className="flex items-center gap-2">
-                                    <Phone className="w-3 h-3" />
-                                    Call
-                                  </a>
-                                </Button>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-8 bg-muted/30 rounded-lg">
-                  <AlertCircle className="w-12 h-12 text-muted-foreground mx-auto mb-2" />
-                  <p className="text-sm text-muted-foreground">No pending confirmations</p>
-                </div>
-              )}
-            </div>
-          </div>
-        </TabsContent>
-
       </Tabs>
 
       {/* Details Dialog */}

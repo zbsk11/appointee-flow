@@ -220,7 +220,7 @@ export function BusinessDetail() {
         <SnowEffect />
         <div className="max-w-7xl mx-auto lg:px-8 pt-24 pb-10 lg:pb-16">
           <div className="flex items-center justify-between py-6 mb-6 mx-4 lg:mx-0">
-            <Button onClick={() => navigate("/")} variant="outline">
+            <Button onClick={() => navigate("/browse")} variant="outline">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to search
             </Button>

@@ -92,8 +92,8 @@ export function OpeningHoursGrid({ value, onChange, error }: OpeningHoursGridPro
           const dayHour = value.find(h => h.day === day.index)!;
           
           return (
-            <div key={day.index} className="flex items-center space-x-4 p-3 border rounded-lg">
-              <div className="w-20 font-medium text-sm">
+            <div key={day.index} className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-3 border rounded-lg">
+              <div className="flex items-center justify-between sm:w-20 font-medium text-sm">
                 {day.name}
               </div>
               
@@ -103,12 +103,12 @@ export function OpeningHoursGrid({ value, onChange, error }: OpeningHoursGridPro
               />
               
               {dayHour.isOpen ? (
-                <div className="flex items-center space-x-2 flex-1">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-2 w-full sm:flex-1">
                   <Select
                     value={dayHour.openTime}
                     onValueChange={(value) => updateDay(day.index, { openTime: value })}
                   >
-                    <SelectTrigger className="w-32">
+                    <SelectTrigger className="w-full sm:w-32">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -120,13 +120,13 @@ export function OpeningHoursGrid({ value, onChange, error }: OpeningHoursGridPro
                     </SelectContent>
                   </Select>
                   
-                  <span className="text-muted-foreground">to</span>
+                  <span className="text-muted-foreground text-sm self-start sm:self-center">to</span>
                   
                   <Select
                     value={dayHour.closeTime}
                     onValueChange={(value) => updateDay(day.index, { closeTime: value })}
                   >
-                    <SelectTrigger className="w-32">
+                    <SelectTrigger className="w-full sm:w-32">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

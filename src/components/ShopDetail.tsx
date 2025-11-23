@@ -124,10 +124,11 @@ export const ShopDetail = () => {
         }
 
         const { data: membersData, error: membersError } = await supabase
-          .from('shop_members')
+          .from('v_shop_roster')
           .select(`
-            business_id,
-            businesses:business_id (
+            provider_id,
+            provider_name,
+            businesses:provider_id (
               id,
               name,
               description,
@@ -150,6 +151,7 @@ export const ShopDetail = () => {
               const business = member.businesses;
               if (!business) return null;
 
+              // Get reviews for this provider
               const { data: reviews } = await supabase
                 .from('reviews')
                 .select('rating')
@@ -356,7 +358,7 @@ export const ShopDetail = () => {
         <SnowEffect />
         <div className="max-w-7xl mx-auto lg:px-8 pt-24 pb-10 lg:pb-16">
           <div className="flex items-center justify-between py-6 mb-6 mx-4 lg:mx-0">
-            <Button onClick={handleBack} variant="outline">
+            <Button onClick={() => navigate("/browse")} variant="outline">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to search
             </Button>
@@ -645,7 +647,7 @@ export const ShopDetail = () => {
                               </div>
                               <div className="text-right flex-shrink-0">
                                 <p className="font-semibold text-sm lg:text-base mb-2">£{service.price.toFixed(2)}</p>
-                                <Button size="sm" className="text-xs" onClick={() => navigate(`/booking/${selectedProvider.id}?service=${service.id}`)}>Book</Button>
+                                <Button size="sm" className="text-xs" onClick={() => navigate(`/book/${selectedProvider.id}/service/${service.id}`)}>Book</Button>
                               </div>
                             </div>
                           ))

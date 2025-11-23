@@ -18,6 +18,19 @@ export default function Profile() {
   const [business, setBusiness] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [showSaveDialog, setShowSaveDialog] = useState(false);
+  const [originalFormData, setOriginalFormData] = useState({
+    name: "",
+    description: "",
+    phone: "",
+    email: "",
+    line1: "",
+    line2: "",
+    city: "",
+    postcode: "",
+    country: ""
+  });
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -98,7 +111,7 @@ export default function Profile() {
         
         setPendingInvites(invites || []);
 
-        setFormData({
+        const newFormData = {
           name: businessData.name || "",
           description: businessData.description || "",
           phone: businessData.phone || "",
@@ -108,7 +121,11 @@ export default function Profile() {
           city: businessData.city || "",
           postcode: businessData.postcode || "",
           country: businessData.country || ""
-        });
+        };
+        setFormData(newFormData);
+        setOriginalFormData(newFormData);
+        setHasUnsavedChanges(false);
+        setShowSaveDialog(false);
         
         // Load business images
         const images = await getBusinessImages(businessData.id);
@@ -270,8 +287,14 @@ export default function Profile() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleDiscardChanges = () => {
+    setFormData(originalFormData);
+    setHasUnsavedChanges(false);
+    setShowSaveDialog(false);
+    toast.info("Changes discarded");
+  };
+
+  const handleSave = async () => {
     setSaving(true);
 
     try {
@@ -282,6 +305,9 @@ export default function Profile() {
 
       if (error) throw error;
       
+      setOriginalFormData(formData);
+      setHasUnsavedChanges(false);
+      setShowSaveDialog(false);
       toast.success("Profile updated successfully");
       setBusiness({ ...business, ...formData });
     } catch (error) {
@@ -294,6 +320,10 @@ export default function Profile() {
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+    const newFormData = { ...formData, [field]: value };
+    const hasChanges = JSON.stringify(newFormData) !== JSON.stringify(originalFormData);
+    setHasUnsavedChanges(hasChanges);
+    setShowSaveDialog(hasChanges);
   };
 
   if (loading) {
@@ -328,7 +358,7 @@ export default function Profile() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6 md:space-y-6">
+      <div className="space-y-6 md:space-y-6">
         {/* Logo and Cover Images Section */}
         <Card className="bg-card border border-border rounded-xl shadow-sm">
           <CardHeader className="pb-3 px-4 md:px-6">
@@ -804,18 +834,40 @@ export default function Profile() {
         {/* Shop Management */}
         <ShopManagement business={business} onShopCreated={loadData} />
 
-        {/* Save Button */}
-        <div className="sticky bottom-0 sm:static bg-background pt-4 pb-2 sm:pb-0 -mx-4 sm:-mx-6 px-4 sm:px-6 md:mx-0 md:px-0 border-t sm:border-0 flex justify-stretch sm:justify-end">
-          <Button 
-            type="submit" 
-            disabled={saving}
-            className="bg-primary text-primary-foreground w-full sm:w-auto text-sm"
-          >
-            <Save className="w-3.5 h-3.5 mr-2" />
-            {saving ? "Saving..." : "Save Changes"}
-          </Button>
+      </div>
+
+      {/* Save Changes Dialog - Floating */}
+      {showSaveDialog && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-full max-w-lg px-4">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 p-3 animate-in slide-in-from-bottom-5">
+            <div className="flex items-center justify-between gap-6">
+              <div className="flex-1 min-w-0">
+                <h3 className="text-gray-900 dark:text-white font-semibold text-sm whitespace-nowrap">You have unsaved changes</h3>
+                <p className="text-gray-600 dark:text-gray-400 text-xs whitespace-nowrap">Save your changes</p>
+              </div>
+              <div className="flex gap-2 flex-shrink-0">
+                <Button
+                  variant="ghost"
+                  onClick={handleDiscardChanges}
+                  disabled={saving}
+                  className="text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 border border-red-300 dark:border-red-800 text-sm h-8 px-3 whitespace-nowrap"
+                >
+                  <X className="w-4 h-4 mr-1" />
+                  Discard
+                </Button>
+                <Button
+                  onClick={handleSave}
+                  disabled={saving}
+                  className="bg-blue-500 hover:bg-blue-600 text-white text-sm h-8 px-3 whitespace-nowrap"
+                >
+                  <Save className="w-4 h-4 mr-1" />
+                  {saving ? "Saving..." : "Save"}
+                </Button>
+              </div>
+            </div>
+          </div>
         </div>
-      </form>
+      )}
     </div>
   );
 }

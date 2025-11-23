@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { ChevronDown } from "lucide-react";
-import { Link } from "react-router-dom";
+import { ChevronDown, Home, Store, Tag, HelpCircle, LogIn } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,6 +12,7 @@ import {
 export function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const location = useLocation();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -23,8 +24,8 @@ export function Navigation() {
   }, []);
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 w-full z-50 nav-scroll transition-all duration-300 ${
-      isScrolled || isOpen ? 'bg-white shadow-md' : 'bg-white/95 backdrop-blur-sm shadow-sm'
+    <nav className={`fixed top-0 left-0 right-0 w-full z-50 nav-scroll transition-all duration-500 ${
+      isScrolled || isOpen ? 'bg-white shadow-md' : 'bg-transparent'
     }`}>
       <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
@@ -39,25 +40,44 @@ export function Navigation() {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-4">
             <Link to="/pricing">
-              <Button variant="ghost" className={`font-medium transition-colors duration-300 ${
+              <Button variant="ghost" className={`font-medium transition-colors duration-300 inline-flex items-center gap-2 ${
                 isScrolled || isOpen ? 'text-brand-primary hover:text-brand-accent' : 'text-white hover:text-white/80'
               }`}>
+                <Tag className="h-4 w-4" />
                 Pricing
               </Button>
             </Link>
-            <Button variant="ghost" className={`font-medium transition-colors duration-300 ${
-              isScrolled || isOpen ? 'text-brand-primary hover:text-brand-accent' : 'text-white hover:text-white/80'
-            }`}>
-              About
-            </Button>
-            <Button variant="ghost" className={`font-medium transition-colors duration-300 ${
-              isScrolled || isOpen ? 'text-brand-primary hover:text-brand-accent' : 'text-white hover:text-white/80'
-            }`}>
-              Help
-            </Button>
+            <Link to="/faq">
+              <Button variant="ghost" className={`font-medium transition-colors duration-300 inline-flex items-center gap-2 ${
+                isScrolled || isOpen ? 'text-brand-primary hover:text-brand-accent' : 'text-white hover:text-white/80'
+              }`}>
+                <HelpCircle className="h-4 w-4" />
+                FAQ
+              </Button>
+            </Link>
+            {location.pathname === '/' ? (
+              <Link to="/browse">
+                <Button variant="ghost" className={`font-medium transition-colors duration-300 inline-flex items-center gap-2 ${
+                  isScrolled || isOpen ? 'text-brand-primary hover:text-brand-accent' : 'text-white hover:text-white/80'
+                }`}>
+                  <Store className="h-4 w-4" />
+                  For Businesses
+                </Button>
+              </Link>
+            ) : (
+              <Link to="/">
+                <Button variant="ghost" className={`font-medium transition-colors duration-300 inline-flex items-center gap-2 ${
+                  isScrolled || isOpen ? 'text-brand-primary hover:text-brand-accent' : 'text-white hover:text-white/80'
+                }`}>
+                  <Home className="h-4 w-4" />
+                  Home
+                </Button>
+              </Link>
+            )}
             <Link to="/business-signin">
-              <Button className="bg-white text-brand-primary hover:bg-gray-50 border border-gray-200 rounded-full font-medium">
-                For businesses
+              <Button className={`${isScrolled || isOpen ? 'bg-white text-brand-primary hover:bg-gray-50 border-gray-200' : 'bg-white/10 text-white hover:bg-white/20 border-white/20'} border rounded-full font-medium transition-all duration-300 inline-flex items-center gap-2`}>
+                <LogIn className="h-4 w-4" />
+                Login
               </Button>
             </Link>
           </div>
@@ -82,21 +102,37 @@ export function Navigation() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56 bg-white border border-gray-200 rounded-xl z-50 p-2">
               <DropdownMenuItem asChild className="cursor-pointer text-brand-primary hover:text-brand-accent hover:bg-gray-50 rounded-lg">
-                <Link to="/pricing" className="w-full">
+                <Link to="/pricing" className="w-full flex items-center gap-2">
+                  <Tag className="h-4 w-4" />
                   Pricing
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer text-brand-primary hover:text-brand-accent hover:bg-gray-50 rounded-lg">
-                About
+              <DropdownMenuItem asChild className="cursor-pointer text-brand-primary hover:text-brand-accent hover:bg-gray-50 rounded-lg">
+                <Link to="/faq" className="w-full flex items-center gap-2">
+                  <HelpCircle className="h-4 w-4" />
+                  FAQ
+                </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer text-brand-primary hover:text-brand-accent hover:bg-gray-50 rounded-lg">
-                Help
-              </DropdownMenuItem>
+              {location.pathname === '/' ? (
+                <DropdownMenuItem asChild className="cursor-pointer text-brand-primary hover:text-brand-accent hover:bg-gray-50 rounded-lg">
+                  <Link to="/browse" className="w-full flex items-center gap-2">
+                    <Store className="h-4 w-4" />
+                    For Businesses
+                  </Link>
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem asChild className="cursor-pointer text-brand-primary hover:text-brand-accent hover:bg-gray-50 rounded-lg">
+                  <Link to="/" className="w-full flex items-center gap-2">
+                    <Home className="h-4 w-4" />
+                    Home
+                  </Link>
+                </DropdownMenuItem>
+              )}
               <div className="my-2 border-t border-gray-200"></div>
               <DropdownMenuItem asChild className="cursor-pointer">
-                <Link to="/business-signin" className="w-full text-brand-primary hover:text-brand-accent hover:bg-gray-50 rounded-lg flex items-center justify-between font-medium">
-                  <span>For businesses</span>
-                  <ChevronDown className="h-4 w-4 -rotate-90" />
+                <Link to="/business-signin" className="w-full text-brand-primary hover:text-brand-accent hover:bg-gray-50 rounded-lg flex items-center gap-2 font-medium">
+                  <LogIn className="h-4 w-4" />
+                  <span>Login</span>
                 </Link>
               </DropdownMenuItem>
             </DropdownMenuContent>

@@ -430,27 +430,27 @@ export const getShops = async (
     return [];
   }
 
-  // Get provider counts for each location
-  const locationIds = shops.flatMap(shop => 
-    shop.shop_locations?.map(loc => loc.id) || []
-  );
+  // Get provider counts from v_shop_roster
+  const shopIds = shops.map(shop => shop.id);
 
-  const { data: memberCounts } = await supabase
-    .from('shop_members')
-    .select('shop_location_id')
-    .in('shop_location_id', locationIds)
+  const { data: rosterCounts } = await supabase
+    .from('v_shop_roster')
+    .select('shop_id')
+    .in('shop_id', shopIds)
     .eq('status', 'approved');
 
   // Process results
   const shopsWithLocations: ShopWithLocations[] = shops.map(shop => {
-    const locations = (shop.shop_locations || []).map(location => {
-      const providersCount = memberCounts?.filter(
-        mc => mc.shop_location_id === location.id
-      ).length || 0;
+    // Count approved providers from the roster once per shop
+    const totalProvidersCount = rosterCounts?.filter(
+      r => r.shop_id === shop.id
+    ).length || 0;
 
+    // Assign the total count to the first location and 0 to others
+    const locations = (shop.shop_locations || []).map((location, index) => {
       return {
         ...location,
-        providersCount
+        providersCount: index === 0 ? totalProvidersCount : 0
       };
     });
 

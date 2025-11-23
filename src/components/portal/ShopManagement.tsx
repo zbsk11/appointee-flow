@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -9,8 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Building2, Upload, Search, Crown, Settings, Camera, X, ShieldCheck } from "lucide-react";
-import { PermissionsModal } from "./PermissionsModal";
+import { Building2, Upload, Search, Crown, Settings, Camera, X, ShieldCheck, Save } from "lucide-react";
 import { ShopGalleryImageSelector } from "./ShopGalleryImageSelector";
 import {
   getUserShop,
@@ -61,6 +61,7 @@ interface ShopManagementProps {
 }
 
 export default function ShopManagement({ business, onShopCreated }: ShopManagementProps) {
+  const navigate = useNavigate();
   const [shop, setShop] = useState<any>(null);
   const [memberShop, setMemberShop] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -77,13 +78,46 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
   const [excludedBusinessIds, setExcludedBusinessIds] = useState<string[]>([]);
 
   // Form states
-  const [shopName, setShopName] = useState("");
-  const [line1, setLine1] = useState("");
-  const [line2, setLine2] = useState("");
-  const [city, setCity] = useState("");
-  const [postcode, setPostcode] = useState("");
-  const [country, setCountry] = useState("GB");
-  
+  const [formData, setFormData] = useState({
+    shopDetails: {
+      name: "",
+      line1: "",
+      line2: "",
+      city: "",
+      postcode: "",
+      country: "GB"
+    },
+    contactInfo: {
+      email: "",
+      phone: "",
+      website: ""
+    },
+    basicInfo: {
+      description: "",
+      category: ""
+    }
+  });
+
+  const [originalFormData, setOriginalFormData] = useState({
+    shopDetails: {
+      name: "",
+      line1: "",
+      line2: "",
+      city: "",
+      postcode: "",
+      country: "GB"
+    },
+    contactInfo: {
+      email: "",
+      phone: "",
+      website: ""
+    },
+    basicInfo: {
+      description: "",
+      category: ""
+    }
+  });
+
   // Image upload states
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
@@ -99,8 +133,10 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
 
   // Permissions state
   const [memberPermissions, setMemberPermissions] = useState<Record<string, any>>({});
-  const [permissionsModalOpen, setPermissionsModalOpen] = useState(false);
-  const [selectedMemberForPermissions, setSelectedMemberForPermissions] = useState<{ id: string; name: string } | null>(null);
+
+  // Unsaved changes tracking
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [showSaveDialog, setShowSaveDialog] = useState(false);
 
   const isPremium = business?.subscription_plan?.toLowerCase().includes('premium') || 
                     business?.subscription_plan?.toLowerCase().includes('advanced');
@@ -238,24 +274,30 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
       }
       
       if (shopData) {
-        setShopName(shopData.name || "");
+        const newShopDetails = {
+          name: shopData.name || "",
+          line1: "",
+          line2: "",
+          city: "",
+          postcode: "",
+          country: "GB"
+        };
         
         // Get location from shop_locations
         const locations = (shopData as any).shop_locations || [];
         if (locations.length > 0) {
           const primaryLocation = locations[0];
-          setLine1(primaryLocation.line1 || "");
-          setLine2(primaryLocation.line2 || "");
-          setCity(primaryLocation.city || "");
-          setPostcode(primaryLocation.postcode || "");
-          setCountry(primaryLocation.country || "GB");
-        } else {
-          setLine1("");
-          setLine2("");
-          setCity("");
-          setPostcode("");
-          setCountry("GB");
+          newShopDetails.line1 = primaryLocation.line1 || "";
+          newShopDetails.line2 = primaryLocation.line2 || "";
+          newShopDetails.city = primaryLocation.city || "";
+          newShopDetails.postcode = primaryLocation.postcode || "";
+          newShopDetails.country = primaryLocation.country || "GB";
         }
+
+        setFormData(prev => ({ ...prev, shopDetails: newShopDetails }));
+        setOriginalFormData(prev => ({ ...prev, shopDetails: newShopDetails }));
+        setHasUnsavedChanges(false);
+        setShowSaveDialog(false);
         
         // Get image URLs
         if (shopData.logo_path) {
@@ -326,21 +368,14 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
       return;
     }
 
-    if (!shopName || !line1 || !city || !postcode) {
+    if (!formData.shopDetails.name || !formData.shopDetails.line1 || !formData.shopDetails.city || !formData.shopDetails.postcode) {
       toast.error('Please fill in all required fields');
       return;
     }
 
     try {
       setSaving(true);
-      const newShop = await createShop(business.id, {
-        name: shopName,
-        line1,
-        line2,
-        city,
-        postcode,
-        country
-      });
+      const newShop = await createShop(business.id, formData.shopDetails);
       
       setShop(newShop);
       toast.success('Shop created successfully! Pending admin approval.');
@@ -493,14 +528,13 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
     
     try {
       setSaving(true);
-      await updateShopDetails(shop.id, {
-        name: shopName,
-        line1,
-        line2,
-        city,
-        postcode,
-        country
-      });
+      await updateShopDetails(shop.id, formData.shopDetails);
+      
+      // Update original details after successful save
+      setOriginalFormData(formData);
+      setHasUnsavedChanges(false);
+      setShowSaveDialog(false);
+      
       toast.success('Shop details updated');
       loadShopData();
     } catch (error) {
@@ -509,6 +543,13 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleDiscardChanges = () => {
+    setFormData(originalFormData);
+    setHasUnsavedChanges(false);
+    setShowSaveDialog(false);
+    toast.info("Changes discarded");
   };
 
   const handleRemoveMember = async (businessId: string, businessName: string) => {
@@ -523,6 +564,13 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
       toast.error('Failed to remove member');
     }
   };
+
+  // Detect unsaved changes
+  useEffect(() => {
+    const hasChanges = JSON.stringify(formData) !== JSON.stringify(originalFormData);
+    setHasUnsavedChanges(hasChanges);
+    setShowSaveDialog(hasChanges);
+  }, [formData, originalFormData]);
 
   if (loading) {
     return (
@@ -598,8 +646,8 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                 <Label htmlFor="shopName">Shop Name *</Label>
                 <Input
                   id="shopName"
-                  value={shopName}
-                  onChange={(e) => setShopName(e.target.value)}
+                  value={formData.shopDetails.name}
+                  onChange={(e) => setFormData(prev => ({ ...prev, shopDetails: { ...prev.shopDetails, name: e.target.value } }))}
                   placeholder="e.g., Beauty Hub London"
                 />
               </div>
@@ -608,8 +656,8 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                 <Label htmlFor="line1">Address Line 1 *</Label>
                 <Input
                   id="line1"
-                  value={line1}
-                  onChange={(e) => setLine1(e.target.value)}
+                  value={formData.shopDetails.line1}
+                  onChange={(e) => setFormData(prev => ({ ...prev, shopDetails: { ...prev.shopDetails, line1: e.target.value } }))}
                   placeholder="Street address"
                 />
               </div>
@@ -618,8 +666,8 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                 <Label htmlFor="line2">Address Line 2</Label>
                 <Input
                   id="line2"
-                  value={line2}
-                  onChange={(e) => setLine2(e.target.value)}
+                  value={formData.shopDetails.line2}
+                  onChange={(e) => setFormData(prev => ({ ...prev, shopDetails: { ...prev.shopDetails, line2: e.target.value } }))}
                   placeholder="Apartment, suite, etc."
                 />
               </div>
@@ -629,16 +677,16 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                   <Label htmlFor="city">City *</Label>
                   <Input
                     id="city"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
+                    value={formData.shopDetails.city}
+                    onChange={(e) => setFormData(prev => ({ ...prev, shopDetails: { ...prev.shopDetails, city: e.target.value } }))}
                   />
                 </div>
                 <div>
                   <Label htmlFor="postcode">Postcode *</Label>
                   <Input
                     id="postcode"
-                    value={postcode}
-                    onChange={(e) => setPostcode(e.target.value)}
+                    value={formData.shopDetails.postcode}
+                    onChange={(e) => setFormData(prev => ({ ...prev, shopDetails: { ...prev.shopDetails, postcode: e.target.value } }))}
                   />
                 </div>
               </div>
@@ -721,9 +769,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                 const ownerBusiness = (displayShop as any).owner_business;
                 const isLoggedInUser = ownerBusiness.id === business?.id;
                 
-                const profileImageUrl = ownerBusiness.profile_image_path 
-                  ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/business-images/${ownerBusiness.profile_image_path}`
-                  : null;
+                const profileImageUrl = ownerBusiness.logo_url || null;
                 
                 return (
                   <Card key={ownerBusiness.id} className="relative overflow-hidden">
@@ -784,19 +830,20 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <h4 className="font-semibold truncate">{ownerBusiness.name}</h4>
-                            <div className="flex items-center gap-2 mt-1 flex-wrap">
-                              <Badge variant="owner" className="text-xs flex-shrink-0 w-fit">
-                                <Crown className="h-3 w-3 mr-1" />
-                                Owner
-                              </Badge>
+                            <div className="flex items-center gap-2">
+                              <h4 className="font-semibold truncate">{ownerBusiness.name}</h4>
                               {isLoggedInUser && (
                                 <Badge variant="outline" className="text-xs flex-shrink-0 w-fit">
                                   You
                                 </Badge>
                               )}
                             </div>
-                            <div className="mt-2">
+                            <p className="text-sm text-muted-foreground truncate">{ownerBusiness.email}</p>
+                            <div className="flex items-center gap-2 mt-2 flex-wrap">
+                              <Badge variant="owner" className="text-xs flex-shrink-0 w-fit">
+                                <Crown className="h-3 w-3 mr-1" />
+                                Owner
+                              </Badge>
                               <Badge 
                                 variant="category" 
                                 className="text-xs w-fit"
@@ -809,7 +856,6 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                                 {ownerBusiness.category || 'Uncategorized'}
                               </Badge>
                             </div>
-                            <p className="text-sm text-muted-foreground truncate mt-2">{ownerBusiness.email}</p>
                           </div>
                         </div>
                       </div>
@@ -827,9 +873,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                 const perms = memberPermissions[memberBusiness?.id] || {};
                 const isLoggedInUser = memberBusiness?.id === business?.id;
                 
-                const profileImageUrl = memberBusiness?.profile_image_path 
-                  ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/business-images/${memberBusiness.profile_image_path}`
-                  : null;
+                const profileImageUrl = memberBusiness?.logo_url || null;
                 
                 return (
                   <Card key={memberBusiness?.id} className="relative overflow-hidden">
@@ -890,39 +934,22 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <h4 className="font-semibold truncate">{memberBusiness?.name}</h4>
-                            <div className="flex items-center gap-2 mt-1 flex-wrap">
-                              {isShopOwner && (
-                                <Badge variant="owner" className="text-xs flex-shrink-0 w-fit">
-                                  <Crown className="h-3 w-3 mr-1" />
-                                  Owner
-                                </Badge>
-                              )}
+                            <div className="flex items-center gap-2">
+                              <h4 className="font-semibold truncate">{memberBusiness?.name}</h4>
                               {isLoggedInUser && !isShopOwner && (
                                 <Badge variant="outline" className="text-xs flex-shrink-0 w-fit">
                                   You
                                 </Badge>
                               )}
                             </div>
-                            {isCurrentUserOwner && !isShopOwner && (
-                              <div className="mt-2">
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => {
-                                    setSelectedMemberForPermissions({ id: memberBusiness.id, name: memberBusiness.name });
-                                    setPermissionsModalOpen(true);
-                                  }}
-                                  className="flex-shrink-0"
-                                >
-                                  <ShieldCheck className="h-4 w-4 mr-1 sm:mr-2" />
-                                  <span className="hidden sm:inline">Permissions</span>
-                                  <span className="sm:hidden">Perms</span>
-                                </Button>
-                              </div>
-                            )}
-                            <div className="mt-2">
+                            <p className="text-sm text-muted-foreground truncate">{memberBusiness?.email}</p>
+                            <div className="flex items-center gap-2 mt-2 flex-wrap">
+                              {isShopOwner && (
+                                <Badge variant="owner" className="text-xs flex-shrink-0 w-fit">
+                                  <Crown className="h-3 w-3 mr-1" />
+                                  Owner
+                                </Badge>
+                              )}
                               <Badge 
                                 variant="category" 
                                 className="text-xs w-fit"
@@ -935,7 +962,17 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                                 {memberBusiness?.category || 'Uncategorized'}
                               </Badge>
                             </div>
-                            <p className="text-sm text-muted-foreground truncate mt-2">{memberBusiness?.email}</p>
+                            {isCurrentUserOwner && !isShopOwner && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => navigate(`/portal/permissions/${memberBusiness.id}`)}
+                                className="flex-shrink-0"
+                              >
+                                <Settings className="h-4 w-4 mr-1" />
+                                Permissions
+                              </Button>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -1175,7 +1212,7 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                                     className="w-10 h-10 rounded-full object-cover border flex-shrink-0"
                                   />
                                 ) : (
-                                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-100 to-purple-100 border flex items-center justify-center flex-shrink-0">
+                                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-100 to-purple-100 border flex items-center justify-center">
                                     <Building2 className="w-5 h-5 text-muted-foreground" />
                                   </div>
                                 )}
@@ -1303,8 +1340,8 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                       <Label htmlFor="edit-shopName" className="text-sm">Shop Name</Label>
                       <Input
                         id="edit-shopName"
-                        value={shopName}
-                        onChange={(e) => setShopName(e.target.value)}
+                        value={formData.shopDetails.name}
+                        onChange={(e) => setFormData(prev => ({ ...prev, shopDetails: { ...prev.shopDetails, name: e.target.value } }))}
                         className="text-sm"
                       />
                     </div>
@@ -1313,8 +1350,8 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                       <Label htmlFor="edit-line1" className="text-sm">Address Line 1</Label>
                       <Input
                         id="edit-line1"
-                        value={line1}
-                        onChange={(e) => setLine1(e.target.value)}
+                        value={formData.shopDetails.line1}
+                        onChange={(e) => setFormData(prev => ({ ...prev, shopDetails: { ...prev.shopDetails, line1: e.target.value } }))}
                         className="text-sm"
                       />
                     </div>
@@ -1323,8 +1360,8 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                       <Label htmlFor="edit-line2" className="text-sm">Address Line 2</Label>
                       <Input
                         id="edit-line2"
-                        value={line2}
-                        onChange={(e) => setLine2(e.target.value)}
+                        value={formData.shopDetails.line2}
+                        onChange={(e) => setFormData(prev => ({ ...prev, shopDetails: { ...prev.shopDetails, line2: e.target.value } }))}
                         className="text-sm"
                       />
                     </div>
@@ -1334,8 +1371,8 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                         <Label htmlFor="edit-city" className="text-sm">City</Label>
                         <Input
                           id="edit-city"
-                          value={city}
-                          onChange={(e) => setCity(e.target.value)}
+                          value={formData.shopDetails.city}
+                          onChange={(e) => setFormData(prev => ({ ...prev, shopDetails: { ...prev.shopDetails, city: e.target.value } }))}
                           className="text-sm"
                         />
                       </div>
@@ -1343,16 +1380,12 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                         <Label htmlFor="edit-postcode" className="text-sm">Postcode</Label>
                         <Input
                           id="edit-postcode"
-                          value={postcode}
-                          onChange={(e) => setPostcode(e.target.value)}
+                          value={formData.shopDetails.postcode}
+                          onChange={(e) => setFormData(prev => ({ ...prev, shopDetails: { ...prev.shopDetails, postcode: e.target.value } }))}
                           className="text-sm"
                         />
                       </div>
                     </div>
-
-                    <Button onClick={handleUpdateShopDetails} disabled={saving}>
-                      {saving ? 'Saving...' : 'Save Changes'}
-                    </Button>
                   </CardContent>
                 </Card>
               </TabsContent>
@@ -1362,20 +1395,37 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
       </Card>
 
       {/* Permissions Modal */}
-      {selectedMemberForPermissions && (
-        <PermissionsModal
-          open={permissionsModalOpen}
-          onOpenChange={setPermissionsModalOpen}
-          businessName={selectedMemberForPermissions.name}
-          permissions={memberPermissions[selectedMemberForPermissions.id] || {
-            can_edit_logo: false,
-            can_edit_images: false,
-            can_edit_details: false
-          }}
-          onPermissionChange={(permission, value) => 
-            handlePermissionToggle(selectedMemberForPermissions.id, permission, value)
-          }
-        />
+      {/* Save Changes Dialog - Floating */}
+      {showSaveDialog && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-full max-w-lg px-4">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 p-3 animate-in slide-in-from-bottom-5">
+            <div className="flex items-center justify-between gap-6">
+              <div className="flex-1 min-w-0">
+                <h3 className="text-gray-900 dark:text-white font-semibold text-sm whitespace-nowrap">You have unsaved changes</h3>
+                <p className="text-gray-600 dark:text-gray-400 text-xs whitespace-nowrap">Save your changes</p>
+              </div>
+              <div className="flex gap-2 flex-shrink-0">
+                <Button
+                  variant="ghost"
+                  onClick={handleDiscardChanges}
+                  disabled={saving}
+                  className="text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 border border-red-300 dark:border-red-800 text-sm h-8 px-3 whitespace-nowrap"
+                >
+                  <X className="w-4 h-4 mr-1" />
+                  Discard
+                </Button>
+                <Button
+                  onClick={handleUpdateShopDetails}
+                  disabled={saving}
+                  className="bg-blue-500 hover:bg-blue-600 text-white text-sm h-8 px-3 whitespace-nowrap"
+                >
+                  <Save className="w-4 h-4 mr-1" />
+                  {saving ? "Saving..." : "Save"}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

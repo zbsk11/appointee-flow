@@ -198,21 +198,13 @@ export default function BusinessSignIn() {
       {/* Form Section - Bottom on mobile, Left on desktop */}
       <div className="flex-1 flex items-center justify-center p-6 lg:p-8 bg-background order-2 lg:order-1 -mt-8 lg:mt-0 font-dm-sans">
         <div className="w-full max-w-[440px] space-y-6 lg:space-y-8">
-          {/* Logo/Brand - Centered */}
-          <div className="flex items-center justify-center space-x-2">
-            <div className="w-6 h-6 bg-primary rounded-md flex items-center justify-center">
-              <span className="text-primary-foreground font-bold text-xs">R</span>
-            </div>
-            <span className="text-sm font-semibold text-foreground">Reservet</span>
-          </div>
 
           {/* Form Header */}
           {viewMode === "signin" ? (
             <div className="space-y-2 lg:space-y-3 text-center">
-              <h1 className="text-3xl lg:text-4xl font-playfair font-bold text-foreground">Welcome Back</h1>
-              <p className="text-xs lg:text-sm text-muted-foreground font-light">
-                Enter your email and password to access your account
-              </p>
+              <div className="mb-8">
+                <h2 className="text-2xl font-bold text-brand-primary mb-2">Reservet</h2>
+              </div>
             </div>
           ) : (
             <div className="space-y-2">
@@ -464,9 +456,10 @@ export default function BusinessSignIn() {
 
           {/* Back to main site */}
           {viewMode === "signin" && (
-            <div className="text-center pt-4">
-              <Link to="/" className="text-muted-foreground hover:text-foreground text-sm">
-                ← Back to Reservet
+            <div className="text-center pt-4 flex justify-center">
+              <Link to="/browse" className="flex items-center gap-2 text-red-600 hover:text-red-700 transition-colors mb-8">
+                <ArrowLeft className="h-5 w-5" />
+                <span>Back to home</span>
               </Link>
             </div>
           )}

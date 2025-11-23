@@ -3,6 +3,13 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 
+interface ImportedService {
+  name: string;
+  description?: string;
+  duration: number;
+  price: number;
+}
+
 interface EnrollmentData {
   businessId?: string;
   businessName: string;
@@ -29,10 +36,13 @@ interface EnrollmentData {
   }>;
   phone: string;
   email: string;
+  password?: string;
   leadTimeMinutes: number;
   cancelWindowMinutes: number;
   acquisitionSource?: string;
   agreeToTerms: boolean;
+  isEmailVerified?: boolean;
+  importedServices?: ImportedService[];
 }
 
 interface EnrollmentContextValue {

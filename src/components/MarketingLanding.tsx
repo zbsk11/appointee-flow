@@ -16,6 +16,14 @@ import paymentPhone2 from "@/assets/payment-phone-2.png";
 import provider1 from "@/assets/provider-1.jpg";
 import provider2 from "@/assets/provider-2.jpg";
 import provider3 from "@/assets/provider-3.jpg";
+
+// Service category images
+import hairSalon from "@/assets/hair-salon.jpg";
+import barberShop from "@/assets/barber-shop.jpg";
+import nailSalon from "@/assets/nail-salon.jpg";
+import lashStudio from "@/assets/lash-studio.jpg";
+import makeupStudio from "@/assets/makeup-studio.jpg";
+import spaSalon from "@/assets/spa-salon.jpg";
 import { CalendarPreview } from "@/components/features/CalendarPreview";
 import { SmartPricingPreview } from "@/components/features/SmartPricingPreview";
 import { BookingsPreview } from "@/components/features/BookingsPreview";
@@ -41,57 +49,19 @@ export function MarketingLanding() {
   return (
     <div className="min-h-screen bg-white">
       {/* Christmas Deal Banner - Not Sticky */}
-      <div className="bg-gradient-to-r from-[hsl(355,78%,48%)] to-[hsl(355,78%,52%)] text-white py-1 px-3 text-center border-b border-white/10">
-        <div className="max-w-7xl mx-auto flex items-center justify-center gap-1.5 flex-wrap">
-          <Gift className="h-2.5 w-2.5 animate-pulse" />
-          <p className="text-[10px] font-medium">
+      <div className="bg-gradient-to-r from-[hsl(355,78%,48%)] to-[hsl(355,78%,52%)] text-white pt-1 pb-10 md:py-3.5 px-3 md:px-4 text-center border-b border-white/10">
+        <div className="max-w-7xl mx-auto flex items-center justify-center gap-1.5 md:gap-3 flex-wrap">
+          <Gift className="h-2.5 w-2.5 md:h-4 md:w-4 animate-pulse" />
+          <p className="text-[10px] md:text-[15px] font-medium">
             Holiday Special: Save <span className="font-semibold">25%</span> on annual plans
           </p>
-          <Link to="/pricing" className="hidden md:inline-flex bg-white text-[hsl(355,78%,48%)] hover:bg-white/95 rounded px-2 py-0.5 text-[9px] font-semibold transition-all">
+          <Link to="/pricing" className="hidden md:inline-flex bg-white text-[hsl(355,78%,48%)] hover:bg-white/95 rounded-lg px-4 py-1 text-sm font-semibold transition-all">
             Claim
           </Link>
         </div>
       </div>
       
-      {/* Sticky Glassmorphism Nav */}
-      <nav 
-        className={`fixed top-0 left-0 right-0 z-[60] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          showStickyNav 
-            ? 'translate-y-0 opacity-100 scale-100' 
-            : '-translate-y-full opacity-0 scale-95'
-        }`}
-      >
-        <div className="max-w-5xl mx-auto px-4 md:px-6 pt-3 md:pt-4 pb-2 md:pb-3">
-          <div className="bg-white/95 backdrop-blur-2xl border border-gray-200/60 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.08)] hover:shadow-[0_12px_48px_rgba(0,0,0,0.12)] transition-all duration-300 px-5 md:px-8 py-3.5 md:py-4">
-            <div className="flex items-center justify-between">
-            <div className="flex items-center">
-              <span className="font-semibold text-base md:text-lg text-gray-900 tracking-tight">Reservet</span>
-            </div>
-              
-              <div className="flex items-center gap-1 md:gap-2">
-                <a 
-                  href="#home" 
-                  className="text-xs md:text-sm font-medium text-white bg-gray-900 px-3 py-1.5 md:px-4 md:py-2 rounded-lg transition-all duration-300 hover:bg-gray-800 shadow-sm"
-                >
-                  Home
-                </a>
-                <Link 
-                  to="/pricing" 
-                  className="text-xs md:text-sm font-medium text-gray-700 px-3 py-1.5 md:px-4 md:py-2 rounded-lg transition-all duration-300 hover:text-gray-900 hover:bg-gray-100"
-                >
-                  Pricing
-                </Link>
-                <Link 
-                  to="/faqs" 
-                  className="text-xs md:text-sm font-medium text-gray-700 px-3 py-1.5 md:px-4 md:py-2 rounded-lg transition-all duration-300 hover:text-gray-900 hover:bg-gray-100"
-                >
-                  FAQs
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <Navigation />
 
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-20 pb-12 md:pt-16 md:pb-12 px-6 md:px-8 bg-gradient-to-b from-[#b91c1c] via-[#dc2626] to-[#ef4444]">
@@ -184,212 +154,133 @@ export function MarketingLanding() {
         </div>
       </section>
 
-      {/* One Platform, Infinite Possibilities Section */}
-      <section className="py-16 md:py-24 px-6 md:px-8 bg-white">
+      {/* Business Growth & Categories Section */}
+      <section className="py-16 md:py-24 px-6 md:px-8 bg-gradient-to-b from-white to-blue-50/30 relative overflow-hidden">
+        {/* Subtle Christmas decorations */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-10">
+          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-red-300 to-transparent"></div>
+          <div className="absolute -top-4 left-1/4 w-1 h-1 rounded-full bg-red-400 animate-twinkle"></div>
+          <div className="absolute -top-4 left-2/4 w-1 h-1 rounded-full bg-green-400 animate-twinkle" style={{ animationDelay: '1s' }}></div>
+          <div className="absolute -top-4 right-1/4 w-1 h-1 rounded-full bg-red-400 animate-twinkle" style={{ animationDelay: '2s' }}></div>
+        </div>
+
         <div className="max-w-7xl mx-auto">
           {/* Header */}
-          <div className="text-center mb-12 md:mb-16 animate-fade-in">
-            <p className="text-[10px] md:text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 md:mb-4">
-              FOR EVERY BUSINESS TYPE
-            </p>
+          <div className="text-center mb-12 md:mb-16 animate-fade-in relative">
+            <div className="inline-flex items-center gap-2 px-4 md:px-6 py-1.5 md:py-2.5 bg-red-50 rounded-full mb-6">
+              <Gift className="w-4 h-4 md:w-5 md:h-5 text-red-400" />
+              <span className="text-sm md:text-xl font-medium text-red-600">Holiday Special</span>
+            </div>
+            
             <h2 className="text-2xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-3 md:mb-6">
-              One platform, infinite possibilities
+              Grow your business this <span className="text-red-600">holiday season</span>
             </h2>
             <p className="text-xs md:text-lg lg:text-xl text-gray-600 max-w-4xl mx-auto leading-relaxed">
-              Everything you need to grow and thrive. Reservet is packed with tools to boost bookings, manage your calendar, and retain clients, so you can focus on what you do best.
+              Transform your business with tools designed for success. From scheduling to client management, 
+              we've wrapped up everything you need in one beautiful package.
             </p>
-            <div className="mt-8 md:mt-10">
-              <Link to="/business-enrollment">
-                <Button className="bg-gray-900 hover:bg-gray-800 text-white px-8 py-6 text-base md:text-lg rounded-full shadow-lg hover:shadow-xl transition-all duration-300">
-                  Get started now <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-              </Link>
-            </div>
           </div>
 
           {/* Service Categories Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-6 mb-16 md:mb-24 px-2 md:px-0">
             {[
-              { name: 'Hair', Icon: Scissors, bg: 'from-blue-50 to-cyan-50' },
-              { name: 'Barber', Icon: Scissors, bg: 'from-indigo-50 to-blue-50' },
-              { name: 'Nails', Icon: Sparkles, bg: 'from-cyan-50 to-blue-50' },
-              { name: 'Lashes', Icon: Sparkles, bg: 'from-blue-50 to-indigo-50' },
-              { name: 'Makeup', Icon: Palette, bg: 'from-indigo-50 to-cyan-50' },
-              { name: 'Beauty', Icon: Heart, bg: 'from-blue-50 to-purple-50' }
+              { 
+                name: 'Hair Styling', 
+                Icon: Scissors, 
+                image: hairSalon,
+                description: 'Cut, color, and style'
+              },
+              { 
+                name: 'Barbershop', 
+                Icon: Scissors, 
+                image: barberShop,
+                description: 'Cuts, shaves, and grooming'
+              },
+              { 
+                name: 'Nail Studio', 
+                Icon: Sparkles, 
+                image: nailSalon,
+                description: 'Manicure and pedicure'
+              },
+              { 
+                name: 'Lash & Brow', 
+                Icon: Sparkles, 
+                image: lashStudio,
+                description: 'Extensions and styling'
+              },
+              { 
+                name: 'Makeup Artist', 
+                Icon: Palette, 
+                image: makeupStudio,
+                description: 'Beauty and special events'
+              },
+              { 
+                name: 'Spa & Beauty', 
+                Icon: Heart, 
+                image: spaSalon,
+                description: 'Relaxation and wellness'
+              }
             ].map((service, idx) => (
               <div
                 key={idx}
-                className={`group relative bg-gradient-to-br ${service.bg} rounded-3xl p-6 md:p-8 hover:shadow-2xl transition-all duration-300 cursor-pointer overflow-hidden`}
+                className="group relative aspect-[3/4] md:aspect-[4/3] rounded-xl md:rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer"
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-transparent to-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                <div className="relative z-10">
-                  <service.Icon className="w-10 h-10 md:w-12 md:h-12 mb-3 md:mb-4 text-blue-600 transform group-hover:scale-110 transition-transform duration-300" />
-                  <h3 className="text-sm md:text-lg font-semibold text-gray-900">
-                    {service.name}
-                  </h3>
+                {/* Background Image */}
+                <img 
+                  src={service.image} 
+                  alt={service.name}
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+
+                {/* Gradient Overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent opacity-60 group-hover:opacity-70 transition-opacity duration-300"></div>
+
+                {/* Content */}
+                <div className="absolute inset-0 p-3 md:p-6 flex flex-col justify-end">
+                  <div className="flex items-center gap-2 mb-1 md:mb-2">
+                    <service.Icon className="w-4 h-4 md:w-5 md:h-5 text-white" />
+                    <h3 className="text-sm md:text-lg font-semibold text-white">
+                      {service.name}
+                    </h3>
+                  </div>
+                  <p className="text-[10px] md:text-xs text-white/80">
+                    {service.description}
+                  </p>
                 </div>
               </div>
             ))}
           </div>
-        </div>
-      </section>
 
-      {/* Software Features Showcase - Apple Style */}
-      <section className="py-16 md:py-24 bg-gradient-to-b from-gray-50 to-white">
-        <div className="max-w-7xl mx-auto px-6 md:px-8">
-          {/* Header */}
-          <div className="text-center mb-16 md:mb-20">
-            <p className="text-[10px] md:text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 md:mb-4">
-              COMPLETE BUSINESS SOLUTION
-            </p>
-            <h2 className="text-2xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-3 md:mb-6">
-              All-in-one <span className="bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">software</span> to run your business
-            </h2>
-            <p className="text-xs md:text-lg text-gray-600 max-w-3xl mx-auto">
-              Most loved and the top-rated booking software for salons, spas, and other beauty and wellness businesses
-            </p>
-          </div>
-
-          {/* Features with Mockups */}
-          <div className="space-y-20 md:space-y-40">
-            {/* Calendar Feature */}
-            <div className="grid grid-cols-2 gap-3 md:gap-16 items-center">
-              <div className="order-2 md:order-1">
-                <div className="inline-block px-1.5 py-0.5 md:px-4 md:py-2 bg-blue-100 text-blue-900 rounded-full text-[7px] md:text-sm font-semibold mb-1.5 md:mb-4">
-                  Smart Scheduling
-                </div>
-                <h3 className="text-xs md:text-4xl lg:text-5xl font-bold text-gray-900 mb-1.5 md:mb-6 leading-tight">
-                  Powerful calendar with unlimited bookings
-                </h3>
-                <ul className="space-y-1 md:space-y-4">
-                  {[
-                    'Manage unlimited bookings, clients, and locations',
-                    'Real-time availability across all channels',
-                    'Smart conflict detection and prevention',
-                    'Customizable time slots and buffer times'
-                  ].map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-1 md:gap-3">
-                      <CheckCircle className="h-2.5 w-2.5 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-[8px] md:text-base lg:text-lg text-gray-700 leading-tight">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="order-1 md:order-2">
-                <IPhoneMockup className="max-w-[140px] md:max-w-sm mx-auto">
-                  <CalendarPreview />
-                </IPhoneMockup>
-              </div>
-            </div>
-
-            {/* Bookings Feature */}
-            <div className="grid grid-cols-2 gap-3 md:gap-16 items-center">
-              <div className="order-2 md:order-1">
-                <div className="inline-block px-1.5 py-0.5 md:px-4 md:py-2 bg-blue-100 text-blue-900 rounded-full text-[7px] md:text-sm font-semibold mb-1.5 md:mb-4">
-                  Streamlined Workflow
-                </div>
-                <h3 className="text-xs md:text-4xl lg:text-5xl font-bold text-gray-900 mb-1.5 md:mb-6 leading-tight">
-                  Advanced insights providing a 360° view
-                </h3>
-                <ul className="space-y-1 md:space-y-4">
-                  {[
-                    'Track booking behaviors and preferences',
-                    'Monitor client lifetime value',
-                    'Analyze booking patterns and trends',
-                    'Make data-driven business decisions'
-                  ].map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-1 md:gap-3">
-                      <CheckCircle className="h-2.5 w-2.5 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-[8px] md:text-base lg:text-lg text-gray-700 leading-tight">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="order-1 md:order-2">
-                <IPhoneMockup className="max-w-[140px] md:max-w-sm mx-auto">
-                  <BookingsPreview />
-                </IPhoneMockup>
-              </div>
-            </div>
-
-            {/* Smart Pricing Feature */}
-            <div className="grid grid-cols-2 gap-3 md:gap-16 items-center">
-              <div className="order-2 md:order-1">
-                <div className="inline-block px-1.5 py-0.5 md:px-4 md:py-2 bg-blue-100 text-blue-900 rounded-full text-[7px] md:text-sm font-semibold mb-1.5 md:mb-4">
-                  Dynamic Pricing
-                </div>
-                <h3 className="text-xs md:text-4xl lg:text-5xl font-bold text-gray-900 mb-1.5 md:mb-6 leading-tight">
-                  Maximize revenue with smart pricing
-                </h3>
-                <ul className="space-y-1 md:space-y-4">
-                  {[
-                    'Time-based pricing for peak hours',
-                    'Service-specific pricing rules',
-                    'Seasonal and promotional pricing',
-                    'Automatic price adjustments'
-                  ].map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-1 md:gap-3">
-                      <CheckCircle className="h-2.5 w-2.5 md:h-6 md:w-6 text-green-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-[8px] md:text-base lg:text-lg text-gray-700 leading-tight">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="order-1 md:order-2">
-                <IPhoneMockup className="max-w-[140px] md:max-w-sm mx-auto">
-                  <SmartPricingPreview />
-                </IPhoneMockup>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Built for Growth - Statistics Section */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-6 md:px-8">
-          <div className="text-center mb-12 md:mb-16">
-            <p className="text-[10px] md:text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 md:mb-4">
-              PROVEN RESULTS
-            </p>
-            <h2 className="text-2xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-3 md:mb-4">
-              Built for growth
-            </h2>
-            <p className="text-xs md:text-lg text-gray-600 max-w-2xl mx-auto">
-              See how businesses are thriving with Reservet
-            </p>
-          </div>
-
-          {/* Desktop Grid */}
+          {/* Desktop Stats Grid */}
           <div className="hidden md:grid md:grid-cols-3 gap-8 md:gap-12">
             {[
               {
                 stat: '89%',
                 label: 'Fewer no-shows',
-                description: 'Reduce no-shows and cancellations by taking a deposit or full payment upfront',
+                description: 'Reduce no-shows and cancellations with our smart deposit system',
                 icon: Target
               },
               {
                 stat: '3x',
                 label: 'More bookings',
-                description: 'Increase bookings with 24/7 online booking and automated reminders',
+                description: 'Boost your holiday season with 24/7 online booking and smart reminders',
                 icon: TrendingUp
               },
               {
                 stat: '50%',
                 label: 'Time saved',
-                description: 'Save hours every week with automated scheduling and client management',
+                description: 'Give yourself the gift of time with automated scheduling and management',
                 icon: Clock
               }
             ].map((item, idx) => (
               <div
                 key={idx}
-                className="relative group bg-gradient-to-br from-gray-50 to-white rounded-3xl p-8 md:p-10 border border-gray-200 hover:border-gray-300 hover:shadow-2xl transition-all duration-300"
+                className="relative group bg-gradient-to-br from-white to-red-50/30 rounded-3xl p-8 md:p-10 border border-red-100/20 hover:border-red-200/30 hover:shadow-xl transition-all duration-300"
               >
-                <div className="absolute top-6 right-6 w-12 h-12 rounded-full bg-gradient-to-br from-blue-100 to-cyan-100 flex items-center justify-center">
-                  <item.icon className="h-6 w-6 text-blue-600" />
+                <div className="absolute top-6 right-6 w-12 h-12 rounded-full bg-gradient-to-br from-red-100/50 to-green-100/50 flex items-center justify-center">
+                  <item.icon className="h-6 w-6 text-gray-800" />
                 </div>
-                <div className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent mb-4">
+                <div className="text-5xl md:text-6xl font-bold text-gray-900 mb-4">
                   {item.stat}
                 </div>
                 <h3 className="text-xl md:text-2xl font-bold text-gray-900 mb-3">
@@ -410,28 +301,28 @@ export function MarketingLanding() {
                   {
                     stat: '89%',
                     label: 'Fewer no-shows',
-                    description: 'Reduce no-shows and cancellations by taking a deposit or full payment upfront',
+                    description: 'Reduce no-shows and cancellations with our smart deposit system',
                     icon: Target
                   },
                   {
                     stat: '3x',
                     label: 'More bookings',
-                    description: 'Increase bookings with 24/7 online booking and automated reminders',
+                    description: 'Boost your holiday season with 24/7 online booking and smart reminders',
                     icon: TrendingUp
                   },
                   {
                     stat: '50%',
                     label: 'Time saved',
-                    description: 'Save hours every week with automated scheduling and client management',
+                    description: 'Give yourself the gift of time with automated scheduling and management',
                     icon: Clock
                   }
                 ].map((item, idx) => (
                   <CarouselItem key={idx}>
-                    <div className="relative group bg-gradient-to-br from-gray-50 to-white rounded-3xl p-8 border border-gray-200 mx-2">
-                      <div className="absolute top-6 right-6 w-12 h-12 rounded-full bg-gradient-to-br from-blue-100 to-cyan-100 flex items-center justify-center">
-                        <item.icon className="h-6 w-6 text-blue-600" />
+                    <div className="relative group bg-gradient-to-br from-white to-red-50/30 rounded-3xl p-8 border border-red-100/20 mx-2">
+                      <div className="absolute top-6 right-6 w-12 h-12 rounded-full bg-gradient-to-br from-red-100/50 to-green-100/50 flex items-center justify-center">
+                        <item.icon className="h-6 w-6 text-gray-800" />
                       </div>
-                      <div className="text-5xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent mb-4">
+                      <div className="text-5xl font-bold text-gray-900 mb-4">
                         {item.stat}
                       </div>
                       <h3 className="text-xl font-bold text-gray-900 mb-3">
@@ -444,8 +335,10 @@ export function MarketingLanding() {
                   </CarouselItem>
                 ))}
               </CarouselContent>
-              <CarouselPrevious className="left-0" />
-              <CarouselNext className="right-0" />
+              <div className="flex justify-center gap-2 mt-4">
+                <CarouselPrevious className="relative left-0 translate-y-0 bg-white hover:bg-gray-50 border-gray-200 text-gray-800" />
+                <CarouselNext className="relative right-0 translate-y-0 bg-white hover:bg-gray-50 border-gray-200 text-gray-800" />
+              </div>
             </Carousel>
           </div>
         </div>
@@ -466,230 +359,202 @@ export function MarketingLanding() {
               Everything you need to run your business efficiently and grow your client base.
             </p>
           </div>
-
-          {/* Code Previews Carousel - Mobile & Desktop */}
-          <div className="relative">
-            {/* Mobile Carousel */}
-            <div className="md:hidden">
-              <Carousel className="w-full">
-                <CarouselContent className="-ml-4">
-                  {/* Booking API Preview */}
-                  <CarouselItem className="pl-4 basis-[85%]">
-                    <div className="space-y-4">
-                      <div className="text-left px-2">
-                        <h3 className="text-lg md:text-xl font-semibold text-white mb-2">
-                          Booking API Integration
-                        </h3>
-                        <p className="text-xs text-gray-400">
-                          Complete booking flow with real-time availability checks
-                        </p>
-                      </div>
-                      <div className="bg-gradient-to-br from-gray-900 to-black rounded-2xl overflow-hidden border border-gray-800 shadow-2xl">
-                        <div className="px-3 py-2 bg-gray-800/50 border-b border-gray-700 flex items-center gap-2">
-                          <div className="flex gap-1.5">
-                            <div className="w-2.5 h-2.5 rounded-full bg-red-500"></div>
-                            <div className="w-2.5 h-2.5 rounded-full bg-yellow-500"></div>
-                            <div className="w-2.5 h-2.5 rounded-full bg-green-500"></div>
-                          </div>
-                          <span className="text-[10px] text-gray-400 font-mono ml-2">create-appointment.ts</span>
-                        </div>
-                        <div className="p-4 font-mono text-[9px] md:text-[10px] leading-relaxed overflow-x-auto">
-                          <pre className="text-gray-300">
-{`// Create new appointment
-const { data: appointment, error } = await supabase
-  .from('appointments')
-  .insert({
-    business_id: businessId,
-    customer_id: customerId,
-    service_id: serviceId,
-    staff_id: staffId,
-    start_at: startTime,
-    end_at: endTime,
-    total_price: calculatedPrice,
-    status: 'confirmed',
-    notes_customer: customerNotes
-  })
-  .select(\`
-    *,
-    services (name, duration_min, price),
-    customers (full_name, email, phone)
-  \`)
-  .single();
-
-// Send confirmation email
-await supabase.functions.invoke(
-  'send-booking-confirmation',
-  { body: { appointmentId: appointment.id } }
-);`}</pre>
-                        </div>
-                      </div>
-                    </div>
-                  </CarouselItem>
-
-                  {/* Smart Pricing Engine Preview */}
-                  <CarouselItem className="pl-4 basis-[85%]">
-                    <div className="space-y-4">
-                      <div className="text-left px-2">
-                        <h3 className="text-lg md:text-xl font-semibold text-white mb-2">
-                          Dynamic Pricing Engine
-                        </h3>
-                        <p className="text-xs text-gray-400">
-                          Intelligent pricing rules based on time and demand
-                        </p>
-                      </div>
-                      <div className="bg-gradient-to-br from-gray-900 to-black rounded-2xl overflow-hidden border border-gray-800 shadow-2xl">
-                        <div className="px-3 py-2 bg-gray-800/50 border-b border-gray-700 flex items-center gap-2">
-                          <div className="flex gap-1.5">
-                            <div className="w-2.5 h-2.5 rounded-full bg-red-500"></div>
-                            <div className="w-2.5 h-2.5 rounded-full bg-yellow-500"></div>
-                            <div className="w-2.5 h-2.5 rounded-full bg-green-500"></div>
-                          </div>
-                          <span className="text-[10px] text-gray-400 font-mono ml-2">pricing-rules.ts</span>
-                        </div>
-                        <div className="p-4 font-mono text-[9px] md:text-[10px] leading-relaxed overflow-x-auto">
-                          <pre className="text-gray-300">
-{`// Calculate dynamic pricing
-const applyPricingRules = async (serviceId, dateTime) => {
-  const { data: rules } = await supabase
-    .from('pricing_rules')
-    .select('*')
-    .eq('service_id', serviceId)
-    .eq('active', true);
-  
-  let finalPrice = basePrice;
-  const dayOfWeek = dateTime.getDay();
-  const hour = dateTime.getHours();
-  
-  rules.forEach(rule => {
-    // Peak hour pricing (evenings & weekends)
-    if (rule.day_of_week === dayOfWeek && 
-        hour >= rule.start_hour && 
-        hour < rule.end_hour) {
-      finalPrice *= (1 + rule.price_modifier_value);
-    }
-    
-    // Seasonal adjustments
-    if (isWithinDateRange(dateTime, rule)) {
-      finalPrice *= rule.price_modifier_value;
-    }
-  });
-  
-  return Math.round(finalPrice * 100) / 100;
-};`}</pre>
-                        </div>
-                      </div>
-                    </div>
-                  </CarouselItem>
-                </CarouselContent>
-                <div className="flex justify-center gap-2 mt-6">
-                  <CarouselPrevious className="relative left-0 translate-y-0 bg-gray-800 hover:bg-gray-700 border-gray-700 text-white" />
-                  <CarouselNext className="relative right-0 translate-y-0 bg-gray-800 hover:bg-gray-700 border-gray-700 text-white" />
+          {/* App Preview Cards */}
+          <div className="flex flex-col md:grid md:grid-cols-3 gap-6 md:gap-8 max-w-5xl mx-auto">
+            {/* Mobile Scroll */}
+            <div className="flex md:hidden gap-4 overflow-x-auto snap-x snap-mandatory pb-6 -mx-6 px-6 scrollbar-hide">
+              {/* Performance Preview */}
+              <div className="min-w-[280px] flex-shrink-0 snap-center bg-gradient-to-br from-gray-900 to-black rounded-2xl overflow-hidden border border-gray-800 shadow-2xl p-6">
+                <div className="text-left mb-4">
+                  <TrendingUp className="w-8 h-8 text-red-400 mb-3" />
+                  <h3 className="text-xl font-semibold text-white mb-2">Smart Pricing</h3>
+                  <p className="text-sm text-gray-400">Optimize revenue with dynamic pricing</p>
                 </div>
-              </Carousel>
-            </div>
-
-            {/* Desktop Grid */}
-            <div className="hidden md:grid md:grid-cols-2 gap-8">
-              {/* Booking API Preview */}
-              <div className="space-y-6">
-                <div className="text-left">
-                  <h3 className="text-2xl font-semibold text-white mb-3">
-                    Booking API Integration
-                  </h3>
-                  <p className="text-base text-gray-400">
-                    Complete booking flow with real-time availability checks and automated confirmations
-                  </p>
-                </div>
-                <div className="bg-gradient-to-br from-gray-900 to-black rounded-2xl overflow-hidden border border-gray-800 shadow-2xl hover:border-gray-700 transition-colors">
-                  <div className="px-4 py-3 bg-gray-800/50 border-b border-gray-700 flex items-center gap-2">
-                    <div className="flex gap-2">
-                      <div className="w-3 h-3 rounded-full bg-red-500"></div>
-                      <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
-                      <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                <div className="bg-white rounded-xl overflow-hidden shadow-lg">
+                  <div className="p-4">
+                    <div className="flex items-center justify-between mb-4">
+                      <h4 className="text-sm font-medium">Today</h4>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-medium">2 bookings</span>
+                      </div>
                     </div>
-                    <span className="text-xs text-gray-400 font-mono ml-2">create-appointment.ts</span>
-                  </div>
-                  <div className="p-6 font-mono text-xs leading-relaxed overflow-x-auto">
-                    <pre className="text-gray-300">
-{`// Create new appointment
-const { data: appointment, error } = await supabase
-  .from('appointments')
-  .insert({
-    business_id: businessId,
-    customer_id: customerId,
-    service_id: serviceId,
-    staff_id: staffId,
-    start_at: startTime,
-    end_at: endTime,
-    total_price: calculatedPrice,
-    status: 'confirmed',
-    notes_customer: customerNotes
-  })
-  .select(\`
-    *,
-    services (name, duration_min, price),
-    customers (full_name, email, phone)
-  \`)
-  .single();
-
-// Send confirmation email
-await supabase.functions.invoke(
-  'send-booking-confirmation',
-  { body: { appointmentId: appointment.id } }
-);`}</pre>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between p-2 bg-gray-50 rounded-lg">
+                        <div className="flex items-center gap-2">
+                          <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-[10px] font-medium">£</div>
+                          <div>
+                            <p className="text-sm font-medium">£68.00</p>
+                            <p className="text-[10px] text-gray-500">Today's Revenue</p>
+                          </div>
+                        </div>
+                        <span className="text-[10px] text-green-600">↑12.5%</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              {/* Smart Pricing Engine Preview */}
-              <div className="space-y-6">
-                <div className="text-left">
-                  <h3 className="text-2xl font-semibold text-white mb-3">
-                    Dynamic Pricing Engine
+              {/* Calendar Preview */}
+              <div className="min-w-[280px] flex-shrink-0 snap-center bg-gradient-to-br from-gray-900 to-black rounded-2xl overflow-hidden border border-gray-800 shadow-2xl p-6">
+                <div className="text-left mb-4">
+                  <Calendar className="w-8 h-8 text-blue-400 mb-3" />
+                  <h3 className="text-xl font-semibold text-white mb-2">Smart Calendar</h3>
+                  <p className="text-sm text-gray-400">Manage your schedule with our intuitive calendar interface</p>
+                </div>
+                <div className="bg-white rounded-xl overflow-hidden shadow-lg">
+                  <div className="flex items-center justify-between p-3 border-b">
+                    <h4 className="text-sm font-medium">Calendar</h4>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-medium text-green-600 bg-green-100 px-2 py-0.5 rounded-full">LIVE</span>
+                    </div>
+                  </div>
+                  <div className="p-3">
+                    <div className="flex items-center justify-between text-[10px] text-gray-500 mb-3">
+                      <span>Wednesday, November 12, 2025</span>
+                      <span>Today</span>
+                    </div>
+                    <div className="bg-purple-50 rounded-lg p-3 mb-2">
+                      <div className="flex items-center justify-between mb-1">
+                        <div className="flex items-center gap-2">
+                          <div className="w-6 h-6 bg-purple-200 rounded-full flex items-center justify-center text-[10px] font-medium text-purple-700">EM</div>
+                          <span className="text-xs font-medium text-purple-900">Emily Martinez</span>
+                        </div>
+                        <span className="text-[10px] bg-purple-200 text-purple-700 px-2 py-0.5 rounded-full">Confirmed</span>
+                      </div>
+                      <p className="text-[10px] font-medium text-purple-700 mt-2">Pedicure</p>
+                      <div className="flex items-center gap-2 mt-1 text-[10px] text-purple-600">
+                        <Clock className="w-3 h-3" />
+                        <span>09:30 - 10:20</span>
+                        <span>•</span>
+                        <span>£48</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Booking Preview */}
+              <div className="min-w-[300px] flex-shrink-0 snap-center bg-gradient-to-br from-gray-900 to-black rounded-2xl overflow-hidden border border-gray-800 shadow-2xl p-6">
+                <div className="text-left mb-4">
+                  <Clock className="w-8 h-8 text-green-400 mb-3" />
+                  <h3 className="text-xl font-semibold text-white mb-2">Simple Booking</h3>
+                  <p className="text-sm text-gray-400">Easy appointment scheduling for your clients</p>
+                </div>
+                <div className="bg-white rounded-xl overflow-hidden shadow-lg">
+                  <div className="p-4">
+                    <div className="flex items-center gap-2 mb-4">
+                      <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-[10px] font-medium">1</div>
+                      <div className="w-6 h-6 rounded-full bg-gray-900 text-white flex items-center justify-center text-[10px] font-medium">2</div>
+                      <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-[10px] font-medium">3</div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      {['15:00', '15:15', '15:30', '15:45', '16:00', '16:15'].map((time, index) => (
+                        <div key={index} className="border border-orange-300 rounded px-3 py-2 text-[10px] text-center relative">
+                          {time}
+                          <span className="absolute -top-1 -right-1 text-[8px] text-orange-600">+£20</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
+                      <div className="text-[10px] text-gray-500">
+                        <span>2 items</span>
+                        <span className="mx-2">•</span>
+                        <span>60 mins</span>
+                      </div>
+                      <span className="text-sm font-medium">£32.00</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Booking Flow */}
+            <div className="bg-gradient-to-br from-gray-900 to-black rounded-2xl overflow-hidden border border-gray-800 shadow-2xl hover:border-gray-700 transition-all duration-300 group">
+              <div className="p-6">
+                <div className="text-left mb-6">
+                  <Clock className="w-8 h-8 text-green-400 mb-3" />
+                  <h3 className="text-xl font-semibold text-white mb-2">
+                    Simple Booking
                   </h3>
-                  <p className="text-base text-gray-400">
-                    Intelligent pricing rules based on time, demand, and custom business logic
+                  <p className="text-sm text-gray-400">
+                    Easy appointment scheduling for your clients
                   </p>
                 </div>
-                <div className="bg-gradient-to-br from-gray-900 to-black rounded-2xl overflow-hidden border border-gray-800 shadow-2xl hover:border-gray-700 transition-colors">
-                  <div className="px-4 py-3 bg-gray-800/50 border-b border-gray-700 flex items-center gap-2">
-                    <div className="flex gap-2">
-                      <div className="w-3 h-3 rounded-full bg-red-500"></div>
-                      <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
-                      <div className="w-3 h-3 rounded-full bg-green-500"></div>
+
+                {/* Booking Flow Preview */}
+                <div className="bg-white rounded-xl overflow-hidden shadow-lg transform group-hover:scale-[1.02] transition-transform duration-300">
+                  <div className="p-4">
+                    <div className="flex items-center gap-2 mb-4">
+                      <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-[10px] font-medium">1</div>
+                      <div className="w-6 h-6 rounded-full bg-gray-900 text-white flex items-center justify-center text-[10px] font-medium">2</div>
+                      <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-[10px] font-medium">3</div>
                     </div>
-                    <span className="text-xs text-gray-400 font-mono ml-2">pricing-rules.ts</span>
+                    <div className="space-y-3">
+                      <div className="text-[10px] text-gray-500 mb-2">November 2025</div>
+                      <div className="grid grid-cols-3 gap-2">
+                        {['10:30', '10:45', '11:00', '11:15', '11:30', '11:45'].map((time) => (
+                          <div key={time} className="bg-gray-100 rounded px-3 py-2 text-[10px] text-center">{time}</div>
+                        ))}
+                      </div>
+                      <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
+                        <div className="text-[10px] text-gray-500">
+                          <span>2 items</span>
+                          <span className="mx-2">•</span>
+                          <span>60 mins</span>
+                        </div>
+                        <span className="text-sm font-medium">£32.00</span>
+                      </div>
+                    </div>
                   </div>
-                  <div className="p-6 font-mono text-xs leading-relaxed overflow-x-auto">
-                    <pre className="text-gray-300">
-{`// Calculate dynamic pricing
-const applyPricingRules = async (serviceId, dateTime) => {
-  const { data: rules } = await supabase
-    .from('pricing_rules')
-    .select('*')
-    .eq('service_id', serviceId)
-    .eq('active', true);
-  
-  let finalPrice = basePrice;
-  const dayOfWeek = dateTime.getDay();
-  const hour = dateTime.getHours();
-  
-  rules.forEach(rule => {
-    // Peak hour pricing (evenings & weekends)
-    if (rule.day_of_week === dayOfWeek && 
-        hour >= rule.start_hour && 
-        hour < rule.end_hour) {
-      finalPrice *= (1 + rule.price_modifier_value);
-    }
-    
-    // Seasonal adjustments
-    if (isWithinDateRange(dateTime, rule)) {
-      finalPrice *= rule.price_modifier_value;
-    }
-  });
-  
-  return Math.round(finalPrice * 100) / 100;
-};`}</pre>
+                </div>
+              </div>
+            </div>
+
+            {/* Smart Pricing */}
+            <div className="bg-gradient-to-br from-gray-900 to-black rounded-2xl overflow-hidden border border-gray-800 shadow-2xl hover:border-gray-700 transition-all duration-300 group">
+              <div className="p-6">
+                <div className="text-left mb-6">
+                  <TrendingUp className="w-8 h-8 text-red-400 mb-3" />
+                  <h3 className="text-xl font-semibold text-white mb-2">
+                    Smart Pricing
+                  </h3>
+                  <p className="text-sm text-gray-400">
+                    Optimize revenue with dynamic pricing
+                  </p>
+                </div>
+
+                {/* Performance Preview */}
+                <div className="bg-white rounded-xl overflow-hidden shadow-lg transform group-hover:scale-[1.02] transition-transform duration-300">
+                  <div className="p-4">
+                    <div className="flex items-center justify-between mb-4">
+                      <h4 className="text-sm font-medium">Performance</h4>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-medium">Weekly</span>
+                        <span className="text-[10px] text-gray-400">Monthly</span>
+                      </div>
+                    </div>
+                    <div className="space-y-4">
+                      <div className="bg-gray-50 rounded-lg p-4">
+                        <div className="flex items-center gap-3 mb-2">
+                          <Calendar className="w-4 h-4 text-gray-600" />
+                          <div>
+                            <p className="text-2xl font-bold">3</p>
+                            <p className="text-[10px] text-gray-500">Total Bookings</p>
+                          </div>
+                          <span className="ml-auto text-[10px] text-green-600">↑12.5%</span>
+                        </div>
+                      </div>
+                      <div className="bg-gray-50 rounded-lg p-4">
+                        <div className="flex items-center gap-3">
+                          <TrendingUp className="w-4 h-4 text-gray-600" />
+                          <div>
+                            <p className="text-2xl font-bold">£88.00</p>
+                            <p className="text-[10px] text-gray-500">Total Revenue</p>
+                          </div>
+                          <span className="ml-auto text-[10px] text-green-600">↑12.5%</span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -697,7 +562,6 @@ const applyPricingRules = async (serviceId, dateTime) => {
           </div>
         </div>
       </section>
-
 
       {/* Testimonials Section */}
       <section className="pt-12 md:pt-16 pb-8 md:pb-16 md:px-16 bg-white">
@@ -944,39 +808,6 @@ const applyPricingRules = async (serviceId, dateTime) => {
               </AccordionContent>
             </AccordionItem>
           </Accordion>
-        </div>
-      </section>
-
-
-
-      {/* Final CTA - Apple Style Gradient */}
-      <section className="py-24 md:py-32 px-6 md:px-8 relative overflow-hidden bg-gradient-to-br from-blue-600 via-cyan-500 to-blue-700">
-        {/* Decorative elements */}
-        <div className="absolute top-0 left-0 w-full h-full opacity-30">
-          <div className="absolute top-10 left-10 w-72 h-72 bg-white/20 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-10 right-10 w-96 h-96 bg-white/20 rounded-full blur-3xl"></div>
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-white/10 rounded-full blur-3xl"></div>
-        </div>
-        
-        <div className="max-w-4xl mx-auto text-center relative z-10">
-          <p className="text-xs md:text-sm font-semibold text-white/70 uppercase tracking-wider mb-4 md:mb-6">
-            START YOUR JOURNEY
-          </p>
-          <h2 className="text-3xl md:text-6xl lg:text-7xl font-bold text-white mb-4 md:mb-8 tracking-tight leading-[1.1]">
-            What are you waiting for?
-          </h2>
-          <p className="text-sm md:text-xl lg:text-2xl text-white/90 mb-8 md:mb-12 font-light max-w-2xl mx-auto">
-            Partner with Reservet and start growing your business today
-          </p>
-          <Link to="/business-enrollment">
-            <Button 
-              size="lg" 
-              className="text-base md:text-lg px-10 md:px-14 py-6 md:py-8 bg-white text-black hover:bg-gray-50 transition-all duration-300 ease-out hover:scale-105 rounded-full shadow-2xl font-semibold group"
-            >
-              Get started now
-              <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform duration-300" />
-            </Button>
-          </Link>
         </div>
       </section>
 

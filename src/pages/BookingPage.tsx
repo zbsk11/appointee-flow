@@ -38,7 +38,7 @@ export interface BookingData {
 }
 
 const BookingPage = () => {
-  const { businessId } = useParams();
+  const { businessId, serviceId } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [currentStep, setCurrentStep] = useState(1);
@@ -76,8 +76,7 @@ const BookingPage = () => {
         const businessData = await getBusinessDetail(businessId);
         setBusiness(businessData);
         
-        // Check if there's a pre-selected service
-        const serviceId = searchParams.get('serviceId');
+        // Load pre-selected service from URL parameter
         if (serviceId) {
           const { data: serviceData } = await supabase
             .from('services')
