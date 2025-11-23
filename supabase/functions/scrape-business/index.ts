@@ -39,81 +39,191 @@ async function scrapeBarbrMe(url: string): Promise<BarbrData> {
 
     const data: BarbrData = {};
 
-    // Extract business name
-    const businessName = doc.querySelector("h1")?.textContent;
-    if (businessName) data.businessName = businessName.trim();
+    // Extract business name - look for the profile name
+    const businessNameEl = doc.querySelector(".name.semi-bold, .text-2xl.name, h1");
+    if (businessNameEl) {
+      data.businessName = businessNameEl.textContent?.trim();
+    }
 
-    // Extract description
-    const description = doc.querySelector("meta[name='description']")?.getAttribute("content");
-    if (description) data.description = description;
+    // Extract description from meta or about section
+    const metaDesc = doc.querySelector("meta[name='description']")?.getAttribute("content");
+    if (metaDesc) data.description = metaDesc;
 
-    // Extract address
-    const addressElement = doc.querySelector("[itemtype='http://schema.org/PostalAddress']");
-    if (addressElement) {
-      const line1 = addressElement.querySelector("[itemprop='streetAddress']")?.textContent;
-      const city = addressElement.querySelector("[itemprop='addressLocality']")?.textContent;
-      const postcode = addressElement.querySelector("[itemprop='postalCode']")?.textContent;
+    // Extract address from Location section
+    const locationTextElements = doc.querySelectorAll(".location-section p, .address-text, [class*='address']");
+    locationTextElements.forEach(el => {
+      const text = el.textContent?.trim();
+      // Look for address pattern: "1 Fordham Street, London E1 1HS, GB"
+      if (text && /\d+\s+[A-Za-z\s]+,.*[A-Z]{1,2}\d{1,2}\s*\d[A-Z]{2}/i.test(text)) {
+        const parts = text.split(',').map(p => p.trim());
+        if (parts.length >= 3) {
+          data.address = {
+            line1: parts[0],
+            city: parts[1].replace(/\s+[A-Z]{1,2}\d{1,2}\s*\d[A-Z]{2}.*$/i, '').trim(),
+            postcode: parts[1].match(/[A-Z]{1,2}\d{1,2}\s*\d[A-Z]{2}/i)?.[0] || '',
+            country: parts[2] || 'GB'
+          };
+        }
+      }
+    });
 
-      if (line1 && city && postcode) {
+    // Also try to find address in any text content
+    if (!data.address) {
+      const allText = doc.body.textContent || '';
+      const addressMatch = allText.match(/(\d+\s+[A-Za-z\s]+),\s*([A-Za-z\s]+)\s+([A-Z]{1,2}\d{1,2}\s*\d[A-Z]{2}),\s*([A-Z]{2})/i);
+      if (addressMatch) {
         data.address = {
-          line1: line1.trim(),
-          city: city.trim(),
-          postcode: postcode.trim(),
-          country: "GB" // Default to UK for barbr.me
+          line1: addressMatch[1].trim(),
+          city: addressMatch[2].trim(),
+          postcode: addressMatch[3].trim(),
+          country: addressMatch[4] || 'GB'
         };
       }
     }
 
-    // Extract opening hours
-    const hoursElements = doc.querySelectorAll("[itemtype='http://schema.org/OpeningHoursSpecification']");
-    if (hoursElements.length > 0) {
-      data.openingHours = Array.from({ length: 7 }, (_, i) => ({
-        day: i,
-        isOpen: false,
-        openTime: "09:00",
-        closeTime: "17:00"
-      }));
+    // Extract opening hours - look for day names and time patterns
+    const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    data.openingHours = [];
+    
+    // Find opening hours section
+    const hoursSection = Array.from(doc.querySelectorAll('h2, h3, .heading, .section-title'))
+      .find(el => el.textContent?.toLowerCase().includes('opening hours'));
+    
+    if (hoursSection) {
+      const hoursContainer = hoursSection.parentElement;
+      const hourRows = hoursContainer?.querySelectorAll('.hour-row, .day-row, [class*="opening"], div');
+      
+      if (hourRows) {
+        hourRows.forEach(row => {
+          const text = row.textContent?.toLowerCase() || '';
+          dayNames.forEach((dayName, index) => {
+            if (text.includes(dayName)) {
+              // Look for time pattern like "11:00 AM - 8:00 PM" or "Closed"
+              const timeMatch = text.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?\s*-\s*(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+              const isClosed = text.includes('closed');
+              
+              if (timeMatch) {
+                const openTime = formatTime12to24(timeMatch[1], timeMatch[2], timeMatch[3]);
+                const closeTime = formatTime12to24(timeMatch[4], timeMatch[5], timeMatch[6]);
+                data.openingHours.push({
+                  day: index,
+                  isOpen: true,
+                  openTime,
+                  closeTime
+                });
+              } else if (isClosed) {
+                data.openingHours.push({
+                  day: index,
+                  isOpen: false,
+                  openTime: "09:00",
+                  closeTime: "17:00"
+                });
+              }
+            }
+          });
+        });
+      }
+    }
 
-      hoursElements.forEach((el) => {
-        const dayName = el.querySelector("[itemprop='dayOfWeek']")?.textContent?.toLowerCase();
-        const opens = el.querySelector("[itemprop='opens']")?.textContent;
-        const closes = el.querySelector("[itemprop='closes']")?.textContent;
-
-        if (dayName && opens && closes) {
-          const dayIndex = getDayIndex(dayName);
-          if (dayIndex !== -1 && data.openingHours) {
-            data.openingHours[dayIndex] = {
-              day: dayIndex,
+    // If no opening hours found, scan entire body text
+    if (data.openingHours.length === 0) {
+      const bodyText = doc.body.textContent || '';
+      dayNames.forEach((dayName, index) => {
+        const dayRegex = new RegExp(dayName + '\\s*[:\\s]*(\\d{1,2}:\\d{2}\\s*(?:AM|PM)?\\s*-\\s*\\d{1,2}:\\d{2}\\s*(?:AM|PM)?|closed)', 'gi');
+        const match = bodyText.match(dayRegex);
+        if (match) {
+          const timeMatch = match[0].match(/(\d{1,2}):(\d{2})\s*(AM|PM)?\s*-\s*(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+          const isClosed = match[0].toLowerCase().includes('closed');
+          
+          if (timeMatch) {
+            data.openingHours.push({
+              day: index,
               isOpen: true,
-              openTime: formatTime(opens),
-              closeTime: formatTime(closes)
-            };
+              openTime: formatTime12to24(timeMatch[1], timeMatch[2], timeMatch[3]),
+              closeTime: formatTime12to24(timeMatch[4], timeMatch[5], timeMatch[6])
+            });
+          } else if (isClosed) {
+            data.openingHours.push({
+              day: index,
+              isOpen: false,
+              openTime: "09:00",
+              closeTime: "17:00"
+            });
           }
         }
       });
     }
 
-    // Extract services
-    const serviceElements = doc.querySelectorAll("[itemtype='http://schema.org/Service']");
-    if (serviceElements.length > 0) {
-      data.services = [];
-      serviceElements.forEach((el) => {
-        const name = el.querySelector("[itemprop='name']")?.textContent;
-        const description = el.querySelector("[itemprop='description']")?.textContent;
-        const price = el.querySelector("[itemprop='price']")?.textContent;
-        const duration = el.querySelector("[itemprop='timeRequired']")?.textContent;
+    // Extract services - look for service cards or listings
+    data.services = [];
+    const serviceElements = doc.querySelectorAll('.service-card, .service-item, [class*="service"]');
+    
+    serviceElements.forEach((el) => {
+      const nameEl = el.querySelector('.service-name, .service-title, h3, h4, strong');
+      const descEl = el.querySelector('.service-description, .description, p');
+      const priceEl = el.querySelector('.price, [class*="price"], .cost');
+      const durationEl = el.querySelector('.duration, [class*="duration"], .time');
+      
+      const text = el.textContent || '';
+      const name = nameEl?.textContent?.trim() || '';
+      const description = descEl?.textContent?.trim();
+      
+      // Look for price pattern: £30 or £35
+      const priceMatch = text.match(/£(\d+(?:\.\d{2})?)/);
+      const price = priceMatch ? parseFloat(priceMatch[1]) : 0;
+      
+      // Look for duration: 45m, 60min, 1h, etc
+      const durationMatch = text.match(/(\d+)\s*(?:m|min|minutes?|h|hour?s?)/i);
+      let duration = 60;
+      if (durationMatch) {
+        const value = parseInt(durationMatch[1]);
+        const unit = text.match(/h|hour/i) ? 'h' : 'm';
+        duration = unit === 'h' ? value * 60 : value;
+      }
+      
+      if (name && price > 0) {
+        data.services.push({
+          name,
+          description,
+          price,
+          duration
+        });
+      }
+    });
 
-        if (name && price && duration) {
-          data.services?.push({
-            name: name.trim(),
-            description: description?.trim(),
-            price: parseFloat(price.replace(/[^0-9.]/g, '')),
-            duration: parseDuration(duration)
-          });
-        }
-      });
+    // If no services found with structured selectors, try text scanning
+    if (data.services.length === 0) {
+      const servicesHeading = Array.from(doc.querySelectorAll('h2, h3, .heading'))
+        .find(el => el.textContent?.toLowerCase().includes('service'));
+      
+      if (servicesHeading) {
+        const serviceSection = servicesHeading.parentElement;
+        const cards = serviceSection?.querySelectorAll('.card, .item, div[class*="service"]');
+        
+        cards?.forEach(card => {
+          const text = card.textContent || '';
+          const lines = text.split('\n').map(l => l.trim()).filter(l => l);
+          
+          if (lines.length >= 2) {
+            const name = lines[0];
+            const description = lines[1];
+            const priceMatch = text.match(/£(\d+)/);
+            const durationMatch = text.match(/(\d+)\s*(?:m|min)/i);
+            
+            if (priceMatch) {
+              data.services.push({
+                name,
+                description: description !== name ? description : undefined,
+                price: parseFloat(priceMatch[1]),
+                duration: durationMatch ? parseInt(durationMatch[1]) : 60
+              });
+            }
+          }
+        });
+      }
     }
 
+    console.log('Scraped data:', JSON.stringify(data, null, 2));
     return data;
   } catch (error) {
     console.error("Error scraping barbr.me:", error);
@@ -130,6 +240,19 @@ function formatTime(time: string): string {
   // Convert various time formats to HH:mm
   const [hours, minutes] = time.split(':');
   return `${hours.padStart(2, '0')}:${minutes || '00'}`;
+}
+
+function formatTime12to24(hours: string, minutes: string, period?: string): string {
+  let hour = parseInt(hours);
+  const min = minutes || '00';
+  
+  if (period) {
+    const isPM = period.toUpperCase() === 'PM';
+    if (isPM && hour !== 12) hour += 12;
+    if (!isPM && hour === 12) hour = 0;
+  }
+  
+  return `${hour.toString().padStart(2, '0')}:${min}`;
 }
 
 function parseDuration(duration: string): number {
