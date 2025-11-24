@@ -32,19 +32,19 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
 
   return (
     <div className="w-full">
-      <div className="rounded-full p-2 md:p-3 bg-white border border-gray-200">
-        <div className="flex gap-2 md:gap-3">
+      <div className="rounded-full p-2 bg-white border border-gray-200">
+        <div className="flex gap-2">
           {/* Search Input */}
           <div className="flex-1">
             <div className="relative">
-              <Search className="absolute left-4 md:left-6 top-1/2 transform -translate-y-1/2 h-4 w-4 md:h-5 md:w-5 text-muted-foreground" />
+              <Search className="absolute left-4 md:left-5 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 type="text"
                 placeholder="Search businesses or shops"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
-                className="h-10 md:h-14 pl-11 md:pl-14 pr-4 md:pr-6 bg-transparent border-0 text-xs md:text-base focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-xs md:placeholder:text-sm"
+                className="h-9 md:h-11 pl-10 md:pl-12 pr-4 bg-transparent border-0 text-sm focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-sm"
               />
             </div>
           </div>
@@ -54,7 +54,7 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
             <Button 
               onClick={handleSearch}
               disabled={!searchQuery.trim()}
-              className="h-10 md:h-12 px-4 md:px-6 bg-brand-primary hover:bg-brand-accent text-white rounded-full font-medium disabled:opacity-50 text-sm"
+              className="h-9 md:h-11 px-4 md:px-5 bg-brand-primary hover:bg-brand-accent text-white rounded-full font-medium disabled:opacity-50 text-sm"
             >
               Search
             </Button>
