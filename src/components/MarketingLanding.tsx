@@ -81,7 +81,8 @@ export function MarketingLanding() {
       </section>
 
       {/* Essential Features Section */}
-      <section className="py-32 px-6 md:px-8 bg-white">
+      {/* Essential Features Section */}
+      <section className="pt-16 pb-32 px-6 md:px-8 bg-white">
         <div className="max-w-7xl mx-auto">
           {/* Horizontal Title + Description Layout */}
           <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8 mb-16">
