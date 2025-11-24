@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import beautyProfessionalsImage from "@/assets/beauty-professionals.jpg";
+import { isUserAdmin } from "@/lib/admin-queries";
 
 type ViewMode = "signin" | "forgot-email" | "forgot-verify" | "forgot-reset";
 
@@ -49,8 +50,13 @@ export default function BusinessSignIn() {
 
       toast.success("Welcome back! You have successfully signed in.");
 
-      // Navigate to portal
-      navigate("/portal/dashboard");
+      // Check if user is admin and redirect accordingly
+      const isAdmin = await isUserAdmin();
+      if (isAdmin) {
+        navigate("/admin/dashboard");
+      } else {
+        navigate("/portal/dashboard");
+      }
     } catch (error: any) {
       console.error("Sign in error:", error);
       toast.error("An unexpected error occurred. Please try again.");
