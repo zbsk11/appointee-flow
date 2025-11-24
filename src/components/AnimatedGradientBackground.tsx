@@ -1,6 +1,6 @@
 export function AnimatedGradientBackground() {
   return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none" style={{ maxHeight: '100vh' }}>
+    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0" style={{ maxHeight: '100vh' }}>
       {/* Rotating container */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-slow-spin" style={{ width: '100vh', height: '100vh' }}>
         {/* Blue splash - top position - stretched vertically */}

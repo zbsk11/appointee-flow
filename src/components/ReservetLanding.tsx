@@ -181,10 +181,11 @@ export function ReservetLanding() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 relative">
+    <div className="min-h-screen bg-background relative">
       {/* Animated gradient splashes */}
       <AnimatedGradientBackground />
       
+      <div className="relative z-10">
       <Navigation />
       
       {/* Hero Section - Professional Fresha Style */}
@@ -229,7 +230,7 @@ export function ReservetLanding() {
       </section>
 
       {/* Main Content */}
-      <main>
+      <main className="relative z-10">
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 md:py-8">
         
         {/* Search Results */}
@@ -458,6 +459,7 @@ export function ReservetLanding() {
 
       {/* Footer */}
       <Footer />
+      </div>
     </div>
   );
 }
