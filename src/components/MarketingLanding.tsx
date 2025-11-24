@@ -85,46 +85,59 @@ export function MarketingLanding() {
       </section>
 
       {/* Essential Features Section */}
-      <section className="py-24 px-6 md:px-8 bg-white">
+      <section className="py-32 px-6 md:px-8 bg-white">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-20">
-            <p className="text-sm font-medium text-gray-400 tracking-wider uppercase mb-4">• FEATURES</p>
-            <h2 className="text-4xl md:text-5xl font-bold mb-2">
-              <span className="text-[#1A1A1A]">Essential Features for</span>
-              <br />
-              <span className="text-[#6D6D6D] font-light">Smart Finances</span>
-            </h2>
-            <p className="text-lg text-[#6D6D6D] max-w-3xl mx-auto mt-6 font-light">
-              Everything you need to take control of your financial future, all in one powerful platform.
-            </p>
+          {/* Horizontal Title + Description Layout */}
+          <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8 mb-16">
+            {/* Left: Label + Heading */}
+            <div className="lg:max-w-xl">
+              <p className="text-xs font-medium text-gray-400 tracking-[0.2em] uppercase mb-3">• FEATURES</p>
+              <h2 className="text-4xl md:text-5xl font-bold leading-[1.15]">
+                <span className="text-[#1A1A1A]">Essential Features for</span>
+                <br />
+                <span className="bg-gradient-to-r from-gray-400 to-purple-300 bg-clip-text text-transparent font-light">Smart Finances</span>
+              </h2>
+            </div>
+            
+            {/* Right: Description */}
+            <div className="lg:max-w-md lg:pt-8">
+              <p className="text-base text-[#6D6D6D] leading-[1.7] font-light">
+                Everything you need to take control of your financial future, all in one powerful platform.
+              </p>
+            </div>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          {/* Three Cards in a Row */}
+          <div className="grid md:grid-cols-3 gap-10">
             {[
               {
                 icon: TrendingUp,
                 title: "Layered Insights",
-                description: "Deep dive into your spending patterns with multi-layered analytics that reveal hidden opportunities for savings."
+                description: "Deep dive into spending patterns with multi-layered analytics."
               },
               {
                 icon: BarChart3,
                 title: "Automated Budgeting",
-                description: "Set it and forget it. Our AI automatically categorizes transactions and adjusts budgets based on your habits."
+                description: "AI automatically categorizes transactions and adjusts budgets."
               },
               {
                 icon: Target,
                 title: "Custom Reports",
-                description: "Generate detailed financial reports tailored to your needs. Export and share with advisors instantly."
+                description: "Generate detailed reports tailored to your needs instantly."
               }
             ].map((feature, idx) => (
-              <div key={idx} className="bg-white rounded-3xl p-10 hover:shadow-[0_8px_40px_rgba(0,0,0,0.08)] transition-all duration-300 border border-gray-100">
-                <div className="w-14 h-14 bg-gradient-to-br from-purple-100 to-pink-100 rounded-2xl flex items-center justify-center mb-8">
-                  <feature.icon className="w-7 h-7 text-purple-600" />
-                </div>
-                <h3 className="text-2xl font-semibold text-[#1A1A1A] mb-4">
+              <div 
+                key={idx} 
+                className="bg-[#FAFAFA] rounded-[20px] p-10 hover:shadow-[0_8px_40px_rgba(0,0,0,0.08)] transition-all duration-300"
+                style={{
+                  boxShadow: '0 4px 30px rgba(0, 0, 0, 0.06)'
+                }}
+              >
+                <feature.icon className="w-7 h-7 text-[#1A1A1A] stroke-[1.5] mb-8" />
+                <h3 className="text-xl font-semibold text-[#1A1A1A] mb-3">
                   {feature.title}
                 </h3>
-                <p className="text-[#6D6D6D] leading-relaxed font-light">
+                <p className="text-[#6D6D6D] leading-[1.6] font-light text-sm">
                   {feature.description}
                 </p>
               </div>
