@@ -54,7 +54,7 @@ export function Navigation() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56 bg-white border border-gray-200 rounded-xl z-50 p-2">
                 <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                  <Link to="/faq" className="w-full flex items-center gap-2">
+                  <Link to="/help" className="w-full flex items-center gap-2">
                     <HelpCircle className="h-4 w-4" />
                     Help and support
                   </Link>
