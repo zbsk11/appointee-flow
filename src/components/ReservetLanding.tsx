@@ -10,11 +10,10 @@ import { AnimatedGradientBackground } from "./AnimatedGradientBackground";
 
 import { Button } from "@/components/ui/button";
 
-import { SearchParams, BusinessWithReviews, ShopWithLocations } from "@/types/reservet";
+import { SearchParams, BusinessWithReviews } from "@/types/reservet";
 import { 
   getServiceCategories, 
   searchBusinesses, 
-  getShops, 
   getNewBusinesses 
 } from "@/lib/supabase-queries";
 import { getPublicSliderGroups } from "@/lib/admin-queries";
@@ -36,16 +35,13 @@ export function ReservetLanding() {
   const [categories, setCategories] = useState<string[]>([]);
   const [sliderGroups, setSliderGroups] = useState<SliderGroup[]>([]);
   const [businesses, setBusinesses] = useState<BusinessWithReviews[]>([]);
-  const [shops, setShops] = useState<ShopWithLocations[]>([]);
   const [newBusinesses, setNewBusinesses] = useState<BusinessWithReviews[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchLoading, setSearchLoading] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [businessScrollPosition, setBusinessScrollPosition] = useState(0);
-  const [shopScrollPosition, setShopScrollPosition] = useState(0);
   const [todayAppointmentsCount, setTodayAppointmentsCount] = useState(0);
   const businessScrollRef = useRef<HTMLDivElement>(null);
-  const shopScrollRef = useRef<HTMLDivElement>(null);
   const sliderScrollRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
   // Load today's appointments count
@@ -99,16 +95,14 @@ export function ReservetLanding() {
   useEffect(() => {
     const loadInitialData = async () => {
       try {
-        const [categoriesData, sliderGroupsData, shopsData, newBusinessesData] = await Promise.all([
+        const [categoriesData, sliderGroupsData, newBusinessesData] = await Promise.all([
           getServiceCategories(),
           getPublicSliderGroups(),
-          getShops({}, 6, 0),
           getNewBusinesses(12)
         ]);
 
         setCategories(categoriesData);
         setSliderGroups(sliderGroupsData);
-        setShops(shopsData);
         setNewBusinesses(newBusinessesData);
       } catch (error) {
         console.error('Error loading initial data:', error);
@@ -124,13 +118,8 @@ export function ReservetLanding() {
     // This is now optional - SearchBar will navigate directly
     setSearchLoading(true);
     try {
-      const [businessResults, shopResults] = await Promise.all([
-        searchBusinesses(params, 12, 0),
-        getShops(params, 6, 0)
-      ]);
-      
+      const businessResults = await searchBusinesses(params, 12, 0);
       setBusinesses(businessResults);
-      setShops(shopResults);
     } catch (error) {
       console.error('Error searching:', error);
     } finally {
@@ -145,10 +134,6 @@ export function ReservetLanding() {
     window.location.href = url; // Use window.location for more reliable navigation
   };
 
-  const handleShopClick = (shop: ShopWithLocations) => {
-    const url = shop.slug ? `/shop/${shop.slug}` : `/shop/${shop.id}`;
-    window.open(url, '_self');
-  };
 
   // Carousel navigation
   const itemsPerView = 4;
@@ -175,26 +160,10 @@ export function ReservetLanding() {
     }
   };
 
-  const scrollShops = (direction: 'left' | 'right') => {
-    const container = shopScrollRef.current;
-    if (container) {
-      const scrollAmount = 320;
-      const newScrollLeft = direction === 'right' 
-        ? container.scrollLeft + scrollAmount 
-        : Math.max(0, container.scrollLeft - scrollAmount);
-      
-      container.scrollTo({ left: newScrollLeft, behavior: 'smooth' });
-      setShopScrollPosition(newScrollLeft);
-    }
-  };
 
-  const handleScroll = (e: React.UIEvent<HTMLDivElement>, type: 'business' | 'shop') => {
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const scrollLeft = e.currentTarget.scrollLeft;
-    if (type === 'business') {
-      setBusinessScrollPosition(scrollLeft);
-    } else {
-      setShopScrollPosition(scrollLeft);
-    }
+    setBusinessScrollPosition(scrollLeft);
   };
 
   if (loading) {
@@ -390,7 +359,7 @@ export function ReservetLanding() {
                     ref={businessScrollRef}
                     className="flex gap-3 md:gap-6 overflow-x-auto scrollbar-hide pb-4 scroll-smooth cursor-grab"
                     style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-                    onScroll={(e) => handleScroll(e, 'business')}
+                    onScroll={handleScroll}
                     onMouseDown={(e) => {
                       const slider = e.currentTarget;
                       let isDown = false;
@@ -480,106 +449,12 @@ export function ReservetLanding() {
               </section>
             )}
 
-            {/* Shops Horizontal Scroll */}
-            {shops.length > 0 && (
-              <section className="mb-8 md:mb-16">
-                <div className="flex items-center justify-between mb-4 md:mb-8">
-                  <h2 className="text-lg md:text-2xl font-medium text-brand-primary">
-                    Popular shops
-                  </h2>
-                </div>
-                
-                <div className="relative">
-                  <div 
-                    ref={shopScrollRef}
-                    className="flex gap-3 md:gap-6 overflow-x-auto scrollbar-hide pb-4 scroll-smooth cursor-grab"
-                    style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-                    onScroll={(e) => handleScroll(e, 'shop')}
-                    onMouseDown={(e) => {
-                      const slider = e.currentTarget;
-                      let isDown = false;
-                      let startX = 0;
-                      let scrollLeft = 0;
-                      
-                      const handleMouseDown = (e: MouseEvent) => {
-                        isDown = true;
-                        startX = e.pageX - slider.offsetLeft;
-                        scrollLeft = slider.scrollLeft;
-                        slider.style.cursor = 'grabbing';
-                      };
-                      
-                      const handleMouseLeave = () => {
-                        isDown = false;
-                        slider.style.cursor = 'grab';
-                      };
-                      
-                      const handleMouseUp = () => {
-                        isDown = false;
-                        slider.style.cursor = 'grab';
-                      };
-                      
-                      const handleMouseMove = (e: MouseEvent) => {
-                        if (!isDown) return;
-                        e.preventDefault();
-                        const x = e.pageX - slider.offsetLeft;
-                        const walk = (x - startX) * 2;
-                        slider.scrollLeft = scrollLeft - walk;
-                      };
-                      
-                      slider.addEventListener('mousedown', handleMouseDown);
-                      slider.addEventListener('mouseleave', handleMouseLeave);
-                      slider.addEventListener('mouseup', handleMouseUp);
-                      slider.addEventListener('mousemove', handleMouseMove);
-                      
-                      return () => {
-                        slider.removeEventListener('mousedown', handleMouseDown);
-                        slider.removeEventListener('mouseleave', handleMouseLeave);
-                        slider.removeEventListener('mouseup', handleMouseUp);
-                        slider.removeEventListener('mousemove', handleMouseMove);
-                      };
-                    }}
-                  >
-                    {shops.map((shop) => (
-                      <div key={shop.id} className="flex-none w-64 md:w-96">
-                        <ShopCard
-                          id={shop.id}
-                          name={shop.name}
-                          slug={shop.slug || ''}
-                          locations={shop.locations}
-                          logoUrl={shop.logo_url}
-                          coverImageUrl={shop.cover_image_url}
-                          onClick={() => handleShopClick(shop)}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                  
-                  {/* Left Scroll Button - Desktop only */}
-                  {shopScrollPosition > 0 && (
-                    <button
-                      className="hidden md:block absolute left-0 top-1/2 -translate-y-1/2 bg-white border border-border p-3 rounded-full z-10 hover:bg-muted transition-colors"
-                      onClick={() => scrollShops('left')}
-                    >
-                      <ChevronLeft className="h-6 w-6" />
-                    </button>
-                  )}
-                  
-                  {/* Right Scroll Button - Desktop only */}
-                  <button
-                    className="hidden md:block absolute right-0 top-1/2 -translate-y-1/2 bg-white border border-border p-3 rounded-full z-10 hover:bg-muted transition-colors"
-                    onClick={() => scrollShops('right')}
-                  >
-                    <ChevronRight className="h-6 w-6" />
-                  </button>
-                </div>
-              </section>
-            )}
           </>
         )}
 
 
         {/* Empty State */}
-        {!searchLoading && businesses.length === 0 && shops.length === 0 && (
+        {!searchLoading && businesses.length === 0 && (
           <div className="text-center py-16">
             <h3 className="text-2xl font-semibold text-brand-primary mb-4">
               No results found
