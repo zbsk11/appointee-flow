@@ -73,6 +73,14 @@ interface ShopLocation {
   country: string;
 }
 
+const categoryColors: Record<string, string> = {
+  "barber": "bg-[#e8f4f8] text-black border-[#e8f4f8]",
+  "hair": "bg-[#f3e8f8] text-black border-[#f3e8f8]",
+  "nails": "bg-[#fce8f3] text-black border-[#fce8f3]",
+  "lashes": "bg-[#f8e8eb] text-black border-[#f8e8eb]",
+  "beauty": "bg-[#fff4e8] text-black border-[#fff4e8]",
+};
+
 export const ShopDetail = () => {
   const { shopSlug, shopId } = useParams();
   const navigate = useNavigate();
@@ -626,28 +634,66 @@ export const ShopDetail = () => {
               </div>
               <div className="w-1/2">
                 <Card className="bg-white border border-border">
-                  <CardContent className="p-6 space-y-6">
-                    {shop.logo_path && (
-                      <div>
-                        <img
-                          src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${shop.logo_path}`}
-                          alt={`${shop.name} logo`}
-                          className="w-32 h-32 object-cover rounded-full border-2 border-border bg-white"
-                        />
+                  <CardContent className="p-6">
+                    <div className="flex items-start justify-between gap-6">
+                      {/* Left side - Logo and Categories */}
+                      <div className="flex-shrink-0 space-y-4">
+                        {shop.logo_path && (
+                          <div>
+                            <img
+                              src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${shop.logo_path}`}
+                              alt={`${shop.name} logo`}
+                              className="w-32 h-32 object-cover rounded-full border-2 border-border bg-white"
+                            />
+                          </div>
+                        )}
+                        <div>
+                          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
+                            <Users className="h-4 w-4" />
+                            <span>{providers.length} {providers.length === 1 ? 'Provider' : 'Providers'}</span>
+                          </div>
+                          {providers.length > 0 && (
+                            <div className="flex flex-wrap gap-2">
+                              {Array.from(new Set(providers.map(p => p.category).filter(Boolean))).map((category) => {
+                                const colorClass = categoryColors[category?.toLowerCase()] || "bg-muted text-foreground border-muted";
+                                return (
+                                  <span key={category} className={`px-3 py-1 text-xs font-medium rounded-full border ${colorClass}`}>
+                                    {category}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    )}
-                    <div>
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-                        <Users className="h-4 w-4" />
-                        <span>{providers.length} {providers.length === 1 ? 'Provider' : 'Providers'}</span>
-                      </div>
-                      {providers.length > 0 && (
-                        <div className="flex flex-wrap gap-2 mb-4">
-                          {Array.from(new Set(providers.map(p => p.category).filter(Boolean))).map((category) => (
-                            <span key={category} className="px-3 py-1 bg-primary/10 text-primary text-xs font-medium rounded-full">
-                              {category}
-                            </span>
-                          ))}
+
+                      {/* Right side - Address */}
+                      {shopLocation && (
+                        <div className="flex-1 flex flex-col justify-center">
+                          <div className="flex items-start gap-2">
+                            <MapPin className="h-5 w-5 text-muted-foreground mt-0.5 flex-shrink-0" />
+                            <div>
+                              <p className="text-sm font-medium text-foreground mb-1">
+                                {shopLocation.line1}
+                              </p>
+                              {shopLocation.line2 && (
+                                <p className="text-sm text-muted-foreground mb-1">
+                                  {shopLocation.line2}
+                                </p>
+                              )}
+                              <p className="text-sm text-muted-foreground mb-2">
+                                {shopLocation.city}, {shopLocation.postcode}
+                              </p>
+                              <a
+                                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([shopLocation.line1, shopLocation.city, shopLocation.postcode].filter(Boolean).join(", "))}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-blue-500 hover:underline font-medium text-sm"
+                              >
+                                Get directions
+                              </a>
+                            </div>
+                          </div>
                         </div>
                       )}
                     </div>
