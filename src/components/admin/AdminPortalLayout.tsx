@@ -10,7 +10,9 @@ import {
   LogOut,
   User,
   ChevronDown,
-  Shield
+  Shield,
+  DollarSign,
+  MessageSquare
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -49,6 +51,13 @@ const adminSidebarGroups = [
       { id: "businesses", label: "Businesses", icon: Building2, path: "/admin/businesses" },
       { id: "shops", label: "Shops", icon: Store, path: "/admin/shops" },
       { id: "sliders", label: "Featured Content", icon: Sliders, path: "/admin/sliders" },
+    ]
+  },
+  {
+    label: "OPERATIONS",
+    items: [
+      { id: "financials", label: "Financials", icon: DollarSign, path: "/admin/financials" },
+      { id: "support", label: "Support Tickets", icon: MessageSquare, path: "/admin/support" },
     ]
   }
 ];

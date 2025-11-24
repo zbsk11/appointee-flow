@@ -1604,6 +1604,89 @@ export type Database = {
         }
         Relationships: []
       }
+      support_ticket_attachments: {
+        Row: {
+          created_at: string
+          file_name: string
+          file_path: string
+          file_size: number
+          id: string
+          mime_type: string
+          ticket_id: string
+        }
+        Insert: {
+          created_at?: string
+          file_name: string
+          file_path: string
+          file_size: number
+          id?: string
+          mime_type: string
+          ticket_id: string
+        }
+        Update: {
+          created_at?: string
+          file_name?: string
+          file_path?: string
+          file_size?: number
+          id?: string
+          mime_type?: string
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_ticket_attachments_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_tickets: {
+        Row: {
+          assigned_to: string | null
+          contact_reason: string
+          created_at: string
+          description: string
+          email: string
+          id: string
+          priority: string
+          resolved_at: string | null
+          specific_reason: string
+          status: string
+          updated_at: string
+          user_type: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          contact_reason: string
+          created_at?: string
+          description: string
+          email: string
+          id?: string
+          priority?: string
+          resolved_at?: string | null
+          specific_reason: string
+          status?: string
+          updated_at?: string
+          user_type: string
+        }
+        Update: {
+          assigned_to?: string | null
+          contact_reason?: string
+          created_at?: string
+          description?: string
+          email?: string
+          id?: string
+          priority?: string
+          resolved_at?: string | null
+          specific_reason?: string
+          status?: string
+          updated_at?: string
+          user_type?: string
+        }
+        Relationships: []
+      }
       verification_attempts: {
         Row: {
           business_data: Json

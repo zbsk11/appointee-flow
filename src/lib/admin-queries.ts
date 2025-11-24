@@ -240,3 +240,77 @@ export async function getBusinessImages(businessId: string) {
   if (error) throw error;
   return data || [];
 }
+
+export async function getSupportTickets() {
+  const { data, error } = await supabase
+    .from('support_tickets')
+    .select(`
+      *,
+      support_ticket_attachments(*)
+    `)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+export async function updateTicketStatus(ticketId: string, status: string) {
+  const { error } = await supabase
+    .from('support_tickets')
+    .update({ 
+      status,
+      resolved_at: status === 'resolved' || status === 'closed' ? new Date().toISOString() : null,
+      updated_at: new Date().toISOString()
+    })
+    .eq('id', ticketId);
+
+  if (error) throw error;
+}
+
+export async function updateTicketPriority(ticketId: string, priority: string) {
+  const { error } = await supabase
+    .from('support_tickets')
+    .update({ priority, updated_at: new Date().toISOString() })
+    .eq('id', ticketId);
+
+  if (error) throw error;
+}
+
+export async function getBusinessFinancials() {
+  // Get all payments with business info
+  const { data: payments, error: paymentsError } = await supabase
+    .from('payments')
+    .select(`
+      *,
+      businesses(id, name, subscription_plan, deposit_required, deposit_amount)
+    `)
+    .order('created_at', { ascending: false });
+
+  if (paymentsError) throw paymentsError;
+
+  // Calculate totals
+  const totalRevenue = payments?.reduce((sum, p) => sum + Number(p.amount), 0) || 0;
+  const platformFees = payments?.reduce((sum, p) => sum + Number(p.platform_fee_amount), 0) || 0;
+  const netToBusinesses = payments?.reduce((sum, p) => sum + Number(p.net_amount_to_business), 0) || 0;
+
+  // Get businesses using deposits
+  const { data: businesses, error: businessesError } = await supabase
+    .from('businesses')
+    .select('id, name, deposit_required, deposit_amount, subscription_plan, stripe_customer_id, stripe_subscription_id, subscription_status, created_at');
+
+  if (businessesError) throw businessesError;
+
+  const usingDeposits = businesses?.filter(b => b.deposit_required).length || 0;
+  const notUsingDeposits = businesses?.filter(b => !b.deposit_required).length || 0;
+
+  return {
+    totalRevenue,
+    platformFees,
+    netToBusinesses,
+    totalPayments: payments?.length || 0,
+    usingDeposits,
+    notUsingDeposits,
+    businesses: businesses || [],
+    payments: payments || []
+  };
+}
