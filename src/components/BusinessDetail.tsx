@@ -354,7 +354,7 @@ export function BusinessDetail() {
                         <span className="font-semibold">{business.avg_rating.toFixed(1)}</span>
                         <span className="text-muted-foreground">({business.reviews_count} reviews)</span>
                       </div>
-                      <Button className="w-full" onClick={() => navigate(`/booking/${business.id}`)}>Book Now</Button>
+                      <Button className="w-full" onClick={() => navigate(`/book/${business.id}`)}>Book Now</Button>
                     </div>
                   </CardContent>
                 </Card>
@@ -484,7 +484,7 @@ export function BusinessDetail() {
                                   </div>
                                   <div className="text-right flex-shrink-0">
                                     <p className="font-semibold text-primary text-sm mb-2">{formatPrice(service.price)}</p>
-                                    <Button size="sm" className="min-w-[60px] text-xs px-3 py-1" onClick={(e) => { e.stopPropagation(); navigate(`/book/${business.id}?serviceId=${service.id}`); }}>Book</Button>
+                                    <Button size="sm" className="min-w-[60px] text-xs px-3 py-1" onClick={(e) => { e.stopPropagation(); navigate(`/book/${business.id}/service/${service.id}`); }}>Book</Button>
                                   </div>
                                 </div>
                               ))}
