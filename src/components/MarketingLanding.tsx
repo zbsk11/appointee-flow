@@ -307,28 +307,31 @@ export function MarketingLanding() {
         <div className="max-w-7xl mx-auto relative z-10 space-y-32">
           {/* Top Row: Why Choose Us heading + 5K+ and 78% cards */}
           <div className="flex flex-col md:flex-row md:items-start gap-12 md:gap-16">
-            {/* Why Choose Us Text - aligned top */}
+            {/* Why Choose Us Text - smaller, thinner, black */}
             <div className="md:w-1/6">
-              <h3 className="text-xl md:text-2xl font-medium text-[#6A6A6A] leading-tight">
+              <h3 className="text-lg md:text-xl font-normal text-[#1A1A1A] leading-tight">
                 Why<br />Choose Us
               </h3>
             </div>
 
             {/* Stat Cards - 5K+ and 78% - Square */}
             <div className="flex-1 flex flex-col sm:flex-row gap-6 justify-center max-w-3xl">
-              {/* 5K+ Card - Green - Square */}
+              {/* 5K+ Card - White to Blue Gradient - Square */}
               <div 
-                className="bg-gradient-to-br from-[#4ADE80] to-[#22C55E] rounded-[20px] p-8 text-[#1A1A1A] shadow-[0_4px_24px_rgba(74,222,128,0.25)] w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-center"
+                className="rounded-[20px] p-8 text-[#1A1A1A] shadow-[0_4px_24px_rgba(74,222,128,0.25)] w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-between"
+                style={{
+                  background: 'linear-gradient(to bottom, rgba(255,255,255,0.1) 0%, #93C5FD 100%)'
+                }}
               >
-                <div className="text-5xl md:text-6xl font-bold mb-2 leading-none">5K+</div>
+                <div className="text-5xl md:text-6xl font-semibold leading-none">5K+</div>
                 <div className="text-base md:text-lg font-light">Active users</div>
               </div>
 
-              {/* 78% Card - Light Gray - Square */}
+              {/* 78% Card - Light Gray with Border - Square */}
               <div 
-                className="bg-gradient-to-br from-[#F5F5F5] to-[#E5E5E5] rounded-[20px] p-8 shadow-[0_4px_24px_rgba(0,0,0,0.06)] w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-center"
+                className="bg-gradient-to-br from-[#F5F5F5] to-[#E5E5E5] rounded-[20px] p-8 shadow-[0_4px_24px_rgba(0,0,0,0.06)] w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-between border border-gray-300"
               >
-                <div className="text-5xl md:text-6xl font-bold text-[#1A1A1A] mb-2 leading-none">78<span className="text-[#AAAAAA]">%</span></div>
+                <div className="text-5xl md:text-6xl font-semibold text-[#1A1A1A] leading-none">78<span className="text-[#AAAAAA]">%</span></div>
                 <div className="text-base md:text-lg text-[#8A8A8A] font-light">Improve rate savings goals</div>
               </div>
             </div>
@@ -336,9 +339,9 @@ export function MarketingLanding() {
 
           {/* Bottom Row: Empowers text + 25% and 6 cards */}
           <div className="flex flex-col lg:flex-row lg:items-end gap-12 md:gap-16">
-            {/* Left: Empowers Text - baseline aligned */}
+            {/* Left: Empowers Text - slightly smaller */}
             <div className="lg:max-w-md">
-              <p className="text-2xl md:text-3xl text-[#1A1A1A] leading-[1.4]">
+              <p className="text-xl md:text-2xl text-[#1A1A1A] leading-[1.4]">
                 Empowers professionals with{" "}
                 <span className="font-semibold bg-gradient-to-r from-teal-600 to-teal-500 bg-clip-text text-transparent">
                   AI-driven
@@ -349,19 +352,22 @@ export function MarketingLanding() {
 
             {/* Right: 25% and 6 Cards - Square */}
             <div className="flex-1 flex flex-col sm:flex-row gap-6 justify-end max-w-2xl lg:ml-auto">
-              {/* 25% Card - Lighter Green - Square */}
+              {/* 25% Card - White to Light Green Gradient - Square */}
               <div 
-                className="bg-gradient-to-br from-[#A7F3D0] to-[#6EE7B7] rounded-[20px] p-8 shadow-[0_4px_24px_rgba(167,243,208,0.3)] w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-center"
+                className="rounded-[20px] p-8 shadow-[0_4px_24px_rgba(167,243,208,0.3)] w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-between"
+                style={{
+                  background: 'linear-gradient(to bottom, rgba(255,255,255,0.1) 0%, #A7F3D0 100%)'
+                }}
               >
-                <div className="text-5xl md:text-6xl font-bold text-[#1A1A1A] mb-2 leading-none">25<span className="text-[#10B981]/50">%</span></div>
+                <div className="text-5xl md:text-6xl font-semibold text-[#1A1A1A] leading-none">25<span className="text-[#10B981]/50">%</span></div>
                 <div className="text-base md:text-lg text-[#059669] font-light">Average spending reduction</div>
               </div>
 
-              {/* 6 Card - Light Gray - Square */}
+              {/* 6 Card - Light Gray with Border - Square */}
               <div 
-                className="bg-gradient-to-br from-[#F5F5F5] to-[#E5E5E5] rounded-[20px] p-8 shadow-[0_4px_24px_rgba(0,0,0,0.06)] w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-center"
+                className="bg-gradient-to-br from-[#F5F5F5] to-[#E5E5E5] rounded-[20px] p-8 shadow-[0_4px_24px_rgba(0,0,0,0.06)] w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-between border border-gray-300"
               >
-                <div className="text-5xl md:text-6xl font-bold text-[#1A1A1A] mb-2 leading-none">6<span className="text-[#AAAAAA]">M</span></div>
+                <div className="text-5xl md:text-6xl font-semibold text-[#1A1A1A] leading-none">6<span className="text-[#AAAAAA]">M</span></div>
                 <div className="text-base md:text-lg text-[#8A8A8A] font-light">Connected accounts on average</div>
               </div>
             </div>
