@@ -552,8 +552,16 @@ export function MarketingLanding() {
             })()}
           </div>
 
+          {/* Radial White Fade Overlay - On top of logos */}
+          <div 
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background: 'radial-gradient(circle at center, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.7) 30%, transparent 70%)'
+            }}
+          />
+
           {/* Center Content - Positioned Absolutely */}
-          <div className="absolute inset-0 flex items-center justify-center">
+          <div className="absolute inset-0 flex items-center justify-center z-10">
             <h2 className="text-4xl md:text-5xl font-medium text-[#1A1A1A] leading-[1.15] text-center">
               Seamless Integrations<br />
               With Your Entire Tech Stack
