@@ -297,7 +297,7 @@ export function MarketingLanding() {
       </section>
 
       {/* Why Choose Us Section */}
-      <section className="py-32 px-6 md:px-8 bg-white relative overflow-hidden">
+      <section className="pt-20 pb-32 px-6 md:px-8 bg-white relative overflow-hidden">
         {/* Faded graph paper/typography background */}
         <div className="absolute inset-0 opacity-[0.015]" style={{
           backgroundImage: `linear-gradient(hsl(0, 0%, 50%) 1.5px, transparent 1.5px), linear-gradient(90deg, hsl(0, 0%, 50%) 1.5px, transparent 1.5px)`,
@@ -343,7 +343,7 @@ export function MarketingLanding() {
             <div className="lg:max-w-md">
               <p className="text-xl md:text-2xl text-[#1A1A1A] leading-[1.4]">
                 Empowers professionals with{" "}
-                <span className="font-semibold bg-gradient-to-r from-teal-600 to-teal-500 bg-clip-text text-transparent">
+                <span className="font-semibold bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent">
                   AI-driven
                 </span>{" "}
                 <span className="text-[#8A8A8A]">tools to optimize finances, boost savings, and drive success.</span>
