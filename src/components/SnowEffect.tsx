@@ -29,13 +29,13 @@ export function SnowEffect() {
       {snowflakes.map((flake) => (
         <div
           key={flake.id}
-          className="absolute rounded-full bg-white animate-snow"
+          className="absolute rounded-full bg-white/60 animate-snow"
           style={{
             left: `${flake.left}%`,
             top: `${flake.startHeight}vh`,
             width: `${flake.size}px`,
             height: `${flake.size}px`,
-            opacity: flake.opacity,
+            opacity: flake.opacity * 0.4,
             animationDuration: `${flake.animationDuration}s`,
             animationDelay: `${Math.random() * 5}s`,
           }}
