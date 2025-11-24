@@ -67,6 +67,29 @@ export async function updateBusinessSubscription(businessId: string, plan: strin
   if (error) throw error;
 }
 
+export async function updateBusinessDetails(businessId: string, details: {
+  name?: string;
+  email?: string;
+  phone?: string;
+  line1?: string;
+  line2?: string;
+  city?: string;
+  postcode?: string;
+  country?: string;
+  description?: string;
+  category?: string;
+  website?: string;
+  instagram?: string;
+  tiktok?: string;
+}) {
+  const { error } = await supabase
+    .from('businesses')
+    .update(details)
+    .eq('id', businessId);
+
+  if (error) throw error;
+}
+
 export async function getAdminStats() {
   const [businessesRes, shopsRes, appointmentsRes] = await Promise.all([
     supabase.from('businesses').select('id', { count: 'exact', head: true }),

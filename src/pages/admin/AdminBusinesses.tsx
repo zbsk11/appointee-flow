@@ -2,15 +2,13 @@ import { useState, useEffect } from "react";
 import { 
   Building2,
   Search,
-  CreditCard,
-  Crown,
   Edit,
-  ExternalLink
+  ExternalLink,
+  X
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -20,13 +18,15 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { getAllBusinesses, updateBusinessSubscription } from "@/lib/admin-queries";
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { getAllBusinesses, updateBusinessDetails } from "@/lib/admin-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
@@ -36,6 +36,8 @@ export default function AdminBusinesses() {
   const [businesses, setBusinesses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [editingBusiness, setEditingBusiness] = useState<any | null>(null);
+  const [editForm, setEditForm] = useState<any>({});
 
   const loadBusinesses = async () => {
     try {
@@ -75,29 +77,44 @@ export default function AdminBusinesses() {
     };
   }, []);
 
-  const handlePlanChange = async (businessId: string, newPlan: string) => {
+  const handleEdit = (business: any) => {
+    setEditingBusiness(business);
+    setEditForm({
+      name: business.name || "",
+      email: business.email || "",
+      phone: business.phone || "",
+      line1: business.line1 || "",
+      line2: business.line2 || "",
+      city: business.city || "",
+      postcode: business.postcode || "",
+      country: business.country || "",
+      description: business.description || "",
+      category: business.category || "",
+      website: business.website || "",
+      instagram: business.instagram || "",
+      tiktok: business.tiktok || "",
+    });
+  };
+
+  const handleSave = async () => {
+    if (!editingBusiness) return;
+    
     try {
-      await updateBusinessSubscription(businessId, newPlan);
-      toast.success("Subscription plan updated");
+      await updateBusinessDetails(editingBusiness.id, editForm);
+      toast.success("Business details updated");
+      setEditingBusiness(null);
       loadBusinesses();
     } catch (error) {
-      console.error('Error updating plan:', error);
-      toast.error("Failed to update plan");
+      console.error('Error updating business:', error);
+      toast.error("Failed to update business details");
     }
   };
 
   const filteredBusinesses = businesses.filter(business =>
     business.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    business.email?.toLowerCase().includes(searchTerm.toLowerCase())
+    business.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    business.phone?.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
-  const getPlanBadge = (plan: string | null) => {
-    if (!plan) return <Badge variant="outline">None</Badge>;
-    if (plan.includes('premium') || plan.includes('advanced')) {
-      return <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20"><Crown className="w-3 h-3 mr-1" />Premium</Badge>;
-    }
-    return <Badge variant="secondary">Basic</Badge>;
-  };
 
   return (
     <div className="p-4 md:p-8 space-y-6">
@@ -141,9 +158,10 @@ export default function AdminBusinesses() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Business</TableHead>
-                    <TableHead className="hidden md:table-cell">Email</TableHead>
-                    <TableHead>Plan</TableHead>
-                    <TableHead className="hidden sm:table-cell">Payment</TableHead>
+                    <TableHead className="hidden lg:table-cell">Email</TableHead>
+                    <TableHead className="hidden xl:table-cell">Phone</TableHead>
+                    <TableHead className="hidden xl:table-cell">Address</TableHead>
+                    <TableHead className="hidden 2xl:table-cell">Category</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -157,38 +175,38 @@ export default function AdminBusinesses() {
                           </div>
                           <div>
                             <p className="font-medium">{business.name}</p>
-                            <p className="text-xs text-muted-foreground md:hidden">{business.email}</p>
+                            <p className="text-xs text-muted-foreground lg:hidden">{business.email}</p>
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell className="hidden md:table-cell">{business.email}</TableCell>
-                      <TableCell>
-                        <Select
-                          value={business.subscription_plan || 'basic_monthly'}
-                          onValueChange={(value) => handlePlanChange(business.id, value)}
-                        >
-                          <SelectTrigger className="w-[140px]">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="basic_monthly">Basic</SelectItem>
-                            <SelectItem value="advanced_monthly">Advanced</SelectItem>
-                            <SelectItem value="premium_monthly">Premium</SelectItem>
-                          </SelectContent>
-                        </Select>
+                      <TableCell className="hidden lg:table-cell">
+                        {business.email || <span className="text-muted-foreground">—</span>}
                       </TableCell>
-                      <TableCell className="hidden sm:table-cell">
-                        {business.business_stripe?.[0]?.stripe_account_id ? (
-                          <Badge className="bg-green-500/10 text-green-600 border-green-500/20">
-                            <CreditCard className="w-3 h-3 mr-1" />
-                            Active
-                          </Badge>
+                      <TableCell className="hidden xl:table-cell">
+                        {business.phone || <span className="text-muted-foreground">—</span>}
+                      </TableCell>
+                      <TableCell className="hidden xl:table-cell">
+                        {business.line1 ? (
+                          <div className="text-sm">
+                            <div>{business.line1}</div>
+                            {business.city && <div className="text-muted-foreground">{business.city}, {business.postcode}</div>}
+                          </div>
                         ) : (
-                          <Badge variant="outline">Not Set</Badge>
+                          <span className="text-muted-foreground">—</span>
                         )}
+                      </TableCell>
+                      <TableCell className="hidden 2xl:table-cell">
+                        {business.category || <span className="text-muted-foreground">—</span>}
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => handleEdit(business)}
+                          >
+                            <Edit className="w-4 h-4" />
+                          </Button>
                           <Button
                             size="sm"
                             variant="ghost"
@@ -206,6 +224,160 @@ export default function AdminBusinesses() {
           )}
         </CardContent>
       </Card>
+
+      {/* Edit Dialog */}
+      <Dialog open={!!editingBusiness} onOpenChange={() => setEditingBusiness(null)}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center justify-between">
+              Edit Business Details
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setEditingBusiness(null)}
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="name">Business Name</Label>
+              <Input
+                id="name"
+                value={editForm.name}
+                onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={editForm.email}
+                  onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="phone">Phone</Label>
+                <Input
+                  id="phone"
+                  value={editForm.phone}
+                  onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="description">Description</Label>
+              <Textarea
+                id="description"
+                value={editForm.description}
+                onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
+                rows={3}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="category">Category</Label>
+              <Input
+                id="category"
+                value={editForm.category}
+                onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="line1">Address Line 1</Label>
+              <Input
+                id="line1"
+                value={editForm.line1}
+                onChange={(e) => setEditForm({ ...editForm, line1: e.target.value })}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="line2">Address Line 2</Label>
+              <Input
+                id="line2"
+                value={editForm.line2}
+                onChange={(e) => setEditForm({ ...editForm, line2: e.target.value })}
+              />
+            </div>
+
+            <div className="grid grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="city">City</Label>
+                <Input
+                  id="city"
+                  value={editForm.city}
+                  onChange={(e) => setEditForm({ ...editForm, city: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="postcode">Postcode</Label>
+                <Input
+                  id="postcode"
+                  value={editForm.postcode}
+                  onChange={(e) => setEditForm({ ...editForm, postcode: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="country">Country</Label>
+                <Input
+                  id="country"
+                  value={editForm.country}
+                  onChange={(e) => setEditForm({ ...editForm, country: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="website">Website</Label>
+              <Input
+                id="website"
+                value={editForm.website}
+                onChange={(e) => setEditForm({ ...editForm, website: e.target.value })}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="instagram">Instagram</Label>
+                <Input
+                  id="instagram"
+                  value={editForm.instagram}
+                  onChange={(e) => setEditForm({ ...editForm, instagram: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="tiktok">TikTok</Label>
+                <Input
+                  id="tiktok"
+                  value={editForm.tiktok}
+                  onChange={(e) => setEditForm({ ...editForm, tiktok: e.target.value })}
+                />
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditingBusiness(null)}>
+              Cancel
+            </Button>
+            <Button onClick={handleSave}>
+              Save Changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
