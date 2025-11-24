@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { MarketingNavigation } from "./MarketingNavigation";
 import { Footer } from "./Footer";
 import { Button } from "@/components/ui/button";
-import { BarChart3, Users, Calendar, TrendingUp, Zap, Shield, CheckCircle, Target, Clock, Sparkles, ArrowRight } from "lucide-react";
+import { BarChart3, Users, Calendar, TrendingUp, Zap, Shield, CheckCircle, Target, Clock, Sparkles, ArrowRight, ShoppingCart, Package, CreditCard, Lock, Workflow, MessageCircle, GraduationCap, Briefcase, FileText, Video, CheckSquare } from "lucide-react";
 import mofinPhoneHero from "@/assets/mofin-phone-hero.png";
 import mofinAnalyticsPhone from "@/assets/mofin-analytics-phone.png";
 import mofinCard from "@/assets/mofin-card.png";
@@ -147,141 +147,168 @@ export function MarketingLanding() {
       </section>
 
       {/* Explore Features Section - Premium Fintech Style */}
-      <section className="py-24 px-6 md:px-8 bg-gradient-to-b from-[#F7F7F8] to-white">
+      <section className="py-20 px-6 md:px-8 bg-gradient-to-b from-[#FAFAFA] to-white">
         <div className="max-w-7xl mx-auto">
           {/* Section Header */}
-          <div className="text-center mb-16">
-            <p className="text-sm font-medium text-gray-400 tracking-wider uppercase mb-3">• FEATURES</p>
-            <h2 className="text-4xl md:text-5xl font-bold mb-2">
-              <span className="text-gray-800">Explore Our</span>
+          <div className="text-center mb-10">
+            <div className="inline-flex items-center gap-2 mb-4">
+              <div className="w-1.5 h-1.5 rounded-full bg-gray-400"></div>
+              <p className="text-xs font-medium text-gray-400 tracking-[0.2em] uppercase">FEATURES</p>
+            </div>
+            <h2 className="text-4xl md:text-5xl lg:text-[56px] font-bold leading-[1.1]">
+              <span className="text-[#4A4A4A]">Explore Our</span>
               <br />
-              <span className="text-gray-500 font-light">Standout Features</span>
+              <span className="bg-gradient-to-r from-gray-400 to-purple-300 bg-clip-text text-transparent font-normal">Standout Features</span>
             </h2>
           </div>
 
-          {/* 2x2 Grid with Perfect Spacing */}
-          <div className="grid md:grid-cols-2 gap-10 max-w-6xl mx-auto">
+          {/* 2x2 Compact Grid */}
+          <div className="grid md:grid-cols-2 gap-5 max-w-6xl mx-auto mb-12">
             {/* Top Left - MOFIN Brand Card */}
-            <div className="bg-gradient-to-br from-[#CFE0FF] via-[#E3EDFF] to-[#F0F4FF] rounded-[28px] p-12 flex flex-col justify-between min-h-[400px] shadow-[0_4px_40px_rgba(0,0,0,0.06)]">
-              <div>
-                <h2 className="text-8xl font-bold text-white mb-6" style={{ letterSpacing: '0.02em' }}>
-                  MOFIN
-                </h2>
-                <p className="text-xl text-gray-700 font-light mb-8">Get the app</p>
-                <button className="bg-gray-800 hover:bg-gray-900 text-white px-8 py-3.5 text-sm font-medium rounded-full transition-all duration-300 shadow-[0_2px_16px_rgba(0,0,0,0.12)]">
+            <div className="bg-gradient-to-br from-[#A5C8FF] via-[#C5DBFF] to-[#E0EBFF] rounded-[24px] p-10 flex flex-col justify-between h-[320px] shadow-[0_4px_30px_rgba(165,200,255,0.25)] relative overflow-hidden">
+              {/* Large faded MOFIN text in background */}
+              <div 
+                className="absolute top-4 left-0 right-0 text-center text-[100px] md:text-[110px] font-bold leading-none pointer-events-none"
+                style={{
+                  color: 'rgba(255, 255, 255, 0.35)',
+                  WebkitTextStroke: '1.5px rgba(255, 255, 255, 0.4)',
+                  letterSpacing: '0.02em'
+                }}
+              >
+                MOFIN
+              </div>
+              <div className="relative z-10 mt-auto">
+                <h3 className="text-2xl font-bold text-[#1A1A1A] mb-3">Get the app</h3>
+                <button className="px-6 py-2.5 bg-[#1A1A1A] text-white text-sm rounded-full hover:bg-[#2A2A2A] transition-colors shadow-sm">
                   Download Now
                 </button>
               </div>
             </div>
 
-            {/* Top Right - Financial Analytics */}
-            <div className="bg-white rounded-[28px] p-10 shadow-[0_4px_40px_rgba(0,0,0,0.06)] flex flex-col">
-              <div className="mb-8">
-                <h3 className="text-2xl font-semibold text-gray-800 mb-2">Financial Analytics</h3>
-                <p className="text-sm text-gray-500 font-light leading-relaxed">
+            {/* Top Right - Financial Analytics with Small UI Preview */}
+            <div className="bg-gradient-to-br from-[#F5F2EE] to-[#FAF8F6] rounded-[24px] p-10 flex flex-col h-[320px] shadow-[0_4px_30px_rgba(0,0,0,0.06)]">
+              <div className="mb-4">
+                <h3 className="text-xl font-bold text-[#1A1A1A] mb-2">Financial Analytics</h3>
+                <p className="text-sm text-[#5E5E5E] leading-relaxed">
                   Generate reports and visualizations to analyze spending habits
                 </p>
               </div>
-              <div className="flex-1 flex items-center justify-center">
-                <img 
-                  src={mofinAnalyticsPhone} 
-                  alt="Analytics" 
-                  className="w-56 drop-shadow-[0_20px_40px_rgba(0,0,0,0.15)]"
-                />
+              <div className="flex-1 flex items-center justify-center mt-2">
+                {/* Compact UI Preview - not full phone */}
+                <div 
+                  className="bg-white rounded-2xl p-4 relative"
+                  style={{
+                    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
+                    width: '180px'
+                  }}
+                >
+                  <img 
+                    src={mofinAnalyticsPhone} 
+                    alt="Financial Analytics"
+                    className="w-full h-auto"
+                  />
+                </div>
               </div>
             </div>
 
             {/* Bottom Left - Smart Savings Goals */}
-            <div className="bg-gradient-to-br from-[#E9ECFF] via-[#F0F2FF] to-[#F5F6FF] rounded-[28px] p-10 shadow-[0_4px_40px_rgba(0,0,0,0.06)]">
-              <h3 className="text-2xl font-semibold text-gray-800 mb-2">Smart Savings Goals</h3>
-              <p className="text-sm text-gray-500 font-light mb-8 leading-relaxed">
-                Set specific savings goals and track progress towards them
-              </p>
-              
-              <div className="space-y-4">
-                <div className="bg-white rounded-2xl p-5 shadow-[0_2px_16px_rgba(0,0,0,0.04)]">
-                  <div className="flex items-center justify-between mb-1">
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 bg-orange-50 rounded-full flex items-center justify-center">
-                        <span className="text-lg">🎯</span>
+            <div className="bg-gradient-to-br from-[#EDE9FE] to-[#F3F0FF] rounded-[24px] p-10 h-[320px] shadow-[0_4px_30px_rgba(139,92,246,0.12)]">
+              <div className="mb-4">
+                <h3 className="text-xl font-bold text-[#1A1A1A] mb-2">Smart Savings Goals</h3>
+                <p className="text-sm text-[#5E5E5E] leading-relaxed">
+                  Set specific savings goals and track progress towards them
+                </p>
+              </div>
+
+              <div className="mt-6">
+                <div className="text-xs font-medium text-[#6A6A6A] mb-3">Monthly Budget</div>
+                
+                <div className="bg-white/70 backdrop-blur-sm rounded-xl p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-orange-400 to-pink-500 flex items-center justify-center text-sm">
+                        🎉
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-gray-800">Flexing Buget</p>
-                        <p className="text-xs text-gray-500">N140 daily</p>
+                        <div className="font-semibold text-sm text-[#1A1A1A]">Flexing Buget</div>
+                        <div className="text-xs text-[#6A6A6A]">N140 daily</div>
                       </div>
                     </div>
-                    <span className="text-lg font-bold text-gray-800">N18,241</span>
+                    <div className="text-lg font-bold text-[#1A1A1A]">N18,241</div>
                   </div>
-                </div>
 
-                <div className="bg-gradient-to-br from-orange-50 to-yellow-50 rounded-2xl p-4 flex items-center gap-3">
-                  <span className="text-2xl">👍</span>
-                  <p className="text-sm text-gray-700 font-medium">Ready to get your budget game started!!</p>
-                </div>
-
-                <div className="bg-white rounded-2xl p-5 shadow-[0_2px_16px_rgba(0,0,0,0.04)]">
-                  <p className="text-xs text-gray-500 mb-3">Select an account</p>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 bg-gray-100 rounded-lg flex items-center justify-center">
-                        <span className="text-sm font-bold">K</span>
-                      </div>
-                      <span className="text-sm font-medium text-gray-800">Kuda Bank</span>
+                  <div className="pt-3 border-t border-gray-200/60">
+                    <div className="flex items-center gap-1.5 text-xs text-[#6A6A6A] mb-2">
+                      <span>😊</span>
+                      <span>Ready to get your budget game started!</span>
                     </div>
-                    <span className="text-lg font-bold text-gray-800">N12,000.00</span>
+                    
+                    <div className="text-[10px] text-[#6A6A6A] mb-1.5">Select an account</div>
+                    <div className="flex items-center justify-between bg-white rounded-lg p-2.5">
+                      <div className="flex items-center gap-2">
+                        <div className="w-5 h-5 bg-[#1A1A1A] rounded flex items-center justify-center text-white text-[10px] font-bold">
+                          K
+                        </div>
+                        <span className="font-medium text-sm text-[#1A1A1A]">Kuda Bank</span>
+                      </div>
+                      <div className="font-bold text-sm text-[#1A1A1A]">N12,000.00</div>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Bottom Right - Expense & Income Tracking */}
-            <div className="bg-gradient-to-br from-[#DFF4EE] via-[#E8F7F2] to-[#F0FAF6] rounded-[28px] p-10 shadow-[0_4px_40px_rgba(0,0,0,0.06)]">
-              <h3 className="text-2xl font-semibold text-gray-800 mb-2">Expense & Income Tracking</h3>
-              <p className="text-sm text-gray-500 font-light mb-8 leading-relaxed">
-                Record and categorize expense & income automatically or manually
-              </p>
-              
-              <div className="relative h-64 flex items-center justify-center">
-                {/* Decorative icons */}
-                <div className="absolute top-0 right-8 text-gray-400">▶</div>
-                <div className="absolute top-12 left-8 text-gray-400">🛒</div>
-                <div className="absolute bottom-12 left-12 text-gray-400">📊</div>
-                <div className="absolute top-8 right-12 text-gray-400">💳</div>
-                <div className="absolute bottom-8 right-8 text-gray-400">🔒</div>
-                
-                {/* Card mockup */}
-                <div className="relative bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-8 w-80 h-48 shadow-[0_20px_50px_rgba(0,0,0,0.25)] transform -rotate-3">
-                  <div className="flex justify-between items-start mb-12">
-                    <span className="text-white text-sm font-light">Credit</span>
-                    <span className="text-white text-xl font-bold tracking-wider">VISA</span>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-white/80 text-xs font-light">Faiz Ansal</p>
-                    <p className="text-white text-sm font-mono tracking-wider">
-                      4956 - 5642 - 6095 - 5168
-                    </p>
+            <div className="bg-gradient-to-br from-[#ECFDF5] to-[#F0FDF9] rounded-[24px] p-10 flex flex-col h-[320px] shadow-[0_4px_30px_rgba(16,185,129,0.12)]">
+              <div className="mb-4">
+                <h3 className="text-xl font-bold text-[#1A1A1A] mb-2">Expense & Income Tracking</h3>
+                <p className="text-sm text-[#5E5E5E] leading-relaxed">
+                  Record and categorize expense & income automatically or manually
+                </p>
+              </div>
+
+              <div className="flex-1 flex items-center justify-center mt-2">
+                <div className="relative">
+                  {/* Decorative icons - smaller and more subtle */}
+                  <ShoppingCart className="absolute -top-6 -left-6 w-4 h-4 text-gray-400 opacity-30" />
+                  <TrendingUp className="absolute -top-3 -right-6 w-4 h-4 text-gray-400 opacity-30" />
+                  <Package className="absolute -bottom-3 -left-3 w-3 h-3 text-gray-400 opacity-30" />
+                  <CreditCard className="absolute top-6 -right-8 w-4 h-4 text-gray-400 opacity-30" />
+                  <Lock className="absolute -bottom-6 -right-3 w-3 h-3 text-gray-400 opacity-30" />
+                  
+                  {/* Credit Card */}
+                  <div 
+                    className="w-[240px] h-[140px] rounded-xl p-5 flex flex-col justify-between"
+                    style={{
+                      background: 'linear-gradient(135deg, #1A1A1A 0%, #2D2D2D 100%)',
+                      boxShadow: '0 8px 30px rgba(0, 0, 0, 0.25)'
+                    }}
+                  >
+                    <div className="flex justify-between items-start">
+                      <span className="text-white text-xs font-medium">Credit</span>
+                      <span className="text-white text-base font-bold">VISA</span>
+                    </div>
+                    <div>
+                      <div className="text-white/50 text-[10px] mb-1">Faiz Anmaz</div>
+                      <div className="text-white text-xs font-mono tracking-wide">
+                        2594 5642 - 6695 - 5168
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Integration Logos */}
-          <div className="mt-20 flex flex-wrap items-center justify-center gap-8 opacity-40">
-            {[
-              { name: "Webflow", icon: "🌊" },
-              { name: "Discord", icon: "💬" },
-              { name: "duolingo", icon: "🦜" },
-              { name: "asana", icon: "⚡" },
-              { name: "LinkedIn", icon: "💼" },
-              { name: "indeed", icon: "🔍" },
-              { name: "zoom", icon: "📹" }
-            ].map((integration, idx) => (
-              <div key={idx} className="flex items-center gap-2">
-                <span className="text-2xl">{integration.icon}</span>
-                <span className="text-lg font-medium text-gray-400">{integration.name}</span>
-              </div>
-            ))}
+          {/* Integration Logos - Using Lucide Icons */}
+          <div className="flex flex-wrap items-center justify-center gap-8 md:gap-12 opacity-30">
+            <Workflow className="w-16 h-6 text-[#5E5E5E]" />
+            <MessageCircle className="w-16 h-6 text-[#5E5E5E]" />
+            <GraduationCap className="w-16 h-6 text-[#5E5E5E]" />
+            <CheckSquare className="w-16 h-6 text-[#5E5E5E]" />
+            <Briefcase className="w-16 h-6 text-[#5E5E5E]" />
+            <FileText className="w-16 h-6 text-[#5E5E5E]" />
+            <Video className="w-16 h-6 text-[#5E5E5E]" />
           </div>
         </div>
       </section>
