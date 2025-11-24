@@ -785,65 +785,132 @@ export default function Payments() {
           </div>
         </CardHeader>
 
-        <CardContent className="p-0 sm:p-6">
+        <CardContent className="p-0">
           {filteredPayments.length > 0 ? (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="whitespace-nowrap text-xs">Date</TableHead>
-                    <TableHead className="whitespace-nowrap text-xs">Customer</TableHead>
-                    <TableHead className="whitespace-nowrap text-xs">Service</TableHead>
-                    <TableHead className="whitespace-nowrap text-xs">Type</TableHead>
-                    <TableHead className="whitespace-nowrap text-xs">Amount</TableHead>
-                    <TableHead className="whitespace-nowrap text-xs">Fees</TableHead>
-                    <TableHead className="whitespace-nowrap text-xs">Net</TableHead>
-                    <TableHead className="whitespace-nowrap text-xs">Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredPayments.map((payment) => (
-                    <TableRow key={payment.id}>
-                      <TableCell className="whitespace-nowrap text-xs">
-                        {new Date(payment.created_at).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell className="min-w-[150px]">
-                        <div>
-                          <div className="font-medium text-xs">
-                            {payment.appointments?.customers?.full_name || 'N/A'}
+            <>
+              {/* Desktop Table View */}
+              <div className="hidden lg:block overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="whitespace-nowrap text-xs">Date</TableHead>
+                      <TableHead className="whitespace-nowrap text-xs">Customer</TableHead>
+                      <TableHead className="whitespace-nowrap text-xs">Service</TableHead>
+                      <TableHead className="whitespace-nowrap text-xs">Type</TableHead>
+                      <TableHead className="whitespace-nowrap text-xs">Amount</TableHead>
+                      <TableHead className="whitespace-nowrap text-xs">Fees</TableHead>
+                      <TableHead className="whitespace-nowrap text-xs">Net</TableHead>
+                      <TableHead className="whitespace-nowrap text-xs">Status</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredPayments.map((payment) => (
+                      <TableRow key={payment.id}>
+                        <TableCell className="whitespace-nowrap text-xs">
+                          {new Date(payment.created_at).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell className="min-w-[150px]">
+                          <div>
+                            <div className="font-medium text-xs">
+                              {payment.appointments?.customers?.full_name || 'N/A'}
+                            </div>
+                            <div className="text-xs text-muted-foreground truncate max-w-[150px]">
+                              {payment.appointments?.customers?.email}
+                            </div>
                           </div>
-                          <div className="text-xs text-muted-foreground truncate max-w-[150px]">
-                            {payment.appointments?.customers?.email}
+                        </TableCell>
+                        <TableCell className="text-xs min-w-[120px]">
+                          {payment.appointments?.services?.name || 'N/A'}
+                        </TableCell>
+                        <TableCell>
+                          <Badge className={`${getKindColor(payment.kind)} text-xs whitespace-nowrap`}>
+                            {payment.kind}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="font-medium whitespace-nowrap text-xs">
+                          £{payment.amount?.toFixed(2)}
+                        </TableCell>
+                        <TableCell className="text-orange-600 whitespace-nowrap text-xs">
+                          -£{payment.platform_fee_amount?.toFixed(2)}
+                        </TableCell>
+                        <TableCell className="font-medium text-green-600 whitespace-nowrap text-xs">
+                          £{payment.net_amount_to_business?.toFixed(2)}
+                        </TableCell>
+                        <TableCell>
+                          <Badge className={`${getStatusColor(payment.status)} text-xs whitespace-nowrap`}>
+                            {payment.status}
+                          </Badge>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+
+              {/* Mobile Card View */}
+              <div className="lg:hidden space-y-3 p-4">
+                {filteredPayments.map((payment) => (
+                  <Card key={payment.id} className="border border-border">
+                    <CardContent className="p-4 space-y-3">
+                      {/* Header with status and type */}
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex flex-wrap gap-2">
+                          <Badge className={`${getStatusColor(payment.status)} text-xs`}>
+                            {payment.status}
+                          </Badge>
+                          <Badge className={`${getKindColor(payment.kind)} text-xs`}>
+                            {payment.kind}
+                          </Badge>
+                        </div>
+                        <span className="text-xs text-muted-foreground whitespace-nowrap">
+                          {new Date(payment.created_at).toLocaleDateString('en-GB', { 
+                            day: '2-digit', 
+                            month: 'short' 
+                          })}
+                        </span>
+                      </div>
+
+                      {/* Customer Info */}
+                      <div>
+                        <div className="text-sm font-medium">
+                          {payment.appointments?.customers?.full_name || 'N/A'}
+                        </div>
+                        <div className="text-xs text-muted-foreground truncate">
+                          {payment.appointments?.customers?.email}
+                        </div>
+                      </div>
+
+                      {/* Service */}
+                      <div className="text-xs text-muted-foreground">
+                        {payment.appointments?.services?.name || 'N/A'}
+                      </div>
+
+                      {/* Amount Details */}
+                      <div className="grid grid-cols-3 gap-2 pt-2 border-t">
+                        <div>
+                          <div className="text-xs text-muted-foreground">Amount</div>
+                          <div className="text-sm font-semibold">
+                            £{payment.amount?.toFixed(2)}
                           </div>
                         </div>
-                      </TableCell>
-                      <TableCell className="text-xs min-w-[120px]">
-                        {payment.appointments?.services?.name || 'N/A'}
-                      </TableCell>
-                      <TableCell>
-                        <Badge className={`${getKindColor(payment.kind)} text-xs whitespace-nowrap`}>
-                          {payment.kind}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="font-medium whitespace-nowrap text-xs">
-                        £{payment.amount?.toFixed(2)}
-                      </TableCell>
-                      <TableCell className="text-orange-600 whitespace-nowrap text-xs">
-                        -£{payment.platform_fee_amount?.toFixed(2)}
-                      </TableCell>
-                      <TableCell className="font-medium text-green-600 whitespace-nowrap text-xs">
-                        £{payment.net_amount_to_business?.toFixed(2)}
-                      </TableCell>
-                      <TableCell>
-                        <Badge className={`${getStatusColor(payment.status)} text-xs whitespace-nowrap`}>
-                          {payment.status}
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                        <div>
+                          <div className="text-xs text-muted-foreground">Fees</div>
+                          <div className="text-sm font-semibold text-orange-600">
+                            -£{payment.platform_fee_amount?.toFixed(2)}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-xs text-muted-foreground">Net</div>
+                          <div className="text-sm font-semibold text-green-600">
+                            £{payment.net_amount_to_business?.toFixed(2)}
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </>
           ) : (
             <div className="text-center py-8 px-4">
               <CreditCard className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
