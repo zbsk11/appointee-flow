@@ -431,63 +431,65 @@ export function MarketingLanding() {
                 </div>
               </div>
 
-              {/* Right: 2x2 Grid */}
-              <div className="lg:w-[65%] grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Analytics Card */}
+              {/* Right: Stacked Layout */}
+              <div className="lg:w-[65%] flex flex-col gap-6">
+                {/* Analytics Card - Full Width Horizontal */}
                 <div className="bg-gradient-to-br from-white to-gray-50 rounded-2xl p-8 border border-gray-200">
-                  <h3 className="text-2xl font-bold text-[#1A1A1A] mb-3">Analytics</h3>
-                  <p className="text-gray-600 mb-6">
-                    Seamlessly connect performance review cycle results into compensation decisions, creating fair and equitable pay outcomes.
-                  </p>
-                  <div className="bg-white rounded-lg p-4 border border-gray-200">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-semibold text-[#1A1A1A]">Results</span>
-                      <span className="text-xs text-gray-500">Performance</span>
+                  <div className="flex flex-col md:flex-row gap-6 items-center">
+                    <div className="md:w-1/2">
+                      <h3 className="text-2xl font-bold text-[#1A1A1A] mb-3">Analytics</h3>
+                      <p className="text-gray-600">
+                        Seamlessly connect performance review cycle results into compensation decisions, creating fair and equitable pay outcomes.
+                      </p>
                     </div>
-                    <div className="flex items-end gap-2 h-24">
-                      {[60, 75, 65, 85, 95].map((height, idx) => (
-                        <div key={idx} className="flex-1 bg-gradient-to-t from-emerald-400 to-blue-400 rounded-t" style={{ height: `${height}%` }}></div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Grow Card */}
-                <div className="bg-gradient-to-br from-white to-gray-50 rounded-2xl p-8 border border-gray-200">
-                  <h3 className="text-2xl font-bold text-[#1A1A1A] mb-3">Grow</h3>
-                  <p className="text-gray-600 mb-6">
-                    Increase growth and engagement with HireSphere's dynamic employee development tools.
-                  </p>
-                  <div className="bg-gradient-to-br from-emerald-100 to-white rounded-lg p-4 border border-gray-200">
-                    <div className="flex items-center gap-3 mb-3">
-                      <div className="w-10 h-10 rounded-full bg-gray-300"></div>
-                      <div>
-                        <p className="text-sm font-semibold text-[#1A1A1A]">Bethany Hale</p>
-                        <p className="text-xs text-gray-500">People Operations</p>
+                    <div className="md:w-1/2">
+                      <div className="bg-white rounded-lg p-4 border border-gray-200">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-xs font-semibold text-[#1A1A1A]">Results</span>
+                          <span className="text-xs text-gray-500">Performance</span>
+                        </div>
+                        <div className="flex items-end gap-2 h-24">
+                          {[60, 75, 65, 85, 95].map((height, idx) => (
+                            <div key={idx} className="flex-1 bg-gradient-to-t from-emerald-400 to-blue-400 rounded-t" style={{ height: `${height}%` }}></div>
+                          ))}
+                        </div>
                       </div>
                     </div>
-                    <div className="flex gap-2">
-                      <div className="bg-white rounded px-3 py-1.5 text-xs font-medium border border-gray-200">Career Goals</div>
-                      <div className="bg-white rounded px-3 py-1.5 text-xs font-medium border border-gray-200">Career Goals</div>
+                  </div>
+                </div>
+
+                {/* Bottom Row: Grow and Reduced Turnover */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Grow Card */}
+                  <div className="bg-gradient-to-br from-white to-gray-50 rounded-2xl p-8 border border-gray-200">
+                    <h3 className="text-2xl font-bold text-[#1A1A1A] mb-3">Grow</h3>
+                    <p className="text-gray-600 mb-6">
+                      Increase growth and engagement with HireSphere's dynamic employee development tools.
+                    </p>
+                    <div className="bg-gradient-to-br from-emerald-100 to-white rounded-lg p-4 border border-gray-200">
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="w-10 h-10 rounded-full bg-gray-300"></div>
+                        <div>
+                          <p className="text-sm font-semibold text-[#1A1A1A]">Bethany Hale</p>
+                          <p className="text-xs text-gray-500">People Operations</p>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <div className="bg-white rounded px-3 py-1.5 text-xs font-medium border border-gray-200">Career Goals</div>
+                        <div className="bg-white rounded px-3 py-1.5 text-xs font-medium border border-gray-200">Career Goals</div>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Empty placeholder for 2x2 balance */}
-                <div className="bg-gradient-to-br from-white to-gray-50 rounded-2xl p-8 border border-gray-200 md:col-span-1">
-                  <div className="h-full flex items-center justify-center text-gray-400">
-                    {/* Placeholder for future content */}
-                  </div>
-                </div>
-
-                {/* Reduced Turnover Card - Green */}
-                <div className="bg-gradient-to-br from-emerald-600 to-emerald-700 rounded-2xl p-8 border border-emerald-500 md:col-span-1">
-                  <h3 className="text-3xl font-bold text-white mb-6">Reduced<br />Turnover 27%</h3>
-                  <div className="relative h-32 opacity-30">
-                    <div className="absolute inset-0 flex items-center justify-center gap-4">
-                      <div className="w-20 h-24 bg-white/20 rounded-lg transform rotate-6"></div>
-                      <div className="w-20 h-24 bg-white/20 rounded-lg transform -rotate-3"></div>
-                      <div className="w-20 h-24 bg-white/20 rounded-lg transform rotate-12"></div>
+                  {/* Reduced Turnover Card - Green */}
+                  <div className="bg-gradient-to-br from-emerald-600 to-emerald-700 rounded-2xl p-8 border border-emerald-500">
+                    <h3 className="text-3xl font-bold text-white mb-6">Reduced<br />Turnover 27%</h3>
+                    <div className="relative h-32 opacity-30">
+                      <div className="absolute inset-0 flex items-center justify-center gap-4">
+                        <div className="w-20 h-24 bg-white/20 rounded-lg transform rotate-6"></div>
+                        <div className="w-20 h-24 bg-white/20 rounded-lg transform -rotate-3"></div>
+                        <div className="w-20 h-24 bg-white/20 rounded-lg transform rotate-12"></div>
+                      </div>
                     </div>
                   </div>
                 </div>
