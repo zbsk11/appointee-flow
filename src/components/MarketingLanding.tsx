@@ -401,7 +401,7 @@ export function MarketingLanding() {
             {/* Cards Layout */}
             <div className="flex flex-col lg:flex-row gap-6">
               {/* Left: Tall Vertical Card - OKRs & Goals */}
-              <div className="lg:w-[35%] bg-gradient-to-br from-white to-gray-50 rounded-2xl p-8 border border-gray-200">
+              <div className="lg:w-[35%] bg-gradient-to-t from-gray-100 to-white rounded-2xl p-8 border border-gray-200">
                 <div className="h-full flex flex-col">
                   <div className="mb-8">
                     <div className="bg-white rounded-xl p-6 border border-gray-200 mb-6">
@@ -434,7 +434,7 @@ export function MarketingLanding() {
               {/* Right: Stacked Layout */}
               <div className="lg:w-[65%] flex flex-col gap-6">
                 {/* Analytics Card - Full Width Horizontal */}
-                <div className="bg-gradient-to-br from-white to-gray-50 rounded-2xl p-8 border border-gray-200">
+                <div className="bg-gradient-to-t from-gray-100 to-white rounded-2xl p-8 border border-gray-200">
                   <div className="flex flex-col md:flex-row gap-6 items-center">
                     <div className="md:w-1/2">
                       <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Analytics</h3>
@@ -461,7 +461,7 @@ export function MarketingLanding() {
                 {/* Bottom Row: Grow and Reduced Turnover */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Grow Card */}
-                  <div className="bg-gradient-to-br from-white to-gray-50 rounded-2xl p-8 border border-gray-200">
+                  <div className="bg-gradient-to-t from-gray-100 to-white rounded-2xl p-8 border border-gray-200">
                     <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Grow</h3>
                     <p className="text-sm text-[#5E5E5E] leading-relaxed mb-6">
                       Increase growth and engagement with HireSphere's dynamic employee development tools.
@@ -482,7 +482,7 @@ export function MarketingLanding() {
                   </div>
 
                   {/* Reduced Turnover Card - Light Blue Gradient */}
-                  <div className="bg-gradient-to-br from-[#A5C8FF] via-[#C5DBFF] to-[#E0EBFF] rounded-2xl p-8 border border-blue-200 relative overflow-hidden">
+                  <div className="bg-gradient-to-t from-gray-100 to-white rounded-2xl p-8 border border-gray-200 relative overflow-hidden">
                     <h3 className="text-3xl font-medium text-[#1A1A1A] mb-6">Reduced<br />Turnover 27%</h3>
                     <div className="relative h-32 opacity-20 mb-8">
                       <div className="absolute inset-0 flex items-center justify-center gap-4">
