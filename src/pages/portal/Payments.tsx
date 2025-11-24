@@ -512,7 +512,7 @@ export default function Payments() {
 
             {/* Account Status Details */}
             {stripeAccountStatus && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="p-3 bg-white dark:bg-gray-900 rounded-lg border">
                   <div className="flex items-center gap-2 mb-1">
                     <Banknote className="w-4 h-4 text-emerald-600" />
@@ -535,6 +535,29 @@ export default function Payments() {
                       ? `£${(stripeAccountStatus.balance.pending[0].amount / 100).toFixed(2)}`
                       : '£0.00'}
                   </div>
+                </div>
+
+                <div className="p-3 bg-white dark:bg-gray-900 rounded-lg border">
+                  <div className="flex items-center gap-2 mb-1">
+                    <CreditCard className="w-4 h-4 text-purple-600" />
+                    <div className="text-xs text-muted-foreground">Last Payout</div>
+                  </div>
+                  {stripeAccountStatus.lastPayout ? (
+                    <>
+                      <div className="text-lg font-bold text-purple-600">
+                        £{(stripeAccountStatus.lastPayout.amount / 100).toFixed(2)}
+                      </div>
+                      <div className="text-xs text-muted-foreground mt-1">
+                        {new Date(stripeAccountStatus.lastPayout.arrivalDate * 1000).toLocaleDateString('en-GB', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric'
+                        })}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="text-sm text-muted-foreground">No payouts yet</div>
+                  )}
                 </div>
 
                 <div className="p-3 bg-white dark:bg-gray-900 rounded-lg border">
