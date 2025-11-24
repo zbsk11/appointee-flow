@@ -481,15 +481,21 @@ export function MarketingLanding() {
                     </div>
                   </div>
 
-                  {/* Reduced Turnover Card - Premium Blue */}
-                  <div className="bg-gradient-to-br from-blue-600 to-blue-800 rounded-2xl p-8 border border-blue-500">
-                    <h3 className="text-3xl font-bold text-white mb-6">Reduced<br />Turnover 27%</h3>
-                    <div className="relative h-32 opacity-30">
+                  {/* Reduced Turnover Card - Light Blue Gradient */}
+                  <div className="bg-gradient-to-br from-[#A5C8FF] via-[#C5DBFF] to-[#E0EBFF] rounded-2xl p-8 border border-blue-200 relative overflow-hidden">
+                    <h3 className="text-3xl font-bold text-[#1A1A1A] mb-6">Reduced<br />Turnover 27%</h3>
+                    <div className="relative h-32 opacity-20 mb-8">
                       <div className="absolute inset-0 flex items-center justify-center gap-4">
-                        <div className="w-20 h-24 bg-white/20 rounded-lg transform rotate-6"></div>
-                        <div className="w-20 h-24 bg-white/20 rounded-lg transform -rotate-3"></div>
-                        <div className="w-20 h-24 bg-white/20 rounded-lg transform rotate-12"></div>
+                        <div className="w-20 h-24 bg-white/30 rounded-lg transform rotate-6"></div>
+                        <div className="w-20 h-24 bg-white/30 rounded-lg transform -rotate-3"></div>
+                        <div className="w-20 h-24 bg-white/30 rounded-lg transform rotate-12"></div>
                       </div>
+                    </div>
+                    <div className="relative z-10">
+                      <h4 className="text-xl font-semibold text-[#1A1A1A] mb-3">Get the app</h4>
+                      <button className="px-6 py-2.5 bg-[#1A1A1A] text-white text-sm rounded-full hover:bg-[#2A2A2A] transition-colors shadow-sm">
+                        Download Now
+                      </button>
                     </div>
                   </div>
                 </div>
