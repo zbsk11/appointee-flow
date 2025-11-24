@@ -189,7 +189,7 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
               <button 
                 onClick={async () => {
                   await supabase.auth.signOut();
-                  navigate("/");
+                  navigate("/browse");
                 }}
               >
                 <LogOut className="text-destructive" />
@@ -376,7 +376,7 @@ export default function PortalLayout() {
                     <DropdownMenuItem 
                       onClick={async () => {
                         await supabase.auth.signOut();
-                        navigate("/");
+                        navigate("/browse");
                       }}
                       className="text-destructive focus:text-destructive focus:bg-destructive/10"
                     >
