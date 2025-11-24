@@ -401,7 +401,7 @@ export function MarketingLanding() {
             {/* Cards Layout */}
             <div className="flex flex-col lg:flex-row gap-6">
               {/* Left: Tall Vertical Card - OKRs & Goals */}
-              <div className="lg:w-[35%] rounded-2xl p-8 border border-gray-200" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 100%)' }}>
+              <div className="lg:w-[35%] rounded-2xl p-8 border border-gray-200" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
                 <div className="h-full flex flex-col">
                   <div className="mb-8">
                     <div className="bg-white rounded-xl p-6 border border-gray-200 mb-6">
@@ -434,7 +434,7 @@ export function MarketingLanding() {
               {/* Right: Stacked Layout */}
               <div className="lg:w-[65%] flex flex-col gap-6">
                 {/* Analytics Card - Full Width Horizontal */}
-                <div className="rounded-2xl p-8 border border-gray-200" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 100%)' }}>
+                <div className="rounded-2xl p-8 border border-gray-200" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
                   <div className="flex flex-col md:flex-row gap-6 items-center">
                     <div className="md:w-1/2">
                       <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Analytics</h3>
@@ -461,7 +461,7 @@ export function MarketingLanding() {
                 {/* Bottom Row: Grow and Reduced Turnover */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Grow Card */}
-                  <div className="rounded-2xl p-8 border border-gray-200" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 100%)' }}>
+                  <div className="rounded-2xl p-8 border border-gray-200" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
                     <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Grow</h3>
                     <p className="text-sm text-[#5E5E5E] leading-relaxed mb-6">
                       Increase growth and engagement with HireSphere's dynamic employee development tools.
