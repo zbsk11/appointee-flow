@@ -158,6 +158,7 @@ export default {
         "float": "float 6s ease-in-out infinite",
         "shimmer": "shimmer 2s infinite",
         "glow": "glow 4s ease-in-out infinite",
+        "slow-spin": "slow-spin 60s linear infinite",
       },
     },
   },
