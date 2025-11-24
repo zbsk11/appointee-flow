@@ -38,17 +38,17 @@ export function Navigation() {
           </div>
           
           {/* Right side navigation */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 md:gap-3">
             {/* Menu Dropdown */}
             <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
               <DropdownMenuTrigger asChild>
                 <Button 
                   variant="ghost" 
-                  className="bg-white border border-gray-200 text-gray-900 hover:bg-gray-50 rounded-full px-4 py-2 font-medium"
+                  className="bg-white border border-gray-200 text-gray-900 hover:bg-gray-50 rounded-full px-3 py-1.5 md:px-4 md:py-2 font-medium text-sm"
                 >
                   Menu
                   <ChevronDown 
-                    className={`h-4 w-4 ml-2 transition-transform duration-200 ${isMenuOpen ? 'rotate-180' : ''}`} 
+                    className={`h-3 w-3 md:h-4 md:w-4 ml-1.5 md:ml-2 transition-transform duration-200 ${isMenuOpen ? 'rotate-180' : ''}`} 
                   />
                 </Button>
               </DropdownMenuTrigger>
@@ -87,9 +87,9 @@ export function Navigation() {
 
             {/* Log In Button */}
             <Link to="/business-signin">
-              <Button className="bg-gray-900 text-white hover:bg-gray-800 border-0 rounded-full font-medium">
-                <LogIn className="h-4 w-4 mr-2" />
-                Log In
+              <Button className="bg-gray-900 text-white hover:bg-gray-800 border-0 rounded-full font-medium text-sm px-3 py-1.5 md:px-4 md:py-2">
+                <LogIn className="h-3 w-3 md:h-4 md:w-4 md:mr-2" />
+                <span className="hidden md:inline">Log In</span>
               </Button>
             </Link>
           </div>
