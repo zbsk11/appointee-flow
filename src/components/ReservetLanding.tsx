@@ -209,16 +209,16 @@ export function ReservetLanding() {
         </div>
         
         <div className="container mx-auto px-4 relative z-10">
-          <div className="text-center max-w-5xl mx-auto mb-12">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-2 text-gray-900">
-              Don't just book it, Reservet
+          <div className="text-center max-w-6xl mx-auto mb-12">
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-2 text-gray-900">
+              Don't just book it Reservet
             </h1>
             <p className="text-xs md:text-sm text-gray-500 mb-10 font-medium">
-              Your beauty and wellness journey starts here
+              Your beauty and wellness journey starts here with endless options
             </p>
             
             {/* Simple search bar with rounded styling */}
-            <div className="max-w-2xl mx-auto mb-8">
+            <div className="max-w-3xl mx-auto mb-8">
               <SearchBar 
                 categories={categories} 
                 onSearch={handleSearch}
