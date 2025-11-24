@@ -378,15 +378,35 @@ export async function getPublicSliderGroups() {
 
   if (error) throw error;
   
-  // Transform the data to include items array
+  // Transform the data to include items array with proper URLs
   return (data || []).map(group => ({
     ...group,
     items: (group.slider_config || [])
       .sort((a: any, b: any) => a.position - b.position)
-      .map((config: any) => ({
-        ...config,
-        type: config.businesses ? 'business' : 'shop',
-        data: config.businesses || config.shops
-      }))
+      .map((config: any) => {
+        let itemData = config.businesses || config.shops;
+        
+        // If it's a shop, construct full URLs from paths
+        if (config.shops && itemData) {
+          const logo_url = itemData.logo_path 
+            ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${itemData.logo_path}`
+            : null;
+          const cover_image_url = itemData.cover_image_path
+            ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${itemData.cover_image_path}`
+            : null;
+          
+          itemData = {
+            ...itemData,
+            logo_url,
+            cover_image_url
+          };
+        }
+        
+        return {
+          ...config,
+          type: config.businesses ? 'business' : 'shop',
+          data: itemData
+        };
+      })
   }));
 }

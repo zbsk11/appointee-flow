@@ -248,40 +248,47 @@ export default function AdminSliders() {
             <p className="text-center text-muted-foreground py-4">No items in this slider</p>
           ) : (
             <div className="space-y-2">
-              {items.map((item) => (
-                <div key={item.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                  <div className="flex items-center gap-3">
-                    {(item.businesses?.logo_url || item.shops?.logo_path) && (
-                      <img 
-                        src={item.businesses?.logo_url || item.shops?.logo_path} 
-                        alt=""
-                        className="w-10 h-10 rounded object-cover"
-                      />
-                    )}
-                    {!(item.businesses?.logo_url || item.shops?.logo_path) && (
-                      <div className="w-10 h-10 rounded bg-primary/10 flex items-center justify-center font-medium">
-                        {item.business_id ? "B" : "S"}
+              {items.map((item) => {
+                const shopLogoUrl = item.shops?.logo_path 
+                  ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${item.shops.logo_path}`
+                  : null;
+                const logoUrl = item.businesses?.logo_url || shopLogoUrl;
+                
+                return (
+                  <div key={item.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                    <div className="flex items-center gap-3">
+                      {logoUrl && (
+                        <img 
+                          src={logoUrl} 
+                          alt=""
+                          className="w-10 h-10 rounded object-cover"
+                        />
+                      )}
+                      {!logoUrl && (
+                        <div className="w-10 h-10 rounded bg-primary/10 flex items-center justify-center font-medium">
+                          {item.business_id ? "B" : "S"}
+                        </div>
+                      )}
+                      <div>
+                        <p className="font-medium">
+                          {item.businesses?.name || item.shops?.name}
+                        </p>
+                        <Badge variant="outline" className="text-xs mt-1">
+                          {item.business_id ? "Business" : "Shop"}
+                        </Badge>
                       </div>
-                    )}
-                    <div>
-                      <p className="font-medium">
-                        {item.businesses?.name || item.shops?.name}
-                      </p>
-                      <Badge variant="outline" className="text-xs mt-1">
-                        {item.business_id ? "Business" : "Shop"}
-                      </Badge>
                     </div>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => handleRemoveItem(item.id)}
+                      className="text-destructive hover:text-destructive"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
                   </div>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => handleRemoveItem(item.id)}
-                    className="text-destructive hover:text-destructive"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </CardContent>
