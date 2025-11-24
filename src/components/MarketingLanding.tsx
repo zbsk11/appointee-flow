@@ -82,7 +82,7 @@ export function MarketingLanding() {
 
       {/* Essential Features Section */}
       {/* Essential Features Section */}
-      <section className="pt-16 pb-32 px-6 md:px-8 bg-white">
+      <section className="pt-16 pb-20 px-6 md:px-8 bg-white">
         <div className="max-w-7xl mx-auto">
           {/* Horizontal Title + Description Layout */}
           <div className="flex flex-col lg:flex-row lg:items-start lg:justify-center gap-8 mb-16">
@@ -142,7 +142,7 @@ export function MarketingLanding() {
       </section>
 
       {/* Explore Features Section - Premium Fintech Style */}
-      <section className="py-20 px-6 md:px-8 bg-gradient-to-b from-[#FAFAFA] to-white">
+      <section className="pt-12 pb-20 px-6 md:px-8 bg-gradient-to-b from-[#FAFAFA] to-white">
         <div className="max-w-7xl mx-auto">
           {/* Section Header */}
           <div className="text-center mb-10">
@@ -150,15 +150,15 @@ export function MarketingLanding() {
               <div className="w-1.5 h-1.5 rounded-full bg-gray-400"></div>
               <p className="text-xs font-medium text-gray-400 tracking-[0.2em] uppercase">FEATURES</p>
             </div>
-            <h2 className="text-4xl md:text-5xl lg:text-[56px] font-semibold leading-[1.1]">
-              <span className="text-[#1A1A1A]">Explore Our Standout Features</span>
+            <h2 className="text-3xl md:text-4xl font-medium leading-[1.15]">
+              <span className="text-[#1A1A1A]">Explore Our<br />Standout Features</span>
             </h2>
           </div>
 
-          {/* 2x2 Compact Grid */}
-          <div className="grid md:grid-cols-2 gap-5 max-w-6xl mx-auto mb-12">
-            {/* Top Left - MOFIN Brand Card */}
-            <div className="bg-gradient-to-br from-[#A5C8FF] via-[#C5DBFF] to-[#E0EBFF] rounded-[24px] p-10 flex flex-col justify-between h-[320px] shadow-[0_4px_30px_rgba(165,200,255,0.25)] relative overflow-hidden">
+          {/* 2x2 Grid with custom widths */}
+          <div className="flex flex-wrap gap-5 max-w-6xl mx-auto mb-12">
+            {/* Top Left - MOFIN Brand Card - narrower */}
+            <div className="bg-gradient-to-br from-[#A5C8FF] via-[#C5DBFF] to-[#E0EBFF] rounded-[24px] p-10 flex flex-col justify-between h-[320px] shadow-[0_4px_30px_rgba(165,200,255,0.25)] relative overflow-hidden flex-1 min-w-[280px] max-w-[360px]">
               {/* Large faded MOFIN text in background */}
               <div 
                 className="absolute top-4 left-0 right-0 text-center text-[100px] md:text-[110px] font-bold leading-none pointer-events-none"
@@ -178,8 +178,8 @@ export function MarketingLanding() {
               </div>
             </div>
 
-            {/* Top Right - Financial Analytics without asset */}
-            <div className="bg-gradient-to-br from-[#F5F2EE] to-[#FAF8F6] rounded-[24px] p-10 flex flex-col h-[320px] shadow-[0_4px_30px_rgba(0,0,0,0.06)]">
+            {/* Top Right - Financial Analytics - wider */}
+            <div className="bg-gradient-to-br from-[#F5F2EE] to-[#FAF8F6] rounded-[24px] p-10 flex flex-col h-[320px] shadow-[0_4px_30px_rgba(0,0,0,0.06)] flex-1 min-w-[320px]">
               <div className="mb-4">
                 <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Financial Analytics</h3>
                 <p className="text-sm text-[#5E5E5E] leading-relaxed">
@@ -189,7 +189,7 @@ export function MarketingLanding() {
             </div>
 
             {/* Bottom Left - Smart Savings Goals */}
-            <div className="bg-gradient-to-br from-[#EDE9FE] to-[#F3F0FF] rounded-[24px] p-10 h-[320px] shadow-[0_4px_30px_rgba(139,92,246,0.12)]">
+            <div className="bg-gradient-to-br from-[#EDE9FE] to-[#F3F0FF] rounded-[24px] p-10 h-[320px] shadow-[0_4px_30px_rgba(139,92,246,0.12)] flex-1 min-w-[280px]">
               <div className="mb-4">
                 <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Smart Savings Goals</h3>
                 <p className="text-sm text-[#5E5E5E] leading-relaxed">
@@ -236,7 +236,7 @@ export function MarketingLanding() {
             </div>
 
             {/* Bottom Right - Expense & Income Tracking */}
-            <div className="bg-gradient-to-br from-[#ECFDF5] to-[#F0FDF9] rounded-[24px] p-10 flex flex-col h-[320px] shadow-[0_4px_30px_rgba(16,185,129,0.12)]">
+            <div className="bg-gradient-to-br from-[#ECFDF5] to-[#F0FDF9] rounded-[24px] p-10 flex flex-col h-[320px] shadow-[0_4px_30px_rgba(16,185,129,0.12)] flex-1 min-w-[280px]">
               <div className="mb-4">
                 <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Expense & Income Tracking</h3>
                 <p className="text-sm text-[#5E5E5E] leading-relaxed">
