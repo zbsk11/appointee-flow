@@ -393,7 +393,7 @@ export function MarketingLanding() {
               <h2 className="text-3xl md:text-4xl font-medium text-[#1A1A1A] mb-6 leading-[1.15]">
                 Empowered Managers,<br />Higher Performing Teams
               </h2>
-              <p className="text-gray-500 text-base font-light max-w-2xl mx-auto">
+              <p className="text-gray-500 text-base font-light max-w-xl mx-auto">
                 Make manager your highest point of leverage with productive meetings, clear expectations, and accountability.
               </p>
             </div>
@@ -423,8 +423,8 @@ export function MarketingLanding() {
                     </div>
                   </div>
                   <div className="mt-auto">
-                    <h3 className="text-3xl font-bold bg-gradient-to-r from-blue-500 to-blue-400 bg-clip-text text-transparent mb-3">OKRs & Goals</h3>
-                    <p className="text-gray-600">
+                    <h3 className="text-xl font-semibold bg-gradient-to-r from-blue-500 to-blue-400 bg-clip-text text-transparent mb-2">OKRs & Goals</h3>
+                    <p className="text-sm text-[#5E5E5E] leading-relaxed">
                       Focus individuals and teams on your company's top priorities, tracking progress and risks each step of the way.
                     </p>
                   </div>
@@ -437,8 +437,8 @@ export function MarketingLanding() {
                 <div className="bg-gradient-to-br from-white to-gray-50 rounded-2xl p-8 border border-gray-200">
                   <div className="flex flex-col md:flex-row gap-6 items-center">
                     <div className="md:w-1/2">
-                      <h3 className="text-2xl font-bold text-[#1A1A1A] mb-3">Analytics</h3>
-                      <p className="text-gray-600">
+                      <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Analytics</h3>
+                      <p className="text-sm text-[#5E5E5E] leading-relaxed">
                         Seamlessly connect performance review cycle results into compensation decisions, creating fair and equitable pay outcomes.
                       </p>
                     </div>
@@ -462,8 +462,8 @@ export function MarketingLanding() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Grow Card */}
                   <div className="bg-gradient-to-br from-white to-gray-50 rounded-2xl p-8 border border-gray-200">
-                    <h3 className="text-2xl font-bold text-[#1A1A1A] mb-3">Grow</h3>
-                    <p className="text-gray-600 mb-6">
+                    <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Grow</h3>
+                    <p className="text-sm text-[#5E5E5E] leading-relaxed mb-6">
                       Increase growth and engagement with HireSphere's dynamic employee development tools.
                     </p>
                     <div className="bg-gradient-to-br from-emerald-100 to-white rounded-lg p-4 border border-gray-200">
