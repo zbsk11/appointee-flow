@@ -318,20 +318,20 @@ export function MarketingLanding() {
             <div className="flex-1 flex flex-col sm:flex-row gap-6 justify-center max-w-3xl">
               {/* 5K+ Card - White to Blue Gradient - Square */}
               <div 
-                className="rounded-[20px] p-8 text-[#1A1A1A] shadow-[0_4px_24px_rgba(74,222,128,0.25)] w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-between"
+                className="rounded-[20px] p-8 text-[#1A1A1A] w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-between border border-gray-300"
                 style={{
                   background: 'linear-gradient(to bottom, rgba(255,255,255,0.1) 0%, #93C5FD 100%)'
                 }}
               >
-                <div className="text-5xl md:text-6xl font-semibold leading-none">5K+</div>
+                <div className="text-5xl md:text-6xl font-light leading-none">5K+</div>
                 <div className="text-base md:text-lg font-light">Active users</div>
               </div>
 
               {/* 78% Card - Light Gray with Border - Square */}
               <div 
-                className="bg-gradient-to-br from-[#F5F5F5] to-[#E5E5E5] rounded-[20px] p-8 shadow-[0_4px_24px_rgba(0,0,0,0.06)] w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-between border border-gray-300"
+                className="bg-gradient-to-br from-[#F5F5F5] to-[#E5E5E5] rounded-[20px] p-8 w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-between border border-gray-300"
               >
-                <div className="text-5xl md:text-6xl font-semibold text-[#1A1A1A] leading-none">78<span className="text-[#AAAAAA]">%</span></div>
+                <div className="text-5xl md:text-6xl font-light text-[#1A1A1A] leading-none">78<span className="text-[#AAAAAA]">%</span></div>
                 <div className="text-base md:text-lg text-[#8A8A8A] font-light">Improve rate savings goals</div>
               </div>
             </div>
@@ -354,20 +354,20 @@ export function MarketingLanding() {
             <div className="flex-1 flex flex-col sm:flex-row gap-6 justify-end max-w-2xl lg:ml-auto">
               {/* 25% Card - White to Light Green Gradient - Square */}
               <div 
-                className="rounded-[20px] p-8 shadow-[0_4px_24px_rgba(167,243,208,0.3)] w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-between"
+                className="rounded-[20px] p-8 w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-between border border-gray-300"
                 style={{
                   background: 'linear-gradient(to bottom, rgba(255,255,255,0.1) 0%, #A7F3D0 100%)'
                 }}
               >
-                <div className="text-5xl md:text-6xl font-semibold text-[#1A1A1A] leading-none">25<span className="text-[#10B981]/50">%</span></div>
+                <div className="text-5xl md:text-6xl font-light text-[#1A1A1A] leading-none">25<span className="text-[#10B981]/50">%</span></div>
                 <div className="text-base md:text-lg text-[#059669] font-light">Average spending reduction</div>
               </div>
 
               {/* 6 Card - Light Gray with Border - Square */}
               <div 
-                className="bg-gradient-to-br from-[#F5F5F5] to-[#E5E5E5] rounded-[20px] p-8 shadow-[0_4px_24px_rgba(0,0,0,0.06)] w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-between border border-gray-300"
+                className="bg-gradient-to-br from-[#F5F5F5] to-[#E5E5E5] rounded-[20px] p-8 w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-between border border-gray-300"
               >
-                <div className="text-5xl md:text-6xl font-semibold text-[#1A1A1A] leading-none">6<span className="text-[#AAAAAA]">M</span></div>
+                <div className="text-5xl md:text-6xl font-light text-[#1A1A1A] leading-none">6<span className="text-[#AAAAAA]">M</span></div>
                 <div className="text-base md:text-lg text-[#8A8A8A] font-light">Connected accounts on average</div>
               </div>
             </div>
