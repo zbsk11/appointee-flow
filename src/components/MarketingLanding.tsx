@@ -26,29 +26,6 @@ export function MarketingLanding() {
           }}
         ></div>
 
-        {/* Subtle white snow dots */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none z-30">
-          <div className="absolute top-20 left-[10%] w-2 h-2 bg-white/60 rounded-full animate-float"></div>
-          <div className="absolute top-40 right-[15%] w-1.5 h-1.5 bg-white/60 rounded-full animate-float animation-delay-1000"></div>
-          <div className="absolute top-60 left-[20%] w-1 h-1 bg-white/60 rounded-full animate-float animation-delay-2000"></div>
-          <div className="absolute bottom-40 right-[25%] w-2 h-2 bg-white/60 rounded-full animate-float animation-delay-3000"></div>
-          <div className="absolute bottom-60 left-[30%] w-1.5 h-1.5 bg-white/60 rounded-full animate-float animation-delay-4000"></div>
-          <div className="absolute top-[30%] right-[35%] w-1 h-1 bg-white/60 rounded-full animate-float animation-delay-1500"></div>
-          <div className="absolute bottom-[30%] left-[40%] w-1.5 h-1.5 bg-white/60 rounded-full animate-float animation-delay-2500"></div>
-        </div>
-
-        {/* Animated falling snow on right side */}
-        <div className="absolute right-0 top-0 bottom-0 w-1/3 overflow-hidden pointer-events-none z-30">
-          <div className="absolute top-[-10%] right-[10%] w-2 h-2 bg-white/70 rounded-full animate-[fall_8s_linear_infinite]"></div>
-          <div className="absolute top-[-10%] right-[25%] w-1.5 h-1.5 bg-white/60 rounded-full animate-[fall_10s_linear_infinite_1s]"></div>
-          <div className="absolute top-[-10%] right-[40%] w-2.5 h-2.5 bg-white/80 rounded-full animate-[fall_7s_linear_infinite_2s]"></div>
-          <div className="absolute top-[-10%] right-[15%] w-1 h-1 bg-white/50 rounded-full animate-[fall_12s_linear_infinite_3s]"></div>
-          <div className="absolute top-[-10%] right-[30%] w-1.5 h-1.5 bg-white/70 rounded-full animate-[fall_9s_linear_infinite_4s]"></div>
-          <div className="absolute top-[-10%] right-[5%] w-2 h-2 bg-white/60 rounded-full animate-[fall_11s_linear_infinite_1.5s]"></div>
-          <div className="absolute top-[-10%] right-[35%] w-1 h-1 bg-white/50 rounded-full animate-[fall_8.5s_linear_infinite_2.5s]"></div>
-          <div className="absolute top-[-10%] right-[20%] w-2 h-2 bg-white/75 rounded-full animate-[fall_10.5s_linear_infinite_3.5s]"></div>
-        </div>
-
         <div className="relative max-w-6xl mx-auto z-20">
           <div className="flex flex-col lg:flex-row items-end justify-between gap-8 lg:gap-16">
             {/* LEFT TEXT */}
