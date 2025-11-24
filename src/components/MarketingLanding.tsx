@@ -53,7 +53,7 @@ export function MarketingLanding() {
                 />
                 <button 
                   type="submit"
-                  className="bg-[#1A1A1A] hover:bg-[#2A2A2A] text-white px-6 py-3 rounded-full font-medium text-sm shadow-md hover:shadow-lg transition-all duration-300 whitespace-nowrap"
+                  className="bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white px-6 py-3 rounded-full font-medium text-sm shadow-md hover:shadow-lg transition-all duration-300 whitespace-nowrap"
                 >
                   Get Started
                 </button>
@@ -500,7 +500,7 @@ export function MarketingLanding() {
                     </div>
                     <div className="relative z-10">
                       <h4 className="text-xl font-semibold text-[#1A1A1A] mb-3">Get the app</h4>
-                      <button className="px-6 py-2.5 bg-[#1A1A1A] text-white text-sm rounded-full hover:bg-[#2A2A2A] transition-colors shadow-sm">
+                      <button className="px-6 py-2.5 bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white text-sm rounded-full transition-all duration-300 shadow-sm hover:shadow-lg">
                         Download Now
                       </button>
                     </div>
