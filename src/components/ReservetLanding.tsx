@@ -203,9 +203,9 @@ export function ReservetLanding() {
       <section className="relative pt-32 pb-24 overflow-hidden">
         {/* Gradient background splashes */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-0 left-0 w-[600px] h-[600px] bg-gradient-to-br from-blue-400/30 to-transparent rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
-          <div className="absolute top-1/3 right-0 w-[500px] h-[500px] bg-gradient-to-bl from-green-400/25 to-transparent rounded-full blur-3xl translate-x-1/3" />
-          <div className="absolute bottom-0 left-1/3 w-[400px] h-[400px] bg-gradient-to-tr from-blue-300/25 to-transparent rounded-full blur-3xl" />
+          <div className="absolute top-0 left-0 w-[600px] h-[600px] bg-gradient-to-br from-blue-400/50 to-transparent rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
+          <div className="absolute top-1/3 right-0 w-[500px] h-[500px] bg-gradient-to-bl from-green-400/40 to-transparent rounded-full blur-3xl translate-x-1/3" />
+          <div className="absolute bottom-0 left-1/3 w-[400px] h-[400px] bg-gradient-to-tr from-blue-300/40 to-transparent rounded-full blur-3xl" />
         </div>
         
         <div className="container mx-auto px-4 relative z-10">
