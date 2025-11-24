@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
-import { Navigation } from "./Navigation";
+import { MarketingNavigation } from "./MarketingNavigation";
 import { Footer } from "./Footer";
 import { Button } from "@/components/ui/button";
-import { BarChart3, Users, Calendar, TrendingUp, Zap, Shield, CheckCircle, Target, Clock, Sparkles } from "lucide-react";
+import { BarChart3, Users, Calendar, TrendingUp, Zap, Shield, CheckCircle, Target, Clock, Sparkles, ArrowRight } from "lucide-react";
 import mofinPhoneHero from "@/assets/mofin-phone-hero.png";
 import mofinAnalyticsPhone from "@/assets/mofin-analytics-phone.png";
 import mofinCard from "@/assets/mofin-card.png";
@@ -13,39 +13,70 @@ import mofinProfiles from "@/assets/mofin-profiles.png";
 export function MarketingLanding() {
   return (
     <div className="min-h-screen bg-white">
-      <Navigation />
+      <MarketingNavigation />
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-32 pb-20 px-6 md:px-8 bg-gradient-to-br from-purple-50 via-white to-purple-50">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+      <section className="relative overflow-hidden pt-32 pb-24 px-6 md:px-8 min-h-[750px] flex items-center" style={{
+        background: 'linear-gradient(135deg, hsl(250, 60%, 98%) 0%, hsl(0, 0%, 100%) 50%, hsl(320, 60%, 98%) 100%)'
+      }}>
+        {/* Decorative particles */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute top-20 left-[10%] w-2 h-2 bg-purple-300/40 rounded-full animate-float"></div>
+          <div className="absolute top-40 right-[15%] w-1.5 h-1.5 bg-pink-300/40 rounded-full animate-float animation-delay-1000"></div>
+          <div className="absolute top-60 left-[20%] w-1 h-1 bg-purple-200/40 rounded-full animate-float animation-delay-2000"></div>
+          <div className="absolute bottom-40 right-[25%] w-2 h-2 bg-pink-200/40 rounded-full animate-float animation-delay-3000"></div>
+          <div className="absolute bottom-60 left-[30%] w-1.5 h-1.5 bg-purple-300/40 rounded-full animate-float animation-delay-4000"></div>
+        </div>
+
+        <div className="max-w-7xl mx-auto w-full relative z-10">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
             {/* Left Content */}
-            <div className="space-y-8">
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-gray-900 leading-tight">
-                Unlock Financial Clarity with <span className="italic font-light">Mofin</span>
+            <div className="space-y-6 max-w-xl">
+              <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.1]">
+                <span className="text-[#1A1A1A]">Unlock Financial Clarity</span>
+                <br />
+                <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent font-light italic">
+                  with Mofin
+                </span>
               </h1>
               
-              <p className="text-xl text-gray-600 leading-relaxed max-w-xl">
+              <p className="text-lg md:text-xl text-[#6D6D6D] leading-relaxed font-light">
                 Streamline your finances with smart tools designed for modern professionals. Track, manage, and grow with confidence.
               </p>
               
-              <div className="flex gap-4">
-                <Link to="/pricing">
-                  <Button size="lg" className="bg-gray-900 hover:bg-gray-800 text-white px-8 py-6 text-lg rounded-xl">
-                    Get Started
-                  </Button>
-                </Link>
+              {/* Email Input + CTA */}
+              <div className="flex gap-3 pt-4">
+                <input 
+                  type="email" 
+                  placeholder="Enter your email address" 
+                  className="flex-1 px-6 py-4 bg-white border border-gray-200 rounded-full text-[#1A1A1A] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-transparent shadow-sm"
+                />
+                <Button 
+                  size="lg" 
+                  className="bg-[#1A1A1A] hover:bg-[#111111] text-white px-8 py-4 rounded-full font-medium shadow-md hover:shadow-lg transition-all duration-300 inline-flex items-center gap-2"
+                >
+                  Get Started
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
               </div>
             </div>
 
             {/* Right Phone Mockup */}
             <div className="relative flex justify-center lg:justify-end">
               <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-br from-purple-400/20 to-pink-400/20 blur-3xl rounded-full"></div>
+                {/* Gradient glow behind phone */}
+                <div 
+                  className="absolute inset-0 blur-[80px] opacity-60 animate-glow" 
+                  style={{
+                    background: 'linear-gradient(135deg, hsl(280, 70%, 70%) 0%, hsl(320, 70%, 70%) 100%)',
+                    transform: 'scale(1.2)'
+                  }}
+                ></div>
+                
                 <img 
                   src={mofinPhoneHero} 
                   alt="Mofin App" 
-                  className="relative w-[280px] md:w-[320px] drop-shadow-2xl"
+                  className="relative w-[280px] md:w-[350px] drop-shadow-[0_25px_50px_rgba(0,0,0,0.15)]"
                 />
               </div>
             </div>
@@ -54,13 +85,16 @@ export function MarketingLanding() {
       </section>
 
       {/* Essential Features Section */}
-      <section className="py-20 px-6 md:px-8 bg-white">
+      <section className="py-24 px-6 md:px-8 bg-white">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-              Essential Features for Smart Finances
+          <div className="text-center mb-20">
+            <p className="text-sm font-medium text-gray-400 tracking-wider uppercase mb-4">• FEATURES</p>
+            <h2 className="text-4xl md:text-5xl font-bold mb-2">
+              <span className="text-[#1A1A1A]">Essential Features for</span>
+              <br />
+              <span className="text-[#6D6D6D] font-light">Smart Finances</span>
             </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+            <p className="text-lg text-[#6D6D6D] max-w-3xl mx-auto mt-6 font-light">
               Everything you need to take control of your financial future, all in one powerful platform.
             </p>
           </div>
@@ -83,14 +117,14 @@ export function MarketingLanding() {
                 description: "Generate detailed financial reports tailored to your needs. Export and share with advisors instantly."
               }
             ].map((feature, idx) => (
-              <div key={idx} className="bg-gray-50 rounded-2xl p-8 hover:shadow-lg transition-all duration-300">
-                <div className="w-14 h-14 bg-purple-100 rounded-xl flex items-center justify-center mb-6">
+              <div key={idx} className="bg-white rounded-3xl p-10 hover:shadow-[0_8px_40px_rgba(0,0,0,0.08)] transition-all duration-300 border border-gray-100">
+                <div className="w-14 h-14 bg-gradient-to-br from-purple-100 to-pink-100 rounded-2xl flex items-center justify-center mb-8">
                   <feature.icon className="w-7 h-7 text-purple-600" />
                 </div>
-                <h3 className="text-2xl font-semibold text-gray-900 mb-3">
+                <h3 className="text-2xl font-semibold text-[#1A1A1A] mb-4">
                   {feature.title}
                 </h3>
-                <p className="text-gray-600 leading-relaxed">
+                <p className="text-[#6D6D6D] leading-relaxed font-light">
                   {feature.description}
                 </p>
               </div>
