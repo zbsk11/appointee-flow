@@ -77,7 +77,7 @@ export function MarketingLanding() {
               <div 
                 className="absolute inset-[-15%] opacity-70 blur-2xl pointer-events-none"
                 style={{
-                  background: 'radial-gradient(circle, #e8c8ff, transparent 60%)'
+                  background: 'radial-gradient(circle, #c8ffe8, transparent 60%)'
                 }}
               ></div>
 
