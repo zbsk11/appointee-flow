@@ -33,11 +33,7 @@ export function MarketingLanding() {
             {/* Left Content */}
             <div className="space-y-6 max-w-xl">
               <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.1]">
-                <span className="text-[#1A1A1A]">Unlock Financial Clarity</span>
-                <br />
-                <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent font-light italic">
-                  with Mofin
-                </span>
+                <span className="text-[#1A1A1A]">Unlock Financial Clarity with Mofin</span>
               </h1>
               
               <p className="text-lg md:text-xl text-[#6D6D6D] leading-relaxed font-light">
@@ -93,9 +89,7 @@ export function MarketingLanding() {
             <div className="lg:max-w-xl">
               <p className="text-xs font-medium text-gray-400 tracking-[0.2em] uppercase mb-3">• FEATURES</p>
               <h2 className="text-4xl md:text-5xl font-bold leading-[1.15]">
-                <span className="text-[#1A1A1A]">Essential Features for</span>
-                <br />
-                <span className="bg-gradient-to-r from-gray-400 to-purple-300 bg-clip-text text-transparent font-light">Smart Finances</span>
+                <span className="text-[#1A1A1A]">Essential Features for Smart Finances</span>
               </h2>
             </div>
             
@@ -156,9 +150,7 @@ export function MarketingLanding() {
               <p className="text-xs font-medium text-gray-400 tracking-[0.2em] uppercase">FEATURES</p>
             </div>
             <h2 className="text-4xl md:text-5xl lg:text-[56px] font-bold leading-[1.1]">
-              <span className="text-[#4A4A4A]">Explore Our</span>
-              <br />
-              <span className="bg-gradient-to-r from-gray-400 to-purple-300 bg-clip-text text-transparent font-normal">Standout Features</span>
+              <span className="text-[#1A1A1A]">Explore Our Standout Features</span>
             </h2>
           </div>
 
@@ -185,29 +177,13 @@ export function MarketingLanding() {
               </div>
             </div>
 
-            {/* Top Right - Financial Analytics with Small UI Preview */}
+            {/* Top Right - Financial Analytics without asset */}
             <div className="bg-gradient-to-br from-[#F5F2EE] to-[#FAF8F6] rounded-[24px] p-10 flex flex-col h-[320px] shadow-[0_4px_30px_rgba(0,0,0,0.06)]">
               <div className="mb-4">
                 <h3 className="text-xl font-bold text-[#1A1A1A] mb-2">Financial Analytics</h3>
                 <p className="text-sm text-[#5E5E5E] leading-relaxed">
                   Generate reports and visualizations to analyze spending habits
                 </p>
-              </div>
-              <div className="flex-1 flex items-center justify-center mt-2">
-                {/* Compact UI Preview - not full phone */}
-                <div 
-                  className="bg-white rounded-2xl p-4 relative"
-                  style={{
-                    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
-                    width: '180px'
-                  }}
-                >
-                  <img 
-                    src={mofinAnalyticsPhone} 
-                    alt="Financial Analytics"
-                    className="w-full h-auto"
-                  />
-                </div>
               </div>
             </div>
 
