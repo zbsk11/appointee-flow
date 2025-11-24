@@ -61,6 +61,14 @@ const defaultPlaceholders = [
   "/placeholder-business.png",
 ];
 
+const categoryColors: Record<string, string> = {
+  "barber": "bg-[#e8f4f8] text-black border-[#e8f4f8]",
+  "hair": "bg-[#f3e8f8] text-black border-[#f3e8f8]",
+  "nails": "bg-[#fce8f3] text-black border-[#fce8f3]",
+  "lashes": "bg-[#f8e8eb] text-black border-[#f8e8eb]",
+  "beauty": "bg-[#fff4e8] text-black border-[#fff4e8]",
+};
+
 export function BusinessDetail() {
   const { businessId, slug } = useParams();
   const navigate = useNavigate();
@@ -175,6 +183,10 @@ export function BusinessDetail() {
     }
 
     return { isOpen: false, message: 'Closed', nextChange: null };
+  };
+
+  const getCategoryStyle = (cat: string) => {
+    return categoryColors[cat.toLowerCase()] || "bg-gray-100 text-black border-gray-200";
   };
 
   if (loading) {
@@ -346,7 +358,7 @@ export function BusinessDetail() {
                 <div className="flex items-center gap-2 mb-1">
                   <h1 className="text-xl font-bold drop-shadow-lg">{business.name}</h1>
                   {business.category && (
-                    <Badge className="bg-primary/90 text-primary-foreground border-0 text-xs shadow-lg">{business.category}</Badge>
+                    <Badge className={`text-xs shadow-lg rounded-md px-2.5 py-0.5 font-medium border ${getCategoryStyle(business.category)}`}>{business.category}</Badge>
                   )}
                 </div>
                 {business.description && (
@@ -395,7 +407,7 @@ export function BusinessDetail() {
               <div className="lg:w-1/2 flex flex-col gap-6">
                 <Card className="bg-white border border-border relative">
                   {business.category && (
-                    <Badge className="absolute top-4 right-4 bg-primary/10 text-primary border-primary/20">{business.category}</Badge>
+                    <Badge className={`absolute top-4 right-4 text-xs rounded-md px-2.5 py-0.5 font-medium border ${getCategoryStyle(business.category)}`}>{business.category}</Badge>
                   )}
                   <CardContent className="p-6 space-y-6">
                     <div className="flex gap-6">
