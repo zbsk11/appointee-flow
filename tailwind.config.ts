@@ -18,7 +18,7 @@ export default {
         'dm-sans': ['DM Sans', 'sans-serif'],
         'roboto': ['Roboto', 'sans-serif'],
         'poppins': ['Poppins', 'sans-serif'],
-        'sans': ['Inter', 'sans-serif'],
+        'sans': ['Poppins', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
