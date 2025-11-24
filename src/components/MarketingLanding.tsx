@@ -298,11 +298,19 @@ export function MarketingLanding() {
 
       {/* Why Choose Us Section */}
       <section className="pt-20 pb-32 px-6 md:px-8 bg-white relative overflow-hidden">
-        {/* Faded graph paper/typography background */}
-        <div className="absolute inset-0 opacity-[0.015]" style={{
-          backgroundImage: `linear-gradient(hsl(0, 0%, 50%) 1.5px, transparent 1.5px), linear-gradient(90deg, hsl(0, 0%, 50%) 1.5px, transparent 1.5px)`,
-          backgroundSize: '60px 60px'
-        }}></div>
+        {/* Premium geometric grid background with radial fade */}
+        <div 
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            backgroundImage: `
+              radial-gradient(circle at center, transparent 0%, white 100%),
+              repeating-linear-gradient(0deg, transparent, transparent 1px, rgba(200, 200, 200, 0.15) 1px, rgba(200, 200, 200, 0.15) 2px),
+              repeating-linear-gradient(90deg, transparent, transparent 1px, rgba(200, 200, 200, 0.15) 1px, rgba(200, 200, 200, 0.15) 2px)
+            `,
+            backgroundSize: '100% 100%, 40px 40px, 40px 40px',
+            backgroundPosition: 'center, 0 0, 0 0'
+          }}
+        ></div>
 
         <div className="max-w-7xl mx-auto relative z-10 space-y-32">
           {/* Top Row: Why Choose Us heading + 5K+ and 78% cards */}
