@@ -343,8 +343,10 @@ export default function Payments() {
   });
 
   const getStats = () => {
-    // Only include succeeded payments in revenue calculations
-    const succeededPayments = filteredPayments.filter(p => p.status === 'succeeded' && p.kind === 'payment');
+    // Only include succeeded payments (deposit or full), exclude refunds
+    const succeededPayments = filteredPayments.filter(p => 
+      p.status === 'succeeded' && (p.kind === 'deposit' || p.kind === 'full')
+    );
     
     const totalRevenue = succeededPayments.reduce((sum, p) => sum + (p.amount || 0), 0);
     const totalPlatformFees = succeededPayments.reduce((sum, p) => sum + (p.platform_fee_amount || 0), 0);
