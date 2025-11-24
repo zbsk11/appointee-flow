@@ -17,12 +17,12 @@ export function MarketingLanding() {
 
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-20 md:pt-32 pb-20 md:pb-32 px-6 md:px-8">
-        {/* Freeform light blue gradient in center - under email form but above heading */}
+        {/* Freeform light blue gradient - shifted right, stretched to bottom */}
         <div 
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[70%] h-[80%] pointer-events-none opacity-85 blur-[80px] z-10"
+          className="absolute left-[60%] bottom-0 -translate-x-1/2 w-[70%] h-full pointer-events-none opacity-85 blur-[80px] z-10"
           style={{
-            background: 'radial-gradient(ellipse 60% 50% at 45% 50%, #a8d5ff, #c5e4ff 40%, transparent 70%)',
-            transform: 'translate(-50%, -50%) rotate(-15deg)'
+            background: 'radial-gradient(ellipse 60% 50% at 45% 80%, #a8d5ff, #c5e4ff 40%, transparent 70%)',
+            transform: 'translateX(-50%) rotate(-15deg)'
           }}
         ></div>
 
@@ -42,17 +42,13 @@ export function MarketingLanding() {
             {/* LEFT TEXT */}
             <div className="relative max-w-xl w-full lg:w-auto">
               <h1 
-                className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.15] mb-6"
+                className="text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.15] mb-6"
                 style={{
                   fontFamily: "var(--font-twklausanne), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
                 }}
               >
                 Unlock Financial <br />
-                Clarity with <span 
-                  className="bg-gradient-to-r from-[#b98bff] to-[#f08ad9] bg-clip-text text-transparent"
-                >
-                  Mofin
-                </span>
+                Clarity with Mofin
               </h1>
 
               <p className="text-sm md:text-base text-[#6A6A6A] leading-relaxed mb-8">
