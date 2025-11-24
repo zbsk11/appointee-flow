@@ -424,7 +424,7 @@ export function MarketingLanding() {
                   </div>
                   <div className="mt-auto">
                     <h3 className="text-2xl font-semibold bg-gradient-to-r from-blue-600 via-blue-500 to-blue-400 bg-clip-text text-transparent mb-2">OKRs & Goals</h3>
-                    <p className="text-sm text-[#5E5E5E] leading-relaxed">
+                    <p className="text-xs text-[#5E5E5E] leading-relaxed">
                       Focus individuals and teams on your company's top priorities, tracking progress and risks each step of the way.
                     </p>
                   </div>
@@ -438,7 +438,7 @@ export function MarketingLanding() {
                   <div className="flex flex-col md:flex-row gap-6 items-center">
                     <div className="md:w-1/2">
                       <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Analytics</h3>
-                      <p className="text-sm text-[#5E5E5E] leading-relaxed">
+                      <p className="text-xs text-[#5E5E5E] leading-relaxed">
                         Seamlessly connect performance review cycle results into compensation decisions, creating fair and equitable pay outcomes.
                       </p>
                     </div>
@@ -463,7 +463,7 @@ export function MarketingLanding() {
                   {/* Grow Card */}
                   <div className="rounded-2xl p-8 border border-gray-200" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
                     <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Grow</h3>
-                    <p className="text-sm text-[#5E5E5E] leading-relaxed mb-6">
+                    <p className="text-xs text-[#5E5E5E] leading-relaxed mb-6">
                       Increase growth and engagement with HireSphere's dynamic employee development tools.
                     </p>
                     <div className="bg-gradient-to-br from-emerald-100 to-white rounded-lg p-4 border border-gray-200">
