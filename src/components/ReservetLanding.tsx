@@ -212,13 +212,10 @@ export function ReservetLanding() {
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center max-w-5xl mx-auto mb-12">
             <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-2 text-gray-900">
-              Book local selfcare services
+              Don't just book it, Reservet it
             </h1>
-            <p className="text-sm md:text-base text-gray-500 mb-6 font-medium">
-              Don't just book it, Reservet.
-            </p>
-            <p className="text-lg md:text-xl text-gray-600 mb-10">
-              Discover top-rated salons, barbers, medspas, wellness studios and beauty experts trusted by millions worldwide
+            <p className="text-xs md:text-sm text-gray-500 mb-10 font-medium">
+              Your beauty and wellness journey starts here
             </p>
             
             {/* Fresha-style search bar */}
@@ -262,13 +259,14 @@ export function ReservetLanding() {
               <p className="text-lg font-medium text-gray-700 mb-4">
                 <span className="font-bold text-gray-900">{todayAppointmentsCount.toLocaleString()}</span> appointments booked today
               </p>
-              <Button 
-                variant="outline" 
-                className="rounded-full border-gray-300 hover:bg-gray-50"
-              >
-                Get the app
-                <QrCode className="w-4 h-4 ml-2" />
-              </Button>
+              <Link to="/landing">
+                <Button 
+                  variant="outline" 
+                  className="rounded-full border-gray-300 hover:bg-gray-50"
+                >
+                  For businesses
+                </Button>
+              </Link>
             </div>
           </div>
         </div>
