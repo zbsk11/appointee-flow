@@ -453,17 +453,6 @@ export function ReservetLanding() {
         )}
 
 
-        {/* Empty State */}
-        {!searchLoading && businesses.length === 0 && (
-          <div className="text-center py-16">
-            <h3 className="text-2xl font-semibold text-brand-primary mb-4">
-              No results found
-            </h3>
-            <p className="text-muted-foreground">
-              Try adjusting your search criteria or browse our recommended providers above.
-            </p>
-          </div>
-        )}
         </div>
       </main>
 
