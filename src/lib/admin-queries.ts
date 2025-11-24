@@ -378,6 +378,42 @@ export async function getPublicSliderGroups() {
 
   if (error) throw error;
   
+  // Get all shop IDs from slider config
+  const shopIds = (data || [])
+    .flatMap(group => group.slider_config || [])
+    .filter(config => config.shops)
+    .map(config => config.shops.id);
+
+  // Fetch shop locations and member counts
+  let shopsData: any = {};
+  if (shopIds.length > 0) {
+    const [locationsRes, membersRes] = await Promise.all([
+      supabase
+        .from('shop_locations')
+        .select('*')
+        .in('shop_id', shopIds),
+      supabase
+        .from('shop_members')
+        .select('shop_id')
+        .in('shop_id', shopIds)
+        .eq('status', 'approved')
+    ]);
+
+    // Build shop data map
+    shopIds.forEach(shopId => {
+      const locations = locationsRes.data?.filter(loc => loc.shop_id === shopId) || [];
+      const memberCount = membersRes.data?.filter(m => m.shop_id === shopId).length || 0;
+      
+      shopsData[shopId] = {
+        locations: locations.map((loc, index) => ({
+          ...loc,
+          providersCount: index === 0 ? memberCount : 0
+        })),
+        memberCount
+      };
+    });
+  }
+  
   // Transform the data to include items array with proper URLs
   return (data || []).map(group => ({
     ...group,
@@ -386,7 +422,7 @@ export async function getPublicSliderGroups() {
       .map((config: any) => {
         let itemData = config.businesses || config.shops;
         
-        // If it's a shop, construct full URLs from paths
+        // If it's a shop, construct full URLs from paths and add locations
         if (config.shops && itemData) {
           const logo_url = itemData.logo_path 
             ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${itemData.logo_path}`
@@ -395,10 +431,13 @@ export async function getPublicSliderGroups() {
             ? `https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${itemData.cover_image_path}`
             : null;
           
+          const shopData = shopsData[itemData.id] || { locations: [], memberCount: 0 };
+          
           itemData = {
             ...itemData,
             logo_url,
-            cover_image_url
+            cover_image_url,
+            locations: shopData.locations
           };
         }
         
