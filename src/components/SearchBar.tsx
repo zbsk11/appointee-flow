@@ -54,7 +54,7 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
             <Button 
               onClick={handleSearch}
               disabled={!searchQuery.trim()}
-              className="h-10 md:h-14 px-4 md:px-8 bg-brand-primary hover:bg-brand-accent text-white rounded-full font-medium disabled:opacity-50 text-sm md:text-base"
+              className="h-10 md:h-12 px-4 md:px-6 bg-brand-primary hover:bg-brand-accent text-white rounded-full font-medium disabled:opacity-50 text-sm"
             >
               Search
             </Button>
