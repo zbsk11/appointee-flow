@@ -899,7 +899,7 @@ export const ShopDetail = () => {
                               <div key={r.id} className="border rounded-lg p-4">
                                 <div className="flex items-center gap-2 mb-2">
                                   {renderStars(r.rating)}
-                                  <span className="text-sm text-muted-foreground">{new Date(r.created_at).toLocaleDateString()}</span>
+                                  <span className="text-sm text-muted-foreground">{new Date(r.created_at).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" })}</span>
                                 </div>
                                 {r.full_name && <p className="text-sm font-medium">{r.full_name}</p>}
                                 {r.review_text && <p className="text-sm text-muted-foreground">{r.review_text}</p>}

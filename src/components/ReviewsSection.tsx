@@ -329,8 +329,8 @@ export function ReviewsSection({ businessId, businessName, reviews, onReviewSubm
                   </div>
                   <span className="text-sm text-muted-foreground">
                     {new Date(review.created_at).toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "short",
+                      day: "2-digit",
+                      month: "2-digit",
                       year: "numeric",
                     })}
                   </span>
