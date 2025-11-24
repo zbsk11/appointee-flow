@@ -37,11 +37,11 @@ export function MarketingLanding() {
                 }}
               >
                 Unlock Financial <br />
-                Clarity with Mofin
+                Clarity with Reservet
               </h1>
 
               <p className="text-sm md:text-base text-[#6A6A6A] leading-relaxed mb-8">
-                Gain complete insight into your finances with Mofin's easy-to-use tools for budgeting, tracking, and saving.
+                Gain complete insight into your finances with Reservet's easy-to-use tools for budgeting, tracking, and saving.
               </p>
 
               {/* Email Input + CTA Container */}
@@ -72,7 +72,7 @@ export function MarketingLanding() {
 
               <img
                 src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/phoneHero.png"
-                alt="Mofin app preview"
+                alt="Reservet app preview"
                 className="relative w-[50vw] sm:w-[320px] lg:w-[380px] h-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.12)]"
               />
             </div>
@@ -157,11 +157,11 @@ export function MarketingLanding() {
 
           {/* Two Row Layout */}
           <div className="space-y-5 max-w-6xl mx-auto mb-12">
-            {/* Top Row - MOFIN (narrow) + Financial Analytics (wide) */}
+            {/* Top Row - RSVT (narrow) + Financial Analytics (wide) */}
             <div className="flex flex-col md:flex-row gap-5">
-              {/* MOFIN Brand Card - narrower */}
+              {/* RSVT Brand Card - narrower */}
               <div className="bg-gradient-to-br from-[#A5C8FF] via-[#C5DBFF] to-[#E0EBFF] rounded-[24px] p-10 flex flex-col justify-between h-[320px] shadow-[0_4px_30px_rgba(165,200,255,0.25)] relative overflow-hidden md:w-[38%]">
-                {/* Large faded MOFIN text in background */}
+                {/* Large faded RSVT text in background */}
                 <div 
                   className="absolute top-4 left-0 right-0 text-center text-[100px] md:text-[110px] font-bold leading-none pointer-events-none"
                   style={{
@@ -170,7 +170,7 @@ export function MarketingLanding() {
                     letterSpacing: '0.02em'
                   }}
                 >
-                  MOFIN
+                  RSVT
                 </div>
                 <div className="relative z-10 mt-auto">
                   <h3 className="text-2xl font-semibold text-[#1A1A1A] mb-3">Get the app</h3>
@@ -471,7 +471,7 @@ export function MarketingLanding() {
                   <div className="rounded-2xl p-8 border border-gray-200" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
                     <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Grow</h3>
                     <p className="text-xs text-[#5E5E5E] leading-relaxed mb-6">
-                      Increase growth and engagement with HireSphere's dynamic employee development tools.
+                      Increase growth and engagement with Reservet's dynamic employee development tools.
                     </p>
                     <div className="bg-gradient-to-br from-emerald-100 to-white rounded-lg p-4 border border-gray-200">
                       <div className="flex items-center gap-3 mb-3">
@@ -593,7 +593,7 @@ export function MarketingLanding() {
             One Platform For All Your<br />HR Needs
           </h2>
           <p className="text-sm text-[#6A6A6A] mb-8 max-w-md mx-auto">
-            Ensure both are successful with HireSphere
+            Ensure both are successful with Reservet
           </p>
           
           <Link to="/pricing">
@@ -626,9 +626,9 @@ export function MarketingLanding() {
           <div className="grid lg:grid-cols-2 gap-12 items-start">
             {/* Left: Branding */}
             <div>
-              <h3 className="text-2xl font-semibold text-[#1A1A1A] mb-4">HireSphere</h3>
+              <h3 className="text-2xl font-semibold text-[#1A1A1A] mb-4">Reservet</h3>
               <p className="text-sm text-[#6A6A6A] leading-relaxed max-w-md">
-                HireSphere is the #1 AI-powered people platform that turns managers into leaders, employees into high-performers, and companies into the best places to work.
+                Reservet is the #1 AI-powered people platform that turns managers into leaders, employees into high-performers, and companies into the best places to work.
               </p>
             </div>
 
