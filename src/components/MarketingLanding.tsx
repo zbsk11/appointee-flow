@@ -32,7 +32,7 @@ export function MarketingLanding() {
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             {/* Left Content */}
             <div className="space-y-6 max-w-xl">
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.1]">
+              <h1 className="text-5xl md:text-6xl lg:text-7xl font-semibold leading-[1.1]">
                 <span className="text-[#1A1A1A]">Unlock Financial Clarity with Mofin</span>
               </h1>
               
@@ -88,7 +88,7 @@ export function MarketingLanding() {
             {/* Left: Label + Heading */}
             <div className="lg:max-w-xl">
               <p className="text-xs font-medium text-gray-400 tracking-[0.2em] uppercase mb-3">• FEATURES</p>
-              <h2 className="text-4xl md:text-5xl font-bold leading-[1.15]">
+              <h2 className="text-4xl md:text-5xl font-semibold leading-[1.15]">
                 <span className="text-[#1A1A1A]">Essential Features for Smart Finances</span>
               </h2>
             </div>
@@ -149,7 +149,7 @@ export function MarketingLanding() {
               <div className="w-1.5 h-1.5 rounded-full bg-gray-400"></div>
               <p className="text-xs font-medium text-gray-400 tracking-[0.2em] uppercase">FEATURES</p>
             </div>
-            <h2 className="text-4xl md:text-5xl lg:text-[56px] font-bold leading-[1.1]">
+            <h2 className="text-4xl md:text-5xl lg:text-[56px] font-semibold leading-[1.1]">
               <span className="text-[#1A1A1A]">Explore Our Standout Features</span>
             </h2>
           </div>
@@ -170,7 +170,7 @@ export function MarketingLanding() {
                 MOFIN
               </div>
               <div className="relative z-10 mt-auto">
-                <h3 className="text-2xl font-bold text-[#1A1A1A] mb-3">Get the app</h3>
+                <h3 className="text-2xl font-semibold text-[#1A1A1A] mb-3">Get the app</h3>
                 <button className="px-6 py-2.5 bg-[#1A1A1A] text-white text-sm rounded-full hover:bg-[#2A2A2A] transition-colors shadow-sm">
                   Download Now
                 </button>
@@ -180,7 +180,7 @@ export function MarketingLanding() {
             {/* Top Right - Financial Analytics without asset */}
             <div className="bg-gradient-to-br from-[#F5F2EE] to-[#FAF8F6] rounded-[24px] p-10 flex flex-col h-[320px] shadow-[0_4px_30px_rgba(0,0,0,0.06)]">
               <div className="mb-4">
-                <h3 className="text-xl font-bold text-[#1A1A1A] mb-2">Financial Analytics</h3>
+                <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Financial Analytics</h3>
                 <p className="text-sm text-[#5E5E5E] leading-relaxed">
                   Generate reports and visualizations to analyze spending habits
                 </p>
@@ -190,7 +190,7 @@ export function MarketingLanding() {
             {/* Bottom Left - Smart Savings Goals */}
             <div className="bg-gradient-to-br from-[#EDE9FE] to-[#F3F0FF] rounded-[24px] p-10 h-[320px] shadow-[0_4px_30px_rgba(139,92,246,0.12)]">
               <div className="mb-4">
-                <h3 className="text-xl font-bold text-[#1A1A1A] mb-2">Smart Savings Goals</h3>
+                <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Smart Savings Goals</h3>
                 <p className="text-sm text-[#5E5E5E] leading-relaxed">
                   Set specific savings goals and track progress towards them
                 </p>
@@ -237,7 +237,7 @@ export function MarketingLanding() {
             {/* Bottom Right - Expense & Income Tracking */}
             <div className="bg-gradient-to-br from-[#ECFDF5] to-[#F0FDF9] rounded-[24px] p-10 flex flex-col h-[320px] shadow-[0_4px_30px_rgba(16,185,129,0.12)]">
               <div className="mb-4">
-                <h3 className="text-xl font-bold text-[#1A1A1A] mb-2">Expense & Income Tracking</h3>
+                <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Expense & Income Tracking</h3>
                 <p className="text-sm text-[#5E5E5E] leading-relaxed">
                   Record and categorize expense & income automatically or manually
                 </p>
