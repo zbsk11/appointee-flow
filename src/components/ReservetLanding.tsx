@@ -189,7 +189,7 @@ export function ReservetLanding() {
       <Navigation />
       
       {/* Hero Section - Professional Fresha Style */}
-      <section className="relative pt-32 pb-24 overflow-hidden">
+      <section className="relative pt-32 pb-8 md:pb-24 overflow-hidden">
         
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center md:text-center max-w-6xl mx-auto mb-12">
