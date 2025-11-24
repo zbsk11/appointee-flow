@@ -282,6 +282,53 @@ export function BusinessDetail() {
 
           {/* Mobile images only */}
           <div className="lg:hidden">
+            {/* Mobile status line - above images */}
+            <div className="px-6 mb-4">
+              <div className="flex items-center gap-2 text-xs flex-wrap">
+                {/* Stars and rating */}
+                <div className="flex items-center gap-1">
+                  {renderStars(business.avg_rating)}
+                  <span className="font-semibold ml-1">{business.avg_rating.toFixed(1)}</span>
+                  <span className="text-muted-foreground">({business.reviews_count})</span>
+                </div>
+
+                <span className="text-muted-foreground">•</span>
+
+                {/* Open/Closed status */}
+                {(() => {
+                  const status = getBusinessStatus();
+                  return (
+                    <div className="flex items-center gap-1.5">
+                      <div className={`w-1.5 h-1.5 rounded-full ${status.isOpen ? 'bg-green-500' : 'bg-red-500'}`} />
+                      <span className={status.isOpen ? 'text-green-600' : 'text-red-600'}>
+                        {status.message}
+                      </span>
+                      {status.nextChange && (
+                        <span className="text-muted-foreground">- {status.nextChange}</span>
+                      )}
+                    </div>
+                  );
+                })()}
+
+                <span className="text-muted-foreground">•</span>
+
+                {/* Address */}
+                <span className="text-muted-foreground">
+                  {[business.line1, business.city].filter(Boolean).join(", ")}
+                </span>
+
+                {/* Get directions button */}
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([business.line1, business.city, business.postcode].filter(Boolean).join(", "))}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-500 hover:underline font-medium"
+                >
+                  Get directions
+                </a>
+              </div>
+            </div>
+
             <div className="relative mb-4 px-6">
               <div
                 className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide rounded-2xl"
@@ -453,40 +500,24 @@ export function BusinessDetail() {
         <section className="lg:hidden">
           <div className="mx-4 px-6 py-6 space-y-5 -mt-4 bg-white rounded-t-3xl shadow-sm">
             {/* Address and Phone */}
-            <div className="space-y-3 pt-4">
-              <div className="flex items-start gap-3">
-                <MapPin className="h-5 w-5 text-foreground mt-0.5 flex-shrink-0" />
+            <div className="space-y-2 pt-4">
+              <div className="flex items-start gap-2">
+                <MapPin className="h-4 w-4 text-foreground mt-0.5 flex-shrink-0" />
                 <div>
-                  <p className="font-semibold text-foreground mb-0.5">Address</p>
-                  <p className="text-sm text-muted-foreground">{[business.line1, business.city, business.postcode].filter(Boolean).join(", ")}</p>
+                  <p className="font-medium text-foreground text-xs mb-0.5">Address</p>
+                  <p className="text-xs text-muted-foreground">{[business.line1, business.city, business.postcode].filter(Boolean).join(", ")}</p>
                 </div>
               </div>
               {business.phone && (
-                <div className="flex items-start gap-3">
-                  <Phone className="h-5 w-5 text-foreground mt-0.5 flex-shrink-0" />
+                <div className="flex items-start gap-2">
+                  <Phone className="h-4 w-4 text-foreground mt-0.5 flex-shrink-0" />
                   <div>
-                    <p className="font-semibold text-foreground mb-0.5">Phone</p>
-                    <p className="text-sm text-muted-foreground">{business.phone}</p>
+                    <p className="font-medium text-foreground text-xs mb-0.5">Phone</p>
+                    <p className="text-xs text-muted-foreground">{business.phone}</p>
                   </div>
                 </div>
               )}
             </div>
-
-            {/* Open/Closed Status */}
-            {(() => {
-              const status = getBusinessStatus();
-              return (
-                <div className="flex items-center gap-2">
-                  <Clock className={`h-4 w-4 ${status.isOpen ? 'text-green-600' : 'text-red-600'}`} />
-                  <span className={`text-sm font-medium ${status.isOpen ? 'text-green-600' : 'text-red-600'}`}>
-                    {status.message}
-                  </span>
-                  {status.nextChange && (
-                    <span className="text-sm text-muted-foreground">- {status.nextChange}</span>
-                  )}
-                </div>
-              );
-            })()}
 
             {/* Rating */}
             <div className="flex items-center gap-2">
