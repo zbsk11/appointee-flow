@@ -478,9 +478,9 @@ export function BusinessDetail() {
       <main className="bg-white">
         {/* Mobile contact card */}
         <section className="lg:hidden">
-          <div className="mx-4 px-6 py-4 space-y-4 -mt-4 bg-white rounded-t-3xl shadow-sm">
+          <div className="mx-4 px-6 py-4 space-y-2 -mt-4 bg-white rounded-t-3xl shadow-sm">
             {/* Address and Phone */}
-            <div className="space-y-2 pt-2">
+            <div className="space-y-2 pt-1">
               <div className="flex items-start gap-2">
                 <MapPin className="h-4 w-4 text-foreground mt-0.5 flex-shrink-0" />
                 <div>
@@ -504,9 +504,9 @@ export function BusinessDetail() {
         {/* Tabs */}
         <section className="max-w-7xl mx-auto lg:px-8 pb-16 lg:pt-24">
           <div className="sticky top-16 z-10 bg-white border-b border-border lg:static lg:border-b-0 lg:border-transparent flex justify-between gap-2 px-6 py-3 lg:py-0 lg:mt-4 lg:mb-10 lg:justify-start lg:space-x-4">
-            <Button onClick={() => setActiveTab("services")} variant={activeTab === "services" ? "default" : "outline"} className={`flex-1 lg:flex-none text-sm lg:text-base ${activeTab === "services" ? "bg-primary text-primary-foreground" : "text-foreground"}`}>Services</Button>
-            <Button onClick={() => setActiveTab("hours")} variant={activeTab === "hours" ? "default" : "outline"} className={`flex-1 lg:flex-none text-sm lg:text-base ${activeTab === "hours" ? "bg-primary text-primary-foreground" : "text-foreground"}`}>Opening times</Button>
-            <Button onClick={() => setActiveTab("reviews")} variant={activeTab === "reviews" ? "default" : "outline"} className={`flex-1 lg:flex-none text-sm lg:text-base ${activeTab === "reviews" ? "bg-primary text-primary-foreground" : "text-foreground"}`}>Reviews</Button>
+            <Button onClick={() => setActiveTab("services")} variant={activeTab === "services" ? "default" : "outline"} className={`flex-1 lg:flex-none text-sm lg:text-base rounded-full ${activeTab === "services" ? "bg-primary text-primary-foreground" : "text-foreground"}`}>Services</Button>
+            <Button onClick={() => setActiveTab("hours")} variant={activeTab === "hours" ? "default" : "outline"} className={`flex-1 lg:flex-none text-sm lg:text-base rounded-full ${activeTab === "hours" ? "bg-primary text-primary-foreground" : "text-foreground"}`}>Opening times</Button>
+            <Button onClick={() => setActiveTab("reviews")} variant={activeTab === "reviews" ? "default" : "outline"} className={`flex-1 lg:flex-none text-sm lg:text-base rounded-full ${activeTab === "reviews" ? "bg-primary text-primary-foreground" : "text-foreground"}`}>Reviews</Button>
           </div>
 
           <div className="lg:grid lg:grid-cols-3 lg:gap-8 lg:px-4">
