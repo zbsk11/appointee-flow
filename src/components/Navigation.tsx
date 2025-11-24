@@ -28,7 +28,7 @@ export function Navigation() {
       isScrolled ? 'bg-white' : 'bg-transparent'
     }`}>
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
+        <div className="flex justify-between items-center h-20">
           <div className="flex items-center">
             <Link to="/">
               <h1 className="text-2xl font-bold text-gray-900 cursor-pointer">
