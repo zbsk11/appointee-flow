@@ -1,12 +1,11 @@
 import { useState, useEffect, useRef } from "react";
-import { ChevronLeft, ChevronRight, Search, MapPin, Calendar, QrCode } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Navigation } from "./Navigation";
 import { SearchBar } from "./SearchBar";
 import { BusinessCard } from "./BusinessCard";
 import { ShopCard } from "./ShopCard";
 import { Footer } from "./Footer";
-import { Input } from "./ui/input";
 
 import { Button } from "@/components/ui/button";
 
@@ -211,47 +210,19 @@ export function ReservetLanding() {
         
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center max-w-5xl mx-auto mb-12">
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-2 text-gray-900">
-              Don't just book it, Reservet it
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-2 text-gray-900">
+              Don't just book it, Reservet
             </h1>
             <p className="text-xs md:text-sm text-gray-500 mb-10 font-medium">
               Your beauty and wellness journey starts here
             </p>
             
-            {/* Fresha-style search bar */}
-            <div className="bg-white rounded-2xl shadow-lg p-4 max-w-4xl mx-auto mb-8">
-              <div className="flex flex-col md:flex-row gap-3">
-                <div className="flex-1 flex items-center gap-2 px-4 py-3 bg-gray-50 rounded-xl">
-                  <Search className="w-5 h-5 text-gray-400" />
-                  <Input
-                    type="text"
-                    placeholder="All treatments and venues"
-                    className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 text-base"
-                  />
-                </div>
-                <div className="flex-1 flex items-center gap-2 px-4 py-3 bg-gray-50 rounded-xl">
-                  <MapPin className="w-5 h-5 text-gray-400" />
-                  <Input
-                    type="text"
-                    placeholder="Current location"
-                    className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 text-base"
-                  />
-                </div>
-                <div className="flex-1 flex items-center gap-2 px-4 py-3 bg-gray-50 rounded-xl">
-                  <Calendar className="w-5 h-5 text-gray-400" />
-                  <Input
-                    type="text"
-                    placeholder="Any time"
-                    className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 text-base"
-                  />
-                </div>
-                <Button 
-                  size="lg"
-                  className="px-8 py-6 text-base font-semibold rounded-xl bg-gray-900 hover:bg-gray-800"
-                >
-                  Search
-                </Button>
-              </div>
+            {/* Simple search bar with rounded styling */}
+            <div className="max-w-2xl mx-auto mb-8">
+              <SearchBar 
+                categories={categories} 
+                onSearch={handleSearch}
+              />
             </div>
             
             {/* Live Stats */}

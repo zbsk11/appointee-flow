@@ -13,6 +13,8 @@ export function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
+  const isBrowsePage = location.pathname === '/browse' || location.pathname === '/';
+  const shouldUseDarkText = isScrolled || isOpen || isBrowsePage;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -25,14 +27,14 @@ export function Navigation() {
 
   return (
     <nav className={`fixed top-0 left-0 right-0 w-full z-50 nav-scroll transition-all duration-500 ${
-      isScrolled || isOpen ? 'bg-white shadow-md' : 'bg-transparent'
+      shouldUseDarkText ? 'bg-white shadow-md' : 'bg-transparent'
     }`}>
       <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center">
             <Link to="/">
               <h1 className={`text-2xl font-bold transition-colors duration-300 cursor-pointer ${
-                isScrolled || isOpen ? 'text-brand-primary' : 'text-white'
+                shouldUseDarkText ? 'text-brand-primary' : 'text-white'
               }`}>Reservet</h1>
             </Link>
           </div>
@@ -41,7 +43,7 @@ export function Navigation() {
           <div className="hidden md:flex items-center space-x-4">
             <Link to="/pricing">
               <Button variant="ghost" className={`font-medium transition-colors duration-300 inline-flex items-center gap-2 ${
-                isScrolled || isOpen ? 'text-brand-primary hover:text-brand-accent' : 'text-white hover:text-white/80'
+                shouldUseDarkText ? 'text-brand-primary hover:text-brand-accent' : 'text-white hover:text-white/80'
               }`}>
                 <Tag className="h-4 w-4" />
                 Pricing
@@ -49,7 +51,7 @@ export function Navigation() {
             </Link>
             <Link to="/faq">
               <Button variant="ghost" className={`font-medium transition-colors duration-300 inline-flex items-center gap-2 ${
-                isScrolled || isOpen ? 'text-brand-primary hover:text-brand-accent' : 'text-white hover:text-white/80'
+                shouldUseDarkText ? 'text-brand-primary hover:text-brand-accent' : 'text-white hover:text-white/80'
               }`}>
                 <HelpCircle className="h-4 w-4" />
                 FAQ
@@ -58,7 +60,7 @@ export function Navigation() {
             {location.pathname === '/' ? (
               <Link to="/browse">
                 <Button variant="ghost" className={`font-medium transition-colors duration-300 inline-flex items-center gap-2 ${
-                  isScrolled || isOpen ? 'text-brand-primary hover:text-brand-accent' : 'text-white hover:text-white/80'
+                  shouldUseDarkText ? 'text-brand-primary hover:text-brand-accent' : 'text-white hover:text-white/80'
                 }`}>
                   <Store className="h-4 w-4" />
                   For Businesses
@@ -67,7 +69,7 @@ export function Navigation() {
             ) : (
               <Link to="/">
                 <Button variant="ghost" className={`font-medium transition-colors duration-300 inline-flex items-center gap-2 ${
-                  isScrolled || isOpen ? 'text-brand-primary hover:text-brand-accent' : 'text-white hover:text-white/80'
+                  shouldUseDarkText ? 'text-brand-primary hover:text-brand-accent' : 'text-white hover:text-white/80'
                 }`}>
                   <Home className="h-4 w-4" />
                   Home
@@ -75,7 +77,7 @@ export function Navigation() {
               </Link>
             )}
             <Link to="/business-signin">
-              <Button className={`${isScrolled || isOpen ? 'bg-white text-brand-primary hover:bg-gray-50 border-gray-200' : 'bg-white/10 text-white hover:bg-white/20 border-white/20'} border rounded-full font-medium transition-all duration-300 inline-flex items-center gap-2`}>
+              <Button className={`${shouldUseDarkText ? 'bg-white text-brand-primary hover:bg-gray-50 border-gray-200' : 'bg-white/10 text-white hover:bg-white/20 border-white/20'} border rounded-full font-medium transition-all duration-300 inline-flex items-center gap-2`}>
                 <LogIn className="h-4 w-4" />
                 Login
               </Button>
@@ -89,7 +91,7 @@ export function Navigation() {
                 variant="ghost" 
                 size="sm" 
                 className={`px-4 py-2 border rounded-full transition-colors duration-300 ${
-                  isScrolled || isOpen 
+                  shouldUseDarkText
                     ? 'text-brand-primary bg-white border-gray-200 hover:bg-gray-50' 
                     : 'text-white bg-white/10 border-white/20 hover:bg-white/20'
                 }`}
