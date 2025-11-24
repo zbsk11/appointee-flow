@@ -389,8 +389,8 @@ export function MarketingLanding() {
           <div className="border border-gray-200 rounded-[40px] p-12 md:p-16">
             {/* Header */}
             <div className="text-center mb-16">
-              <p className="text-emerald-500 text-sm font-medium mb-4">Improve Manager Productivity</p>
-              <h2 className="text-4xl md:text-5xl font-bold text-[#1A1A1A] mb-6 leading-tight">
+              <p className="text-blue-500 text-sm font-medium mb-4">Improve Manager Productivity</p>
+              <h2 className="text-3xl md:text-4xl font-medium text-[#1A1A1A] mb-6 leading-[1.15]">
                 Empowered Managers,<br />Higher Performing Teams
               </h2>
               <p className="text-gray-500 text-lg max-w-3xl mx-auto">
