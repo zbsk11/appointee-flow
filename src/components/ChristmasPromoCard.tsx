@@ -5,19 +5,33 @@ export function ChristmasPromoCard() {
   return (
     <Link to="/landing" className="block md:hidden mb-6">
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-red-600 to-red-700 shadow-lg">
-        {/* White floor */}
-        <div className="absolute bottom-0 left-0 right-0 h-16 bg-white rounded-b-2xl" />
+        {/* Irregular white floor (snow) */}
+        <div className="absolute bottom-0 left-0 right-0 h-20">
+          <svg
+            className="absolute bottom-0 w-full h-full"
+            viewBox="0 0 400 80"
+            preserveAspectRatio="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M0,40 Q50,25 100,35 T200,30 Q250,20 300,35 T400,25 L400,80 L0,80 Z"
+              fill="white"
+            />
+          </svg>
+        </div>
         
-        {/* Static snow decorations */}
-        <div className="absolute top-3 right-12 text-white text-3xl opacity-80">❄️</div>
-        <div className="absolute top-8 right-28 text-white text-xl opacity-70">❄️</div>
-        <div className="absolute top-14 right-16 text-white text-lg opacity-90">❄️</div>
-        <div className="absolute top-5 right-40 text-white text-2xl opacity-60">❄️</div>
-        <div className="absolute top-20 right-36 text-white text-base opacity-75">❄️</div>
-        <div className="absolute top-16 right-6 text-white text-sm opacity-85">❄️</div>
+        {/* White dot snow decorations - different sizes */}
+        <div className="absolute top-4 right-12 w-3 h-3 bg-white rounded-full opacity-80"></div>
+        <div className="absolute top-10 right-28 w-2 h-2 bg-white rounded-full opacity-70"></div>
+        <div className="absolute top-16 right-16 w-2.5 h-2.5 bg-white rounded-full opacity-90"></div>
+        <div className="absolute top-6 right-40 w-3.5 h-3.5 bg-white rounded-full opacity-60"></div>
+        <div className="absolute top-22 right-36 w-1.5 h-1.5 bg-white rounded-full opacity-75"></div>
+        <div className="absolute top-18 right-6 w-2 h-2 bg-white rounded-full opacity-85"></div>
+        <div className="absolute top-12 right-48 w-2 h-2 bg-white rounded-full opacity-65"></div>
+        <div className="absolute top-8 right-20 w-1.5 h-1.5 bg-white rounded-full opacity-80"></div>
         
         {/* Content */}
-        <div className="relative z-10 p-6 pb-20">
+        <div className="relative z-10 p-6 pb-24">
           <div className="flex items-center justify-between">
             <div className="flex-1">
               <h3 className="text-white text-xl font-bold mb-2">
