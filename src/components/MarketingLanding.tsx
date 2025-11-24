@@ -580,11 +580,11 @@ export function MarketingLanding() {
 
       {/* One Platform CTA Section */}
       <section className="relative py-20 px-6 md:px-8 bg-white overflow-hidden">
-        {/* Blue gradient background - similar to hero */}
+        {/* Blue gradient background - semi-circle from bottom */}
         <div 
-          className="absolute left-[50%] top-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[120%] pointer-events-none opacity-75 blur-[100px]"
+          className="absolute left-1/2 bottom-0 -translate-x-1/2 w-[100%] h-[60%] pointer-events-none opacity-80 blur-[80px]"
           style={{
-            background: 'radial-gradient(ellipse 70% 60% at 50% 50%, #a8d5ff, #c5e4ff 40%, transparent 70%)'
+            background: 'radial-gradient(ellipse 80% 100% at 50% 100%, #a8d5ff, #c5e4ff 30%, transparent 70%)'
           }}
         ></div>
 
