@@ -4,9 +4,9 @@ import { Link } from "react-router-dom";
 export function ChristmasPromoCard() {
   return (
     <Link to="/landing" className="block md:hidden mb-6">
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-red-600 to-red-700 shadow-lg">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-black to-gray-900 shadow-lg h-[136px]">
         {/* Irregular white floor (snow) */}
-        <div className="absolute bottom-0 left-0 right-0 h-20">
+        <div className="absolute bottom-0 left-0 right-0 h-16">
           <svg
             className="absolute bottom-0 w-full h-full"
             viewBox="0 0 400 80"
@@ -22,25 +22,25 @@ export function ChristmasPromoCard() {
         
         {/* White dot snow decorations - different sizes */}
         <div className="absolute top-4 right-12 w-3 h-3 bg-white rounded-full opacity-80"></div>
-        <div className="absolute top-10 right-28 w-2 h-2 bg-white rounded-full opacity-70"></div>
-        <div className="absolute top-16 right-16 w-2.5 h-2.5 bg-white rounded-full opacity-90"></div>
-        <div className="absolute top-6 right-40 w-3.5 h-3.5 bg-white rounded-full opacity-60"></div>
-        <div className="absolute top-22 right-36 w-1.5 h-1.5 bg-white rounded-full opacity-75"></div>
-        <div className="absolute top-18 right-6 w-2 h-2 bg-white rounded-full opacity-85"></div>
-        <div className="absolute top-12 right-48 w-2 h-2 bg-white rounded-full opacity-65"></div>
-        <div className="absolute top-8 right-20 w-1.5 h-1.5 bg-white rounded-full opacity-80"></div>
+        <div className="absolute top-6 right-28 w-2 h-2 bg-white rounded-full opacity-70"></div>
+        <div className="absolute top-10 right-16 w-2.5 h-2.5 bg-white rounded-full opacity-90"></div>
+        <div className="absolute top-3 right-40 w-3.5 h-3.5 bg-white rounded-full opacity-60"></div>
+        <div className="absolute top-8 right-36 w-1.5 h-1.5 bg-white rounded-full opacity-75"></div>
+        <div className="absolute top-5 right-6 w-2 h-2 bg-white rounded-full opacity-85"></div>
+        <div className="absolute top-7 right-48 w-2 h-2 bg-white rounded-full opacity-65"></div>
+        <div className="absolute top-4 right-20 w-1.5 h-1.5 bg-white rounded-full opacity-80"></div>
         
         {/* Content */}
-        <div className="relative z-10 p-6 pb-24">
+        <div className="relative z-10 p-6">
           <div className="flex items-center justify-between">
             <div className="flex-1">
-              <h3 className="text-white text-xl font-bold mb-2">
+              <h3 className="text-white text-xl font-bold mb-1">
                 Get 2 months free
               </h3>
-              <p className="text-white/90 text-sm mb-4">
+              <p className="text-white/90 text-sm mb-3">
                 Holiday offer for businesses
               </p>
-              <div className="inline-flex items-center gap-2 text-white font-semibold">
+              <div className="inline-flex items-center gap-2 text-white font-semibold text-sm">
                 <span>Claim now</span>
                 <ArrowRight className="h-4 w-4" />
               </div>
