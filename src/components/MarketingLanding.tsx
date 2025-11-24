@@ -390,7 +390,7 @@ export function MarketingLanding() {
             {/* Header */}
             <div className="text-center mb-16">
               <p className="text-blue-500 text-sm font-medium mb-4">Improve Manager Productivity</p>
-              <h2 className="text-3xl md:text-4xl font-medium text-[#1A1A1A] mb-6 leading-[1.15]">
+              <h2 className="text-4xl md:text-5xl font-medium text-[#1A1A1A] mb-6 leading-[1.15]">
                 Empowered Managers,<br />Higher Performing Teams
               </h2>
               <p className="text-gray-500 text-base font-light max-w-lg mx-auto">
@@ -483,7 +483,7 @@ export function MarketingLanding() {
 
                   {/* Reduced Turnover Card - Light Blue Gradient */}
                   <div className="bg-gradient-to-br from-[#A5C8FF] via-[#C5DBFF] to-[#E0EBFF] rounded-2xl p-8 border border-blue-200 relative overflow-hidden">
-                    <h3 className="text-3xl font-bold text-[#1A1A1A] mb-6">Reduced<br />Turnover 27%</h3>
+                    <h3 className="text-3xl font-light text-[#1A1A1A] mb-6">Reduced<br />Turnover 27%</h3>
                     <div className="relative h-32 opacity-20 mb-8">
                       <div className="absolute inset-0 flex items-center justify-center gap-4">
                         <div className="w-20 h-24 bg-white/30 rounded-lg transform rotate-6"></div>
