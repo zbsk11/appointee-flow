@@ -99,82 +99,142 @@ export function MarketingLanding() {
         </div>
       </section>
 
-      {/* Explore Features Section */}
-      <section className="py-20 px-6 md:px-8 bg-gradient-to-br from-gray-50 to-white">
+      {/* Explore Features Section - Premium Fintech Style */}
+      <section className="py-24 px-6 md:px-8 bg-gradient-to-b from-[#F7F7F8] to-white">
         <div className="max-w-7xl mx-auto">
+          {/* Section Header */}
           <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-              Explore Our Standout Features
+            <p className="text-sm font-medium text-gray-400 tracking-wider uppercase mb-3">• FEATURES</p>
+            <h2 className="text-4xl md:text-5xl font-bold mb-2">
+              <span className="text-gray-800">Explore Our</span>
+              <br />
+              <span className="text-gray-500 font-light">Standout Features</span>
             </h2>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8 mb-8">
-            {/* MOFIN Card */}
-            <div className="bg-gradient-to-br from-blue-100 to-blue-50 rounded-3xl p-12 flex flex-col justify-between min-h-[400px]">
+          {/* 2x2 Grid with Perfect Spacing */}
+          <div className="grid md:grid-cols-2 gap-10 max-w-6xl mx-auto">
+            {/* Top Left - MOFIN Brand Card */}
+            <div className="bg-gradient-to-br from-[#CFE0FF] via-[#E3EDFF] to-[#F0F4FF] rounded-[28px] p-12 flex flex-col justify-between min-h-[400px] shadow-[0_4px_40px_rgba(0,0,0,0.06)]">
               <div>
-                <h2 className="text-7xl font-bold text-gray-900 mb-4">MOFIN</h2>
-                <p className="text-xl text-gray-700 mb-8">Get the app</p>
-                <Button className="bg-gray-900 hover:bg-gray-800 text-white px-8 py-6 text-lg rounded-xl">
-                  Download
-                </Button>
+                <h2 className="text-8xl font-bold text-white mb-6" style={{ letterSpacing: '0.02em' }}>
+                  MOFIN
+                </h2>
+                <p className="text-xl text-gray-700 font-light mb-8">Get the app</p>
+                <button className="bg-gray-800 hover:bg-gray-900 text-white px-8 py-3.5 text-sm font-medium rounded-full transition-all duration-300 shadow-[0_2px_16px_rgba(0,0,0,0.12)]">
+                  Download Now
+                </button>
               </div>
             </div>
 
-            {/* Financial Analytics */}
-            <div className="bg-white rounded-3xl p-8 shadow-lg">
-              <div className="flex items-start justify-between mb-6">
-                <div>
-                  <h3 className="text-2xl font-semibold text-gray-900 mb-2">Financial Analytics</h3>
-                  <p className="text-gray-600">Real-time insights into your spending</p>
+            {/* Top Right - Financial Analytics */}
+            <div className="bg-white rounded-[28px] p-10 shadow-[0_4px_40px_rgba(0,0,0,0.06)] flex flex-col">
+              <div className="mb-8">
+                <h3 className="text-2xl font-semibold text-gray-800 mb-2">Financial Analytics</h3>
+                <p className="text-sm text-gray-500 font-light leading-relaxed">
+                  Generate reports and visualizations to analyze spending habits
+                </p>
+              </div>
+              <div className="flex-1 flex items-center justify-center">
+                <img 
+                  src={mofinAnalyticsPhone} 
+                  alt="Analytics" 
+                  className="w-56 drop-shadow-[0_20px_40px_rgba(0,0,0,0.15)]"
+                />
+              </div>
+            </div>
+
+            {/* Bottom Left - Smart Savings Goals */}
+            <div className="bg-gradient-to-br from-[#E9ECFF] via-[#F0F2FF] to-[#F5F6FF] rounded-[28px] p-10 shadow-[0_4px_40px_rgba(0,0,0,0.06)]">
+              <h3 className="text-2xl font-semibold text-gray-800 mb-2">Smart Savings Goals</h3>
+              <p className="text-sm text-gray-500 font-light mb-8 leading-relaxed">
+                Set specific savings goals and track progress towards them
+              </p>
+              
+              <div className="space-y-4">
+                <div className="bg-white rounded-2xl p-5 shadow-[0_2px_16px_rgba(0,0,0,0.04)]">
+                  <div className="flex items-center justify-between mb-1">
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 bg-orange-50 rounded-full flex items-center justify-center">
+                        <span className="text-lg">🎯</span>
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-gray-800">Flexing Buget</p>
+                        <p className="text-xs text-gray-500">N140 daily</p>
+                      </div>
+                    </div>
+                    <span className="text-lg font-bold text-gray-800">N18,241</span>
+                  </div>
+                </div>
+
+                <div className="bg-gradient-to-br from-orange-50 to-yellow-50 rounded-2xl p-4 flex items-center gap-3">
+                  <span className="text-2xl">👍</span>
+                  <p className="text-sm text-gray-700 font-medium">Ready to get your budget game started!!</p>
+                </div>
+
+                <div className="bg-white rounded-2xl p-5 shadow-[0_2px_16px_rgba(0,0,0,0.04)]">
+                  <p className="text-xs text-gray-500 mb-3">Select an account</p>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 bg-gray-100 rounded-lg flex items-center justify-center">
+                        <span className="text-sm font-bold">K</span>
+                      </div>
+                      <span className="text-sm font-medium text-gray-800">Kuda Bank</span>
+                    </div>
+                    <span className="text-lg font-bold text-gray-800">N12,000.00</span>
+                  </div>
                 </div>
               </div>
-              <img 
-                src={mofinAnalyticsPhone} 
-                alt="Analytics" 
-                className="w-48 mx-auto drop-shadow-xl"
-              />
+            </div>
+
+            {/* Bottom Right - Expense & Income Tracking */}
+            <div className="bg-gradient-to-br from-[#DFF4EE] via-[#E8F7F2] to-[#F0FAF6] rounded-[28px] p-10 shadow-[0_4px_40px_rgba(0,0,0,0.06)]">
+              <h3 className="text-2xl font-semibold text-gray-800 mb-2">Expense & Income Tracking</h3>
+              <p className="text-sm text-gray-500 font-light mb-8 leading-relaxed">
+                Record and categorize expense & income automatically or manually
+              </p>
+              
+              <div className="relative h-64 flex items-center justify-center">
+                {/* Decorative icons */}
+                <div className="absolute top-0 right-8 text-gray-400">▶</div>
+                <div className="absolute top-12 left-8 text-gray-400">🛒</div>
+                <div className="absolute bottom-12 left-12 text-gray-400">📊</div>
+                <div className="absolute top-8 right-12 text-gray-400">💳</div>
+                <div className="absolute bottom-8 right-8 text-gray-400">🔒</div>
+                
+                {/* Card mockup */}
+                <div className="relative bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-8 w-80 h-48 shadow-[0_20px_50px_rgba(0,0,0,0.25)] transform -rotate-3">
+                  <div className="flex justify-between items-start mb-12">
+                    <span className="text-white text-sm font-light">Credit</span>
+                    <span className="text-white text-xl font-bold tracking-wider">VISA</span>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-white/80 text-xs font-light">Faiz Ansal</p>
+                    <p className="text-white text-sm font-mono tracking-wider">
+                      4956 - 5642 - 6095 - 5168
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8 mb-8">
-            {/* Smart Savings Goals */}
-            <div className="bg-gradient-to-br from-purple-50 to-white rounded-3xl p-8 shadow-lg">
-              <h3 className="text-2xl font-semibold text-gray-900 mb-6">Smart Savings Goals</h3>
-              <div className="space-y-4 mb-6">
-                <div className="flex items-center justify-between p-4 bg-white rounded-xl shadow-sm">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center">
-                      <Sparkles className="w-5 h-5 text-yellow-600" />
-                    </div>
-                    <span className="font-medium text-gray-900">Saving Target</span>
-                  </div>
-                  <span className="font-bold text-gray-900">$950.30</span>
-                </div>
-                <div className="flex items-center justify-between p-4 bg-white rounded-xl shadow-sm">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                      <Target className="w-5 h-5 text-blue-600" />
-                    </div>
-                    <span className="font-medium text-gray-900">Emergency Fund</span>
-                  </div>
-                  <span className="font-bold text-gray-900">$2,500</span>
-                </div>
+          {/* Integration Logos */}
+          <div className="mt-20 flex flex-wrap items-center justify-center gap-8 opacity-40">
+            {[
+              { name: "Webflow", icon: "🌊" },
+              { name: "Discord", icon: "💬" },
+              { name: "duolingo", icon: "🦜" },
+              { name: "asana", icon: "⚡" },
+              { name: "LinkedIn", icon: "💼" },
+              { name: "indeed", icon: "🔍" },
+              { name: "zoom", icon: "📹" }
+            ].map((integration, idx) => (
+              <div key={idx} className="flex items-center gap-2">
+                <span className="text-2xl">{integration.icon}</span>
+                <span className="text-lg font-medium text-gray-400">{integration.name}</span>
               </div>
-              <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white py-4 rounded-xl">
-                View All Goals
-              </Button>
-            </div>
-
-            {/* Expense & Income Tracking */}
-            <div className="bg-gray-900 rounded-3xl p-8 shadow-lg text-white">
-              <h3 className="text-2xl font-semibold mb-2">Expense & Income Tracking</h3>
-              <p className="text-gray-400 mb-8">Monitor every dollar that comes in and goes out</p>
-              <img 
-                src={mofinCard} 
-                alt="Card" 
-                className="w-full rounded-xl shadow-2xl"
-              />
-            </div>
+            ))}
           </div>
         </div>
       </section>
