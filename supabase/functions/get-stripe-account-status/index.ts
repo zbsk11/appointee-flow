@@ -52,6 +52,14 @@ serve(async (req) => {
       stripeAccount: accountId,
     });
 
+    // Get the most recent payout
+    const payouts = await stripe.payouts.list(
+      { limit: 1 },
+      { stripeAccount: accountId }
+    );
+
+    const lastPayout = payouts.data.length > 0 ? payouts.data[0] : null;
+
     return new Response(
       JSON.stringify({ 
         account: {
@@ -73,6 +81,14 @@ serve(async (req) => {
           available: balance.available,
           pending: balance.pending,
         },
+        lastPayout: lastPayout ? {
+          id: lastPayout.id,
+          amount: lastPayout.amount,
+          currency: lastPayout.currency,
+          status: lastPayout.status,
+          arrivalDate: lastPayout.arrival_date,
+          created: lastPayout.created,
+        } : null,
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
