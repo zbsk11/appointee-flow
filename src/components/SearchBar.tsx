@@ -32,7 +32,7 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
 
   return (
     <div className="w-full">
-      <div className="rounded-2xl p-2 md:p-3 bg-white border border-gray-200 shadow-lg">
+      <div className="rounded-full p-2 md:p-3 bg-white border border-gray-200">
         <div className="flex gap-2 md:gap-3">
           {/* Search Input */}
           <div className="flex-1">
@@ -54,7 +54,7 @@ export function SearchBar({ categories, onSearch }: SearchBarProps) {
             <Button 
               onClick={handleSearch}
               disabled={!searchQuery.trim()}
-              className="h-10 md:h-14 px-4 md:px-8 bg-brand-primary hover:bg-brand-accent text-white rounded-xl font-medium disabled:opacity-50 text-sm md:text-base"
+              className="h-10 md:h-14 px-4 md:px-8 bg-brand-primary hover:bg-brand-accent text-white rounded-full font-medium disabled:opacity-50 text-sm md:text-base"
             >
               Search
             </Button>
