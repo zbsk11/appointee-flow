@@ -700,7 +700,7 @@ export const ShopDetail = () => {
 
       <main className="bg-white">
 
-        <section className="max-w-7xl mx-auto lg:px-8 py-4 lg:py-8">
+        <section className="max-w-7xl mx-auto lg:px-8 pt-2 pb-8 lg:pt-4 lg:pb-8">
           <div className="px-6">
             <h2 className="text-2xl font-bold mb-8 text-foreground">Service Providers</h2>
 
@@ -820,31 +820,30 @@ export const ShopDetail = () => {
 
                 {selectedProvider && (
                   <div>
-                    <div className="flex gap-2 lg:gap-4 mb-8 overflow-x-auto pb-2">
-                      <Button 
-                        onClick={() => setActiveTab('services')} 
-                        variant={activeTab === 'services' ? 'default' : 'outline'}
-                        className="text-xs lg:text-sm whitespace-nowrap"
-                        size="sm"
-                      >
-                        Services
-                      </Button>
-                      <Button 
-                        onClick={() => setActiveTab('opening-times')} 
-                        variant={activeTab === 'opening-times' ? 'default' : 'outline'}
-                        className="text-xs lg:text-sm whitespace-nowrap"
-                        size="sm"
-                      >
-                        Opening times
-                      </Button>
-                      <Button 
-                        onClick={() => setActiveTab('reviews')} 
-                        variant={activeTab === 'reviews' ? 'default' : 'outline'}
-                        className="text-xs lg:text-sm whitespace-nowrap"
-                        size="sm"
-                      >
-                        Reviews
-                      </Button>
+                    <div className="sticky top-20 z-10 bg-white pb-4 -mx-6 px-6 lg:mx-0 lg:px-0">
+                      <div className="flex gap-2 overflow-x-auto pb-2">
+                        <Button 
+                          onClick={() => setActiveTab('services')} 
+                          variant={activeTab === 'services' ? 'default' : 'outline'}
+                          className="flex-1 lg:flex-initial lg:min-w-[140px] rounded-full"
+                        >
+                          Services
+                        </Button>
+                        <Button 
+                          onClick={() => setActiveTab('opening-times')} 
+                          variant={activeTab === 'opening-times' ? 'default' : 'outline'}
+                          className="flex-1 lg:flex-initial lg:min-w-[140px] rounded-full"
+                        >
+                          Opening times
+                        </Button>
+                        <Button 
+                          onClick={() => setActiveTab('reviews')} 
+                          variant={activeTab === 'reviews' ? 'default' : 'outline'}
+                          className="flex-1 lg:flex-initial lg:min-w-[140px] rounded-full"
+                        >
+                          Reviews
+                        </Button>
+                      </div>
                     </div>
 
                     {activeTab === 'services' && (
