@@ -274,33 +274,30 @@ export function BusinessDetail() {
 
           {/* Mobile images only */}
           <div className="lg:hidden">
-            {/* Circular back button - overlaid on images */}
-            <button
-              onClick={() => navigate("/browse")}
-              className="absolute top-28 left-8 z-20 w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center hover:bg-gray-50 transition-colors"
-            >
-              <ArrowLeft className="h-5 w-5 text-foreground" />
-            </button>
+            {/* Mobile: Back button on left, status on right */}
+            <div className="px-6 mb-4 flex items-center justify-between">
+              <button
+                onClick={() => navigate("/browse")}
+                className="w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center hover:bg-gray-50 transition-colors"
+              >
+                <ArrowLeft className="h-5 w-5 text-foreground" />
+              </button>
 
-            {/* Mobile status line - above images (only open/closed) */}
-            <div className="px-6 mb-4">
-              <div className="flex items-center gap-2 text-xs">
-                {/* Open/Closed status */}
-                {(() => {
-                  const status = getBusinessStatus();
-                  return (
-                    <div className="flex items-center gap-1.5">
-                      <div className={`w-1.5 h-1.5 rounded-full ${status.isOpen ? 'bg-green-500' : 'bg-red-500'}`} />
-                      <span className={status.isOpen ? 'text-green-600' : 'text-red-600'}>
-                        {status.message}
-                      </span>
-                      {status.nextChange && (
-                        <span className="text-muted-foreground">- {status.nextChange}</span>
-                      )}
-                    </div>
-                  );
-                })()}
-              </div>
+              {/* Open/Closed status */}
+              {(() => {
+                const status = getBusinessStatus();
+                return (
+                  <div className="flex items-center gap-1.5 text-xs">
+                    <div className={`w-1.5 h-1.5 rounded-full ${status.isOpen ? 'bg-green-500' : 'bg-red-500'}`} />
+                    <span className={status.isOpen ? 'text-green-600' : 'text-red-600'}>
+                      {status.message}
+                    </span>
+                    {status.nextChange && (
+                      <span className="text-muted-foreground">- {status.nextChange}</span>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
 
             <div className="relative mb-4 px-6">
@@ -355,6 +352,15 @@ export function BusinessDetail() {
                 {business.description && (
                   <p className="text-xs drop-shadow-md line-clamp-2">{business.description}</p>
                 )}
+              </div>
+            </div>
+
+            {/* Reviews - directly under images, aligned right */}
+            <div className="px-6 mt-3 mb-4">
+              <div className="flex items-center gap-2 justify-end">
+                {renderStars(business.avg_rating)}
+                <span className="font-semibold text-xs">{business.avg_rating.toFixed(1)}</span>
+                <span className="text-xs text-muted-foreground">({business.reviews_count})</span>
               </div>
             </div>
           </div>
@@ -473,15 +479,8 @@ export function BusinessDetail() {
         {/* Mobile contact card */}
         <section className="lg:hidden">
           <div className="mx-4 px-6 py-4 space-y-4 -mt-4 bg-white rounded-t-3xl shadow-sm">
-            {/* Rating - directly under images */}
-            <div className="flex items-center gap-2 pt-2">
-              {renderStars(business.avg_rating)}
-              <span className="font-semibold text-xs">{business.avg_rating.toFixed(1)}</span>
-              <span className="text-xs text-muted-foreground">({business.reviews_count})</span>
-            </div>
-
-            {/* Address and Phone - with more whitespace above */}
-            <div className="space-y-2 pt-4">
+            {/* Address and Phone */}
+            <div className="space-y-2 pt-2">
               <div className="flex items-start gap-2">
                 <MapPin className="h-4 w-4 text-foreground mt-0.5 flex-shrink-0" />
                 <div>
