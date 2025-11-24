@@ -556,7 +556,7 @@ export function MarketingLanding() {
           <div 
             className="absolute inset-0 pointer-events-none"
             style={{
-              background: 'radial-gradient(circle at center, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.7) 30%, transparent 70%)'
+              background: 'radial-gradient(circle at center, transparent 0%, transparent 30%, rgba(255, 255, 255, 0.7) 70%, rgba(255, 255, 255, 0.95) 100%)'
             }}
           />
 
