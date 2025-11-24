@@ -331,7 +331,7 @@ export function MarketingLanding() {
                   background: 'linear-gradient(to bottom, #FFFFFF 0%, #93C5FD 100%)'
                 }}
               >
-                <div className="text-5xl md:text-6xl font-semibold leading-none">5K+</div>
+                <div className="text-5xl md:text-6xl font-medium leading-none">5K+</div>
                 <div className="text-base md:text-lg font-light">Active users</div>
               </div>
 
@@ -339,7 +339,7 @@ export function MarketingLanding() {
               <div 
                 className="bg-gradient-to-br from-[#F5F5F5] to-[#E5E5E5] rounded-[20px] p-8 w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-between border border-gray-300"
               >
-                <div className="text-5xl md:text-6xl font-semibold text-[#1A1A1A] leading-none">78<span className="text-[#AAAAAA]">%</span></div>
+                <div className="text-5xl md:text-6xl font-medium text-[#1A1A1A] leading-none">78<span className="text-[#AAAAAA]">%</span></div>
                 <div className="text-base md:text-lg text-[#8A8A8A] font-light">Improve rate savings goals</div>
               </div>
             </div>
@@ -367,7 +367,7 @@ export function MarketingLanding() {
                   background: 'linear-gradient(to bottom, #FFFFFF 0%, #A7F3D0 100%)'
                 }}
               >
-                <div className="text-5xl md:text-6xl font-semibold text-[#1A1A1A] leading-none">25<span className="text-[#10B981]/50">%</span></div>
+                <div className="text-5xl md:text-6xl font-medium text-[#1A1A1A] leading-none">25<span className="text-[#10B981]/50">%</span></div>
                 <div className="text-base md:text-lg text-[#059669] font-light">Average spending reduction</div>
               </div>
 
@@ -375,7 +375,7 @@ export function MarketingLanding() {
               <div 
                 className="bg-gradient-to-br from-[#F5F5F5] to-[#E5E5E5] rounded-[20px] p-8 w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-between border border-gray-300"
               >
-                <div className="text-5xl md:text-6xl font-semibold text-[#1A1A1A] leading-none">6<span className="text-[#AAAAAA]">M</span></div>
+                <div className="text-5xl md:text-6xl font-medium text-[#1A1A1A] leading-none">6<span className="text-[#AAAAAA]">M</span></div>
                 <div className="text-base md:text-lg text-[#8A8A8A] font-light">Connected accounts on average</div>
               </div>
             </div>
@@ -483,7 +483,7 @@ export function MarketingLanding() {
 
                   {/* Reduced Turnover Card - Light Blue Gradient */}
                   <div className="bg-gradient-to-br from-[#A5C8FF] via-[#C5DBFF] to-[#E0EBFF] rounded-2xl p-8 border border-blue-200 relative overflow-hidden">
-                    <h3 className="text-3xl font-semibold text-[#1A1A1A] mb-6">Reduced<br />Turnover 27%</h3>
+                    <h3 className="text-3xl font-medium text-[#1A1A1A] mb-6">Reduced<br />Turnover 27%</h3>
                     <div className="relative h-32 opacity-20 mb-8">
                       <div className="absolute inset-0 flex items-center justify-center gap-4">
                         <div className="w-20 h-24 bg-white/30 rounded-lg transform rotate-6"></div>
