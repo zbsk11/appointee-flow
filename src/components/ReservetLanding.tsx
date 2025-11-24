@@ -359,9 +359,9 @@ export function ReservetLanding() {
                               id={item.data.id}
                               name={item.data.name}
                               slug={item.data.slug || ''}
-                              logoUrl={item.data.logo_path}
-                              coverImageUrl={item.data.cover_image_path}
-                              locations={[]}
+                              logoUrl={item.data.logo_url}
+                              coverImageUrl={item.data.cover_image_url}
+                              locations={item.data.locations || []}
                               onClick={() => {
                                 const url = item.data.slug ? `/shop/${item.data.slug}` : `/shop/${item.data.id}`;
                                 window.open(url, '_self');
