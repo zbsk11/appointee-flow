@@ -635,11 +635,11 @@ export const ShopDetail = () => {
               <div className="w-1/2">
                 <Card className="bg-white border border-border">
                   <CardContent className="p-6">
-                    <div className="flex items-start justify-between gap-6">
-                      {/* Left side - Logo and Categories */}
-                      <div className="flex-shrink-0 space-y-4">
+                    <div className="space-y-4">
+                      {/* Logo and Categories */}
+                      <div className="flex items-start gap-6">
                         {shop.logo_path && (
-                          <div>
+                          <div className="flex-shrink-0">
                             <img
                               src={`https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/shop-images/${shop.logo_path}`}
                               alt={`${shop.name} logo`}
@@ -647,7 +647,7 @@ export const ShopDetail = () => {
                             />
                           </div>
                         )}
-                        <div>
+                        <div className="flex-1">
                           <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
                             <Users className="h-4 w-4" />
                             <span>{providers.length} {providers.length === 1 ? 'Provider' : 'Providers'}</span>
@@ -667,33 +667,25 @@ export const ShopDetail = () => {
                         </div>
                       </div>
 
-                      {/* Right side - Address */}
+                      {/* Address - Full Width */}
                       {shopLocation && (
-                        <div className="flex-1 flex flex-col justify-center">
-                          <div className="flex items-start gap-2">
+                        <div className="pt-4 border-t border-border">
+                          <div className="flex items-start gap-2 mb-2">
                             <MapPin className="h-5 w-5 text-muted-foreground mt-0.5 flex-shrink-0" />
-                            <div>
-                              <p className="text-sm font-medium text-foreground mb-1">
-                                {shopLocation.line1}
+                            <div className="flex-1">
+                              <p className="text-sm font-medium text-foreground">
+                                {[shopLocation.line1, shopLocation.line2, shopLocation.city, shopLocation.postcode].filter(Boolean).join(", ")}
                               </p>
-                              {shopLocation.line2 && (
-                                <p className="text-sm text-muted-foreground mb-1">
-                                  {shopLocation.line2}
-                                </p>
-                              )}
-                              <p className="text-sm text-muted-foreground mb-2">
-                                {shopLocation.city}, {shopLocation.postcode}
-                              </p>
-                              <a
-                                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([shopLocation.line1, shopLocation.city, shopLocation.postcode].filter(Boolean).join(", "))}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-blue-500 hover:underline font-medium text-sm"
-                              >
-                                Get directions
-                              </a>
                             </div>
                           </div>
+                          <a
+                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([shopLocation.line1, shopLocation.city, shopLocation.postcode].filter(Boolean).join(", "))}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-blue-500 hover:underline font-medium text-sm inline-block ml-7"
+                          >
+                            Get directions
+                          </a>
                         </div>
                       )}
                     </div>
