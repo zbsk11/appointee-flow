@@ -700,7 +700,7 @@ export const ShopDetail = () => {
 
       <main className="bg-white">
 
-        <section className="max-w-7xl mx-auto lg:px-8 py-8 lg:py-8">
+        <section className="max-w-7xl mx-auto lg:px-8 py-4 lg:py-8">
           <div className="px-6">
             <h2 className="text-2xl font-bold mb-8 text-foreground">Service Providers</h2>
 
