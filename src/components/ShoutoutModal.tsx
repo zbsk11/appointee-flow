@@ -59,7 +59,7 @@ export const ShoutoutModal = ({
   return (
     <Dialog open={isOpen} onOpenChange={canClose ? onClose : undefined}>
       <DialogContent 
-        className="max-w-md"
+        className="sm:max-w-md"
         onPointerDownOutside={(e) => !canClose && e.preventDefault()}
         onEscapeKeyDown={(e) => !canClose && e.preventDefault()}
       >

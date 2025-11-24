@@ -390,7 +390,7 @@ export default function AdminSliders() {
 
       {/* Create Dialog */}
       <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Create New Slider Group</DialogTitle>
             <DialogDescription>
@@ -421,7 +421,7 @@ export default function AdminSliders() {
 
       {/* Edit Dialog */}
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Edit Slider Group</DialogTitle>
             <DialogDescription>
