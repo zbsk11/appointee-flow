@@ -1,14 +1,15 @@
 import { useState, useEffect, useRef } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, MapPin, Calendar, QrCode } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Navigation } from "./Navigation";
 import { SearchBar } from "./SearchBar";
 import { BusinessCard } from "./BusinessCard";
 import { ShopCard } from "./ShopCard";
 import { Footer } from "./Footer";
-import { SnowEffect } from "./SnowEffect";
+import { Input } from "./ui/input";
+
 import { Button } from "@/components/ui/button";
-import snowGround from "@/assets/snow-ground.png";
+
 import { SearchParams, BusinessWithReviews, ShopWithLocations } from "@/types/reservet";
 import { 
   getServiceCategories, 
@@ -196,43 +197,79 @@ export function ReservetLanding() {
   }
 
   return (
-    <div className="min-h-screen lg:bg-background" style={{ background: 'linear-gradient(rgb(220, 238, 255) 0%, white 15%)' }}>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
       <Navigation />
       
-      {/* Hero Section */}
-      <section className="relative overflow-hidden pt-24 pb-12 md:pt-32 md:pb-20 min-h-[70vh] md:min-h-[85vh] flex items-center px-4 md:px-8"
-        style={{
-          background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%)',
-        }}
-      >
-        <SnowEffect />
-
-        {/* Snow Ground - match /landing */}
-        <div className="absolute bottom-0 left-0 right-0 pointer-events-none">
-          <svg className="w-full h-32 md:h-40" viewBox="0 0 1200 120" preserveAspectRatio="none">
-            <path d="M0,60 C300,100 600,20 900,60 C1050,80 1150,90 1200,85 L1200,120 L0,120 Z" fill="#f8fafc" opacity="0.95" />
-          </svg>
+      {/* Hero Section - Professional Fresha Style */}
+      <section className="relative pt-32 pb-24 overflow-hidden">
+        {/* Gradient background splashes */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute top-0 left-0 w-[600px] h-[600px] bg-gradient-to-br from-blue-400/20 to-transparent rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
+          <div className="absolute top-1/3 right-0 w-[500px] h-[500px] bg-gradient-to-bl from-green-400/15 to-transparent rounded-full blur-3xl translate-x-1/3" />
+          <div className="absolute bottom-0 left-1/3 w-[400px] h-[400px] bg-gradient-to-tr from-blue-300/15 to-transparent rounded-full blur-3xl" />
         </div>
-
-        <div className="max-w-7xl mx-auto w-full relative z-[5]">
-          <div className="text-center mb-12 md:mb-20">
-            <h1 className="text-2xl md:text-6xl lg:text-7xl font-light text-white mb-6 md:mb-12 tracking-tight px-2 leading-relaxed md:leading-normal drop-shadow-lg">
-              don't just book it <span className="font-bold">Reservet.</span>
+        
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="text-center max-w-5xl mx-auto mb-12">
+            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-2 text-gray-900">
+              Book local selfcare services
             </h1>
-          </div>
-          
-          <div className="max-w-5xl mx-auto">
-            <SearchBar 
-              categories={categories} 
-              onSearch={handleSearch}
-            />
-          </div>
-          
-          {/* Live stats below search */}
-          <div className="text-center mt-8 md:mt-12">
-            <p className="text-sm md:text-lg text-white/90 drop-shadow-md">
-              <span className="font-bold text-green-400">{todayAppointmentsCount.toLocaleString()}</span> appointments booked today
+            <p className="text-sm md:text-base text-gray-500 mb-6 font-medium">
+              Don't just book it, Reservet.
             </p>
+            <p className="text-lg md:text-xl text-gray-600 mb-10">
+              Discover top-rated salons, barbers, medspas, wellness studios and beauty experts trusted by millions worldwide
+            </p>
+            
+            {/* Fresha-style search bar */}
+            <div className="bg-white rounded-2xl shadow-lg p-4 max-w-4xl mx-auto mb-8">
+              <div className="flex flex-col md:flex-row gap-3">
+                <div className="flex-1 flex items-center gap-2 px-4 py-3 bg-gray-50 rounded-xl">
+                  <Search className="w-5 h-5 text-gray-400" />
+                  <Input
+                    type="text"
+                    placeholder="All treatments and venues"
+                    className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 text-base"
+                  />
+                </div>
+                <div className="flex-1 flex items-center gap-2 px-4 py-3 bg-gray-50 rounded-xl">
+                  <MapPin className="w-5 h-5 text-gray-400" />
+                  <Input
+                    type="text"
+                    placeholder="Current location"
+                    className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 text-base"
+                  />
+                </div>
+                <div className="flex-1 flex items-center gap-2 px-4 py-3 bg-gray-50 rounded-xl">
+                  <Calendar className="w-5 h-5 text-gray-400" />
+                  <Input
+                    type="text"
+                    placeholder="Any time"
+                    className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 text-base"
+                  />
+                </div>
+                <Button 
+                  size="lg"
+                  className="px-8 py-6 text-base font-semibold rounded-xl bg-gray-900 hover:bg-gray-800"
+                >
+                  Search
+                </Button>
+              </div>
+            </div>
+            
+            {/* Live Stats */}
+            <div className="text-center">
+              <p className="text-lg font-medium text-gray-700 mb-4">
+                <span className="font-bold text-gray-900">{todayAppointmentsCount.toLocaleString()}</span> appointments booked today
+              </p>
+              <Button 
+                variant="outline" 
+                className="rounded-full border-gray-300 hover:bg-gray-50"
+              >
+                Get the app
+                <QrCode className="w-4 h-4 ml-2" />
+              </Button>
+            </div>
           </div>
         </div>
       </section>
