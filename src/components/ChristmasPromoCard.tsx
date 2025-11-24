@@ -8,15 +8,18 @@ export function ChristmasPromoCard() {
         {/* White floor */}
         <div className="absolute bottom-0 left-0 right-0 h-16 bg-white rounded-b-2xl" />
         
+        {/* Static snow decorations */}
+        <div className="absolute top-3 right-12 text-white text-3xl opacity-80">❄️</div>
+        <div className="absolute top-8 right-28 text-white text-xl opacity-70">❄️</div>
+        <div className="absolute top-14 right-16 text-white text-lg opacity-90">❄️</div>
+        <div className="absolute top-5 right-40 text-white text-2xl opacity-60">❄️</div>
+        <div className="absolute top-20 right-36 text-white text-base opacity-75">❄️</div>
+        <div className="absolute top-16 right-6 text-white text-sm opacity-85">❄️</div>
+        
         {/* Content */}
         <div className="relative z-10 p-6 pb-20">
           <div className="flex items-center justify-between">
             <div className="flex-1">
-              {/* Sparkle decorations */}
-              <div className="absolute top-2 right-16 text-white text-2xl">✨</div>
-              <div className="absolute top-8 right-32 text-white text-xl">⭐</div>
-              <div className="absolute top-12 right-24 text-white text-lg">✨</div>
-              
               <h3 className="text-white text-xl font-bold mb-2">
                 Get 2 months free
               </h3>
