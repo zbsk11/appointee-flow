@@ -492,7 +492,7 @@ export function MarketingLanding() {
                   <div className="bg-gradient-to-br from-[#A5C8FF] via-[#C5DBFF] to-[#E0EBFF] rounded-2xl p-8 border border-blue-200 relative overflow-hidden flex flex-col justify-between">
                     {/* Large faded RSVT text in background */}
                     <div 
-                      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[80px] md:text-[90px] font-bold leading-none pointer-events-none"
+                      className="absolute top-4 left-1/2 -translate-x-1/2 text-[80px] md:text-[90px] font-bold leading-none pointer-events-none"
                       style={{
                         color: 'rgba(255, 255, 255, 0.35)',
                         WebkitTextStroke: '1.5px rgba(255, 255, 255, 0.4)',
