@@ -286,68 +286,209 @@ export function MarketingLanding() {
         </div>
       </section>
 
-      {/* Stats Cards Section */}
-      <section className="py-20 px-6 md:px-8 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid md:grid-cols-4 gap-6">
-            <div className="bg-gradient-to-br from-teal-400 to-teal-500 rounded-3xl p-8 text-white">
-              <div className="text-6xl font-bold mb-2">5K+</div>
-              <div className="text-lg opacity-90">Active users</div>
-            </div>
-            
-            <div className="bg-gradient-to-br from-purple-100 to-purple-50 rounded-3xl p-8">
-              <div className="text-6xl font-bold text-gray-900 mb-2">78%</div>
-              <div className="text-lg text-gray-700">Improve rate savings goals</div>
+      {/* Why Choose Us + Empowered Managers - Unified Section */}
+      <section className="py-32 px-6 md:px-8 bg-white relative overflow-hidden">
+        {/* Subtle grid pattern background */}
+        <div className="absolute inset-0 opacity-[0.02]" style={{
+          backgroundImage: `linear-gradient(hsl(0, 0%, 60%) 1px, transparent 1px), linear-gradient(90deg, hsl(0, 0%, 60%) 1px, transparent 1px)`,
+          backgroundSize: '48px 48px'
+        }}></div>
+
+        <div className="max-w-7xl mx-auto relative z-10">
+          {/* Top Area: Why Choose Us + Stepped Stat Cards */}
+          <div className="flex flex-col lg:flex-row lg:items-center gap-16 mb-24">
+            {/* Left: Why Choose Us Text */}
+            <div className="lg:max-w-md space-y-6">
+              <p className="text-xs font-medium text-gray-400 tracking-[0.2em] uppercase">Why Choose Us</p>
+              <p className="text-2xl md:text-3xl text-[#1A1A1A] leading-[1.4] font-light">
+                Empowers professionals with{" "}
+                <span className="font-semibold bg-gradient-to-r from-teal-600 to-teal-500 bg-clip-text text-transparent">
+                  AI-driven
+                </span>{" "}
+                tools to optimize finances, boost savings, and drive success.
+              </p>
             </div>
 
-            <div className="bg-gradient-to-br from-green-100 to-green-50 rounded-3xl p-8">
-              <div className="text-6xl font-bold text-gray-900 mb-2">25%</div>
-              <div className="text-lg text-gray-700">Average spending reduction</div>
-            </div>
+            {/* Right: Stepped Stat Cards Grid */}
+            <div className="flex-1 relative">
+              <div className="grid grid-cols-2 gap-6 max-w-2xl ml-auto">
+                {/* Card 1 - Top Left */}
+                <div 
+                  className="bg-gradient-to-br from-teal-500 to-teal-400 rounded-[24px] p-8 text-white shadow-[0_8px_32px_rgba(20,184,166,0.25)] transform lg:-translate-y-8"
+                  style={{ boxShadow: '0 8px 32px rgba(20, 184, 166, 0.25)' }}
+                >
+                  <div className="text-5xl md:text-6xl font-bold mb-2 leading-none">5K+</div>
+                  <div className="text-base md:text-lg opacity-90 font-light">Active users</div>
+                </div>
 
-            <div className="bg-gradient-to-br from-blue-100 to-blue-50 rounded-3xl p-8">
-              <div className="text-6xl font-bold text-gray-900 mb-2">6</div>
-              <div className="text-lg text-gray-700">Connected accounts on average</div>
+                {/* Card 2 - Top Right */}
+                <div 
+                  className="bg-gradient-to-br from-teal-50 to-white rounded-[24px] p-8 shadow-[0_4px_24px_rgba(0,0,0,0.06)] transform lg:translate-y-4"
+                  style={{ boxShadow: '0 4px 24px rgba(0, 0, 0, 0.06)' }}
+                >
+                  <div className="text-5xl md:text-6xl font-bold text-[#0F1012] mb-2 leading-none">78%</div>
+                  <div className="text-base md:text-lg text-[#6A6A6A] font-light">Improve rate savings goals</div>
+                </div>
+
+                {/* Card 3 - Bottom Left */}
+                <div 
+                  className="bg-gradient-to-br from-teal-50 to-white rounded-[24px] p-8 shadow-[0_4px_24px_rgba(0,0,0,0.06)] transform lg:translate-y-4"
+                  style={{ boxShadow: '0 4px 24px rgba(0, 0, 0, 0.06)' }}
+                >
+                  <div className="text-5xl md:text-6xl font-bold text-[#0F1012] mb-2 leading-none">25%</div>
+                  <div className="text-base md:text-lg text-[#6A6A6A] font-light">Average spending reduction</div>
+                </div>
+
+                {/* Card 4 - Bottom Right */}
+                <div 
+                  className="bg-gradient-to-br from-teal-50 to-white rounded-[24px] p-8 shadow-[0_4px_24px_rgba(0,0,0,0.06)] transform lg:-translate-y-8"
+                  style={{ boxShadow: '0 4px 24px rgba(0, 0, 0, 0.06)' }}
+                >
+                  <div className="text-5xl md:text-6xl font-bold text-[#0F1012] mb-2 leading-none">6</div>
+                  <div className="text-base md:text-lg text-[#6A6A6A] font-light">Connected accounts on average</div>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Empowered Managers Section */}
-      <section className="py-20 px-6 md:px-8 bg-gradient-to-br from-gray-50 to-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+          {/* Connector Line + Circle */}
+          <div className="flex justify-center mb-16">
+            <div className="flex flex-col items-center">
+              <div className="w-px h-16 bg-gradient-to-b from-teal-200 to-transparent"></div>
+              <div className="w-3 h-3 rounded-full bg-teal-400 shadow-[0_0_12px_rgba(20,184,166,0.4)]"></div>
+              <div className="w-px h-16 bg-gradient-to-b from-teal-200 to-transparent"></div>
+            </div>
+          </div>
+
+          {/* Main Heading Block */}
+          <div className="text-center mb-20 max-w-4xl mx-auto">
+            <p className="text-xs font-medium text-gray-400 tracking-[0.2em] uppercase mb-4">Improve Manager Productivity</p>
+            <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-[#0F1012] mb-6 leading-[1.1]">
               Empowered Managers,<br />Higher Performing Teams
             </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Give your team the tools they need to succeed with comprehensive analytics and reporting.
+            <p className="text-lg md:text-xl text-[#6A6A6A] leading-[1.6] font-light max-w-2xl mx-auto">
+              Give your team the tools they need to succeed with comprehensive analytics, goal tracking, and growth insights.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8">
-            <div className="bg-white rounded-3xl p-8 shadow-lg">
-              <h3 className="text-2xl font-semibold text-gray-900 mb-4">Analytics</h3>
-              <p className="text-gray-600 mb-6">
-                Track team performance and identify areas for improvement with detailed analytics dashboards.
-              </p>
-              <img 
-                src={mofinChart} 
-                alt="Analytics Chart" 
-                className="w-full rounded-xl"
-              />
+          {/* Bottom 4-Card Grid */}
+          <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+            {/* Left Tall Card - OKRs & Goals */}
+            <div className="md:row-span-2 bg-white rounded-[28px] p-8 shadow-[0_4px_32px_rgba(0,0,0,0.06)] flex flex-col justify-between min-h-[500px]">
+              <div>
+                <h3 className="text-2xl font-semibold text-[#0F1012] mb-3">OKRs & Goals</h3>
+                <p className="text-sm text-[#6A6A6A] leading-relaxed font-light mb-8">
+                  Set objectives and key results to align team efforts toward shared outcomes.
+                </p>
+              </div>
+              
+              {/* Goals List UI Mockup */}
+              <div className="space-y-3">
+                <div className="bg-gradient-to-r from-teal-50 to-transparent rounded-xl p-4 border border-teal-100">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="w-8 h-8 rounded-full bg-teal-500 flex items-center justify-center">
+                      <CheckCircle className="w-4 h-4 text-white" />
+                    </div>
+                    <span className="text-sm font-medium text-[#0F1012]">Q1 Revenue Target</span>
+                  </div>
+                  <div className="h-2 bg-teal-100 rounded-full overflow-hidden ml-11">
+                    <div className="h-full bg-teal-500 rounded-full" style={{ width: '78%' }}></div>
+                  </div>
+                </div>
+
+                <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center">
+                      <Target className="w-4 h-4 text-white" />
+                    </div>
+                    <span className="text-sm font-medium text-[#0F1012]">Team Productivity</span>
+                  </div>
+                  <div className="h-2 bg-gray-200 rounded-full overflow-hidden ml-11">
+                    <div className="h-full bg-gray-400 rounded-full" style={{ width: '45%' }}></div>
+                  </div>
+                </div>
+
+                <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center">
+                      <Clock className="w-4 h-4 text-white" />
+                    </div>
+                    <span className="text-sm font-medium text-[#0F1012]">Customer Satisfaction</span>
+                  </div>
+                  <div className="h-2 bg-gray-200 rounded-full overflow-hidden ml-11">
+                    <div className="h-full bg-gray-400 rounded-full" style={{ width: '62%' }}></div>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div className="bg-gradient-to-br from-teal-500 to-teal-600 rounded-3xl p-8 shadow-lg text-white">
-              <h3 className="text-2xl font-semibold mb-4">Budget Planning</h3>
-              <p className="mb-8">
-                Create and manage budgets across teams with real-time tracking and alerts.
-              </p>
-              <img 
-                src={mofinCubes} 
-                alt="Budget Cubes" 
-                className="w-full rounded-xl"
-              />
+            {/* Middle Column - Two Stacked Cards */}
+            <div className="space-y-6">
+              {/* Analytics Card */}
+              <div className="bg-white rounded-[28px] p-7 shadow-[0_4px_32px_rgba(0,0,0,0.06)] min-h-[240px]">
+                <h3 className="text-xl font-semibold text-[#0F1012] mb-2">Analytics</h3>
+                <p className="text-xs text-[#6A6A6A] leading-relaxed font-light mb-6">
+                  Track performance metrics in real-time
+                </p>
+                <div className="relative h-24">
+                  <img 
+                    src={mofinChart} 
+                    alt="Analytics Chart" 
+                    className="w-full h-full object-contain opacity-80"
+                  />
+                </div>
+              </div>
+
+              {/* Grow Card */}
+              <div className="bg-white rounded-[28px] p-7 shadow-[0_4px_32px_rgba(0,0,0,0.06)] min-h-[240px]">
+                <h3 className="text-xl font-semibold text-[#0F1012] mb-2">Grow</h3>
+                <p className="text-xs text-[#6A6A6A] leading-relaxed font-light mb-6">
+                  Develop skills with personalized learning paths
+                </p>
+                <div className="flex items-center gap-3 bg-gradient-to-r from-teal-50 to-transparent rounded-xl p-4 border border-teal-100">
+                  <img 
+                    src={mofinProfiles} 
+                    alt="Profile" 
+                    className="w-10 h-10 rounded-full object-cover"
+                  />
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-[#0F1012]">Leadership Training</p>
+                    <p className="text-xs text-[#6A6A6A]">Next session: Tomorrow</p>
+                  </div>
+                  <Sparkles className="w-5 h-5 text-teal-500" />
+                </div>
+              </div>
+            </div>
+
+            {/* Right Tall Card - Reduced Turnover */}
+            <div className="md:row-span-2 bg-gradient-to-br from-teal-600 to-teal-500 rounded-[28px] p-8 shadow-[0_8px_32px_rgba(20,184,166,0.25)] flex flex-col justify-between text-white min-h-[500px]">
+              <div>
+                <h3 className="text-3xl md:text-4xl font-bold mb-3 leading-tight">Reduced<br />Turnover</h3>
+                <div className="text-6xl md:text-7xl font-bold mb-4">27%</div>
+                <p className="text-base opacity-90 font-light leading-relaxed">
+                  Companies using our platform see significantly lower employee turnover rates.
+                </p>
+              </div>
+              
+              {/* Simple line illustration */}
+              <div className="mt-8 relative h-32">
+                <svg className="w-full h-full" viewBox="0 0 200 100" fill="none">
+                  <path 
+                    d="M 0,80 Q 50,10 100,40 T 200,20" 
+                    stroke="rgba(255,255,255,0.3)" 
+                    strokeWidth="2" 
+                    fill="none"
+                  />
+                  <path 
+                    d="M 0,80 Q 50,60 100,70 T 200,60" 
+                    stroke="rgba(255,255,255,0.9)" 
+                    strokeWidth="3" 
+                    fill="none"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="200" cy="60" r="4" fill="white" />
+                </svg>
+              </div>
             </div>
           </div>
         </div>
