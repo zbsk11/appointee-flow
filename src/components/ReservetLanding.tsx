@@ -210,9 +210,11 @@ export function ReservetLanding() {
         
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center md:text-center max-w-6xl mx-auto mb-12">
-            <h1 className="text-left md:text-center text-3xl md:text-4xl lg:text-5xl font-bold mb-2 text-gray-900 px-4 md:px-0">
-              <span className="block md:inline">Don't just book it</span>
-              <span className="block md:inline md:ml-2">Reservet</span>
+            <h1 className="text-left md:text-center text-3xl md:text-4xl lg:text-5xl font-bold mb-6 md:mb-2 text-gray-900 px-4 md:px-0">
+              <span className="block md:hidden">Book local</span>
+              <span className="block md:hidden">selfcare services</span>
+              <span className="hidden md:inline">Don't just book it</span>
+              <span className="hidden md:inline md:ml-2">Reservet</span>
             </h1>
             <p className="hidden md:block text-xs md:text-sm text-gray-500 mb-10 font-medium">
               Your beauty and wellness journey starts here with endless options
