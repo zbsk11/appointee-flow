@@ -218,14 +218,6 @@ export function BusinessDetail() {
       {/* TOP (White): ends before tabs on desktop; ends before category badge on mobile */}
       <header className="relative bg-white">
         <div className="max-w-7xl mx-auto lg:px-8 pt-24 pb-10 lg:pb-16">
-          {/* Mobile: Back button on left */}
-          <div className="lg:hidden flex items-center justify-between py-6 mb-6 mx-4">
-            <Button onClick={() => navigate("/browse")} variant="outline">
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to search
-            </Button>
-          </div>
-
           {/* Desktop: Business name on left, back button on right */}
           <div className="hidden lg:flex items-start justify-between py-6 mb-6">
             <div className="space-y-3">
@@ -282,6 +274,14 @@ export function BusinessDetail() {
 
           {/* Mobile images only */}
           <div className="lg:hidden">
+            {/* Circular back button - overlaid on images */}
+            <button
+              onClick={() => navigate("/browse")}
+              className="absolute top-28 left-8 z-20 w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center hover:bg-gray-50 transition-colors"
+            >
+              <ArrowLeft className="h-5 w-5 text-foreground" />
+            </button>
+
             {/* Mobile status line - above images (only open/closed) */}
             <div className="px-6 mb-4">
               <div className="flex items-center gap-2 text-xs">
@@ -472,16 +472,16 @@ export function BusinessDetail() {
       <main className="bg-white">
         {/* Mobile contact card */}
         <section className="lg:hidden">
-          <div className="mx-4 px-6 py-6 space-y-3 -mt-4 bg-white rounded-t-3xl shadow-sm">
-            {/* Rating */}
-            <div className="flex items-center gap-2 pt-4">
+          <div className="mx-4 px-6 py-4 space-y-4 -mt-4 bg-white rounded-t-3xl shadow-sm">
+            {/* Rating - directly under images */}
+            <div className="flex items-center gap-2 pt-2">
               {renderStars(business.avg_rating)}
               <span className="font-semibold text-xs">{business.avg_rating.toFixed(1)}</span>
               <span className="text-xs text-muted-foreground">({business.reviews_count})</span>
             </div>
 
-            {/* Address and Phone */}
-            <div className="space-y-2">
+            {/* Address and Phone - with more whitespace above */}
+            <div className="space-y-2 pt-4">
               <div className="flex items-start gap-2">
                 <MapPin className="h-4 w-4 text-foreground mt-0.5 flex-shrink-0" />
                 <div>
@@ -499,11 +499,6 @@ export function BusinessDetail() {
                 </div>
               )}
             </div>
-
-            {/* Book Now Button */}
-            <Button className="w-full" onClick={() => navigate(`/booking/${business.id}`)}>
-              Book now
-            </Button>
           </div>
         </section>
 
