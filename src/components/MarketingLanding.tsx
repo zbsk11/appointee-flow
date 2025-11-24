@@ -507,9 +507,9 @@ export function MarketingLanding() {
 
       {/* Seamless Integrations Section */}
       <section className="relative py-24 px-6 md:px-8 bg-white overflow-hidden">
-        <div className="max-w-7xl mx-auto">
+        <div className="max-w-7xl mx-auto relative">
           {/* Grid with Square Cells and Logos */}
-          <div className="grid grid-cols-10 gap-4 mb-16">
+          <div className="grid grid-cols-10 gap-4">
             {(() => {
               const logos = [
                 { src: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/apple.png", alt: "Apple", position: 2 },
@@ -529,7 +529,7 @@ export function MarketingLanding() {
                 return (
                   <div 
                     key={i}
-                    className="aspect-square rounded-2xl border border-gray-200 flex items-center justify-center"
+                    className="aspect-square rounded-2xl flex items-center justify-center"
                     style={{ 
                       background: isCenter ? 'transparent' : 'linear-gradient(135deg, #F8F8F8 0%, #FFFFFF 100%)',
                       opacity: isCenter ? 0 : 1
@@ -548,9 +548,9 @@ export function MarketingLanding() {
             })()}
           </div>
 
-          {/* Center Content */}
-          <div className="text-center -mt-80 relative z-10">
-            <h2 className="text-4xl md:text-5xl font-medium text-[#1A1A1A] leading-[1.15]">
+          {/* Center Content - Positioned Absolutely */}
+          <div className="absolute inset-0 flex items-center justify-center">
+            <h2 className="text-4xl md:text-5xl font-medium text-[#1A1A1A] leading-[1.15] text-center">
               Seamless Integrations<br />
               With Your Entire Tech Stack
             </h2>
