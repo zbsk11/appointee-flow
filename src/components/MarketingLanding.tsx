@@ -16,10 +16,16 @@ export function MarketingLanding() {
       <MarketingNavigation />
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-32 pb-24 px-6 md:px-8 min-h-[750px] flex items-center" style={{
-        background: 'linear-gradient(135deg, hsl(200, 60%, 98%) 0%, hsl(0, 0%, 100%) 50%, hsl(210, 60%, 98%) 100%)'
-      }}>
-        {/* Decorative snow particles */}
+      <section className="relative overflow-hidden pt-20 md:pt-32 pb-20 md:pb-32 px-6 md:px-8">
+        {/* Large right-side radial gradient */}
+        <div 
+          className="absolute right-[-20%] top-0 bottom-0 w-[60%] pointer-events-none opacity-70 blur-3xl"
+          style={{
+            background: 'radial-gradient(circle at center, #e8c8ff, #f7d9ff, transparent 70%)'
+          }}
+        ></div>
+
+        {/* Subtle white snow dots */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-20 left-[10%] w-2 h-2 bg-white/60 rounded-full animate-float"></div>
           <div className="absolute top-40 right-[15%] w-1.5 h-1.5 bg-white/60 rounded-full animate-float animation-delay-1000"></div>
@@ -30,52 +36,59 @@ export function MarketingLanding() {
           <div className="absolute bottom-[30%] left-[40%] w-1.5 h-1.5 bg-white/60 rounded-full animate-float animation-delay-2500"></div>
         </div>
 
-        <div className="max-w-7xl mx-auto w-full relative z-10">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            {/* Left Content */}
-            <div className="space-y-6 max-w-xl">
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold leading-[1.15]">
-                <span className="text-[#1A1A1A]">Unlock Financial Clarity<br />with Mofin</span>
+        <div className="relative max-w-6xl mx-auto">
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-16">
+            {/* LEFT TEXT */}
+            <div className="relative z-20 max-w-xl w-full lg:w-auto">
+              <h1 
+                className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.15] mb-6"
+                style={{
+                  fontFamily: "var(--font-twklausanne), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+                }}
+              >
+                Unlock Financial <br />
+                Clarity with <span 
+                  className="bg-gradient-to-r from-[#b98bff] to-[#f08ad9] bg-clip-text text-transparent"
+                >
+                  Mofin
+                </span>
               </h1>
-              
-              <p className="text-base md:text-lg text-[#6D6D6D] leading-relaxed font-light">
-                Gain complete insight into your finances with Mofin's<br />easy-to-use tools for budgeting, tracking, and saving.
+
+              <p className="text-sm md:text-base text-[#6A6A6A] leading-relaxed mb-8">
+                Gain complete insight into your finances with Mofin's easy-to-use tools for budgeting, tracking, and saving.
               </p>
-              
+
               {/* Email Input + CTA Container */}
-              <div className="flex items-center gap-2 pt-4 bg-white border border-gray-200 rounded-full px-2 py-2 shadow-sm">
+              <form className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-white border border-gray-200 rounded-full p-1.5 shadow-sm max-w-md">
                 <input 
                   type="email" 
                   placeholder="Enter your email address" 
-                  className="flex-1 px-4 bg-transparent text-[#1A1A1A] placeholder:text-gray-400 focus:outline-none"
+                  className="flex-1 px-4 py-2 bg-transparent text-[#1A1A1A] placeholder:text-gray-400 focus:outline-none text-sm"
                 />
-                <Button 
-                  size="lg" 
-                  className="bg-[#1A1A1A] hover:bg-[#111111] text-white px-8 py-3 rounded-full font-medium shadow-md hover:shadow-lg transition-all duration-300 shrink-0"
+                <button 
+                  type="submit"
+                  className="bg-[#1A1A1A] hover:bg-[#2A2A2A] text-white px-6 py-3 rounded-full font-medium text-sm shadow-md hover:shadow-lg transition-all duration-300 whitespace-nowrap"
                 >
                   Get Started
-                </Button>
-              </div>
+                </button>
+              </form>
             </div>
 
-            {/* Right Phone Mockup */}
-            <div className="relative flex justify-center lg:justify-end">
-              <div className="relative">
-                {/* Light blue glow behind phone */}
-                <div 
-                  className="absolute inset-0 blur-[80px] opacity-40 animate-glow" 
-                  style={{
-                    background: 'linear-gradient(135deg, hsl(200, 70%, 75%) 0%, hsl(210, 70%, 80%) 100%)',
-                    transform: 'scale(1.2)'
-                  }}
-                ></div>
-                
-                <img 
-                  src="https://hgdwzturcvsbobsxwfso.supabase.co/storage/v1/object/public/landing-assets/phoneHero.png"
-                  alt="Mofin App" 
-                  className="relative w-[280px] md:w-[350px] drop-shadow-[0_25px_50px_rgba(0,0,0,0.15)]"
-                />
-              </div>
+            {/* RIGHT PHONE ASSET */}
+            <div className="relative z-10 lg:translate-x-8">
+              {/* Local radial glow behind phone only */}
+              <div 
+                className="absolute inset-[-15%] opacity-80 blur-2xl pointer-events-none"
+                style={{
+                  background: 'radial-gradient(circle, #e8c8ff, transparent 60%)'
+                }}
+              ></div>
+
+              <img
+                src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/phoneHero.png"
+                alt="Mofin app preview"
+                className="relative w-[45vw] sm:w-[260px] lg:w-[300px] h-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.12)]"
+              />
             </div>
           </div>
         </div>
