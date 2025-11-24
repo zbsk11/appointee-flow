@@ -70,6 +70,7 @@ const App = () => (
             <Route path="/business/:businessId" element={<BusinessDetail />} />
             <Route path="/shop/:shopSlug" element={<ShopDetail />} />
             <Route path="/shop/:shopId" element={<ShopDetail />} />
+            <Route path="/book/:businessId" element={<BookingPage />} />
             <Route path="/book/:businessId/service/:serviceId" element={<BookingPage />} />
             <Route path="/reschedule-approve/:changeId" element={<RescheduleApproval />} />
             <Route path="/setup-users" element={<SetupBusinessUsers />} />
