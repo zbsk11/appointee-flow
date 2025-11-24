@@ -6,6 +6,7 @@ import { SearchBar } from "./SearchBar";
 import { BusinessCard } from "./BusinessCard";
 import { ShopCard } from "./ShopCard";
 import { Footer } from "./Footer";
+import { AnimatedGradientBackground } from "./AnimatedGradientBackground";
 
 import { Button } from "@/components/ui/button";
 
@@ -197,15 +198,8 @@ export function ReservetLanding() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 relative">
-      {/* Gradient background splashes - Full page but fading */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none" style={{ maxHeight: '100vh' }}>
-        <div className="absolute top-0 left-0 w-[600px] h-[600px] bg-gradient-to-br from-blue-400/50 to-transparent rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
-        <div className="absolute top-1/3 right-0 w-[500px] h-[500px] bg-gradient-to-bl from-green-400/40 to-transparent rounded-full blur-3xl translate-x-1/3" />
-        <div className="absolute top-1/2 left-1/3 w-[400px] h-[400px] bg-gradient-to-tr from-blue-300/40 to-transparent rounded-full blur-3xl" />
-        <div className="absolute bottom-0 right-1/4 w-[350px] h-[350px] bg-gradient-to-tl from-green-300/30 to-transparent rounded-full blur-3xl" />
-        {/* Fade out gradient at bottom */}
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white to-transparent" />
-      </div>
+      {/* Animated gradient splashes */}
+      <AnimatedGradientBackground />
       
       <Navigation />
       
