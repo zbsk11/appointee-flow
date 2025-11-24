@@ -636,8 +636,8 @@ export const ShopDetail = () => {
                 <Card className="bg-white border border-border">
                   <CardContent className="p-6">
                     <div className="space-y-4">
-                      {/* Logo and Categories */}
-                      <div className="flex items-start gap-6">
+                      {/* Logo on left, Categories and count on right */}
+                      <div className="flex items-start justify-between gap-6">
                         {shop.logo_path && (
                           <div className="flex-shrink-0">
                             <img
@@ -647,13 +647,13 @@ export const ShopDetail = () => {
                             />
                           </div>
                         )}
-                        <div className="flex-1">
+                        <div className="flex-1 flex flex-col items-end text-right">
                           <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
                             <Users className="h-4 w-4" />
                             <span>{providers.length} {providers.length === 1 ? 'Provider' : 'Providers'}</span>
                           </div>
                           {providers.length > 0 && (
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex flex-wrap gap-2 justify-end">
                               {Array.from(new Set(providers.map(p => p.category).filter(Boolean))).map((category) => {
                                 const colorClass = categoryColors[category?.toLowerCase()] || "bg-muted text-foreground border-muted";
                                 return (
