@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Settings as SettingsIcon, Save, Bell, Clock, Shield, X, AlertCircle } from "lucide-react";
+import { Settings as SettingsIcon, Save, Bell, Clock, Shield, X, AlertCircle, Store, Trash2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,14 +7,21 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { getUserBusiness } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 
 export default function Settings() {
+  const navigate = useNavigate();
   const [business, setBusiness] = useState<any>(null);
+  const [shop, setShop] = useState<any>(null);
+  const [shopMembersCount, setShopMembersCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [closingShop, setClosingShop] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   
   const [settings, setSettings] = useState({
     booking_notice_min: 60,
@@ -64,6 +71,26 @@ export default function Settings() {
         };
         setSettings(loadedSettings);
         setOriginalSettings(loadedSettings);
+
+        // Check if business owns a shop
+        const { data: ownedShop, error: shopError } = await supabase
+          .from('shops')
+          .select('*')
+          .eq('owner_business_id', businessData.id)
+          .single();
+
+        if (!shopError && ownedShop) {
+          setShop(ownedShop);
+
+          // Count shop members (excluding the owner)
+          const { count } = await supabase
+            .from('shop_members')
+            .select('*', { count: 'exact', head: true })
+            .eq('shop_id', ownedShop.id)
+            .neq('business_id', businessData.id);
+
+          setShopMembersCount(count || 0);
+        }
       }
     } catch (error) {
       console.error('Error loading settings:', error);
@@ -102,6 +129,34 @@ export default function Settings() {
 
   const updateSetting = (key: string, value: any) => {
     setSettings(prev => ({ ...prev, [key]: value }));
+  };
+
+  const handleCloseShop = async () => {
+    if (!shop) return;
+
+    setClosingShop(true);
+    try {
+      // Delete the shop - cascade deletes will handle shop_members, shop_locations, shop_images, etc.
+      const { error } = await supabase
+        .from('shops')
+        .delete()
+        .eq('id', shop.id);
+
+      if (error) throw error;
+
+      toast.success("Shop closed successfully");
+      setDeleteDialogOpen(false);
+      setShop(null);
+      setShopMembersCount(0);
+      
+      // Reload data to reflect changes
+      await loadData();
+    } catch (error: any) {
+      console.error('Error closing shop:', error);
+      toast.error(error.message || "Failed to close shop");
+    } finally {
+      setClosingShop(false);
+    }
   };
 
   if (loading) {
@@ -293,6 +348,96 @@ export default function Settings() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Close Shop Section */}
+      {shop && (
+        <Card className="bg-gradient-to-br from-red-50/50 to-orange-50/50 dark:from-red-950/10 dark:to-orange-950/10 border-red-200 dark:border-red-900/30">
+          <CardHeader className="px-4 md:px-6 pb-3">
+            <CardTitle className="flex items-center space-x-2 text-base md:text-lg text-red-600 dark:text-red-400">
+              <Store className="w-4 h-4 md:w-5 md:h-5" />
+              <span>Danger Zone</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 md:space-y-4 px-4 md:px-6">
+            <div className="flex items-center justify-between gap-4">
+              <div className="space-y-0.5 flex-1 min-w-0">
+                <Label className="text-xs md:text-sm text-red-700 dark:text-red-400">Close Shop</Label>
+                <p className="text-[10px] md:text-sm text-red-600 dark:text-red-400">
+                  Permanently delete your shop "{shop.name}". This action cannot be undone.
+                </p>
+                {shopMembersCount > 0 && (
+                  <div className="flex items-center gap-2 mt-2 p-2 bg-red-100 dark:bg-red-950/30 rounded-md border border-red-200 dark:border-red-900">
+                    <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 flex-shrink-0" />
+                    <p className="text-[10px] md:text-xs text-red-700 dark:text-red-400">
+                      {shopMembersCount} {shopMembersCount === 1 ? 'member' : 'members'} will be removed from this shop
+                    </p>
+                  </div>
+                )}
+              </div>
+              <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+                <AlertDialogTrigger asChild>
+                  <Button 
+                    variant="destructive" 
+                    size="sm" 
+                    className="h-8 text-xs whitespace-nowrap"
+                  >
+                    <Trash2 className="w-3 h-3 md:w-4 md:h-4 mr-1" />
+                    Close Shop
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle className="flex items-center gap-2">
+                      <AlertCircle className="w-5 h-5 text-red-600" />
+                      Close Shop - Are you absolutely sure?
+                    </AlertDialogTitle>
+                    <AlertDialogDescription className="space-y-3">
+                      <p>
+                        This action cannot be undone. This will permanently delete your shop <strong>"{shop.name}"</strong> and all associated data.
+                      </p>
+                      {shopMembersCount > 0 && (
+                        <div className="p-3 bg-red-50 dark:bg-red-950/30 rounded-md border border-red-200 dark:border-red-900">
+                          <p className="text-sm font-semibold text-red-900 dark:text-red-300 mb-1">
+                            Warning: Shop Members Will Be Removed
+                          </p>
+                          <p className="text-xs text-red-700 dark:text-red-400">
+                            <strong>{shopMembersCount}</strong> {shopMembersCount === 1 ? 'member' : 'members'} will be removed from this shop. They will lose access to this shop immediately.
+                          </p>
+                        </div>
+                      )}
+                      <div className="p-3 bg-amber-50 dark:bg-amber-950/30 rounded-md border border-amber-200 dark:border-amber-900">
+                        <p className="text-xs text-amber-900 dark:text-amber-300">
+                          After closing the shop, you will be able to create a new shop if you have an active premium subscription.
+                        </p>
+                      </div>
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel disabled={closingShop}>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={handleCloseShop}
+                      disabled={closingShop}
+                      className="bg-red-600 hover:bg-red-700"
+                    >
+                      {closingShop ? (
+                        <>
+                          <span className="animate-spin mr-2">⏳</span>
+                          Closing...
+                        </>
+                      ) : (
+                        <>
+                          <Trash2 className="w-4 h-4 mr-2" />
+                          Yes, Close Shop
+                        </>
+                      )}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Save Changes Dialog - Floating */}
       {showSaveDialog && (
