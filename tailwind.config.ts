@@ -17,6 +17,7 @@ export default {
         'playfair': ['Playfair Display', 'serif'],
         'dm-sans': ['DM Sans', 'sans-serif'],
         'roboto': ['Roboto', 'sans-serif'],
+        'poppins': ['Poppins', 'sans-serif'],
         'sans': ['Inter', 'sans-serif'],
       },
       colors: {
