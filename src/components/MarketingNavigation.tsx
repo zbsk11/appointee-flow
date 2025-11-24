@@ -28,7 +28,7 @@ export function MarketingNavigation() {
             <h1 className={`text-2xl font-bold transition-colors duration-300 ${
               isScrolled ? 'text-[#1A1A1A]' : 'text-[#1A1A1A]'
             }`}>
-              Mofin
+              Reservet
             </h1>
           </Link>
           
