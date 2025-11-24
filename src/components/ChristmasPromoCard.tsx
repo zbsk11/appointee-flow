@@ -5,7 +5,7 @@ export function ChristmasPromoCard() {
   return (
     <Link to="/landing" className="block md:hidden mb-6">
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-black to-gray-900 shadow-lg h-[136px]">
-        {/* Irregular white floor (snow) - dips down on right side */}
+        {/* Irregular white floor (snow) - elevated on left, dips on right */}
         <div className="absolute bottom-0 left-0 right-0 h-20">
           <svg
             className="absolute bottom-0 w-full h-full"
@@ -14,7 +14,7 @@ export function ChristmasPromoCard() {
             xmlns="http://www.w3.org/2000/svg"
           >
             <path
-              d="M0,30 Q50,20 100,25 Q150,22 200,35 Q250,50 300,60 Q350,65 400,70 L400,80 L0,80 Z"
+              d="M0,60 Q50,55 100,50 Q150,45 200,35 Q250,25 300,20 Q350,18 400,15 L400,80 L0,80 Z"
               fill="white"
             />
           </svg>
