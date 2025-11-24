@@ -16,6 +16,7 @@ export default {
       fontFamily: {
         'playfair': ['Playfair Display', 'serif'],
         'dm-sans': ['DM Sans', 'sans-serif'],
+        'roboto': ['Roboto', 'sans-serif'],
         'sans': ['Inter', 'sans-serif'],
       },
       colors: {
