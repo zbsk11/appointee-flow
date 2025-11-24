@@ -16,8 +16,8 @@ export function MarketingLanding() {
       <MarketingNavigation />
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-20 md:pt-32 pb-20 md:pb-32 px-6 md:px-8">
-        {/* Freeform light blue gradient - shifted right, stretched to bottom */}
+      <section className="relative overflow-hidden pt-20 md:pt-24 pb-0 px-6 md:px-8">
+        {/* Freeform light blue gradient - shifted right, stretched from bottom */}
         <div 
           className="absolute left-[60%] bottom-0 -translate-x-1/2 w-[70%] h-full pointer-events-none opacity-85 blur-[80px] z-10"
           style={{
@@ -38,9 +38,9 @@ export function MarketingLanding() {
         </div>
 
         <div className="relative max-w-6xl mx-auto z-20">
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-16">
+          <div className="flex flex-col lg:flex-row items-end justify-between gap-8 lg:gap-16">
             {/* LEFT TEXT */}
-            <div className="relative max-w-xl w-full lg:w-auto">
+            <div className="relative max-w-xl w-full lg:w-auto pb-8 lg:pb-12">
               <h1 
                 className="text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.15] mb-6"
                 style={{
@@ -71,8 +71,8 @@ export function MarketingLanding() {
               </form>
             </div>
 
-            {/* RIGHT PHONE ASSET */}
-            <div className="relative lg:translate-x-8">
+            {/* RIGHT PHONE ASSET - anchored to bottom */}
+            <div className="relative lg:translate-x-8 self-end">
               {/* Local radial glow behind phone only */}
               <div 
                 className="absolute inset-[-15%] opacity-70 blur-2xl pointer-events-none"
