@@ -7,6 +7,7 @@ import { BusinessCard } from "./BusinessCard";
 import { ShopCard } from "./ShopCard";
 import { Footer } from "./Footer";
 import { AnimatedGradientBackground } from "./AnimatedGradientBackground";
+import { ChristmasPromoCard } from "./ChristmasPromoCard";
 
 import { Button } from "@/components/ui/button";
 
@@ -232,6 +233,9 @@ export function ReservetLanding() {
       {/* Main Content */}
       <main className="relative z-10">
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 md:py-8">
+        
+        {/* Christmas Promo Card - Mobile Only */}
+        <ChristmasPromoCard />
         
         {/* Search Results */}
         {searchLoading ? (
