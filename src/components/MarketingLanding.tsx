@@ -578,43 +578,6 @@ export function MarketingLanding() {
         </div>
       </section>
 
-      {/* Every Tool Section */}
-      <section className="py-20 px-6 md:px-8 bg-gradient-to-br from-green-50 to-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-8">
-                Every Tool You Need To Power Strategic HR
-              </h2>
-              
-              <div className="space-y-6">
-                {[
-                  { icon: Users, text: "• HR Analytics" },
-                  { icon: Calendar, text: "• PTO Tracking" },
-                  { icon: CheckCircle, text: "• Performance Reviews" },
-                  { icon: Shield, text: "• Security" }
-                ].map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
-                      <item.icon className="w-6 h-6 text-green-600" />
-                    </div>
-                    <span className="text-xl text-gray-700">{item.text}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="bg-gradient-to-br from-green-100 to-green-50 rounded-3xl p-8 shadow-lg">
-              <img 
-                src={mofinProfiles} 
-                alt="Profiles" 
-                className="w-64 mx-auto drop-shadow-xl"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* One Platform CTA Section */}
       <section className="py-20 px-6 md:px-8 bg-white">
         <div className="max-w-7xl mx-auto text-center">
