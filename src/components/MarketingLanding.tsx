@@ -386,7 +386,14 @@ export function MarketingLanding() {
       {/* Empowered Managers Section */}
       <section className="py-20 px-6 md:px-8 bg-white">
         <div className="max-w-7xl mx-auto">
-          <div className="border border-gray-200 rounded-[40px] p-12 md:p-16">
+          <div className="rounded-[40px] p-12 md:p-16 relative overflow-hidden">
+            {/* Fading border effect */}
+            <div className="absolute inset-0 rounded-[40px] pointer-events-none" style={{
+              border: '1px solid transparent',
+              background: 'linear-gradient(white, white) padding-box, linear-gradient(to bottom, #E5E5E5 0%, rgba(229, 229, 229, 0.3) 70%, transparent 100%) border-box'
+            }}></div>
+            
+            <div className="relative z-10">
             {/* Header */}
             <div className="text-center mb-16">
               <p className="text-blue-500 text-sm font-medium mb-4">Improve Manager Productivity</p>
@@ -501,12 +508,13 @@ export function MarketingLanding() {
                 </div>
               </div>
             </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Seamless Integrations Section */}
-      <section className="relative py-24 px-6 md:px-8 bg-white overflow-hidden">
+      <section className="relative py-16 px-6 md:px-8 bg-white overflow-hidden">
         <div className="max-w-7xl mx-auto relative">
           {/* Grid with Square Cells and Logos */}
           <div className="grid grid-cols-10 gap-4">
