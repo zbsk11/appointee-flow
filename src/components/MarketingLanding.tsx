@@ -505,6 +505,92 @@ export function MarketingLanding() {
         </div>
       </section>
 
+      {/* Seamless Integrations Section */}
+      <section className="relative py-24 px-6 md:px-8 bg-white overflow-hidden">
+        {/* Grid Background Pattern */}
+        <div className="absolute inset-0 grid grid-cols-8 grid-rows-5 gap-4 p-8 opacity-40">
+          {Array.from({ length: 40 }).map((_, i) => (
+            <div 
+              key={i} 
+              className="rounded-2xl border border-gray-200"
+              style={{ 
+                background: 'linear-gradient(135deg, #F8F8F8 0%, #FFFFFF 100%)'
+              }}
+            />
+          ))}
+        </div>
+
+        {/* Scattered Logo Images */}
+        <div className="absolute inset-0">
+          {/* Discord-style position - top left */}
+          <img 
+            src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/apple.png"
+            alt="Apple"
+            className="absolute top-[15%] left-[8%] w-12 h-12 object-contain opacity-80"
+          />
+          
+          {/* Google-style position - top center-right */}
+          <img 
+            src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/google.png"
+            alt="Google"
+            className="absolute top-[20%] right-[15%] w-12 h-12 object-contain opacity-80"
+          />
+
+          {/* Calendar position - middle left */}
+          <img 
+            src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/calendar.png"
+            alt="Calendar"
+            className="absolute top-[45%] left-[12%] w-12 h-12 object-contain opacity-80"
+          />
+
+          {/* Stripe position - middle center */}
+          <img 
+            src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/stripe.png"
+            alt="Stripe"
+            className="absolute top-[30%] left-[45%] w-14 h-14 object-contain opacity-80"
+          />
+
+          {/* Android position - bottom left */}
+          <img 
+            src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/android.png"
+            alt="Android"
+            className="absolute bottom-[20%] left-[18%] w-12 h-12 object-contain opacity-80"
+          />
+
+          {/* Apple2 position - bottom right */}
+          <img 
+            src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/Apple2.png"
+            alt="Apple"
+            className="absolute bottom-[25%] right-[20%] w-12 h-12 object-contain opacity-80"
+          />
+
+          {/* Additional scattered positions for visual balance */}
+          <img 
+            src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/google.png"
+            alt="Google"
+            className="absolute top-[60%] right-[10%] w-10 h-10 object-contain opacity-60"
+          />
+
+          <img 
+            src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/stripe.png"
+            alt="Stripe"
+            className="absolute bottom-[40%] right-[35%] w-11 h-11 object-contain opacity-70"
+          />
+        </div>
+
+        {/* Center Content */}
+        <div className="relative z-10 max-w-4xl mx-auto text-center">
+          <h2 className="text-4xl md:text-5xl font-medium text-[#1A1A1A] mb-6 leading-[1.15]">
+            Seamless Integrations<br />
+            With Your Entire Tech Stack
+          </h2>
+          
+          <button className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-8 py-3.5 rounded-full font-medium text-sm shadow-md hover:shadow-lg transition-all duration-300">
+            See All Integrations
+          </button>
+        </div>
+      </section>
+
       {/* Every Tool Section */}
       <section className="py-20 px-6 md:px-8 bg-gradient-to-br from-green-50 to-white">
         <div className="max-w-7xl mx-auto">
