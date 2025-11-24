@@ -328,7 +328,7 @@ export function MarketingLanding() {
               <div 
                 className="rounded-[20px] p-8 text-[#1A1A1A] w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-between border border-gray-300"
                 style={{
-                  background: 'linear-gradient(to bottom, rgba(255,255,255,0.1) 0%, #93C5FD 100%)'
+                  background: 'linear-gradient(to bottom, #FFFFFF 0%, #93C5FD 100%)'
                 }}
               >
                 <div className="text-5xl md:text-6xl font-light leading-none">5K+</div>
@@ -364,7 +364,7 @@ export function MarketingLanding() {
               <div 
                 className="rounded-[20px] p-8 w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-between border border-gray-300"
                 style={{
-                  background: 'linear-gradient(to bottom, rgba(255,255,255,0.1) 0%, #A7F3D0 100%)'
+                  background: 'linear-gradient(to bottom, #FFFFFF 0%, #A7F3D0 100%)'
                 }}
               >
                 <div className="text-5xl md:text-6xl font-light text-[#1A1A1A] leading-none">25<span className="text-[#10B981]/50">%</span></div>
