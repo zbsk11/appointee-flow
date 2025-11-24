@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 const customerTopics = [
   { value: "booking", label: "I booked an appointment with a business on Reservet" },
@@ -89,12 +90,60 @@ export default function ContactSupport() {
       return;
     }
 
-    // In a real app, this would send the email with attachments
-    toast.success("Your support request has been sent! We'll get back to you soon.");
-    
-    // Reset form
-    setFormData({ topic: "", email: "", reason: "", description: "" });
-    setFiles([]);
+    try {
+      // Create support ticket
+      const { data: ticket, error: ticketError } = await supabase
+        .from('support_tickets')
+        .insert({
+          user_type: type,
+          contact_reason: formData.topic,
+          specific_reason: formData.reason,
+          email: formData.email,
+          description: formData.description,
+        })
+        .select()
+        .single();
+
+      if (ticketError) throw ticketError;
+
+      // Upload files if any
+      if (files.length > 0 && ticket) {
+        const uploadPromises = files.map(async (file) => {
+          const fileName = `${ticket.id}/${Date.now()}-${file.name}`;
+          
+          // Upload to storage
+          const { error: uploadError } = await supabase.storage
+            .from('support-attachments')
+            .upload(fileName, file);
+
+          if (uploadError) throw uploadError;
+
+          // Create attachment record
+          const { error: attachmentError } = await supabase
+            .from('support_ticket_attachments')
+            .insert({
+              ticket_id: ticket.id,
+              file_name: file.name,
+              file_path: fileName,
+              file_size: file.size,
+              mime_type: file.type,
+            });
+
+          if (attachmentError) throw attachmentError;
+        });
+
+        await Promise.all(uploadPromises);
+      }
+
+      toast.success("Your support request has been sent! We'll get back to you soon.");
+      
+      // Reset form
+      setFormData({ topic: "", email: "", reason: "", description: "" });
+      setFiles([]);
+    } catch (error: any) {
+      console.error("Error submitting support ticket:", error);
+      toast.error("Failed to submit support request. Please try again.");
+    }
   };
 
   return (
