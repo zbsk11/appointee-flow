@@ -117,7 +117,7 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
   };
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-sidebar-border min-w-[60px]">
+    <Sidebar collapsible="icon" className="border-r border-sidebar-border min-w-[60px] z-50">
       <SidebarHeader>
         <div className="flex items-center space-x-3">
           <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
@@ -309,6 +309,14 @@ export default function PortalLayout() {
     toast.success("Opening booking dialog...");
   };
 
+  const mobileNavItems = [
+    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, path: "/portal/dashboard" },
+    { id: "calendar", label: "Calendar", icon: CalendarIcon, path: "/portal/calendar" },
+    { id: "payments", label: "Payments", icon: CreditCard, path: "/portal/payments" },
+    { id: "profile", label: "Profile", icon: Building2, path: "/portal/profile" },
+    { id: "settings", label: "Settings", icon: Settings, path: "/portal/settings" },
+  ];
+
   return (
     <SidebarProvider defaultOpen={true}>
       <div className="min-h-screen bg-gradient-to-br from-[hsl(213_100%_98%)] via-background to-[hsl(220_91%_96%)] w-full flex">
@@ -382,9 +390,36 @@ export default function PortalLayout() {
           </header>
 
           {/* Content Area */}
-          <main className="flex-1 overflow-auto">
+          <main className="flex-1 overflow-auto pb-20 lg:pb-0">
             <Outlet />
           </main>
+
+          {/* Mobile Bottom Tab Bar - Only visible on mobile */}
+          <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur-md border-t border-border">
+            <div className="flex items-center justify-around px-2 py-2">
+              {mobileNavItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = currentPath === item.path;
+                
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => navigate(item.path)}
+                    className={`flex flex-col items-center justify-center gap-1 px-3 py-2 rounded-lg transition-colors ${
+                      isActive 
+                        ? 'text-primary bg-primary/10' 
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                    }`}
+                  >
+                    <Icon className={`w-5 h-5 ${isActive ? 'text-primary' : ''}`} />
+                    <span className={`text-[10px] font-medium ${isActive ? 'text-primary' : ''}`}>
+                      {item.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
         </SidebarInset>
       </div>
 
