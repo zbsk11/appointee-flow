@@ -516,6 +516,10 @@ export function MarketingLanding() {
                 { src: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/google.png", alt: "Google", position: 7 },
                 { src: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/calendar.png", alt: "Calendar", position: 11 },
                 { src: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/stripe.png", alt: "Stripe", position: 18 },
+                { src: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/monday.png", alt: "Monday", position: 4 },
+                { src: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/asana.png", alt: "Asana", position: 14 },
+                { src: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/jira.png", alt: "Jira", position: 41 },
+                { src: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/webflow.png", alt: "Webflow", position: 53 },
                 { src: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/android.png", alt: "Android", position: 48 },
                 { src: "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/Apple2.png", alt: "Apple 2", position: 56 },
               ];
