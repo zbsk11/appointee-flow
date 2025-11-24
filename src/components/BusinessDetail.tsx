@@ -218,12 +218,66 @@ export function BusinessDetail() {
       {/* TOP (White): ends before tabs on desktop; ends before category badge on mobile */}
       <header className="relative bg-white">
         <div className="max-w-7xl mx-auto lg:px-8 pt-24 pb-10 lg:pb-16">
-          <div className="flex items-center justify-between py-6 mb-6 mx-4 lg:mx-0">
+          {/* Mobile: Back button on left */}
+          <div className="lg:hidden flex items-center justify-between py-6 mb-6 mx-4">
             <Button onClick={() => navigate("/browse")} variant="outline">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to search
             </Button>
-            <h1 className="hidden lg:block text-xl lg:text-4xl font-bold text-foreground">{business.name}</h1>
+          </div>
+
+          {/* Desktop: Business name on left, back button on right */}
+          <div className="hidden lg:flex items-start justify-between py-6 mb-6">
+            <div className="space-y-3">
+              <h1 className="text-4xl font-bold text-foreground">{business.name}</h1>
+              <div className="flex items-center gap-3 text-sm">
+                {/* Stars and rating */}
+                <div className="flex items-center gap-1">
+                  {renderStars(business.avg_rating)}
+                  <span className="font-semibold ml-1">{business.avg_rating.toFixed(1)}</span>
+                  <span className="text-muted-foreground">({business.reviews_count})</span>
+                </div>
+
+                <span className="text-muted-foreground">•</span>
+
+                {/* Open/Closed status */}
+                {(() => {
+                  const status = getBusinessStatus();
+                  return (
+                    <div className="flex items-center gap-2">
+                      <div className={`w-2 h-2 rounded-full ${status.isOpen ? 'bg-green-500' : 'bg-red-500'}`} />
+                      <span className={status.isOpen ? 'text-green-600' : 'text-red-600'}>
+                        {status.message}
+                      </span>
+                      {status.nextChange && (
+                        <span className="text-muted-foreground">- {status.nextChange}</span>
+                      )}
+                    </div>
+                  );
+                })()}
+
+                <span className="text-muted-foreground">•</span>
+
+                {/* Address */}
+                <span className="text-muted-foreground">
+                  {[business.line1, business.city].filter(Boolean).join(", ")}
+                </span>
+
+                {/* Get directions button */}
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([business.line1, business.city, business.postcode].filter(Boolean).join(", "))}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline font-medium"
+                >
+                  Get directions
+                </a>
+              </div>
+            </div>
+            <Button onClick={() => navigate("/browse")} variant="outline">
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to search
+            </Button>
           </div>
 
           {/* Mobile images only */}
