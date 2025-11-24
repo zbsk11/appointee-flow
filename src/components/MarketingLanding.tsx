@@ -383,37 +383,117 @@ export function MarketingLanding() {
         </div>
       </section>
 
-      {/* Seamless Integrations Section */}
+      {/* Empowered Managers Section */}
       <section className="py-20 px-6 md:px-8 bg-white">
-        <div className="max-w-7xl mx-auto text-center">
-          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-            Seamless Integrations<br />With Your Entire Tech Stack
-          </h2>
-          <p className="text-xl text-gray-600 mb-12 max-w-3xl mx-auto">
-            Connect with all your favorite tools and services in just a few clicks.
-          </p>
-          
-          <div className="flex flex-wrap justify-center gap-6 mb-12">
-            {[
-              { name: "Slack", color: "bg-purple-100 text-purple-600" },
-              { name: "Stripe", color: "bg-blue-100 text-blue-600" },
-              { name: "QuickBooks", color: "bg-green-100 text-green-600" },
-              { name: "Xero", color: "bg-teal-100 text-teal-600" },
-              { name: "PayPal", color: "bg-blue-100 text-blue-600" },
-              { name: "Salesforce", color: "bg-cyan-100 text-cyan-600" }
-            ].map((integration, idx) => (
-              <div 
-                key={idx} 
-                className={`${integration.color} px-8 py-4 rounded-full text-lg font-semibold shadow-sm`}
-              >
-                {integration.name}
-              </div>
-            ))}
-          </div>
+        <div className="max-w-7xl mx-auto">
+          <div className="border border-gray-200 rounded-[40px] p-12 md:p-16">
+            {/* Header */}
+            <div className="text-center mb-16">
+              <p className="text-emerald-500 text-sm font-medium mb-4">Improve Manager Productivity</p>
+              <h2 className="text-4xl md:text-5xl font-bold text-[#1A1A1A] mb-6 leading-tight">
+                Empowered Managers,<br />Higher Performing Teams
+              </h2>
+              <p className="text-gray-500 text-lg max-w-3xl mx-auto">
+                Make manager your highest point of leverage with productive meetings, clear expectations, and accountability.
+              </p>
+            </div>
 
-          <Button size="lg" className="bg-gray-900 hover:bg-gray-800 text-white px-8 py-6 text-lg rounded-xl">
-            View All Integrations
-          </Button>
+            {/* Cards Layout */}
+            <div className="flex flex-col lg:flex-row gap-6">
+              {/* Left: Tall Vertical Card - OKRs & Goals */}
+              <div className="lg:w-[35%] bg-gradient-to-br from-white to-gray-50 rounded-2xl p-8 border border-gray-200">
+                <div className="h-full flex flex-col">
+                  <div className="mb-8">
+                    <div className="bg-white rounded-xl p-6 border border-gray-200 mb-6">
+                      <h4 className="text-lg font-semibold text-[#1A1A1A] mb-4">Goals</h4>
+                      <div className="space-y-3">
+                        {[
+                          { text: "Increase International Revenue", color: "bg-gray-200" },
+                          { text: "Increase Sales in Q4 by 15%", color: "bg-purple-200" },
+                          { text: "Complete EMEA Sales Training", color: "bg-emerald-200" },
+                          { text: "Complete Pricing Strategy", color: "bg-amber-200" }
+                        ].map((goal, idx) => (
+                          <div key={idx} className="flex items-center gap-3 text-sm text-gray-600">
+                            <div className={`w-2 h-2 rounded-full ${goal.color}`}></div>
+                            <span className="flex-1">{goal.text}</span>
+                            <div className={`w-6 h-6 rounded-full ${goal.color}`}></div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-auto">
+                    <h3 className="text-3xl font-bold text-emerald-600 mb-3">OKRs & Goals</h3>
+                    <p className="text-gray-600">
+                      Focus individuals and teams on your company's top priorities, tracking progress and risks each step of the way.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right: 2x2 Grid */}
+              <div className="lg:w-[65%] grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Analytics Card */}
+                <div className="bg-gradient-to-br from-white to-gray-50 rounded-2xl p-8 border border-gray-200">
+                  <h3 className="text-2xl font-bold text-[#1A1A1A] mb-3">Analytics</h3>
+                  <p className="text-gray-600 mb-6">
+                    Seamlessly connect performance review cycle results into compensation decisions, creating fair and equitable pay outcomes.
+                  </p>
+                  <div className="bg-white rounded-lg p-4 border border-gray-200">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-semibold text-[#1A1A1A]">Results</span>
+                      <span className="text-xs text-gray-500">Performance</span>
+                    </div>
+                    <div className="flex items-end gap-2 h-24">
+                      {[60, 75, 65, 85, 95].map((height, idx) => (
+                        <div key={idx} className="flex-1 bg-gradient-to-t from-emerald-400 to-blue-400 rounded-t" style={{ height: `${height}%` }}></div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Grow Card */}
+                <div className="bg-gradient-to-br from-white to-gray-50 rounded-2xl p-8 border border-gray-200">
+                  <h3 className="text-2xl font-bold text-[#1A1A1A] mb-3">Grow</h3>
+                  <p className="text-gray-600 mb-6">
+                    Increase growth and engagement with HireSphere's dynamic employee development tools.
+                  </p>
+                  <div className="bg-gradient-to-br from-emerald-100 to-white rounded-lg p-4 border border-gray-200">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="w-10 h-10 rounded-full bg-gray-300"></div>
+                      <div>
+                        <p className="text-sm font-semibold text-[#1A1A1A]">Bethany Hale</p>
+                        <p className="text-xs text-gray-500">People Operations</p>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <div className="bg-white rounded px-3 py-1.5 text-xs font-medium border border-gray-200">Career Goals</div>
+                      <div className="bg-white rounded px-3 py-1.5 text-xs font-medium border border-gray-200">Career Goals</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Empty placeholder for 2x2 balance */}
+                <div className="bg-gradient-to-br from-white to-gray-50 rounded-2xl p-8 border border-gray-200 md:col-span-1">
+                  <div className="h-full flex items-center justify-center text-gray-400">
+                    {/* Placeholder for future content */}
+                  </div>
+                </div>
+
+                {/* Reduced Turnover Card - Green */}
+                <div className="bg-gradient-to-br from-emerald-600 to-emerald-700 rounded-2xl p-8 border border-emerald-500 md:col-span-1">
+                  <h3 className="text-3xl font-bold text-white mb-6">Reduced<br />Turnover 27%</h3>
+                  <div className="relative h-32 opacity-30">
+                    <div className="absolute inset-0 flex items-center justify-center gap-4">
+                      <div className="w-20 h-24 bg-white/20 rounded-lg transform rotate-6"></div>
+                      <div className="w-20 h-24 bg-white/20 rounded-lg transform -rotate-3"></div>
+                      <div className="w-20 h-24 bg-white/20 rounded-lg transform rotate-12"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
