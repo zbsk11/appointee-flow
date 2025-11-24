@@ -85,9 +85,9 @@ export function MarketingLanding() {
       <section className="pt-16 pb-32 px-6 md:px-8 bg-white">
         <div className="max-w-7xl mx-auto">
           {/* Horizontal Title + Description Layout */}
-          <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8 mb-16">
+          <div className="flex flex-col lg:flex-row lg:items-start lg:justify-center gap-8 mb-16">
             {/* Left: Label + Heading */}
-            <div className="lg:max-w-xl">
+            <div style={{ maxWidth: '30rem' }}>
               <p className="text-xs font-medium text-gray-400 tracking-[0.2em] uppercase mb-3">• FEATURES</p>
               <h2 className="text-3xl md:text-4xl font-medium leading-[1.15]">
                 <span className="text-[#1A1A1A]">Essential Features for Smart Finances</span>
