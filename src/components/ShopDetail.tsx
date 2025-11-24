@@ -354,18 +354,192 @@ export const ShopDetail = () => {
     <div className="min-h-screen bg-white">
       <Navigation />
 
-      <header className="relative" style={{ background: "linear-gradient(180deg, #0f172a 0%, #1e293b 100%)" }}>
-        <SnowEffect />
+      <header className="relative bg-white">
         <div className="max-w-7xl mx-auto lg:px-8 pt-24 pb-10 lg:pb-16">
-          <div className="flex items-center justify-between py-6 mb-6 mx-4 lg:mx-0">
+          {/* Desktop: Shop name on left, back button on right */}
+          <div className="hidden lg:flex items-start justify-between py-6 mb-6">
+            <div className="space-y-3">
+              <h1 className="text-4xl font-bold text-foreground">{shop.name}</h1>
+              <div className="flex items-center gap-3 text-sm">
+                {/* Provider count */}
+                <div className="flex items-center gap-1">
+                  <Users className="h-4 w-4" />
+                  <span className="text-muted-foreground">{providers.length} {providers.length === 1 ? 'Provider' : 'Providers'}</span>
+                </div>
+
+                <span className="text-muted-foreground">•</span>
+
+                {/* Open/Closed status - check ALL providers */}
+                {(() => {
+                  const now = new Date();
+                  const currentDay = now.getDay();
+                  const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+                  
+                  // Check if ANY provider is open
+                  const anyProviderOpen = providers.some(provider => {
+                    const todayHours = provider.openingHours?.find(h => h.weekday === currentDay);
+                    return todayHours && currentTime >= todayHours.start_time && currentTime <= todayHours.end_time;
+                  });
+
+                  if (anyProviderOpen) {
+                    return (
+                      <div className="flex items-center gap-2">
+                        <div className="w-2 h-2 rounded-full bg-green-500" />
+                        <span className="text-green-600">Open</span>
+                      </div>
+                    );
+                  }
+
+                  // If closed, find earliest opening across all providers
+                  let earliestOpening: { day: number; time: string } | null = null;
+                  
+                  providers.forEach(provider => {
+                    for (let daysAhead = 0; daysAhead < 7; daysAhead++) {
+                      const checkDay = (currentDay + daysAhead) % 7;
+                      const dayHours = provider.openingHours?.find(h => h.weekday === checkDay);
+                      
+                      if (dayHours) {
+                        const checkTime = daysAhead === 0 ? dayHours.start_time : dayHours.start_time;
+                        
+                        if (daysAhead === 0 && currentTime >= dayHours.start_time) {
+                          continue;
+                        }
+                        
+                        if (!earliestOpening || 
+                            daysAhead < (earliestOpening.day - currentDay + 7) % 7 ||
+                            (daysAhead === (earliestOpening.day - currentDay + 7) % 7 && checkTime < earliestOpening.time)) {
+                          earliestOpening = { day: checkDay, time: checkTime };
+                        }
+                        break;
+                      }
+                    }
+                  });
+
+                  if (earliestOpening) {
+                    const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                    const daysUntil = (earliestOpening.day - currentDay + 7) % 7;
+                    const dayLabel = daysUntil === 0 ? 'today' : daysUntil === 1 ? 'tomorrow' : dayNames[earliestOpening.day];
+                    
+                    return (
+                      <div className="flex items-center gap-2">
+                        <div className="w-2 h-2 rounded-full bg-red-500" />
+                        <span className="text-red-600">Closed</span>
+                        <span className="text-muted-foreground">- Opens {dayLabel} at {formatTime(earliestOpening.time)}</span>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-red-500" />
+                      <span className="text-red-600">Closed</span>
+                    </div>
+                  );
+                })()}
+
+                <span className="text-muted-foreground">•</span>
+
+                {/* Address */}
+                <span className="text-muted-foreground">
+                  {shopLocation ? [shopLocation.line1, shopLocation.city].filter(Boolean).join(", ") : ''}
+                </span>
+
+                {/* Get directions button */}
+                {shopLocation && (
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([shopLocation.line1, shopLocation.city, shopLocation.postcode].filter(Boolean).join(", "))}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-500 hover:underline font-medium"
+                  >
+                    Get directions
+                  </a>
+                )}
+              </div>
+            </div>
             <Button onClick={() => navigate("/browse")} variant="outline">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to search
             </Button>
-            <h1 className="hidden lg:block text-xl lg:text-4xl font-bold text-white drop-shadow-lg">{shop.name}</h1>
           </div>
 
-          <div className="lg:hidden px-6 mb-4">
+          {/* Mobile view */}
+          <div className="lg:hidden">
+            {/* Mobile: Back button on left, status on right */}
+            <div className="px-6 mb-4 flex items-center justify-between">
+              <button
+                onClick={() => navigate("/browse")}
+                className="w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center hover:bg-gray-50 transition-colors"
+              >
+                <ArrowLeft className="h-5 w-5 text-foreground" />
+              </button>
+
+              {/* Open/Closed status for mobile */}
+              {(() => {
+                const now = new Date();
+                const currentDay = now.getDay();
+                const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+                
+                const anyProviderOpen = providers.some(provider => {
+                  const todayHours = provider.openingHours?.find(h => h.weekday === currentDay);
+                  return todayHours && currentTime >= todayHours.start_time && currentTime <= todayHours.end_time;
+                });
+
+                if (anyProviderOpen) {
+                  return (
+                    <div className="flex items-center gap-1.5 text-xs">
+                      <div className="w-1.5 h-1.5 rounded-full bg-green-500" />
+                      <span className="text-green-600">Open</span>
+                    </div>
+                  );
+                }
+
+                let earliestOpening: { day: number; time: string } | null = null;
+                
+                providers.forEach(provider => {
+                  for (let daysAhead = 0; daysAhead < 7; daysAhead++) {
+                    const checkDay = (currentDay + daysAhead) % 7;
+                    const dayHours = provider.openingHours?.find(h => h.weekday === checkDay);
+                    
+                    if (dayHours) {
+                      if (daysAhead === 0 && currentTime >= dayHours.start_time) {
+                        continue;
+                      }
+                      
+                      if (!earliestOpening || 
+                          daysAhead < (earliestOpening.day - currentDay + 7) % 7 ||
+                          (daysAhead === (earliestOpening.day - currentDay + 7) % 7 && dayHours.start_time < earliestOpening.time)) {
+                        earliestOpening = { day: checkDay, time: dayHours.start_time };
+                      }
+                      break;
+                    }
+                  }
+                });
+
+                if (earliestOpening) {
+                  const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                  const daysUntil = (earliestOpening.day - currentDay + 7) % 7;
+                  const dayLabel = daysUntil === 0 ? 'today' : daysUntil === 1 ? 'tomorrow' : dayNames[earliestOpening.day];
+                  
+                  return (
+                    <div className="flex items-center gap-1.5 text-xs">
+                      <div className="w-1.5 h-1.5 rounded-full bg-red-500" />
+                      <span className="text-red-600">Closed</span>
+                      <span className="text-muted-foreground">- Opens {dayLabel} at {formatTime(earliestOpening.time)}</span>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="flex items-center gap-1.5 text-xs">
+                    <div className="w-1.5 h-1.5 rounded-full bg-red-500" />
+                    <span className="text-red-600">Closed</span>
+                  </div>
+                );
+              })()}
+            </div>
+
+            <div className="px-6 mb-4">
             <div 
               className="relative rounded-2xl overflow-hidden aspect-square cursor-grab active:cursor-grabbing"
               onTouchStart={handleTouchStart}
@@ -402,12 +576,23 @@ export const ShopDetail = () => {
               {/* Shop info text overlay */}
               <div className="absolute bottom-0 left-0 right-0 z-20 p-4">
                 <h2 className="text-white text-xl font-bold mb-1">{shop.name}</h2>
-                <div className="flex items-start gap-2 text-white/90">
+                <div className="flex items-start gap-2 text-white/90 mb-2">
                   <MapPin className="h-4 w-4 mt-0.5 flex-shrink-0" />
                   <p className="text-sm">
                     {shopLocation ? `${shopLocation.line1}, ${shopLocation.city}, ${shopLocation.postcode}` : 'Location not available'}
                   </p>
                 </div>
+                {shopLocation && (
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([shopLocation.line1, shopLocation.city, shopLocation.postcode].filter(Boolean).join(", "))}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-400 hover:underline font-medium text-sm inline-flex items-center gap-1"
+                  >
+                    Get directions
+                  </a>
+                )}
+              </div>
               </div>
             </div>
           </div>
@@ -452,7 +637,6 @@ export const ShopDetail = () => {
                       </div>
                     )}
                     <div>
-                      <h2 className="text-2xl font-bold text-foreground mb-2">{shop.name}</h2>
                       <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
                         <Users className="h-4 w-4" />
                         <span>{providers.length} {providers.length === 1 ? 'Provider' : 'Providers'}</span>
@@ -467,27 +651,18 @@ export const ShopDetail = () => {
                         </div>
                       )}
                     </div>
-                    <div className="flex items-start space-x-3">
-                      <MapPin className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                      <div>
-                        <h3 className="font-semibold text-primary mb-1">Address</h3>
-                        <p className="text-muted-foreground text-sm">
-                          {shopLocation ? [shopLocation.line1, shopLocation.city, shopLocation.postcode].filter(Boolean).join(", ") : 'Location not available'}
-                        </p>
-                      </div>
-                    </div>
                   </CardContent>
                 </Card>
               </div>
             </div>
           </div>
-          <div className="hidden lg:block h-20" />
+          <div className="hidden lg:block h-4" />
         </div>
       </header>
 
       <main className="bg-white">
 
-        <section className="max-w-7xl mx-auto lg:px-8 py-16">
+        <section className="max-w-7xl mx-auto lg:px-8 py-8 lg:py-8">
           <div className="px-6">
             <h2 className="text-2xl font-bold mb-8 text-foreground">Service Providers</h2>
 
