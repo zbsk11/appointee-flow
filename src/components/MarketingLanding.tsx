@@ -597,7 +597,7 @@ export function MarketingLanding() {
           </p>
           
           <Link to="/pricing">
-            <button className="bg-gradient-to-r from-[#0D9488] to-[#14B8A6] hover:from-[#0F766E] hover:to-[#0D9488] text-white px-10 py-3.5 rounded-full font-medium text-sm shadow-lg hover:shadow-xl transition-all duration-300 mb-6">
+            <button className="bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white px-10 py-3.5 rounded-full font-medium text-sm shadow-lg hover:shadow-xl transition-all duration-300 mb-6">
               Get Started
             </button>
           </Link>
