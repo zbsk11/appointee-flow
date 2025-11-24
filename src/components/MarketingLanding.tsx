@@ -581,18 +581,34 @@ export function MarketingLanding() {
       {/* One Platform CTA Section */}
       <section className="py-20 px-6 md:px-8 bg-white">
         <div className="max-w-7xl mx-auto text-center">
-          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+          <h2 className="text-4xl md:text-5xl font-medium text-[#1A1A1A] mb-4 leading-tight">
             One Platform For All Your<br />HR Needs
           </h2>
-          <p className="text-xl text-gray-600 mb-12 max-w-3xl mx-auto">
-            Stop juggling multiple tools. Bring everything together in one powerful, intuitive platform.
+          <p className="text-sm text-[#6A6A6A] mb-8 max-w-md mx-auto">
+            Ensure both are successful with HireSphere
           </p>
           
           <Link to="/pricing">
-            <Button size="lg" className="bg-teal-500 hover:bg-teal-600 text-white px-12 py-6 text-lg rounded-xl">
+            <button className="bg-gradient-to-r from-[#0D9488] to-[#14B8A6] hover:from-[#0F766E] hover:to-[#0D9488] text-white px-10 py-3.5 rounded-full font-medium text-sm shadow-lg hover:shadow-xl transition-all duration-300 mb-6">
               Get Started
-            </Button>
+            </button>
           </Link>
+
+          {/* Rating Badges */}
+          <div className="flex items-center justify-center gap-8 mt-4">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
+                <span className="text-xs font-semibold text-gray-600">G2</span>
+              </div>
+              <span className="text-sm text-gray-500">4.7 on G2.com</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
+                <span className="text-xs font-semibold text-gray-600">C</span>
+              </div>
+              <span className="text-sm text-gray-500">4.5 on Capterra</span>
+            </div>
+          </div>
         </div>
       </section>
 
