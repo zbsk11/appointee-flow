@@ -17,10 +17,24 @@ import {
   getShops, 
   getNewBusinesses 
 } from "@/lib/supabase-queries";
+import { getPublicSliderGroups } from "@/lib/admin-queries";
 import { supabase } from "@/integrations/supabase/client";
+
+type SliderGroup = {
+  id: string;
+  title: string;
+  slug: string;
+  position: number;
+  items: Array<{
+    id: string;
+    type: 'business' | 'shop';
+    data: any;
+  }>;
+};
 
 export function ReservetLanding() {
   const [categories, setCategories] = useState<string[]>([]);
+  const [sliderGroups, setSliderGroups] = useState<SliderGroup[]>([]);
   const [businesses, setBusinesses] = useState<BusinessWithReviews[]>([]);
   const [shops, setShops] = useState<ShopWithLocations[]>([]);
   const [newBusinesses, setNewBusinesses] = useState<BusinessWithReviews[]>([]);
@@ -32,6 +46,7 @@ export function ReservetLanding() {
   const [todayAppointmentsCount, setTodayAppointmentsCount] = useState(0);
   const businessScrollRef = useRef<HTMLDivElement>(null);
   const shopScrollRef = useRef<HTMLDivElement>(null);
+  const sliderScrollRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
   // Load today's appointments count
   useEffect(() => {
@@ -84,15 +99,15 @@ export function ReservetLanding() {
   useEffect(() => {
     const loadInitialData = async () => {
       try {
-        const [categoriesData, businessesData, shopsData, newBusinessesData] = await Promise.all([
+        const [categoriesData, sliderGroupsData, shopsData, newBusinessesData] = await Promise.all([
           getServiceCategories(),
-          searchBusinesses({}, 12, 0),
+          getPublicSliderGroups(),
           getShops({}, 6, 0),
           getNewBusinesses(12)
         ]);
 
         setCategories(categoriesData);
-        setBusinesses(businessesData);
+        setSliderGroups(sliderGroupsData);
         setShops(shopsData);
         setNewBusinesses(newBusinessesData);
       } catch (error) {
@@ -256,12 +271,117 @@ export function ReservetLanding() {
           </div>
         ) : (
           <>
+            {/* Dynamic Slider Groups */}
+            {sliderGroups.map((group) => (
+              group.items.length > 0 && (
+                <section key={group.id} className="mb-8 md:mb-16">
+                  <div className="flex items-center justify-between mb-4 md:mb-8">
+                    <h2 className="text-lg md:text-2xl font-medium text-brand-primary">
+                      {group.title}
+                    </h2>
+                  </div>
+                  
+                  <div className="relative">
+                    <div 
+                      ref={(el) => { sliderScrollRefs.current[group.id] = el; }}
+                      className="flex gap-3 md:gap-6 overflow-x-auto scrollbar-hide pb-4 scroll-smooth cursor-grab"
+                      style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                      onMouseDown={(e) => {
+                        const slider = e.currentTarget;
+                        let isDown = false;
+                        let startX = 0;
+                        let scrollLeft = 0;
+                        
+                        const handleMouseDown = (e: MouseEvent) => {
+                          isDown = true;
+                          startX = e.pageX - slider.offsetLeft;
+                          scrollLeft = slider.scrollLeft;
+                          slider.style.cursor = 'grabbing';
+                        };
+                        
+                        const handleMouseLeave = () => {
+                          isDown = false;
+                          slider.style.cursor = 'grab';
+                        };
+                        
+                        const handleMouseUp = () => {
+                          isDown = false;
+                          slider.style.cursor = 'grab';
+                        };
+                        
+                        const handleMouseMove = (e: MouseEvent) => {
+                          if (!isDown) return;
+                          e.preventDefault();
+                          const x = e.pageX - slider.offsetLeft;
+                          const walk = (x - startX) * 2;
+                          slider.scrollLeft = scrollLeft - walk;
+                        };
+                        
+                        slider.addEventListener('mousedown', handleMouseDown);
+                        slider.addEventListener('mouseleave', handleMouseLeave);
+                        slider.addEventListener('mouseup', handleMouseUp);
+                        slider.addEventListener('mousemove', handleMouseMove);
+                        
+                        return () => {
+                          slider.removeEventListener('mousedown', handleMouseDown);
+                          slider.removeEventListener('mouseleave', handleMouseLeave);
+                          slider.removeEventListener('mouseup', handleMouseUp);
+                          slider.removeEventListener('mousemove', handleMouseMove);
+                        };
+                      }}
+                    >
+                      {group.items.map((item) => (
+                        <div key={item.id} className="flex-none w-64 md:w-80">
+                          {item.type === 'business' ? (
+                            <BusinessCard
+                              id={item.data.id}
+                              name={item.data.name}
+                              slug={item.data.slug || ''}
+                              category={item.data.category}
+                              address={{
+                                line1: item.data.line1,
+                                city: item.data.city,
+                                postcode: item.data.postcode,
+                                country: item.data.country
+                              }}
+                              avgRating={item.data.avg_rating}
+                              reviewsCount={item.data.reviews_count}
+                              imageUrl={item.data.imageUrl}
+                              logoUrl={item.data.logo_url}
+                              coverImageUrl={item.data.cover_image_url}
+                              onClick={() => {
+                                const url = item.data.slug ? `/p/${item.data.slug}` : `/business/${item.data.id}`;
+                                window.open(url, '_self');
+                              }}
+                            />
+                          ) : (
+                            <ShopCard
+                              id={item.data.id}
+                              name={item.data.name}
+                              slug={item.data.slug || ''}
+                              logoUrl={item.data.logo_path}
+                              coverImageUrl={item.data.cover_image_path}
+                              locations={[]}
+                              onClick={() => {
+                                const url = item.data.slug ? `/shop/${item.data.slug}` : `/shop/${item.data.id}`;
+                                window.open(url, '_self');
+                              }}
+                            />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              )
+            ))}
+
             {/* Businesses Horizontal Scroll */}
             {businesses.length > 0 && (
               <section className="mb-8 md:mb-16">
                 <div className="flex items-center justify-between mb-4 md:mb-8">
                   <h2 className="text-lg md:text-2xl font-medium text-brand-primary">
-                    Recommended for you
+                    All Businesses
                   </h2>
                 </div>
                 

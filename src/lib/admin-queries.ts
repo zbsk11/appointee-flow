@@ -128,9 +128,21 @@ export async function getSliderConfig() {
 }
 
 export async function createSliderGroup(title: string, slug: string) {
+  // Get the highest position
+  const { data: maxPosition } = await supabase
+    .from('slider_groups')
+    .select('position')
+    .order('position', { ascending: false })
+    .limit(1)
+    .single();
+
   const { data, error } = await supabase
     .from('slider_groups')
-    .insert({ title, slug })
+    .insert({ 
+      title, 
+      slug,
+      position: (maxPosition?.position || 0) + 1
+    })
     .select()
     .single();
 
@@ -141,7 +153,7 @@ export async function createSliderGroup(title: string, slug: string) {
 export async function updateSliderGroup(id: string, title: string) {
   const { error } = await supabase
     .from('slider_groups')
-    .update({ title })
+    .update({ title, updated_at: new Date().toISOString() })
     .eq('id', id);
 
   if (error) throw error;
@@ -161,11 +173,22 @@ export async function addToSlider(
   itemType: 'business' | 'shop',
   sliderGroupId: string
 ) {
+  // Get the highest position for this slider group
+  const { data: maxPosition } = await supabase
+    .from('slider_config')
+    .select('position')
+    .eq('slider_group_id', sliderGroupId)
+    .order('position', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
   const { error } = await supabase
     .from('slider_config')
     .insert({
       [itemType === 'business' ? 'business_id' : 'shop_id']: itemId,
       slider_group_id: sliderGroupId,
+      slider_type: 'custom',
+      position: (maxPosition?.position || 0) + 1,
       active: true
     } as any);
 
@@ -313,4 +336,34 @@ export async function getBusinessFinancials() {
     businesses: businesses || [],
     payments: payments || []
   };
+}
+
+export async function getPublicSliderGroups() {
+  const { data, error } = await supabase
+    .from('slider_groups')
+    .select(`
+      *,
+      slider_config(
+        id,
+        position,
+        businesses(id, name, slug, category, line1, city, postcode, country, logo_url, cover_image_url),
+        shops(id, name, slug, logo_path, cover_image_path)
+      )
+    `)
+    .eq('active', true)
+    .order('position');
+
+  if (error) throw error;
+  
+  // Transform the data to include items array
+  return (data || []).map(group => ({
+    ...group,
+    items: (group.slider_config || [])
+      .sort((a: any, b: any) => a.position - b.position)
+      .map((config: any) => ({
+        ...config,
+        type: config.businesses ? 'business' : 'shop',
+        data: config.businesses || config.shops
+      }))
+  }));
 }
