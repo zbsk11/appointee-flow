@@ -282,18 +282,9 @@ export function BusinessDetail() {
 
           {/* Mobile images only */}
           <div className="lg:hidden">
-            {/* Mobile status line - above images */}
+            {/* Mobile status line - above images (only open/closed) */}
             <div className="px-6 mb-4">
-              <div className="flex items-center gap-2 text-xs flex-wrap">
-                {/* Stars and rating */}
-                <div className="flex items-center gap-1">
-                  {renderStars(business.avg_rating)}
-                  <span className="font-semibold ml-1">{business.avg_rating.toFixed(1)}</span>
-                  <span className="text-muted-foreground">({business.reviews_count})</span>
-                </div>
-
-                <span className="text-muted-foreground">•</span>
-
+              <div className="flex items-center gap-2 text-xs">
                 {/* Open/Closed status */}
                 {(() => {
                   const status = getBusinessStatus();
@@ -309,23 +300,6 @@ export function BusinessDetail() {
                     </div>
                   );
                 })()}
-
-                <span className="text-muted-foreground">•</span>
-
-                {/* Address */}
-                <span className="text-muted-foreground">
-                  {[business.line1, business.city].filter(Boolean).join(", ")}
-                </span>
-
-                {/* Get directions button */}
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([business.line1, business.city, business.postcode].filter(Boolean).join(", "))}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-500 hover:underline font-medium"
-                >
-                  Get directions
-                </a>
               </div>
             </div>
 
@@ -498,9 +472,16 @@ export function BusinessDetail() {
       <main className="bg-white">
         {/* Mobile contact card */}
         <section className="lg:hidden">
-          <div className="mx-4 px-6 py-6 space-y-5 -mt-4 bg-white rounded-t-3xl shadow-sm">
+          <div className="mx-4 px-6 py-6 space-y-3 -mt-4 bg-white rounded-t-3xl shadow-sm">
+            {/* Rating */}
+            <div className="flex items-center gap-2 pt-4">
+              {renderStars(business.avg_rating)}
+              <span className="font-semibold text-xs">{business.avg_rating.toFixed(1)}</span>
+              <span className="text-xs text-muted-foreground">({business.reviews_count})</span>
+            </div>
+
             {/* Address and Phone */}
-            <div className="space-y-2 pt-4">
+            <div className="space-y-2">
               <div className="flex items-start gap-2">
                 <MapPin className="h-4 w-4 text-foreground mt-0.5 flex-shrink-0" />
                 <div>
@@ -517,13 +498,6 @@ export function BusinessDetail() {
                   </div>
                 </div>
               )}
-            </div>
-
-            {/* Rating */}
-            <div className="flex items-center gap-2">
-              {renderStars(business.avg_rating)}
-              <span className="font-semibold text-sm">{business.avg_rating.toFixed(1)}</span>
-              <span className="text-sm text-muted-foreground">({business.reviews_count})</span>
             </div>
 
             {/* Book Now Button */}
