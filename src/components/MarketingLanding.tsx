@@ -17,11 +17,11 @@ export function MarketingLanding() {
 
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-20 md:pt-32 pb-20 md:pb-32 px-6 md:px-8">
-        {/* Freeform gradient in center - under email form but above heading */}
+        {/* Freeform light blue gradient in center - under email form but above heading */}
         <div 
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[70%] h-[80%] pointer-events-none opacity-60 blur-[100px] z-10"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[70%] h-[80%] pointer-events-none opacity-85 blur-[80px] z-10"
           style={{
-            background: 'radial-gradient(ellipse 60% 50% at 45% 50%, #e8c8ff, #f7d9ff 40%, transparent 70%)',
+            background: 'radial-gradient(ellipse 60% 50% at 45% 50%, #a8d5ff, #c5e4ff 40%, transparent 70%)',
             transform: 'translate(-50%, -50%) rotate(-15deg)'
           }}
         ></div>
