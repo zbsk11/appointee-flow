@@ -304,10 +304,10 @@ export function MarketingLanding() {
           style={{
             backgroundImage: `
               radial-gradient(circle at center, rgba(255,255,255,0) 0%, rgba(255,255,255,0.95) 70%, white 100%),
-              repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(150, 150, 150, 0.3) 39px, rgba(150, 150, 150, 0.3) 40px),
-              repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(150, 150, 150, 0.3) 39px, rgba(150, 150, 150, 0.3) 40px)
+              repeating-linear-gradient(0deg, transparent, transparent 79px, rgba(150, 150, 150, 0.3) 79px, rgba(150, 150, 150, 0.3) 80px),
+              repeating-linear-gradient(90deg, transparent, transparent 79px, rgba(150, 150, 150, 0.3) 79px, rgba(150, 150, 150, 0.3) 80px)
             `,
-            backgroundSize: '100% 100%, 40px 40px, 40px 40px',
+            backgroundSize: '100% 100%, 80px 80px, 80px 80px',
             backgroundPosition: 'center, 0 0, 0 0'
           }}
         ></div>
