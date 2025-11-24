@@ -622,23 +622,33 @@ export function MarketingLanding() {
 
       {/* Newsletter Section */}
       <section className="py-16 px-6 md:px-8 bg-gray-50">
-        <div className="max-w-4xl mx-auto">
-          <div className="bg-white rounded-3xl p-12 shadow-lg text-center">
-            <h3 className="text-3xl font-bold text-gray-900 mb-4">
-              Stay Updated
-            </h3>
-            <p className="text-gray-600 mb-8">
-              Get the latest updates and insights delivered to your inbox.
-            </p>
-            <div className="flex gap-4 max-w-xl mx-auto">
-              <input 
-                type="email" 
-                placeholder="Enter your email" 
-                className="flex-1 px-6 py-4 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
-              />
-              <Button className="bg-teal-500 hover:bg-teal-600 text-white px-8 py-4 rounded-xl">
-                Subscribe
-              </Button>
+        <div className="max-w-7xl mx-auto">
+          <div className="grid lg:grid-cols-2 gap-12 items-start">
+            {/* Left: Branding */}
+            <div>
+              <h3 className="text-2xl font-semibold text-[#1A1A1A] mb-4">HireSphere</h3>
+              <p className="text-sm text-[#6A6A6A] leading-relaxed max-w-md">
+                HireSphere is the #1 AI-powered people platform that turns managers into leaders, employees into high-performers, and companies into the best places to work.
+              </p>
+            </div>
+
+            {/* Right: Subscribe Form */}
+            <div>
+              <h4 className="text-lg font-medium text-[#1A1A1A] mb-4">Subscribe</h4>
+              <div className="flex gap-3 mb-3">
+                <input 
+                  type="email" 
+                  placeholder="Enter Your Email" 
+                  className="flex-1 px-5 py-3 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-300 placeholder:text-gray-400"
+                />
+                <button className="bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white px-8 py-3 rounded-lg font-medium text-sm shadow-md hover:shadow-lg transition-all duration-300 whitespace-nowrap">
+                  Get Started
+                </button>
+              </div>
+              <p className="text-xs text-[#6A6A6A]">
+                By subscribing you agree to with our{" "}
+                <a href="#" className="text-blue-500 hover:underline">Privacy Policy</a>
+              </p>
             </div>
           </div>
         </div>
