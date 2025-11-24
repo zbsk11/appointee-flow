@@ -268,7 +268,7 @@ export function BusinessDetail() {
                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([business.line1, business.city, business.postcode].filter(Boolean).join(", "))}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline font-medium"
+                  className="text-blue-500 hover:underline font-medium"
                 >
                   Get directions
                 </a>
