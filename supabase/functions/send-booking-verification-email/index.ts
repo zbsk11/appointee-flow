@@ -46,8 +46,10 @@ serve(async (req) => {
     }
 
     // Send email
+    // IMPORTANT: Replace 'bookings@yourdomain.com' with your verified domain email
+    // Go to https://resend.com/domains to verify your domain first
     const { error: emailError } = await resend.emails.send({
-      from: 'Reservet <bookings@resend.dev>',
+      from: 'Reservet Bookings <bookings@yourdomain.com>',
       to: [email],
       subject: `Your booking verification code for ${businessName || 'Reservet'}`,
       html: `
