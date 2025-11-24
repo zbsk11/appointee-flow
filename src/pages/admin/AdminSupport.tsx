@@ -237,7 +237,7 @@ export default function AdminSupport() {
       </Card>
 
       <Dialog open={!!selectedTicket} onOpenChange={() => setSelectedTicket(null)}>
-        <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-3xl">
           <DialogHeader>
             <DialogTitle>Support Ticket Details</DialogTitle>
             <DialogDescription>
