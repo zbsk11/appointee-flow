@@ -17,16 +17,17 @@ export function MarketingLanding() {
 
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-20 md:pt-32 pb-20 md:pb-32 px-6 md:px-8">
-        {/* Large right-side radial gradient */}
+        {/* Freeform gradient in center - under email form but above heading */}
         <div 
-          className="absolute right-[-20%] top-0 bottom-0 w-[60%] pointer-events-none opacity-70 blur-3xl"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[70%] h-[80%] pointer-events-none opacity-60 blur-[100px] z-10"
           style={{
-            background: 'radial-gradient(circle at center, #e8c8ff, #f7d9ff, transparent 70%)'
+            background: 'radial-gradient(ellipse 60% 50% at 45% 50%, #e8c8ff, #f7d9ff 40%, transparent 70%)',
+            transform: 'translate(-50%, -50%) rotate(-15deg)'
           }}
         ></div>
 
         {/* Subtle white snow dots */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none z-30">
           <div className="absolute top-20 left-[10%] w-2 h-2 bg-white/60 rounded-full animate-float"></div>
           <div className="absolute top-40 right-[15%] w-1.5 h-1.5 bg-white/60 rounded-full animate-float animation-delay-1000"></div>
           <div className="absolute top-60 left-[20%] w-1 h-1 bg-white/60 rounded-full animate-float animation-delay-2000"></div>
@@ -36,10 +37,10 @@ export function MarketingLanding() {
           <div className="absolute bottom-[30%] left-[40%] w-1.5 h-1.5 bg-white/60 rounded-full animate-float animation-delay-2500"></div>
         </div>
 
-        <div className="relative max-w-6xl mx-auto">
+        <div className="relative max-w-6xl mx-auto z-20">
           <div className="flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-16">
             {/* LEFT TEXT */}
-            <div className="relative z-20 max-w-xl w-full lg:w-auto">
+            <div className="relative max-w-xl w-full lg:w-auto">
               <h1 
                 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.15] mb-6"
                 style={{
@@ -59,7 +60,7 @@ export function MarketingLanding() {
               </p>
 
               {/* Email Input + CTA Container */}
-              <form className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-white border border-gray-200 rounded-full p-1.5 shadow-sm max-w-md">
+              <form className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-white border border-gray-200 rounded-full p-1.5 shadow-sm max-w-md relative z-30">
                 <input 
                   type="email" 
                   placeholder="Enter your email address" 
@@ -75,10 +76,10 @@ export function MarketingLanding() {
             </div>
 
             {/* RIGHT PHONE ASSET */}
-            <div className="relative z-10 lg:translate-x-8">
+            <div className="relative lg:translate-x-8">
               {/* Local radial glow behind phone only */}
               <div 
-                className="absolute inset-[-15%] opacity-80 blur-2xl pointer-events-none"
+                className="absolute inset-[-15%] opacity-70 blur-2xl pointer-events-none"
                 style={{
                   background: 'radial-gradient(circle, #e8c8ff, transparent 60%)'
                 }}
@@ -87,7 +88,7 @@ export function MarketingLanding() {
               <img
                 src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/phoneHero.png"
                 alt="Mofin app preview"
-                className="relative w-[45vw] sm:w-[260px] lg:w-[300px] h-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.12)]"
+                className="relative w-[50vw] sm:w-[320px] lg:w-[380px] h-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.12)]"
               />
             </div>
           </div>
