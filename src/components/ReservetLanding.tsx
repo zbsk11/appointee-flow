@@ -181,7 +181,7 @@ export function ReservetLanding() {
   }
 
   return (
-    <div className="min-h-screen bg-background relative font-roboto">
+    <div className="min-h-screen bg-background relative font-poppins">
       {/* Animated gradient splashes */}
       <AnimatedGradientBackground />
       
