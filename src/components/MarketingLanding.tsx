@@ -393,7 +393,7 @@ export function MarketingLanding() {
               <h2 className="text-3xl md:text-4xl font-medium text-[#1A1A1A] mb-6 leading-[1.15]">
                 Empowered Managers,<br />Higher Performing Teams
               </h2>
-              <p className="text-gray-500 text-lg max-w-3xl mx-auto">
+              <p className="text-gray-500 text-base font-light max-w-3xl mx-auto">
                 Make manager your highest point of leverage with productive meetings, clear expectations, and accountability.
               </p>
             </div>
