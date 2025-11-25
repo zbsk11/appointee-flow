@@ -876,8 +876,10 @@ export const ShopDetail = () => {
                           {[0, 1, 2, 3, 4, 5, 6].map((d) => {
                             const oh = selectedProvider.openingHours?.find(h => h.weekday === d);
                             const isClosed = !oh;
+                            const currentDay = new Date().getDay();
+                            const isCurrentDay = d === currentDay;
                             return (
-                              <div key={d} className="flex items-center justify-between bg-muted rounded-xl px-3 lg:px-4 py-2.5 lg:py-3">
+                              <div key={d} className={`flex items-center justify-between rounded-xl px-3 lg:px-4 py-2.5 lg:py-3 ${isCurrentDay ? 'bg-blue-50 border-2 border-blue-200' : 'bg-muted'}`}>
                                 <div className="flex items-center gap-2 lg:gap-3">
                                   <span className={`h-2.5 w-2.5 rounded-full ${isClosed ? 'bg-gray-400' : 'bg-green-500'}`} />
                                   <span className="font-medium text-sm lg:text-base">{getDayName(d)}</span>

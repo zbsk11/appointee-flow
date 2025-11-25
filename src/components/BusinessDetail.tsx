@@ -571,8 +571,10 @@ export function BusinessDetail() {
                         const formatter = new Intl.DateTimeFormat(undefined, { weekday: "long" });
                         const day = formatter.format(new Date(2020, 5, d + 7));
                         const isClosed = !oh;
+                        const currentDay = new Date().getDay();
+                        const isCurrentDay = d === currentDay;
                         return (
-                          <div key={d} className="flex items-center justify-between text-sm bg-muted rounded-xl px-4 py-3">
+                          <div key={d} className={`flex items-center justify-between text-sm rounded-xl px-4 py-3 ${isCurrentDay ? 'bg-blue-50 border-2 border-blue-200' : 'bg-muted'}`}>
                             <div className="flex items-center gap-3">
                               <span className={`h-2.5 w-2.5 rounded-full ${isClosed ? 'bg-gray-400' : 'bg-green-500'}`} />
                               <span className={`font-medium ${isClosed ? 'text-muted-foreground' : 'text-foreground'}`}>{day}</span>
