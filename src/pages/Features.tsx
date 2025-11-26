@@ -91,7 +91,7 @@ export function Features() {
           </div>
 
           {/* Bento Grid - Businesses */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr] gap-6">
             {/* Large card - Calendar */}
             <div className="lg:row-span-2 bg-white rounded-2xl border border-[#E5E5E5] p-8 pb-0 flex flex-col overflow-hidden">
               <div className="w-12 h-12 rounded-xl bg-[#F5F5F5] flex items-center justify-center mb-6">
@@ -107,7 +107,7 @@ export function Features() {
                 <img 
                   src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/calendar3.png" 
                   alt="Smart Calendar interface"
-                  className="w-full object-cover object-top rounded-t-lg"
+                  className="w-[110%] -ml-[5%] object-cover object-top rounded-t-lg"
                 />
               </div>
             </div>
@@ -181,15 +181,15 @@ export function Features() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* Large horizontal card - No Login */}
             <div className="lg:col-span-2 bg-[#FAFAFA] rounded-2xl border border-[#E5E5E5] p-8 pb-0 overflow-hidden">
-              <div className="flex flex-col md:flex-row md:items-start gap-6">
-                <div className="flex-1 flex items-end justify-center order-2 md:order-1">
+              <div className="flex flex-col md:flex-row md:items-start gap-6 h-[320px] md:h-[280px]">
+                <div className="flex-1 flex items-end justify-center order-2 md:order-1 h-full">
                   <img 
                     src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/booking.png" 
                     alt="No Login Required booking interface"
                     className="w-full max-w-xs object-cover object-top rounded-t-lg"
                   />
                 </div>
-                <div className="flex-1 order-1 md:order-2">
+                <div className="flex-1 order-1 md:order-2 pt-0">
                   <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center mb-6">
                     <UserX className="w-6 h-6 text-[#1A1A1A]" />
                   </div>
