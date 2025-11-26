@@ -510,20 +510,15 @@ export default function Calendar() {
             renderedAppointments.add(booking.id);
           }
           
-          // Calculate duration in slots for spanning
-          const durationSlots = hasBooking && isBookingStart ? getDurationInSlots(booking) : 1;
-          const heightInPx = durationSlots * 76; // Base height per slot
-          
           return (
             <div
               key={time}
               className={cn(
-                "flex items-center p-3 lg:p-4 rounded-lg border transition-colors cursor-pointer",
+                "flex items-center p-2 lg:p-3 rounded-lg border transition-colors cursor-pointer",
                 hasBooking && !isBookingStart && "hidden", // Hide non-start slots
                 hasBooking && isBookingStart ? "border-primary/20 bg-primary/5 hover:bg-primary/10" : "border-muted hover:bg-muted/50",
                 !hasBooking && dragOverSlot?.time === time && isSameDay(dragOverSlot.date, currentDate) && "ring-2 ring-primary bg-primary/10"
               )}
-              style={isBookingStart && hasBooking ? { minHeight: `${heightInPx}px` } : undefined}
               onClick={() => handleTimeSlotClick(currentDate, time)}
               onDragOver={(e) => handleDragOver(e, currentDate, time)}
               onDragLeave={handleDragLeave}
