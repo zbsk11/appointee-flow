@@ -33,7 +33,7 @@ export function MarketingNavigation() {
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="flex justify-between items-center h-20">
           {/* Logo and Left Links */}
-          <div className="flex items-center gap-12">
+          <div className="flex items-center gap-16">
             <Link to="/">
               <h1 className="text-2xl font-bold text-[#1A1A1A]">
                 Reservet
