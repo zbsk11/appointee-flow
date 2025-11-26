@@ -1,6 +1,7 @@
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Copy, X } from "lucide-react";
 
 interface OpeningHour {
@@ -63,16 +64,16 @@ export function OpeningHoursGrid({ value, onChange, error }: OpeningHoursGridPro
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
+    <div className="space-y-4 md:space-y-6">
+      <div className="flex flex-wrap gap-2 md:gap-3">
         <Button
           type="button"
           variant="outline"
           size="sm"
           onClick={copyMondayToFriday}
-          className="text-xs"
+          className="text-xs md:text-sm rounded-full border-2 border-border/50 hover:border-brand-primary/50 h-9 md:h-10 px-4"
         >
-          <Copy className="h-3 w-3 mr-1" />
+          <Copy className="h-3.5 w-3.5 mr-1.5" />
           Copy Mon→Fri
         </Button>
         <Button
@@ -80,76 +81,91 @@ export function OpeningHoursGrid({ value, onChange, error }: OpeningHoursGridPro
           variant="outline"
           size="sm"
           onClick={setAllClosed}
-          className="text-xs"
+          className="text-xs md:text-sm rounded-full border-2 border-border/50 hover:border-brand-primary/50 h-9 md:h-10 px-4"
         >
-          <X className="h-3 w-3 mr-1" />
+          <X className="h-3.5 w-3.5 mr-1.5" />
           Set all closed
         </Button>
       </div>
 
-      <div className="space-y-3">
-        {DAYS.map((day) => {
-          const dayHour = value.find(h => h.day === day.index)!;
-          
-          return (
-            <div key={day.index} className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-3 border rounded-lg">
-              <div className="flex items-center justify-between sm:w-20 font-medium text-sm">
-                {day.name}
+      <Card className="p-4 md:p-6 rounded-2xl border-2 border-border/50 bg-background">
+        <div className="space-y-3 md:space-y-4">
+          {DAYS.map((day) => {
+            const dayHour = value.find(h => h.day === day.index)!;
+            
+            return (
+              <div 
+                key={day.index} 
+                className={`flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-3 md:p-4 rounded-xl transition-colors ${
+                  dayHour.isOpen ? "bg-brand-primary/5" : "bg-muted/30"
+                }`}
+              >
+                <div className="flex items-center justify-between sm:w-24 font-medium text-sm md:text-base text-foreground">
+                  <span>{day.name}</span>
+                  <span className="sm:hidden">
+                    <Switch
+                      checked={dayHour.isOpen}
+                      onCheckedChange={(checked) => updateDay(day.index, { isOpen: checked })}
+                    />
+                  </span>
+                </div>
+                
+                <div className="hidden sm:block">
+                  <Switch
+                    checked={dayHour.isOpen}
+                    onCheckedChange={(checked) => updateDay(day.index, { isOpen: checked })}
+                  />
+                </div>
+                
+                {dayHour.isOpen ? (
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 w-full sm:flex-1">
+                    <Select
+                      value={dayHour.openTime}
+                      onValueChange={(value) => updateDay(day.index, { openTime: value })}
+                    >
+                      <SelectTrigger className="w-full sm:w-32 h-10 md:h-11 bg-background border-2 border-border/50 focus:border-brand-primary rounded-xl text-sm">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {TIME_OPTIONS.map((time) => (
+                          <SelectItem key={time.value} value={time.value}>
+                            {time.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    
+                    <span className="text-muted-foreground text-sm self-start sm:self-center">to</span>
+                    
+                    <Select
+                      value={dayHour.closeTime}
+                      onValueChange={(value) => updateDay(day.index, { closeTime: value })}
+                    >
+                      <SelectTrigger className="w-full sm:w-32 h-10 md:h-11 bg-background border-2 border-border/50 focus:border-brand-primary rounded-xl text-sm">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {TIME_OPTIONS.map((time) => (
+                          <SelectItem key={time.value} value={time.value}>
+                            {time.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                ) : (
+                  <div className="flex-1 text-muted-foreground text-sm md:text-base">
+                    Closed
+                  </div>
+                )}
               </div>
-              
-              <Switch
-                checked={dayHour.isOpen}
-                onCheckedChange={(checked) => updateDay(day.index, { isOpen: checked })}
-              />
-              
-              {dayHour.isOpen ? (
-                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-2 w-full sm:flex-1">
-                  <Select
-                    value={dayHour.openTime}
-                    onValueChange={(value) => updateDay(day.index, { openTime: value })}
-                  >
-                    <SelectTrigger className="w-full sm:w-32">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {TIME_OPTIONS.map((time) => (
-                        <SelectItem key={time.value} value={time.value}>
-                          {time.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  
-                  <span className="text-muted-foreground text-sm self-start sm:self-center">to</span>
-                  
-                  <Select
-                    value={dayHour.closeTime}
-                    onValueChange={(value) => updateDay(day.index, { closeTime: value })}
-                  >
-                    <SelectTrigger className="w-full sm:w-32">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {TIME_OPTIONS.map((time) => (
-                        <SelectItem key={time.value} value={time.value}>
-                          {time.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              ) : (
-                <div className="flex-1 text-muted-foreground text-sm">
-                  Closed
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      </Card>
       
       {error && (
-        <p className="text-sm text-destructive">{error}</p>
+        <p className="text-sm text-destructive text-center">{error}</p>
       )}
     </div>
   );
