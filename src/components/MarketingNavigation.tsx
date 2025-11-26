@@ -25,17 +25,17 @@ export function MarketingNavigation() {
   }, []);
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 w-full z-50 transition-all duration-500 ${
+    <nav className={`fixed top-0 left-0 right-0 w-full z-50 transition-all duration-500 backdrop-blur-xl bg-[rgba(22,22,23,0.8)] md:bg-transparent md:backdrop-blur-none ${
       isScrolled 
-        ? 'bg-white/80 backdrop-blur-xl shadow-[0_2px_30px_rgba(0,0,0,0.08)]' 
-        : 'bg-transparent'
+        ? 'md:bg-white/80 md:backdrop-blur-xl shadow-[0_2px_30px_rgba(0,0,0,0.08)]' 
+        : ''
     }`}>
       <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
         <div className="flex justify-between items-center h-14 md:h-20">
           {/* Logo and Left Links */}
           <div className="flex items-center gap-16">
             <Link to="/">
-              <h1 className="text-xl md:text-2xl font-bold text-[#1A1A1A]">
+              <h1 className="text-xl md:text-2xl font-bold text-white md:text-[#1A1A1A]">
                 Reservet
               </h1>
             </Link>
