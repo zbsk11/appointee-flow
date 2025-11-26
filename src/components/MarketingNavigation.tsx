@@ -36,7 +36,7 @@ export function MarketingNavigation() {
           {/* Logo and Left Links */}
           <div className="flex items-center gap-16">
             <Link to="/">
-              <h1 className="text-xl md:text-2xl font-bold bg-gradient-to-b from-[#E8E8E8] via-[#C0C0C0] to-[#A8A8A8] md:from-[#1A1A1A] md:via-[#1A1A1A] md:to-[#1A1A1A] bg-clip-text text-transparent md:text-[#1A1A1A]">
+              <h1 className="text-xl md:text-2xl font-bold bg-gradient-to-b from-[#F5F5F5] via-[#E0E0E0] to-[#D0D0D0] md:from-[#1A1A1A] md:via-[#1A1A1A] md:to-[#1A1A1A] bg-clip-text text-transparent md:text-[#1A1A1A]">
                 Reservet
               </h1>
             </Link>
@@ -73,7 +73,7 @@ export function MarketingNavigation() {
               <DropdownMenuTrigger asChild>
                 <Button 
                   variant="ghost" 
-                  className="bg-gradient-to-b from-[#E8E8E8] via-[#C0C0C0] to-[#A8A8A8] md:bg-white md:from-white md:via-white md:to-white border border-[#888]/30 md:border-gray-200 text-[#1A1A1A] hover:opacity-90 md:hover:bg-gray-50 rounded-full px-2.5 py-1 md:px-4 md:py-2 font-medium text-[10px] md:text-sm"
+                  className="bg-gradient-to-b from-[#F5F5F5] via-[#E8E8E8] to-[#DEDEDE] md:bg-white md:from-white md:via-white md:to-white border border-[#AAA]/30 md:border-gray-200 text-[#1A1A1A] hover:opacity-90 md:hover:bg-gray-50 rounded-full px-2.5 py-1 md:px-4 md:py-2 font-medium text-[10px] md:text-sm"
                 >
                   <span className="hidden sm:inline">Menu</span>
                   <Menu className="h-3 w-3 sm:ml-2 md:h-4 md:w-4" />
@@ -133,7 +133,7 @@ export function MarketingNavigation() {
             {/* CTA Button */}
             <Link to="/enroll/basics">
               <Button 
-                className="rounded-full px-2.5 py-1 md:px-6 md:py-2.5 font-medium bg-gradient-to-b from-[#E8E8E8] via-[#C0C0C0] to-[#A8A8A8] md:bg-[#1A1A1A] md:from-[#1A1A1A] md:via-[#1A1A1A] md:to-[#1A1A1A] text-[#1A1A1A] md:text-white hover:opacity-90 md:hover:bg-[#111111] inline-flex items-center gap-1 md:gap-2 text-[10px] md:text-sm border border-[#888]/30 md:border-transparent"
+                className="rounded-full px-2.5 py-1 md:px-6 md:py-2.5 font-medium bg-gradient-to-b from-[#F5F5F5] via-[#E8E8E8] to-[#DEDEDE] md:bg-[#1A1A1A] md:from-[#1A1A1A] md:via-[#1A1A1A] md:to-[#1A1A1A] text-[#1A1A1A] md:text-white hover:opacity-90 md:hover:bg-[#111111] inline-flex items-center gap-1 md:gap-2 text-[10px] md:text-sm border border-[#AAA]/30 md:border-transparent"
               >
                 <UserPlus className="h-3 w-3 md:h-4 md:w-4" />
                 <span className="hidden sm:inline">Sign Up for Free</span>
