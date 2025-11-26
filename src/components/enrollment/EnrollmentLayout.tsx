@@ -62,7 +62,7 @@ export function EnrollmentLayout({
               </span>
             </Link>
             
-            {/* Right: Step Indicators with Names */}
+            {/* Right: Step Indicators */}
             <div className="flex items-center gap-0.5 md:gap-1">
               {steps.map((step, index) => {
                 const isCompleted = index < currentStep;
@@ -86,39 +86,48 @@ export function EnrollmentLayout({
                       <div
                         className={cn(
                           "flex items-center justify-center rounded-full transition-all duration-200",
-                          "w-4 h-4 md:w-5 md:h-5",
-                          isCompleted && "bg-blue-500",
-                          isCurrent && "border-2 border-gray-400 bg-transparent",
-                          isFuture && "border border-gray-600 bg-transparent"
+                          "w-5 h-5 md:w-5 md:h-5 text-[10px] md:text-xs font-medium",
+                          isCompleted && "bg-blue-500 text-white",
+                          isCurrent && "border-2 border-gray-400 bg-transparent text-white",
+                          isFuture && "border border-gray-600 bg-transparent text-gray-500"
                         )}
                       >
-                        {isCompleted && (
-                          <Check className="h-2.5 w-2.5 md:h-3 md:w-3 text-white" strokeWidth={3} />
+                        {isCompleted ? (
+                          <Check className="h-3 w-3" strokeWidth={3} />
+                        ) : (
+                          <span className="md:hidden">{index + 1}</span>
                         )}
                       </div>
                       
-                      {/* Step Name */}
+                      {/* Step Name - Desktop only */}
                       <span
                         className={cn(
-                          "text-[8px] md:text-[11px] font-medium whitespace-nowrap",
+                          "hidden md:inline text-[11px] font-medium whitespace-nowrap",
                           isCompleted && "text-gray-300",
                           isCurrent && "text-white",
                           isFuture && "text-gray-500"
                         )}
                       >
-                        <span className="hidden md:inline">{step.title}</span>
-                        <span className="md:hidden">{step.shortTitle}</span>
+                        {step.title}
                       </span>
                     </button>
                     
-                    {/* Chevron Separator */}
+                    {/* Connector - Line on mobile, Chevron on desktop */}
                     {index < steps.length - 1 && (
-                      <ChevronRight 
-                        className={cn(
-                          "h-2.5 w-2.5 md:h-3 md:w-3 mx-0.5 md:mx-1 flex-shrink-0",
-                          index < currentStep ? "text-gray-400" : "text-gray-600"
-                        )}
-                      />
+                      <>
+                        <div 
+                          className={cn(
+                            "md:hidden w-3 h-0.5 mx-0.5",
+                            index < currentStep ? "bg-blue-500" : "bg-gray-600"
+                          )}
+                        />
+                        <ChevronRight 
+                          className={cn(
+                            "hidden md:block h-3 w-3 mx-1 flex-shrink-0",
+                            index < currentStep ? "text-gray-400" : "text-gray-600"
+                          )}
+                        />
+                      </>
                     )}
                   </div>
                 );
