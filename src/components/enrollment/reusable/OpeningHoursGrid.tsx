@@ -91,7 +91,12 @@ export function OpeningHoursGrid({ value, onChange, error }: OpeningHoursGridPro
       <Card className="p-4 md:p-6 rounded-2xl border-2 border-border/50 bg-background">
         <div className="space-y-3 md:space-y-4">
           {DAYS.map((day) => {
-            const dayHour = value.find(h => h.day === day.index)!;
+            const dayHour = value.find(h => h.day === day.index) || {
+              day: day.index,
+              isOpen: false,
+              openTime: "09:00",
+              closeTime: "17:00"
+            };
             
             return (
               <div 
