@@ -58,59 +58,55 @@ export function AppleCarousel({ cards, autoPlayInterval = 4000 }: AppleCarouselP
       {/* Carousel Container */}
       <div className="relative overflow-hidden">
         {/* Cards wrapper */}
-        <div className="flex items-center justify-center h-[360px] relative">
+        <div className="flex items-center justify-center h-[300px] relative">
           {/* Left Arrow */}
           <button
             onClick={() => handleArrowClick('prev')}
-            className="absolute left-0 z-20 w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
+            className="absolute left-1 z-20 w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
             aria-label="Previous"
           >
-            <ChevronLeft className="w-6 h-6" />
+            <ChevronLeft className="w-5 h-5" />
           </button>
 
           {/* Cards */}
-          <div className="flex items-center justify-center gap-3 px-10">
-            {/* Previous Card (faded, partial) */}
-            <div 
-              className="flex-shrink-0 w-[60px] h-[300px] rounded-[20px] overflow-hidden opacity-40 scale-90 transition-all duration-500 pointer-events-none"
-              style={{ 
-                transform: 'translateX(20px)',
-                filter: 'blur(1px)'
-              }}
-            >
-              <div className="w-[280px] h-full origin-right scale-[0.214]">
+          <div className="flex items-center justify-center">
+            {/* Previous Card (partial, white overlay) */}
+            <div className="flex-shrink-0 w-[50px] h-[260px] overflow-hidden relative">
+              <div 
+                className="absolute right-0 w-[220px] h-full"
+                style={{ transform: 'translateX(170px)' }}
+              >
                 {cards[getPrevIndex()].content}
               </div>
+              {/* White overlay */}
+              <div className="absolute inset-0 bg-white/60 pointer-events-none"></div>
             </div>
 
-            {/* Current Card (centered, prominent) */}
-            <div 
-              className="flex-shrink-0 w-[280px] h-[340px] rounded-[20px] overflow-hidden shadow-2xl transition-all duration-500 z-10"
-            >
+            {/* Current Card (centered, prominent, square) */}
+            <div className="flex-shrink-0 w-[220px] h-[260px] overflow-hidden shadow-xl transition-all duration-500 z-10 mx-2">
               {cards[currentIndex].content}
             </div>
 
-            {/* Next Card (faded, partial) */}
-            <div 
-              className="flex-shrink-0 w-[60px] h-[300px] rounded-[20px] overflow-hidden opacity-40 scale-90 transition-all duration-500 pointer-events-none"
-              style={{ 
-                transform: 'translateX(-20px)',
-                filter: 'blur(1px)'
-              }}
-            >
-              <div className="w-[280px] h-full origin-left scale-[0.214]">
+            {/* Next Card (partial, white overlay) */}
+            <div className="flex-shrink-0 w-[50px] h-[260px] overflow-hidden relative">
+              <div 
+                className="absolute left-0 w-[220px] h-full"
+                style={{ transform: 'translateX(-170px)' }}
+              >
                 {cards[getNextIndex()].content}
               </div>
+              {/* White overlay */}
+              <div className="absolute inset-0 bg-white/60 pointer-events-none"></div>
             </div>
           </div>
 
           {/* Right Arrow */}
           <button
             onClick={() => handleArrowClick('next')}
-            className="absolute right-0 z-20 w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
+            className="absolute right-1 z-20 w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
             aria-label="Next"
           >
-            <ChevronRight className="w-6 h-6" />
+            <ChevronRight className="w-5 h-5" />
           </button>
         </div>
       </div>
