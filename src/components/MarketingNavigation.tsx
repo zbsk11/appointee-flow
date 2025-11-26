@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { UserPlus, Menu, ChevronDown, HelpCircle, Store, Tag, LogIn } from "lucide-react";
-import { Link } from "react-router-dom";
+import { UserPlus, Menu, HelpCircle, LogIn, ArrowRight } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,6 +12,8 @@ import {
 export function MarketingNavigation() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const location = useLocation();
+  const isBrowsePage = location.pathname === "/browse" || location.pathname === "/";
 
   useEffect(() => {
     const handleScroll = () => {
@@ -31,7 +33,7 @@ export function MarketingNavigation() {
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="flex justify-between items-center h-20">
           {/* Logo and Left Links */}
-          <div className="flex items-center gap-8">
+          <div className="flex items-center gap-12">
             <Link to="/">
               <h1 className="text-2xl font-bold text-[#1A1A1A]">
                 Reservet
@@ -87,23 +89,29 @@ export function MarketingNavigation() {
                 <div className="my-2 border-t border-gray-200"></div>
                 
                 <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                  <Link to="/browse" className="w-full flex items-center gap-2">
-                    <Store className="h-4 w-4" />
-                    Browse businesses
+                  <Link to="/about" className="w-full">
+                    About
                   </Link>
                 </DropdownMenuItem>
                 
                 <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                  <Link to="/pricing" className="w-full flex items-center gap-2">
-                    <Tag className="h-4 w-4" />
-                    Pricing
+                  <Link to="/faqs" className="w-full">
+                    FAQs
                   </Link>
                 </DropdownMenuItem>
                 
                 <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                  <Link to="/business-signin" className="w-full flex items-center gap-2">
-                    <LogIn className="h-4 w-4" />
+                  <Link to="/business-signin" className="w-full">
                     Login
+                  </Link>
+                </DropdownMenuItem>
+                
+                <div className="my-2 border-t border-gray-200"></div>
+                
+                <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
+                  <Link to={isBrowsePage ? "/landing" : "/browse"} className="w-full flex items-center justify-between">
+                    <span>{isBrowsePage ? "For businesses" : "For customers"}</span>
+                    <ArrowRight className="h-4 w-4" />
                   </Link>
                 </DropdownMenuItem>
               </DropdownMenuContent>

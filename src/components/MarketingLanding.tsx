@@ -45,19 +45,21 @@ export function MarketingLanding() {
               </p>
 
               {/* Email Input + CTA Container */}
-              <form className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-white border border-gray-200 rounded-full p-1.5 shadow-sm max-w-md relative z-30">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-white border border-gray-200 rounded-full p-1.5 shadow-sm max-w-md relative z-30">
                 <input 
                   type="email" 
                   placeholder="Enter your email address" 
                   className="flex-1 px-4 py-2 bg-transparent text-[#1A1A1A] placeholder:text-gray-400 focus:outline-none text-sm"
                 />
-                <button 
-                  type="submit"
-                  className="bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white px-6 py-3 rounded-full font-medium text-sm shadow-md hover:shadow-lg transition-all duration-300 whitespace-nowrap"
-                >
-                  Get Started
-                </button>
-              </form>
+                <Link to="/enroll/basics">
+                  <button 
+                    type="button"
+                    className="bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white px-6 py-3 rounded-full font-medium text-sm shadow-md hover:shadow-lg transition-all duration-300 whitespace-nowrap"
+                  >
+                    Get Started
+                  </button>
+                </Link>
+              </div>
             </div>
 
             {/* RIGHT PHONE ASSET - anchored to bottom */}
@@ -174,9 +176,11 @@ export function MarketingLanding() {
                 </div>
                 <div className="relative z-10 mt-auto">
                   <h3 className="text-2xl font-semibold text-[#1A1A1A] mb-3">Start Free Today</h3>
-                  <button className="px-6 py-2.5 bg-[#1A1A1A] text-white text-sm rounded-full hover:bg-[#2A2A2A] transition-colors shadow-sm">
-                    Get Started
-                  </button>
+                  <Link to="/enroll/basics">
+                    <button className="px-6 py-2.5 bg-[#1A1A1A] text-white text-sm rounded-full hover:bg-[#2A2A2A] transition-colors shadow-sm">
+                      Get Started
+                    </button>
+                  </Link>
                 </div>
               </div>
 
