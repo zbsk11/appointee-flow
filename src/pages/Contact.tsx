@@ -121,25 +121,25 @@ export function Contact() {
       <MarketingNavigation />
       
       {/* Main Content */}
-      <div className="pt-32 pb-20 px-6 lg:px-8">
+      <div className="pt-24 md:pt-32 pb-12 md:pb-20 px-5 md:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto">
           {/* Header */}
-          <div className="text-center mb-12">
-            <h1 className="text-5xl md:text-6xl font-semibold text-[#1A1A1A] mb-6">
+          <div className="text-center mb-8 md:mb-12">
+            <h1 className="text-2xl md:text-5xl lg:text-6xl font-semibold text-[#1A1A1A] mb-3 md:mb-6">
               Get in Touch
             </h1>
-            <p className="text-[#6A6A6A] text-base md:text-lg max-w-xl mx-auto font-light">
+            <p className="text-[#6A6A6A] text-xs md:text-base lg:text-lg max-w-xl mx-auto font-light">
               Have questions about Reservet? We'd love to hear from you. Send us a message and we'll respond as soon as possible.
             </p>
           </div>
 
           {isSuccess ? (
-            <div className="bg-white border border-[#E5E5E5] rounded-2xl p-12 text-center animate-fade-in">
-              <div className="w-16 h-16 rounded-full bg-[#E8F5E9] flex items-center justify-center mx-auto mb-6">
-                <CheckCircle className="w-8 h-8 text-[#4CAF50]" />
+            <div className="bg-white border border-[#E5E5E5] rounded-2xl p-8 md:p-12 text-center animate-fade-in">
+              <div className="w-12 md:w-16 h-12 md:h-16 rounded-full bg-[#E8F5E9] flex items-center justify-center mx-auto mb-4 md:mb-6">
+                <CheckCircle className="w-6 md:w-8 h-6 md:h-8 text-[#4CAF50]" />
               </div>
-              <h2 className="text-2xl font-semibold text-[#1A1A1A] mb-3">Message Sent!</h2>
-              <p className="text-[#6A6A6A] mb-6">
+              <h2 className="text-xl md:text-2xl font-semibold text-[#1A1A1A] mb-2 md:mb-3">Message Sent!</h2>
+              <p className="text-[#6A6A6A] text-sm md:text-base mb-4 md:mb-6">
                 Thank you for reaching out. We'll get back to you within 24 hours.
               </p>
               <Button 
@@ -155,23 +155,23 @@ export function Contact() {
                   });
                 }}
                 variant="outline"
-                className="rounded-full px-8"
+                className="rounded-full px-6 md:px-8 text-xs md:text-sm"
               >
                 Send Another Message
               </Button>
             </div>
           ) : (
-            <div className="bg-white border border-[#E5E5E5] rounded-2xl p-8 md:p-12">
-              <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="bg-white border border-[#E5E5E5] rounded-2xl p-5 md:p-8 lg:p-12">
+              <form onSubmit={handleSubmit} className="space-y-4 md:space-y-6">
                 {/* User Type */}
-                <div className="space-y-2">
-                  <Label htmlFor="userType" className="text-sm font-medium text-[#1A1A1A]">
+                <div className="space-y-1.5 md:space-y-2">
+                  <Label htmlFor="userType" className="text-xs md:text-sm font-medium text-[#1A1A1A]">
                     I am a... *
                   </Label>
                   <Select value={formData.userType} onValueChange={handleSelectChange}>
                     <SelectTrigger 
                       className={cn(
-                        "h-12 rounded-lg",
+                        "h-10 md:h-12 rounded-lg text-xs md:text-sm",
                         errors.userType ? "border-red-500 focus:ring-red-200" : "border-[#E5E5E5]"
                       )}
                     >
@@ -194,18 +194,18 @@ export function Contact() {
                     </SelectContent>
                   </Select>
                   {errors.userType && (
-                    <p className="text-sm text-red-500 animate-fade-in">{errors.userType}</p>
+                    <p className="text-xs md:text-sm text-red-500 animate-fade-in">{errors.userType}</p>
                   )}
                 </div>
 
-                {/* Name & Business Name Row */}
-                <div className="grid md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <Label htmlFor="name" className="text-sm font-medium text-[#1A1A1A]">
+                {/* Name & Business Name Row - Side by side on all screens */}
+                <div className="grid grid-cols-2 gap-3 md:gap-6">
+                  <div className="space-y-1.5 md:space-y-2">
+                    <Label htmlFor="name" className="text-xs md:text-sm font-medium text-[#1A1A1A]">
                       Full Name *
                     </Label>
                     <div className="relative">
-                      <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                      <User className="absolute left-2.5 md:left-3 top-1/2 -translate-y-1/2 h-4 md:h-5 w-4 md:w-5 text-gray-400" />
                       <Input
                         id="name"
                         name="name"
@@ -214,49 +214,49 @@ export function Contact() {
                         value={formData.name}
                         onChange={handleChange}
                         className={cn(
-                          "pl-10 h-12 rounded-lg",
+                          "pl-8 md:pl-10 h-10 md:h-12 rounded-lg text-xs md:text-sm",
                           errors.name ? "border-red-500 focus:ring-red-200" : "border-[#E5E5E5]"
                         )}
                       />
                     </div>
                     {errors.name && (
-                      <p className="text-sm text-red-500 animate-fade-in">{errors.name}</p>
+                      <p className="text-xs text-red-500 animate-fade-in">{errors.name}</p>
                     )}
                   </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="businessName" className="text-sm font-medium text-[#1A1A1A]">
+                  <div className="space-y-1.5 md:space-y-2">
+                    <Label htmlFor="businessName" className="text-xs md:text-sm font-medium text-[#1A1A1A]">
                       Business Name *
                     </Label>
                     <div className="relative">
-                      <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                      <Building2 className="absolute left-2.5 md:left-3 top-1/2 -translate-y-1/2 h-4 md:h-5 w-4 md:w-5 text-gray-400" />
                       <Input
                         id="businessName"
                         name="businessName"
                         type="text"
-                        placeholder="Your Business Name"
+                        placeholder="Your Business"
                         value={formData.businessName}
                         onChange={handleChange}
                         className={cn(
-                          "pl-10 h-12 rounded-lg",
+                          "pl-8 md:pl-10 h-10 md:h-12 rounded-lg text-xs md:text-sm",
                           errors.businessName ? "border-red-500 focus:ring-red-200" : "border-[#E5E5E5]"
                         )}
                       />
                     </div>
                     {errors.businessName && (
-                      <p className="text-sm text-red-500 animate-fade-in">{errors.businessName}</p>
+                      <p className="text-xs text-red-500 animate-fade-in">{errors.businessName}</p>
                     )}
                   </div>
                 </div>
 
-                {/* Email & Phone Row */}
-                <div className="grid md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <Label htmlFor="email" className="text-sm font-medium text-[#1A1A1A]">
-                      Email Address *
+                {/* Email & Phone Row - Side by side on all screens */}
+                <div className="grid grid-cols-2 gap-3 md:gap-6">
+                  <div className="space-y-1.5 md:space-y-2">
+                    <Label htmlFor="email" className="text-xs md:text-sm font-medium text-[#1A1A1A]">
+                      Email *
                     </Label>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                      <Mail className="absolute left-2.5 md:left-3 top-1/2 -translate-y-1/2 h-4 md:h-5 w-4 md:w-5 text-gray-400" />
                       <Input
                         id="email"
                         name="email"
@@ -265,22 +265,22 @@ export function Contact() {
                         value={formData.email}
                         onChange={handleChange}
                         className={cn(
-                          "pl-10 h-12 rounded-lg",
+                          "pl-8 md:pl-10 h-10 md:h-12 rounded-lg text-xs md:text-sm",
                           errors.email ? "border-red-500 focus:ring-red-200" : "border-[#E5E5E5]"
                         )}
                       />
                     </div>
                     {errors.email && (
-                      <p className="text-sm text-red-500 animate-fade-in">{errors.email}</p>
+                      <p className="text-xs text-red-500 animate-fade-in">{errors.email}</p>
                     )}
                   </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="phone" className="text-sm font-medium text-[#1A1A1A]">
-                      Phone Number <span className="text-[#9A9A9A]">(optional)</span>
+                  <div className="space-y-1.5 md:space-y-2">
+                    <Label htmlFor="phone" className="text-xs md:text-sm font-medium text-[#1A1A1A]">
+                      Phone <span className="text-[#9A9A9A] hidden md:inline">(optional)</span>
                     </Label>
                     <div className="relative">
-                      <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                      <Phone className="absolute left-2.5 md:left-3 top-1/2 -translate-y-1/2 h-4 md:h-5 w-4 md:w-5 text-gray-400" />
                       <Input
                         id="phone"
                         name="phone"
@@ -288,34 +288,34 @@ export function Contact() {
                         placeholder="+44 7700 900000"
                         value={formData.phone}
                         onChange={handleChange}
-                        className="pl-10 h-12 rounded-lg border-[#E5E5E5]"
+                        className="pl-8 md:pl-10 h-10 md:h-12 rounded-lg border-[#E5E5E5] text-xs md:text-sm"
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* Message */}
-                <div className="space-y-2">
-                  <Label htmlFor="message" className="text-sm font-medium text-[#1A1A1A]">
+                <div className="space-y-1.5 md:space-y-2">
+                  <Label htmlFor="message" className="text-xs md:text-sm font-medium text-[#1A1A1A]">
                     Your Message *
                   </Label>
                   <div className="relative">
-                    <MessageSquare className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                    <MessageSquare className="absolute left-2.5 md:left-3 top-2.5 md:top-3 h-4 md:h-5 w-4 md:w-5 text-gray-400" />
                     <Textarea
                       id="message"
                       name="message"
-                      placeholder="Tell us about your business needs, questions, or how we can help..."
+                      placeholder="Tell us about your business needs..."
                       value={formData.message}
                       onChange={handleChange}
-                      rows={5}
+                      rows={4}
                       className={cn(
-                        "pl-10 pt-3 rounded-lg resize-none",
+                        "pl-8 md:pl-10 pt-2.5 md:pt-3 rounded-lg resize-none text-xs md:text-sm",
                         errors.message ? "border-red-500 focus:ring-red-200" : "border-[#E5E5E5]"
                       )}
                     />
                   </div>
                   {errors.message && (
-                    <p className="text-sm text-red-500 animate-fade-in">{errors.message}</p>
+                    <p className="text-xs text-red-500 animate-fade-in">{errors.message}</p>
                   )}
                 </div>
 
@@ -323,11 +323,11 @@ export function Contact() {
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full rounded-full py-6 bg-[#1A1A1A] text-white hover:bg-[#2A2A2A] font-medium disabled:opacity-50"
+                  className="w-full rounded-full py-4 md:py-6 bg-[#1A1A1A] text-white hover:bg-[#2A2A2A] font-medium disabled:opacity-50 text-xs md:text-sm"
                 >
                   {isSubmitting ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                      <Loader2 className="w-3 md:w-4 h-3 md:h-4 animate-spin mr-2" />
                       Sending...
                     </>
                   ) : (
@@ -335,7 +335,7 @@ export function Contact() {
                   )}
                 </Button>
 
-                <p className="text-xs text-center text-[#6A6A6A]">
+                <p className="text-[10px] md:text-xs text-center text-[#6A6A6A]">
                   We typically respond within 24 hours
                 </p>
               </form>
