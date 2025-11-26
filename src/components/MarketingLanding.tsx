@@ -83,11 +83,11 @@ export function MarketingLanding() {
       </section>
 
       {/* Mobile Hero Section - Visible only on mobile */}
-      <section className="relative overflow-hidden pt-16 pb-6 px-5 md:hidden">
-        {/* Top row: Title + Get Started button */}
-        <div className="flex items-start justify-between gap-4 mb-6">
+      <section className="relative overflow-hidden pt-20 pb-6 px-5 md:hidden">
+        {/* Title - centered */}
+        <div className="text-center mb-6">
           <h1 
-            className="text-[1.5rem] font-semibold leading-[1.15]"
+            className="text-[1.25rem] font-semibold leading-[1.15]"
             style={{
               fontFamily: "var(--font-twklausanne), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
             }}
@@ -95,14 +95,6 @@ export function MarketingLanding() {
             Beautifully Designed, <br />
             Powerfully Built
           </h1>
-          <Link to="/enroll/basics">
-            <button 
-              type="button"
-              className="bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white px-4 py-2 rounded-full font-medium text-xs shadow-md hover:shadow-lg transition-all duration-300 whitespace-nowrap"
-            >
-              Get Started
-            </button>
-          </Link>
         </div>
 
         {/* Grey container with phone and floating badges */}
