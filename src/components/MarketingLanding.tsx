@@ -548,7 +548,7 @@ export function MarketingLanding() {
       </section>
 
       {/* Why Choose Us Section */}
-      <section className="pt-12 pb-16 md:pt-20 md:pb-32 px-6 md:px-8 bg-white relative overflow-hidden">
+      <section className="pt-6 pb-8 md:pt-20 md:pb-32 px-6 md:px-8 bg-white relative overflow-hidden">
         {/* Premium geometric grid background with radial fade - hidden on mobile */}
         <div 
           className="absolute inset-0 pointer-events-none hidden md:block"
@@ -600,7 +600,7 @@ export function MarketingLanding() {
           <div className="flex flex-col lg:flex-row lg:items-end gap-12 md:gap-16">
             {/* Left: Empowers Text - smaller on mobile */}
             <div className="lg:max-w-md">
-              <p className="text-base md:text-2xl text-[#1A1A1A] leading-[1.4] text-center md:text-left">
+              <p className="text-sm md:text-2xl text-[#1A1A1A] leading-[1.4] text-center md:text-left">
                 Built for professionals tired of{" "}
                 <span className="font-semibold bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent">
                   outdated
@@ -636,35 +636,35 @@ export function MarketingLanding() {
       </section>
 
       {/* Empowered Managers Section */}
-      <section className="py-20 px-6 md:px-8 bg-white">
+      <section className="py-10 md:py-20 px-4 md:px-8 bg-white">
         <div className="max-w-7xl mx-auto">
-          <div className="rounded-[40px] p-12 md:p-16 relative overflow-hidden">
+          <div className="rounded-[20px] md:rounded-[40px] p-6 md:p-16 relative overflow-hidden">
             {/* Fading border effect */}
-            <div className="absolute inset-0 rounded-[40px] pointer-events-none" style={{
+            <div className="absolute inset-0 rounded-[20px] md:rounded-[40px] pointer-events-none" style={{
               border: '1px solid transparent',
               background: 'linear-gradient(white, white) padding-box, linear-gradient(to bottom, #E5E5E5 0%, rgba(229, 229, 229, 0.3) 70%, transparent 100%) border-box'
             }}></div>
             
             <div className="relative z-10">
             {/* Header */}
-            <div className="text-center mb-12 md:mb-16">
-              <p className="text-blue-500 text-[10px] md:text-sm font-medium mb-3 md:mb-4">Optimised for Your Customers</p>
-              <h2 className="text-xl md:text-5xl font-medium text-[#1A1A1A] mb-4 md:mb-6 leading-[1.15]">
+            <div className="text-center mb-6 md:mb-16">
+              <p className="text-blue-500 text-[10px] md:text-sm font-medium mb-2 md:mb-4">Optimised for Your Customers</p>
+              <h2 className="text-lg md:text-5xl font-medium text-[#1A1A1A] mb-2 md:mb-6 leading-[1.15]">
                 Where Customer<br />Experience Comes First
               </h2>
-              <p className="text-gray-500 text-xs md:text-base font-light max-w-lg mx-auto">
+              <p className="text-gray-500 text-[10px] md:text-base font-light max-w-lg mx-auto">
                 We simplify the entire booking experience so your customers always feel confident and cared for.
               </p>
             </div>
 
             {/* Cards Layout */}
-            <div className="flex flex-col lg:flex-row gap-6">
+            <div className="flex flex-col lg:flex-row gap-4 md:gap-6">
               {/* Left: Tall Vertical Card - Build Your Page */}
-              <div className="lg:w-[35%] rounded-2xl p-8 border border-gray-200 relative overflow-hidden min-h-[480px]" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
+              <div className="lg:w-[35%] rounded-xl md:rounded-2xl p-5 md:p-8 border border-gray-200 relative overflow-hidden min-h-[320px] md:min-h-[480px]" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
                 {/* Text at top */}
                 <div className="relative z-10">
-                  <h3 className="text-2xl font-semibold bg-gradient-to-r from-blue-600 via-blue-500 to-blue-400 bg-clip-text text-transparent mb-2">Fully Customizable</h3>
-                  <p className="text-xs text-[#5E5E5E] leading-relaxed">
+                  <h3 className="text-base md:text-2xl font-semibold bg-gradient-to-r from-blue-600 via-blue-500 to-blue-400 bg-clip-text text-transparent mb-1 md:mb-2">Fully Customizable</h3>
+                  <p className="text-[10px] md:text-xs text-[#5E5E5E] leading-relaxed">
                     Showcase your business with images, opening times, reviews, and full service details—giving customers everything they need to book confidently.
                   </p>
                 </div>
@@ -672,43 +672,43 @@ export function MarketingLanding() {
                 <img
                   src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/customer.png"
                   alt="Customer booking preview"
-                  className="absolute bottom-[-110px] left-1/2 -translate-x-1/2 h-[85%] w-auto object-contain"
+                  className="absolute bottom-[-60px] md:bottom-[-110px] left-1/2 -translate-x-1/2 h-[75%] md:h-[85%] w-auto object-contain"
                 />
               </div>
 
               {/* Right: Stacked Layout */}
-              <div className="lg:w-[65%] flex flex-col gap-6">
+              <div className="lg:w-[65%] flex flex-col gap-4 md:gap-6">
                 {/* 4-Step Booking Card - Full Width Horizontal */}
-                <div className="rounded-2xl p-6 border border-gray-200" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
-                  <div className="flex flex-col md:flex-row gap-4 items-start">
+                <div className="rounded-xl md:rounded-2xl p-4 md:p-6 border border-gray-200" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
+                  <div className="flex flex-col md:flex-row gap-3 md:gap-4 items-start">
                     <div className="md:w-1/3">
-                      <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">4-Step Booking</h3>
-                      <p className="text-xs text-[#5E5E5E] leading-relaxed">
+                      <h3 className="text-sm md:text-xl font-semibold text-[#1A1A1A] mb-1 md:mb-2">4-Step Booking</h3>
+                      <p className="text-[9px] md:text-xs text-[#5E5E5E] leading-relaxed">
                         Ultra-fast booking flow that guides customers smoothly from service to confirmation.
                       </p>
                     </div>
-                    <div className="md:w-2/3">
+                    <div className="md:w-2/3 w-full">
                       {/* Booking Interface Preview */}
-                      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+                      <div className="bg-white rounded-lg md:rounded-xl border border-gray-200 overflow-hidden shadow-sm">
                         {/* Progress Bar */}
-                        <div className="flex items-center justify-center gap-1.5 px-4 py-2.5 border-b border-gray-100 text-[7px]">
+                        <div className="flex items-center justify-center gap-1 md:gap-1.5 px-2 md:px-4 py-1.5 md:py-2.5 border-b border-gray-100 text-[6px] md:text-[7px]">
                           <div className="flex items-center gap-0.5">
-                            <span className="w-4 h-4 rounded-full bg-[#1A1A1A] text-white flex items-center justify-center text-[6px] font-medium">1</span>
+                            <span className="w-3 md:w-4 h-3 md:h-4 rounded-full bg-[#1A1A1A] text-white flex items-center justify-center text-[5px] md:text-[6px] font-medium">1</span>
                             <span className="font-medium text-[#1A1A1A]">Services</span>
                           </div>
-                          <div className="w-4 h-[1px] bg-gray-300"></div>
+                          <div className="w-2 md:w-4 h-[1px] bg-gray-300"></div>
                           <div className="flex items-center gap-0.5">
-                            <span className="w-4 h-4 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[6px]">2</span>
+                            <span className="w-3 md:w-4 h-3 md:h-4 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[5px] md:text-[6px]">2</span>
                             <span className="text-gray-400">Add-ons</span>
                           </div>
-                          <div className="w-4 h-[1px] bg-gray-200 border-dashed"></div>
+                          <div className="w-2 md:w-4 h-[1px] bg-gray-200 border-dashed"></div>
                           <div className="flex items-center gap-0.5">
-                            <span className="w-4 h-4 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[6px]">3</span>
+                            <span className="w-3 md:w-4 h-3 md:h-4 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[5px] md:text-[6px]">3</span>
                             <span className="text-gray-400">Time</span>
                           </div>
-                          <div className="w-4 h-[1px] bg-gray-200 border-dashed"></div>
+                          <div className="w-2 md:w-4 h-[1px] bg-gray-200 border-dashed"></div>
                           <div className="flex items-center gap-0.5">
-                            <span className="w-4 h-4 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[6px]">4</span>
+                            <span className="w-3 md:w-4 h-3 md:h-4 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[5px] md:text-[6px]">4</span>
                             <span className="text-gray-400">Confirm</span>
                           </div>
                         </div>
@@ -716,61 +716,61 @@ export function MarketingLanding() {
                         {/* Content */}
                         <div className="flex">
                           {/* Left: Services */}
-                          <div className="flex-1 p-4 border-r border-gray-100">
-                            <h4 className="text-[13px] font-bold font-poppins text-[#1A1A1A] mb-3">Services</h4>
+                          <div className="flex-1 p-2 md:p-4 border-r border-gray-100">
+                            <h4 className="text-[10px] md:text-[13px] font-bold font-poppins text-[#1A1A1A] mb-2 md:mb-3">Services</h4>
                             {/* Tabs */}
-                            <div className="flex flex-wrap gap-1.5 mb-3 justify-center">
-                              <span className="px-2.5 py-1 bg-[#1A1A1A] text-white text-[8px] rounded-md font-medium">Beard</span>
-                              <span className="px-2.5 py-1 bg-white border border-gray-200 text-[8px] rounded-md text-gray-600">Colour</span>
-                              <span className="px-2.5 py-1 bg-white border border-gray-200 text-[8px] rounded-md text-gray-600">Hair</span>
+                            <div className="flex flex-wrap gap-1 md:gap-1.5 mb-2 md:mb-3 justify-center">
+                              <span className="px-2 md:px-2.5 py-0.5 md:py-1 bg-[#1A1A1A] text-white text-[7px] md:text-[8px] rounded-md font-medium">Beard</span>
+                              <span className="px-2 md:px-2.5 py-0.5 md:py-1 bg-white border border-gray-200 text-[7px] md:text-[8px] rounded-md text-gray-600">Colour</span>
+                              <span className="px-2 md:px-2.5 py-0.5 md:py-1 bg-white border border-gray-200 text-[7px] md:text-[8px] rounded-md text-gray-600">Hair</span>
                             </div>
                             {/* Category */}
-                            <p className="text-[8px] text-gray-400 font-medium mb-2 tracking-wide">BEARD</p>
+                            <p className="text-[6px] md:text-[8px] text-gray-400 font-medium mb-1 md:mb-2 tracking-wide">BEARD</p>
                             {/* Service Card */}
-                            <div className="border border-gray-200 rounded-lg p-3">
+                            <div className="border border-gray-200 rounded-lg p-2 md:p-3">
                               <div className="flex justify-between items-start">
                                 <div>
-                                  <p className="text-[11px] font-semibold text-[#1A1A1A]">Mustache Trim</p>
-                                  <p className="text-[8px] text-blue-500">15 mins</p>
-                                  <p className="text-[11px] font-bold text-[#1A1A1A] mt-1">£25</p>
-                                  <p className="text-[8px] text-gray-400 mt-0.5">Precision mustache styling</p>
+                                  <p className="text-[9px] md:text-[11px] font-semibold text-[#1A1A1A]">Mustache Trim</p>
+                                  <p className="text-[7px] md:text-[8px] text-blue-500">15 mins</p>
+                                  <p className="text-[9px] md:text-[11px] font-bold text-[#1A1A1A] mt-0.5 md:mt-1">£25</p>
+                                  <p className="text-[6px] md:text-[8px] text-gray-400 mt-0.5">Precision mustache styling</p>
                                 </div>
-                                <button className="w-6 h-6 rounded-full border border-gray-300 flex items-center justify-center text-gray-400">
-                                  <Plus className="w-3 h-3" />
+                                <button className="w-5 md:w-6 h-5 md:h-6 rounded-full border border-gray-300 flex items-center justify-center text-gray-400">
+                                  <Plus className="w-2.5 md:w-3 h-2.5 md:h-3" />
                                 </button>
                               </div>
                             </div>
                           </div>
                           
                           {/* Right: Summary */}
-                          <div className="w-[45%] p-4 bg-gray-50/50">
-                            <h4 className="text-[13px] font-bold text-[#1A1A1A]">Mr Z Fades</h4>
-                            <p className="text-[8px] text-gray-500 mb-3">1 Reservet Studios</p>
+                          <div className="w-[45%] p-2 md:p-4 bg-gray-50/50">
+                            <h4 className="text-[10px] md:text-[13px] font-bold text-[#1A1A1A]">Mr Z Fades</h4>
+                            <p className="text-[6px] md:text-[8px] text-gray-500 mb-2 md:mb-3">1 Reservet Studios</p>
                             
-                            <p className="text-[11px] font-semibold text-[#1A1A1A] mb-2">Booking Summary</p>
+                            <p className="text-[9px] md:text-[11px] font-semibold text-[#1A1A1A] mb-1 md:mb-2">Booking Summary</p>
                             <div className="flex justify-between items-start mb-1">
                               <div>
-                                <p className="text-[9px] font-medium text-[#1A1A1A]">Skin Fade</p>
-                                <p className="text-[8px] text-gray-400 flex items-center gap-0.5">
-                                  <Clock className="w-2.5 h-2.5" /> 45 mins
+                                <p className="text-[8px] md:text-[9px] font-medium text-[#1A1A1A]">Skin Fade</p>
+                                <p className="text-[6px] md:text-[8px] text-gray-400 flex items-center gap-0.5">
+                                  <Clock className="w-2 md:w-2.5 h-2 md:h-2.5" /> 45 mins
                                 </p>
                               </div>
-                              <p className="text-[9px] font-medium text-[#1A1A1A]">£25</p>
+                              <p className="text-[8px] md:text-[9px] font-medium text-[#1A1A1A]">£25</p>
                             </div>
                             
-                            <div className="border-t border-gray-200 pt-2 mt-2">
+                            <div className="border-t border-gray-200 pt-1 md:pt-2 mt-1 md:mt-2">
                               <div className="flex justify-between items-start">
                                 <div>
-                                  <p className="text-[11px] font-semibold text-[#1A1A1A]">Total</p>
-                                  <p className="text-[8px] text-gray-400 flex items-center gap-0.5">
-                                    <Clock className="w-2.5 h-2.5" /> 45 mins total
+                                  <p className="text-[9px] md:text-[11px] font-semibold text-[#1A1A1A]">Total</p>
+                                  <p className="text-[6px] md:text-[8px] text-gray-400 flex items-center gap-0.5">
+                                    <Clock className="w-2 md:w-2.5 h-2 md:h-2.5" /> 45 mins total
                                   </p>
                                 </div>
-                                <p className="text-[11px] font-bold text-[#1A1A1A]">£25.00</p>
+                                <p className="text-[9px] md:text-[11px] font-bold text-[#1A1A1A]">£25.00</p>
                               </div>
                             </div>
                             
-                            <button className="w-full mt-3 bg-[#1A1A1A] text-white text-[9px] font-medium py-2 rounded-lg">
+                            <button className="w-full mt-2 md:mt-3 bg-[#1A1A1A] text-white text-[8px] md:text-[9px] font-medium py-1.5 md:py-2 rounded-lg">
                               Continue
                             </button>
                           </div>
@@ -781,30 +781,30 @@ export function MarketingLanding() {
                 </div>
 
                 {/* Bottom Row: Shops and RSVT */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-2 gap-3 md:gap-6">
                   {/* Shops Card */}
-                  <div className="rounded-2xl border border-gray-200 relative overflow-hidden min-h-[280px]" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
-                    <div className="p-8 pb-0 relative z-10">
-                      <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Shops</h3>
-                      <p className="text-xs text-[#5E5E5E] leading-relaxed">
+                  <div className="rounded-xl md:rounded-2xl border border-gray-200 relative overflow-hidden min-h-[180px] md:min-h-[280px]" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
+                    <div className="p-4 md:p-8 pb-0 relative z-10">
+                      <h3 className="text-sm md:text-xl font-semibold text-[#1A1A1A] mb-1 md:mb-2">Shops</h3>
+                      <p className="text-[9px] md:text-xs text-[#5E5E5E] leading-relaxed">
                         Bring every barber or stylist under one digital roof for customers to discover.
                       </p>
                     </div>
                     <img
                       src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/shop.png"
                       alt="Shop preview"
-                      className="absolute bottom-0 right-0 h-[70%] w-auto object-contain object-right-bottom"
+                      className="absolute bottom-0 right-0 h-[60%] md:h-[70%] w-auto object-contain object-right-bottom"
                     />
                   </div>
 
                   {/* RSVT Brand Card - Light Blue Gradient */}
-                  <div className="bg-gradient-to-br from-[#A5C8FF] via-[#C5DBFF] to-[#E0EBFF] rounded-2xl p-8 border border-blue-200 relative overflow-hidden flex flex-col justify-between">
+                  <div className="bg-gradient-to-br from-[#A5C8FF] via-[#C5DBFF] to-[#E0EBFF] rounded-xl md:rounded-2xl p-4 md:p-8 border border-blue-200 relative overflow-hidden flex flex-col justify-between min-h-[180px] md:min-h-[280px]">
                     {/* Large faded RSVT text in background */}
                     <div 
-                      className="absolute top-4 left-1/2 -translate-x-1/2 text-[80px] md:text-[90px] font-bold leading-none pointer-events-none"
+                      className="absolute top-2 md:top-4 left-1/2 -translate-x-1/2 text-[40px] md:text-[90px] font-bold leading-none pointer-events-none"
                       style={{
                         color: 'rgba(255, 255, 255, 0.35)',
-                        WebkitTextStroke: '1.5px rgba(255, 255, 255, 0.4)',
+                        WebkitTextStroke: '1px rgba(255, 255, 255, 0.4)',
                         letterSpacing: '0.02em'
                       }}
                     >
@@ -812,8 +812,8 @@ export function MarketingLanding() {
                     </div>
                     
                     <div className="relative z-10 mt-auto">
-                      <h4 className="text-xl font-semibold text-[#1A1A1A] mb-3">Start Free Today</h4>
-                      <button className="px-6 py-2.5 bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white text-sm rounded-full transition-all duration-300 shadow-sm hover:shadow-lg">
+                      <h4 className="text-sm md:text-xl font-semibold text-[#1A1A1A] mb-2 md:mb-3">Start Free Today</h4>
+                      <button className="px-4 md:px-6 py-1.5 md:py-2.5 bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white text-[10px] md:text-sm rounded-full transition-all duration-300 shadow-sm hover:shadow-lg">
                         Get Started
                       </button>
                     </div>
