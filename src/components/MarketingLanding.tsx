@@ -193,8 +193,48 @@ export function MarketingLanding() {
             </div>
           </div>
 
-          {/* Three Cards in a Row */}
-          <div className="grid md:grid-cols-3 gap-10">
+          {/* Three Cards - Horizontal scroll on mobile, grid on desktop */}
+          <div className="md:grid md:grid-cols-3 md:gap-10">
+            {/* Mobile horizontal scroll container */}
+            <div className="flex md:hidden gap-4 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide -mx-6 px-6"
+              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+            >
+              {[
+                {
+                  icon: CreditCard,
+                  title: "Online Payments & Deposits",
+                  description: "Stripe-powered payments and deposits that eliminate no-shows."
+                },
+                {
+                  icon: TrendingUp,
+                  title: "Smart Pricing",
+                  description: "Smart pricing that automatically adjusts to demand."
+                },
+                {
+                  icon: Calendar,
+                  title: "Rescheduling Bookings",
+                  description: "Customers reschedule easily while you stay in control."
+                }
+              ].map((feature, idx) => (
+                <div 
+                  key={idx} 
+                  className="flex-shrink-0 w-[75vw] snap-center bg-[#FAFAFA] rounded-[20px] p-6 transition-all duration-300"
+                  style={{
+                    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.04)'
+                  }}
+                >
+                  <feature.icon className="w-5 h-5 text-[#1A1A1A] stroke-[1.5] mb-4" />
+                  <h3 className="text-sm font-semibold text-[#1A1A1A] mb-2">
+                    {feature.title}
+                  </h3>
+                  <p className="text-[#6D6D6D] leading-[1.5] font-light text-[11px]">
+                    {feature.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+            
+            {/* Desktop grid */}
             {[
               {
                 icon: CreditCard,
@@ -214,7 +254,7 @@ export function MarketingLanding() {
             ].map((feature, idx) => (
               <div 
                 key={idx} 
-                className="bg-[#FAFAFA] rounded-[20px] p-10 hover:shadow-[0_8px_40px_rgba(0,0,0,0.08)] transition-all duration-300"
+                className="hidden md:block bg-[#FAFAFA] rounded-[20px] p-10 hover:shadow-[0_8px_40px_rgba(0,0,0,0.08)] transition-all duration-300"
                 style={{
                   boxShadow: '0 4px 30px rgba(0, 0, 0, 0.06)'
                 }}
