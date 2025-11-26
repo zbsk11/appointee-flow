@@ -107,7 +107,7 @@ export function Features() {
                 <img 
                   src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/calendar3.png" 
                   alt="Smart Calendar interface"
-                  className="w-full object-cover object-top"
+                  className="w-[130%] -ml-[15%] object-cover object-top"
                 />
               </div>
             </div>
@@ -140,9 +140,9 @@ export function Features() {
           </div>
 
           {/* Time Off & Breaks - Full width row */}
-          <div className="mt-6 bg-white rounded-2xl border border-[#E5E5E5] p-8 pb-0 overflow-hidden">
+          <div className="mt-6 bg-white rounded-2xl border border-[#E5E5E5] p-8 pb-0 pr-0 overflow-hidden">
             <div className="flex flex-col md:flex-row md:items-start gap-6">
-              <div className="flex-1 md:max-w-md">
+              <div className="md:max-w-sm pr-8 md:pr-0">
                 <div className="w-12 h-12 rounded-xl bg-[#F5F5F5] flex items-center justify-center mb-6">
                   <Clock className="w-6 h-6 text-[#1A1A1A]" />
                 </div>
@@ -153,11 +153,11 @@ export function Features() {
                   {businessFeatures[3].description}
                 </p>
               </div>
-              <div className="flex-[2] flex items-end justify-center md:justify-end">
+              <div className="flex-1 flex items-end justify-end -mb-0">
                 <img 
                   src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/breaks.png" 
                   alt="Time Off & Breaks interface"
-                  className="w-full max-w-lg object-cover object-top rounded-t-lg"
+                  className="w-full max-w-2xl object-cover object-top rounded-tl-lg"
                 />
               </div>
             </div>
