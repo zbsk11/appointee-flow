@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight, Play, Pause } from "lucide-react";
 
 interface CarouselCard {
@@ -14,25 +14,25 @@ interface AppleCarouselProps {
 export function AppleCarousel({ cards, autoPlayInterval = 4000 }: AppleCarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
-  const [isAnimating, setIsAnimating] = useState(false);
+  const [translateX, setTranslateX] = useState(0);
 
   const totalCards = cards.length;
   const cardWidth = 190;
   const cardGap = 16;
+  const slideDistance = cardWidth + cardGap;
+
+  // Calculate translateX based on current index
+  useEffect(() => {
+    setTranslateX(-currentIndex * slideDistance);
+  }, [currentIndex, slideDistance]);
 
   const goToNext = useCallback(() => {
-    if (isAnimating) return;
-    setIsAnimating(true);
     setCurrentIndex((prev) => (prev + 1) % totalCards);
-    setTimeout(() => setIsAnimating(false), 400);
-  }, [totalCards, isAnimating]);
+  }, [totalCards]);
 
   const goToPrev = useCallback(() => {
-    if (isAnimating) return;
-    setIsAnimating(true);
     setCurrentIndex((prev) => (prev - 1 + totalCards) % totalCards);
-    setTimeout(() => setIsAnimating(false), 400);
-  }, [totalCards, isAnimating]);
+  }, [totalCards]);
 
   const handleArrowClick = (direction: 'prev' | 'next') => {
     setIsPlaying(false);
@@ -58,10 +58,9 @@ export function AppleCarousel({ cards, autoPlayInterval = 4000 }: AppleCarouselP
     return () => clearInterval(interval);
   }, [isPlaying, goToNext, autoPlayInterval]);
 
-  // Get card index with wrapping
-  const getCardIndex = (offset: number) => {
-    return (currentIndex + offset + totalCards) % totalCards;
-  };
+  // Create extended cards array for infinite scroll illusion
+  const extendedCards = [...cards, ...cards, ...cards];
+  const centerOffset = cards.length;
 
   return (
     <div className="relative w-full">
@@ -72,63 +71,59 @@ export function AppleCarousel({ cards, autoPlayInterval = 4000 }: AppleCarouselP
           {/* Left Arrow */}
           <button
             onClick={() => handleArrowClick('prev')}
-            className="absolute left-1 z-20 w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
+            className="absolute left-1 z-20 w-8 h-8 flex items-center justify-center text-gray-600 hover:text-gray-800 transition-colors"
             aria-label="Previous"
           >
-            <ChevronLeft className="w-5 h-5" />
+            <ChevronLeft className="w-6 h-6" />
           </button>
 
-          {/* Cards Track */}
-          <div 
-            className="flex items-center justify-center transition-transform duration-400 ease-out"
-            style={{ gap: `${cardGap}px` }}
-          >
-            {/* Previous Card (partial, white overlay) */}
+          {/* Cards Track Container */}
+          <div className="overflow-hidden" style={{ width: `${cardWidth + 90 + cardGap * 2}px` }}>
             <div 
-              className="flex-shrink-0 overflow-hidden relative transition-all duration-400 ease-out"
-              style={{ width: '45px', height: '280px' }}
+              className="flex items-center transition-transform duration-500 ease-out"
+              style={{ 
+                gap: `${cardGap}px`,
+                transform: `translateX(${translateX + (centerOffset * slideDistance) + 45 + cardGap}px)`
+              }}
             >
-              <div 
-                className="absolute right-0 h-full transition-all duration-400 ease-out"
-                style={{ width: `${cardWidth}px`, transform: `translateX(${cardWidth - 45}px)` }}
-              >
-                {cards[getCardIndex(-1)].content}
-              </div>
-              {/* White overlay */}
-              <div className="absolute inset-0 bg-white/65 pointer-events-none transition-opacity duration-400"></div>
-            </div>
-
-            {/* Current Card (centered, prominent, square) */}
-            <div 
-              className="flex-shrink-0 overflow-hidden shadow-xl z-10 transition-all duration-400 ease-out"
-              style={{ width: `${cardWidth}px`, height: '280px' }}
-            >
-              {cards[currentIndex].content}
-            </div>
-
-            {/* Next Card (partial, white overlay) */}
-            <div 
-              className="flex-shrink-0 overflow-hidden relative transition-all duration-400 ease-out"
-              style={{ width: '45px', height: '280px' }}
-            >
-              <div 
-                className="absolute left-0 h-full transition-all duration-400 ease-out"
-                style={{ width: `${cardWidth}px`, transform: `translateX(-${cardWidth - 45}px)` }}
-              >
-                {cards[getCardIndex(1)].content}
-              </div>
-              {/* White overlay */}
-              <div className="absolute inset-0 bg-white/65 pointer-events-none transition-opacity duration-400"></div>
+              {extendedCards.map((card, index) => {
+                const isCenter = index === currentIndex + centerOffset;
+                const isVisible = Math.abs(index - (currentIndex + centerOffset)) <= 1;
+                
+                return (
+                  <div 
+                    key={`${card.id}-${index}`}
+                    className="flex-shrink-0 relative transition-all duration-500 ease-out"
+                    style={{ 
+                      width: `${cardWidth}px`, 
+                      height: '280px',
+                      opacity: isVisible ? 1 : 0
+                    }}
+                  >
+                    <div className="w-full h-full overflow-hidden">
+                      {card.content}
+                    </div>
+                    {/* White overlay for non-center cards */}
+                    {!isCenter && (
+                      <div className="absolute inset-0 bg-white/60 pointer-events-none transition-opacity duration-500"></div>
+                    )}
+                    {/* Shadow for center card */}
+                    {isCenter && (
+                      <div className="absolute inset-0 shadow-xl pointer-events-none" style={{ boxShadow: '0 10px 40px rgba(0,0,0,0.15)' }}></div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
 
           {/* Right Arrow */}
           <button
             onClick={() => handleArrowClick('next')}
-            className="absolute right-1 z-20 w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
+            className="absolute right-1 z-20 w-8 h-8 flex items-center justify-center text-gray-600 hover:text-gray-800 transition-colors"
             aria-label="Next"
           >
-            <ChevronRight className="w-5 h-5" />
+            <ChevronRight className="w-6 h-6" />
           </button>
         </div>
       </div>
@@ -141,12 +136,8 @@ export function AppleCarousel({ cards, autoPlayInterval = 4000 }: AppleCarouselP
             <button
               key={index}
               onClick={() => {
-                if (!isAnimating) {
-                  setIsAnimating(true);
-                  setCurrentIndex(index);
-                  setIsPlaying(false);
-                  setTimeout(() => setIsAnimating(false), 400);
-                }
+                setCurrentIndex(index);
+                setIsPlaying(false);
               }}
               className={`h-2 rounded-full transition-all duration-300 ${
                 index === currentIndex 
