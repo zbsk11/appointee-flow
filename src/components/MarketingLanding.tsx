@@ -475,15 +475,17 @@ export function MarketingLanding() {
                 {/* Bottom Row: Shops and RSVT */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Shops Card */}
-                  <div className="rounded-2xl p-8 border border-gray-200 relative overflow-hidden min-h-[280px]" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
-                    <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2 relative z-10">Shops</h3>
-                    <p className="text-xs text-[#5E5E5E] leading-relaxed relative z-10 max-w-[50%]">
-                      Bring every barber or stylist under one digital roof for customers to discover.
-                    </p>
+                  <div className="rounded-2xl border border-gray-200 relative overflow-hidden min-h-[280px]" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
+                    <div className="p-8 pb-0 relative z-10">
+                      <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Shops</h3>
+                      <p className="text-xs text-[#5E5E5E] leading-relaxed">
+                        Bring every barber or stylist under one digital roof for customers to discover.
+                      </p>
+                    </div>
                     <img
                       src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/shop.png"
                       alt="Shop preview"
-                      className="absolute bottom-0 right-0 h-[75%] w-auto object-contain"
+                      className="absolute bottom-0 right-0 h-[70%] w-auto object-contain object-right-bottom"
                     />
                   </div>
 
