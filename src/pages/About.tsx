@@ -1,8 +1,13 @@
-import { Check, X, Minus } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { MarketingNavigation } from "@/components/MarketingNavigation";
 import { Footer } from "@/components/Footer";
 import { CTASection } from "@/components/CTASection";
 import { NewsletterSection } from "@/components/NewsletterSection";
+import modernSalonInterior from "@/assets/modern-salon-interior.jpg";
+import professionalStylistPortrait from "@/assets/professional-stylist-portrait.jpg";
+import teamCollaborationSalon from "@/assets/team-collaboration-salon.jpg";
+
+const SUPABASE_STORAGE_URL = "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets";
 
 export function About() {
   const keyTakeaways = [
@@ -112,6 +117,114 @@ export function About() {
             </p>
           </div>
 
+          {/* Our Mission Section */}
+          <div className="mb-20">
+            <div className="grid lg:grid-cols-2 gap-12 items-center">
+              <div>
+                <span className="inline-block px-4 py-1.5 text-xs font-medium text-[#6A6A6A] border border-[#E5E5E5] rounded-full mb-6">
+                  OUR MISSION
+                </span>
+                <h2 className="text-3xl md:text-4xl font-semibold text-[#1A1A1A] mb-6">
+                  Modern Booking for Modern Professionals
+                </h2>
+                <p className="text-[#6A6A6A] leading-relaxed mb-6">
+                  Reservet was created to give barbers, salons, and service professionals a modern booking system focused on clarity, speed, and customer experience. We solve common frustrations seen in older systems—slow booking flows, outdated designs, unnecessary steps, and hidden complexities—so you can focus on what matters most: your craft and your clients.
+                </p>
+              </div>
+              <div className="relative">
+                <img
+                  src={modernSalonInterior}
+                  alt="Modern salon interior with contemporary design"
+                  className="w-full h-[400px] object-cover rounded-2xl shadow-lg"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Why Reservet Exists Section */}
+          <div className="mb-20">
+            <div className="grid lg:grid-cols-2 gap-12 items-center">
+              <div className="order-2 lg:order-1">
+                <img
+                  src={professionalStylistPortrait}
+                  alt="Professional stylist in modern salon"
+                  className="w-full h-[450px] object-cover rounded-2xl shadow-lg"
+                />
+              </div>
+              <div className="order-1 lg:order-2">
+                <span className="inline-block px-4 py-1.5 text-xs font-medium text-[#6A6A6A] border border-[#E5E5E5] rounded-full mb-6">
+                  WHY RESERVET EXISTS
+                </span>
+                <h2 className="text-3xl md:text-4xl font-semibold text-[#1A1A1A] mb-6">
+                  Built to Address What Others Miss
+                </h2>
+                <p className="text-[#6A6A6A] leading-relaxed mb-6">
+                  Reservet was built to address gaps in existing platforms like Fresha, Booksy, and Acuity. We designed a modern 4-step booking flow that customers actually enjoy, a drag-to-reschedule calendar that saves time, shop creation tools for multi-professional spaces, transparent pricing without hidden fees, and native Stripe payments with deposit support built in.
+                </p>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex items-center gap-2">
+                    <Check className="w-5 h-5 text-blue-500" />
+                    <span className="text-sm text-[#1A1A1A]">4-Step Booking Flow</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Check className="w-5 h-5 text-blue-500" />
+                    <span className="text-sm text-[#1A1A1A]">Drag-to-Reschedule</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Check className="w-5 h-5 text-blue-500" />
+                    <span className="text-sm text-[#1A1A1A]">Transparent Pricing</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Check className="w-5 h-5 text-blue-500" />
+                    <span className="text-sm text-[#1A1A1A]">Native Stripe Payments</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Our Vision Section */}
+          <div className="mb-20">
+            <div className="grid lg:grid-cols-2 gap-12 items-center">
+              <div>
+                <span className="inline-block px-4 py-1.5 text-xs font-medium text-[#6A6A6A] border border-[#E5E5E5] rounded-full mb-6">
+                  OUR VISION
+                </span>
+                <h2 className="text-3xl md:text-4xl font-semibold text-[#1A1A1A] mb-6">
+                  Evolving with You, Built for Tomorrow
+                </h2>
+                <p className="text-[#6A6A6A] leading-relaxed mb-6">
+                  Our vision is continuous improvement, user-first development, and modern UI that respects both your time and your customers'. We're building features that real professionals need but often can't find in other platforms. Reservet evolves quickly, responds to real feedback, and offers a booking experience that prioritises both customers and business owners equally.
+                </p>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex items-center gap-2">
+                    <Check className="w-5 h-5 text-blue-500" />
+                    <span className="text-sm text-[#1A1A1A]">User-First Development</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Check className="w-5 h-5 text-blue-500" />
+                    <span className="text-sm text-[#1A1A1A]">Continuous Updates</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Check className="w-5 h-5 text-blue-500" />
+                    <span className="text-sm text-[#1A1A1A]">Real Feedback Driven</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Check className="w-5 h-5 text-blue-500" />
+                    <span className="text-sm text-[#1A1A1A]">Modern UI Standards</span>
+                  </div>
+                </div>
+              </div>
+              <div className="relative">
+                <img
+                  src={teamCollaborationSalon}
+                  alt="Salon team collaborating with technology"
+                  className="w-full h-[450px] object-cover rounded-2xl shadow-lg"
+                />
+              </div>
+            </div>
+          </div>
+
           {/* Quick Comparison Table */}
           <div className="mb-16">
             <h2 className="text-3xl font-semibold text-[#1A1A1A] mb-8 text-center">Quick Comparison Table</h2>
@@ -120,40 +233,79 @@ export function About() {
                 <thead>
                   <tr className="border-b border-[#E5E5E5]">
                     <th className="text-left py-4 px-4 text-[#6A6A6A] font-medium text-sm">Feature</th>
-                    <th className="text-left py-4 px-4 text-[#1A1A1A] font-semibold text-sm bg-blue-50 border-x border-blue-100">Reservet</th>
-                    <th className="text-left py-4 px-4 text-[#6A6A6A] font-medium text-sm">Fresha</th>
-                    <th className="text-left py-4 px-4 text-[#6A6A6A] font-medium text-sm">Booksy</th>
-                    <th className="text-left py-4 px-4 text-[#6A6A6A] font-medium text-sm">Acuity</th>
+                    <th className="text-center py-4 px-4 text-[#1A1A1A] font-semibold text-sm bg-blue-50 border-x border-blue-100">
+                      <div className="flex flex-col items-center gap-2">
+                        <span>Reservet</span>
+                      </div>
+                    </th>
+                    <th className="text-center py-4 px-4 text-[#6A6A6A] font-medium text-sm">
+                      <div className="flex flex-col items-center gap-2">
+                        <img 
+                          src={`${SUPABASE_STORAGE_URL}/fresha.png`} 
+                          alt="Fresha logo" 
+                          className="h-6 w-auto object-contain"
+                        />
+                        <span>Fresha</span>
+                      </div>
+                    </th>
+                    <th className="text-center py-4 px-4 text-[#6A6A6A] font-medium text-sm">
+                      <div className="flex flex-col items-center gap-2">
+                        <img 
+                          src={`${SUPABASE_STORAGE_URL}/booksy.png`} 
+                          alt="Booksy logo" 
+                          className="h-6 w-auto object-contain"
+                        />
+                        <span>Booksy</span>
+                      </div>
+                    </th>
+                    <th className="text-center py-4 px-4 text-[#6A6A6A] font-medium text-sm">
+                      <div className="flex flex-col items-center gap-2">
+                        <img 
+                          src={`${SUPABASE_STORAGE_URL}/acuity.png`} 
+                          alt="Acuity logo" 
+                          className="h-6 w-auto object-contain"
+                        />
+                        <span>Acuity</span>
+                      </div>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {comparisonData.map((row, index) => (
                     <tr key={index} className="border-b border-[#E5E5E5]">
                       <td className="py-4 px-4 text-[#1A1A1A] font-medium text-sm">{row.feature}</td>
-                      <td className="py-4 px-4 text-sm bg-blue-50 border-x border-blue-100">
+                      <td className="py-4 px-4 text-sm bg-blue-50 border-x border-blue-100 text-center">
                         {row.isIcon ? (
-                          row.reservet ? <Check className="w-5 h-5 text-[#4CAF50]" /> : <X className="w-5 h-5 text-[#EF4444]" />
+                          <div className="flex justify-center">
+                            {row.reservet ? <Check className="w-5 h-5 text-[#4CAF50]" /> : <X className="w-5 h-5 text-[#EF4444]" />}
+                          </div>
                         ) : (
                           <span className="text-[#1A1A1A]">{row.reservet}</span>
                         )}
                       </td>
-                      <td className="py-4 px-4 text-sm">
+                      <td className="py-4 px-4 text-sm text-center">
                         {row.isIcon ? (
-                          row.fresha ? <Check className="w-5 h-5 text-[#4CAF50]" /> : <X className="w-5 h-5 text-[#EF4444]" />
+                          <div className="flex justify-center">
+                            {row.fresha ? <Check className="w-5 h-5 text-[#4CAF50]" /> : <X className="w-5 h-5 text-[#EF4444]" />}
+                          </div>
                         ) : (
                           <span className="text-[#6A6A6A]">{row.fresha}</span>
                         )}
                       </td>
-                      <td className="py-4 px-4 text-sm">
+                      <td className="py-4 px-4 text-sm text-center">
                         {row.isIcon ? (
-                          row.booksy ? <Check className="w-5 h-5 text-[#4CAF50]" /> : <X className="w-5 h-5 text-[#EF4444]" />
+                          <div className="flex justify-center">
+                            {row.booksy ? <Check className="w-5 h-5 text-[#4CAF50]" /> : <X className="w-5 h-5 text-[#EF4444]" />}
+                          </div>
                         ) : (
                           <span className="text-[#6A6A6A]">{row.booksy}</span>
                         )}
                       </td>
-                      <td className="py-4 px-4 text-sm">
+                      <td className="py-4 px-4 text-sm text-center">
                         {row.isIcon ? (
-                          row.acuity ? <Check className="w-5 h-5 text-[#4CAF50]" /> : <X className="w-5 h-5 text-[#EF4444]" />
+                          <div className="flex justify-center">
+                            {row.acuity ? <Check className="w-5 h-5 text-[#4CAF50]" /> : <X className="w-5 h-5 text-[#EF4444]" />}
+                          </div>
                         ) : (
                           <span className="text-[#6A6A6A]">{row.acuity}</span>
                         )}
@@ -169,7 +321,7 @@ export function About() {
           <div className="max-w-4xl mx-auto mb-20">
             <div className="bg-[#F9F9F9] rounded-2xl p-8">
               <h2 className="text-2xl font-semibold text-[#1A1A1A] mb-6">Key Takeaways</h2>
-              <div className="space-y-4">
+              <div className="space-y-0">
                 {keyTakeaways.map((takeaway, index) => (
                   <div key={index} className="flex items-start gap-3">
                     <div className="flex flex-col items-center">
@@ -177,10 +329,10 @@ export function About() {
                         <Check className="w-3 h-3 text-[#4CAF50]" />
                       </div>
                       {index < keyTakeaways.length - 1 && (
-                        <div className="w-px h-6 bg-[#E5E5E5] mt-1" />
+                        <div className="w-px h-8 bg-[#D1D5DB]" />
                       )}
                     </div>
-                    <span className="text-[#1A1A1A] text-sm leading-relaxed">{takeaway}</span>
+                    <span className="text-[#1A1A1A] text-sm leading-relaxed pb-4">{takeaway}</span>
                   </div>
                 ))}
               </div>
