@@ -103,11 +103,11 @@ export function Features() {
               <p className="text-[#6A6A6A] text-sm leading-relaxed">
                 {businessFeatures[0].description}
               </p>
-              <div className="mt-6 flex-grow flex items-end">
+              <div className="mt-6 flex-grow flex items-end -mx-8">
                 <img 
                   src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/calendar3.png" 
                   alt="Smart Calendar interface"
-                  className="w-[110%] -ml-[5%] object-cover object-top rounded-t-lg"
+                  className="w-full object-cover object-top"
                 />
               </div>
             </div>
@@ -153,11 +153,11 @@ export function Features() {
                   {businessFeatures[3].description}
                 </p>
               </div>
-              <div className="flex-1 flex items-end justify-center md:justify-end">
+              <div className="flex-[2] flex items-end justify-center md:justify-end">
                 <img 
                   src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/breaks.png" 
                   alt="Time Off & Breaks interface"
-                  className="w-full max-w-sm object-cover object-top rounded-t-lg"
+                  className="w-full max-w-lg object-cover object-top rounded-t-lg"
                 />
               </div>
             </div>
