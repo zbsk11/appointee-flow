@@ -174,7 +174,7 @@ export function MarketingLanding() {
 
       {/* Essential Features Section */}
       {/* Essential Features Section */}
-      <section className="pt-16 pb-20 px-6 md:px-8 bg-white">
+      <section className="pt-16 pb-10 md:pb-20 px-6 md:px-8 bg-white">
         <div className="max-w-7xl mx-auto">
           {/* Horizontal Title + Description Layout */}
           <div className="flex flex-col lg:flex-row lg:items-start lg:justify-center gap-4 md:gap-8 mb-16 text-center md:text-left">
