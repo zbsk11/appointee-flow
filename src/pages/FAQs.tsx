@@ -254,13 +254,15 @@ export function FAQs() {
             Ready to transform<br />
             <span className="font-semibold">your business?</span>
           </h2>
-          <Button 
-            size="lg" 
-            className="text-base px-12 py-7 bg-gray-900 text-white hover:bg-gray-800 transition-all duration-500 ease-out hover:scale-[1.02] rounded-xl shadow-lg hover:shadow-2xl font-medium group"
-          >
-            Get Started Today
-            <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
-          </Button>
+          <Link to="/enroll/basics">
+            <Button 
+              size="lg" 
+              className="text-base px-12 py-7 bg-gray-900 text-white hover:bg-gray-800 transition-all duration-500 ease-out hover:scale-[1.02] rounded-xl shadow-lg hover:shadow-2xl font-medium group"
+            >
+              Get Started Today
+              <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
+            </Button>
+          </Link>
         </div>
       </section>
 
