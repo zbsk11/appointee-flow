@@ -13,7 +13,8 @@ export function MarketingNavigation() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
-  const isBrowsePage = location.pathname === "/browse" || location.pathname === "/";
+  const isBrowsePage = location.pathname === "/browse";
+  const isLandingPage = location.pathname === "/";
 
   useEffect(() => {
     const handleScroll = () => {
@@ -121,8 +122,8 @@ export function MarketingNavigation() {
                 <div className="my-2 border-t border-gray-200"></div>
                 
                 <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                  <Link to={isBrowsePage ? "/landing" : "/browse"} className="w-full flex items-center justify-between">
-                    <span>{isBrowsePage ? "For businesses" : "For customers"}</span>
+                  <Link to={isLandingPage ? "/browse" : "/"} className="w-full flex items-center justify-between">
+                    <span>{isLandingPage ? "For customers" : "For businesses"}</span>
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </DropdownMenuItem>
