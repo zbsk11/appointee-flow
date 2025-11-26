@@ -15,12 +15,34 @@ import { cn } from "@/lib/utils";
 import { z } from "zod";
 
 const contactSchema = z.object({
-  name: z.string().trim().min(2, "Name must be at least 2 characters").max(100, "Name must be less than 100 characters"),
-  email: z.string().trim().email("Invalid email address").max(255, "Email must be less than 255 characters"),
-  phone: z.string().trim().optional(),
-  businessName: z.string().trim().min(2, "Business name must be at least 2 characters").max(100, "Business name must be less than 100 characters"),
-  userType: z.string().min(1, "Please select who you are"),
-  message: z.string().trim().min(10, "Message must be at least 10 characters").max(1000, "Message must be less than 1000 characters"),
+  name: z.string()
+    .trim()
+    .min(1, "Please enter your full name")
+    .min(2, "Name must be at least 2 characters")
+    .max(100, "Name must be less than 100 characters")
+    .regex(/^[a-zA-Z\s'-]+$/, "Name can only contain letters, spaces, hyphens and apostrophes"),
+  email: z.string()
+    .trim()
+    .min(1, "Please enter your email address")
+    .email("Please enter a valid email address")
+    .max(255, "Email must be less than 255 characters"),
+  phone: z.string()
+    .trim()
+    .optional()
+    .refine((val) => !val || val.length >= 10, "Phone number must be at least 10 digits")
+    .refine((val) => !val || val.length <= 20, "Phone number must be less than 20 characters"),
+  businessName: z.string()
+    .trim()
+    .min(1, "Please enter your business name")
+    .min(2, "Business name must be at least 2 characters")
+    .max(100, "Business name must be less than 100 characters"),
+  userType: z.string()
+    .min(1, "Please select who you are"),
+  message: z.string()
+    .trim()
+    .min(1, "Please enter your message")
+    .min(10, "Message must be at least 10 characters")
+    .max(1000, "Message must be less than 1000 characters"),
 });
 
 export function Contact() {
@@ -59,11 +81,21 @@ export function Contact() {
       const validatedData = contactSchema.parse(formData);
       setIsSubmitting(true);
 
-      const { error } = await supabase.functions.invoke('send-enquiry-email', {
-        body: validatedData,
-      });
+      const { error } = await supabase
+        .from("landing_page_enquiries")
+        .insert({
+          name: validatedData.name,
+          email: validatedData.email,
+          phone: validatedData.phone || null,
+          business_name: validatedData.businessName,
+          user_type: validatedData.userType,
+          message: validatedData.message,
+        });
 
-      if (error) throw error;
+      if (error) {
+        console.error("Database error:", error);
+        throw new Error("Failed to submit enquiry");
+      }
 
       setIsSuccess(true);
       toast.success("Message sent successfully!");
