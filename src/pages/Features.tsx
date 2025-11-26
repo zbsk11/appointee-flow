@@ -40,10 +40,10 @@ export function Features() {
       large: true,
     },
     {
-      icon: Mail,
-      title: "Email Confirmations",
-      description: "Automatic email confirmations with all booking details, calendar invites, and easy access to manage appointments.",
-      large: false,
+      icon: CreditCard,
+      title: "Stripe Payments",
+      description: "Secure, seamless payments through Stripe integration. Accept deposits or full payments at booking.",
+      large: true,
     },
     {
       icon: RefreshCw,
@@ -52,10 +52,10 @@ export function Features() {
       large: false,
     },
     {
-      icon: CreditCard,
-      title: "Stripe Payments",
-      description: "Secure, seamless payments through Stripe integration. Accept deposits or full payments at booking.",
-      large: true,
+      icon: Mail,
+      title: "Email Confirmations",
+      description: "Automatic email confirmations with all booking details, calendar invites, and easy access to manage appointments.",
+      large: false,
     },
   ];
 
@@ -194,7 +194,7 @@ export function Features() {
             {/* Tall card - Email */}
             <div className="lg:row-span-2 bg-[#FAFAFA] rounded-2xl border border-[#E5E5E5] p-8 flex flex-col">
               <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center mb-6">
-                <Mail className="w-6 h-6 text-[#1A1A1A]" />
+                <CreditCard className="w-6 h-6 text-[#1A1A1A]" />
               </div>
               <h3 className="text-xl font-semibold text-[#1A1A1A] mb-3">
                 {customerFeatures[1].title}
@@ -223,7 +223,7 @@ export function Features() {
             {/* Small card - Stripe */}
             <div className="bg-[#FAFAFA] rounded-2xl border border-[#E5E5E5] p-8">
               <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center mb-6">
-                <CreditCard className="w-6 h-6 text-[#1A1A1A]" />
+                <Mail className="w-6 h-6 text-[#1A1A1A]" />
               </div>
               <h3 className="text-xl font-semibold text-[#1A1A1A] mb-3">
                 {customerFeatures[3].title}
