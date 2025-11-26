@@ -12,6 +12,7 @@ import { MarketingLanding } from "./components/MarketingLanding";
 import { ReservetLanding } from "./components/ReservetLanding";
 import { Pricing } from "./pages/Pricing";
 import { About } from "./pages/About";
+import { Features } from "./pages/Features";
 import { FAQs } from "./pages/FAQs";
 import { Contact } from "./pages/Contact";
 import ContactEnquiry from "./pages/ContactEnquiry";
@@ -67,6 +68,7 @@ const App = () => (
             <Route path="/" element={<MarketingLanding />} />
             <Route path="/browse" element={<ReservetLanding />} />
             <Route path="/pricing" element={<Pricing />} />
+            <Route path="/features" element={<Features />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/faqs" element={<FAQs />} />
