@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { MarketingNavigation } from "./MarketingNavigation";
 import { Footer } from "./Footer";
 import { Button } from "@/components/ui/button";
-import { BarChart3, Users, Calendar, TrendingUp, Zap, Shield, CheckCircle, Target, Clock, Sparkles, ArrowRight, ShoppingCart, Package, CreditCard, Lock, Workflow, MessageCircle, GraduationCap, Briefcase, FileText, Video, CheckSquare } from "lucide-react";
+import { BarChart3, Users, Calendar, TrendingUp, Zap, Shield, CheckCircle, Target, Clock, Sparkles, ArrowRight, ShoppingCart, Package, CreditCard, Lock, Workflow, MessageCircle, GraduationCap, Briefcase, FileText, Video, CheckSquare, Plus } from "lucide-react";
 import mofinPhoneHero from "@/assets/mofin-phone-hero.png";
 import mofinAnalyticsPhone from "@/assets/mofin-analytics-phone.png";
 import mofinCard from "@/assets/mofin-card.png";
@@ -448,24 +448,102 @@ export function MarketingLanding() {
               {/* Right: Stacked Layout */}
               <div className="lg:w-[65%] flex flex-col gap-6">
                 {/* 4-Step Booking Card - Full Width Horizontal */}
-                <div className="rounded-2xl p-8 border border-gray-200" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
-                  <div className="flex flex-col md:flex-row gap-6 items-center">
-                    <div className="md:w-1/2">
+                <div className="rounded-2xl p-6 border border-gray-200" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
+                  <div className="flex flex-col md:flex-row gap-4 items-start">
+                    <div className="md:w-1/3">
                       <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">4-Step Booking</h3>
                       <p className="text-xs text-[#5E5E5E] leading-relaxed">
                         Ultra-fast booking flow that guides customers smoothly from service to confirmation.
                       </p>
                     </div>
-                    <div className="md:w-1/2">
-                      <div className="bg-white rounded-lg p-4 border border-gray-200">
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-xs font-semibold text-[#1A1A1A]">Results</span>
-                          <span className="text-xs text-gray-500">Performance</span>
+                    <div className="md:w-2/3">
+                      {/* Booking Interface Preview */}
+                      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+                        {/* Progress Bar */}
+                        <div className="flex items-center justify-center gap-2 px-4 py-3 border-b border-gray-100 text-[10px]">
+                          <div className="flex items-center gap-1">
+                            <span className="w-5 h-5 rounded-full bg-[#1A1A1A] text-white flex items-center justify-center text-[9px] font-medium">1</span>
+                            <span className="font-medium text-[#1A1A1A]">Services</span>
+                          </div>
+                          <div className="w-6 h-[1px] bg-gray-300"></div>
+                          <div className="flex items-center gap-1">
+                            <span className="w-5 h-5 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[9px]">2</span>
+                            <span className="text-gray-400">Add-ons</span>
+                          </div>
+                          <div className="w-6 h-[1px] bg-gray-200 border-dashed"></div>
+                          <div className="flex items-center gap-1">
+                            <span className="w-5 h-5 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[9px]">3</span>
+                            <span className="text-gray-400">Time</span>
+                          </div>
+                          <div className="w-6 h-[1px] bg-gray-200 border-dashed"></div>
+                          <div className="flex items-center gap-1">
+                            <span className="w-5 h-5 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[9px]">4</span>
+                            <span className="text-gray-400">Confirm</span>
+                          </div>
                         </div>
-                        <div className="flex items-end gap-2 h-24">
-                          {[60, 75, 65, 85, 95].map((height, idx) => (
-                            <div key={idx} className="flex-1 bg-gradient-to-t from-emerald-400 to-blue-400 rounded-t" style={{ height: `${height}%` }}></div>
-                          ))}
+                        
+                        {/* Content */}
+                        <div className="flex">
+                          {/* Left: Services */}
+                          <div className="flex-1 p-4 border-r border-gray-100">
+                            <h4 className="text-sm font-semibold italic text-[#1A1A1A] mb-3">Services</h4>
+                            {/* Tabs */}
+                            <div className="flex flex-wrap gap-1.5 mb-3">
+                              <span className="px-2.5 py-1 bg-[#1A1A1A] text-white text-[9px] rounded-md font-medium">Beard</span>
+                              <span className="px-2.5 py-1 bg-white border border-gray-200 text-[9px] rounded-md text-gray-600">Colour</span>
+                              <span className="px-2.5 py-1 bg-white border border-gray-200 text-[9px] rounded-md text-gray-600">Hair</span>
+                              <span className="px-2.5 py-1 bg-white border border-gray-200 text-[9px] rounded-md text-gray-600">Hair & Beard</span>
+                            </div>
+                            {/* Category */}
+                            <p className="text-[9px] text-gray-400 font-medium mb-2 tracking-wide">BEARD</p>
+                            {/* Service Card */}
+                            <div className="border border-gray-200 rounded-lg p-3">
+                              <div className="flex justify-between items-start">
+                                <div>
+                                  <p className="text-xs font-semibold text-[#1A1A1A]">Mustache Trim</p>
+                                  <p className="text-[9px] text-blue-500">15 mins</p>
+                                  <p className="text-xs font-bold text-[#1A1A1A] mt-1">£25</p>
+                                  <p className="text-[9px] text-gray-400 mt-0.5">Precision mustache styling</p>
+                                </div>
+                                <button className="w-6 h-6 rounded-full border border-gray-300 flex items-center justify-center text-gray-400">
+                                  <Plus className="w-3 h-3" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          {/* Right: Summary */}
+                          <div className="w-[45%] p-4 bg-gray-50/50">
+                            <h4 className="text-sm font-bold text-[#1A1A1A]">Mr Z Fades</h4>
+                            <p className="text-[9px] text-gray-500 mb-3">247 Roman Road, London, E6 3SJ</p>
+                            
+                            <p className="text-xs font-semibold text-[#1A1A1A] mb-2">Booking Summary</p>
+                            <div className="flex justify-between items-start mb-1">
+                              <div>
+                                <p className="text-[10px] font-medium text-[#1A1A1A]">Skin Fade</p>
+                                <p className="text-[9px] text-gray-400 flex items-center gap-0.5">
+                                  <Clock className="w-2.5 h-2.5" /> 45 mins
+                                </p>
+                              </div>
+                              <p className="text-[10px] font-medium text-[#1A1A1A]">£25</p>
+                            </div>
+                            
+                            <div className="border-t border-gray-200 pt-2 mt-2">
+                              <div className="flex justify-between items-start">
+                                <div>
+                                  <p className="text-xs font-semibold text-[#1A1A1A]">Total</p>
+                                  <p className="text-[9px] text-gray-400 flex items-center gap-0.5">
+                                    <Clock className="w-2.5 h-2.5" /> 45 mins total
+                                  </p>
+                                </div>
+                                <p className="text-xs font-bold text-[#1A1A1A]">£25.00</p>
+                              </div>
+                            </div>
+                            
+                            <button className="w-full mt-3 bg-[#1A1A1A] text-white text-[10px] font-medium py-2 rounded-lg">
+                              Continue
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>
