@@ -174,7 +174,7 @@ export function MarketingLanding() {
 
       {/* Essential Features Section */}
       {/* Essential Features Section */}
-      <section className="pt-16 pb-10 md:pb-20 px-6 md:px-8 bg-white">
+      <section className="pt-16 pb-0 md:pb-20 px-6 md:px-8 bg-white">
         <div className="max-w-7xl mx-auto">
           {/* Horizontal Title + Description Layout */}
           <div className="flex flex-col lg:flex-row lg:items-start lg:justify-center gap-4 md:gap-8 mb-16 text-center md:text-left">
@@ -600,7 +600,7 @@ export function MarketingLanding() {
           <div className="flex flex-col lg:flex-row lg:items-end gap-12 md:gap-16">
             {/* Left: Empowers Text - smaller on mobile */}
             <div className="lg:max-w-md">
-              <p className="text-sm md:text-2xl text-[#1A1A1A] leading-[1.4] text-center md:text-left">
+              <p className="text-base md:text-2xl text-[#1A1A1A] leading-[1.4] text-center md:text-left">
                 Built for professionals tired of{" "}
                 <span className="font-semibold bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent">
                   outdated
@@ -664,7 +664,7 @@ export function MarketingLanding() {
                 {/* Text at top */}
                 <div className="relative z-10">
                   <h3 className="text-base md:text-2xl font-semibold bg-gradient-to-r from-blue-600 via-blue-500 to-blue-400 bg-clip-text text-transparent mb-1 md:mb-2">Fully Customizable</h3>
-                  <p className="text-[10px] md:text-xs text-[#5E5E5E] leading-relaxed">
+                  <p className="text-[9px] md:text-xs text-[#5E5E5E] leading-relaxed">
                     Showcase your business with images, opening times, reviews, and full service details—giving customers everything they need to book confidently.
                   </p>
                 </div>
@@ -683,7 +683,7 @@ export function MarketingLanding() {
                   <div className="flex flex-col md:flex-row gap-3 md:gap-4 items-start">
                     <div className="md:w-1/3">
                       <h3 className="text-sm md:text-xl font-semibold text-[#1A1A1A] mb-1 md:mb-2">4-Step Booking</h3>
-                      <p className="text-[9px] md:text-xs text-[#5E5E5E] leading-relaxed">
+                      <p className="text-[8px] md:text-xs text-[#5E5E5E] leading-relaxed">
                         Ultra-fast booking flow that guides customers smoothly from service to confirmation.
                       </p>
                     </div>
@@ -786,7 +786,7 @@ export function MarketingLanding() {
                   <div className="rounded-xl md:rounded-2xl border border-gray-200 relative overflow-hidden min-h-[180px] md:min-h-[280px]" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
                     <div className="p-4 md:p-8 pb-0 relative z-10">
                       <h3 className="text-sm md:text-xl font-semibold text-[#1A1A1A] mb-1 md:mb-2">Shops</h3>
-                      <p className="text-[9px] md:text-xs text-[#5E5E5E] leading-relaxed">
+                      <p className="text-[8px] md:text-xs text-[#5E5E5E] leading-relaxed">
                         Bring every barber or stylist under one digital roof for customers to discover.
                       </p>
                     </div>
