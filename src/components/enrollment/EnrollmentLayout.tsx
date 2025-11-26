@@ -53,11 +53,11 @@ export function EnrollmentLayout({
         <div className="max-w-6xl mx-auto px-3 md:px-6 py-2.5 md:py-3">
           <div className="flex items-center justify-between">
             {/* Left: Branding - Silver */}
-            <Link to="/" className="flex items-center space-x-1">
+            <Link to="/" className="flex items-baseline space-x-1">
               <span className="text-sm md:text-lg font-bold bg-gradient-to-b from-[#F5F5F5] via-[#E0E0E0] to-[#D0D0D0] bg-clip-text text-transparent">
                 Reservet
               </span>
-              <span className="text-[9px] md:text-xs bg-gradient-to-b from-[#F5F5F5] via-[#E0E0E0] to-[#D0D0D0] bg-clip-text text-transparent font-medium">
+              <span className="hidden md:inline text-xs bg-gradient-to-b from-[#F5F5F5] via-[#E0E0E0] to-[#D0D0D0] bg-clip-text text-transparent font-medium">
                 Business
               </span>
             </Link>
@@ -142,9 +142,9 @@ export function EnrollmentLayout({
         {children}
       </div>
 
-      {/* Sticky Bottom Bar - Mobile */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-xl border-t border-border/30 px-4 py-3 safe-area-inset-bottom">
-        <div className="flex items-center gap-3">
+      {/* Sticky Bottom Bar */}
+      <div className="fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-xl border-t border-border/30 px-4 py-3 safe-area-inset-bottom">
+        <div className="max-w-4xl mx-auto flex items-center gap-3">
           {canGoBack && (
             <Button
               variant="outline"
