@@ -460,24 +460,24 @@ export function MarketingLanding() {
                       {/* Booking Interface Preview */}
                       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
                         {/* Progress Bar */}
-                        <div className="flex items-center justify-center gap-2 px-4 py-3 border-b border-gray-100 text-[9px]">
-                          <div className="flex items-center gap-1">
-                            <span className="w-5 h-5 rounded-full bg-[#1A1A1A] text-white flex items-center justify-center text-[8px] font-medium">1</span>
+                        <div className="flex items-center justify-center gap-1.5 px-4 py-2.5 border-b border-gray-100 text-[7px]">
+                          <div className="flex items-center gap-0.5">
+                            <span className="w-4 h-4 rounded-full bg-[#1A1A1A] text-white flex items-center justify-center text-[6px] font-medium">1</span>
                             <span className="font-medium text-[#1A1A1A]">Services</span>
                           </div>
-                          <div className="w-6 h-[1px] bg-gray-300"></div>
-                          <div className="flex items-center gap-1">
-                            <span className="w-5 h-5 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[8px]">2</span>
+                          <div className="w-4 h-[1px] bg-gray-300"></div>
+                          <div className="flex items-center gap-0.5">
+                            <span className="w-4 h-4 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[6px]">2</span>
                             <span className="text-gray-400">Add-ons</span>
                           </div>
-                          <div className="w-6 h-[1px] bg-gray-200 border-dashed"></div>
-                          <div className="flex items-center gap-1">
-                            <span className="w-5 h-5 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[8px]">3</span>
+                          <div className="w-4 h-[1px] bg-gray-200 border-dashed"></div>
+                          <div className="flex items-center gap-0.5">
+                            <span className="w-4 h-4 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[6px]">3</span>
                             <span className="text-gray-400">Time</span>
                           </div>
-                          <div className="w-6 h-[1px] bg-gray-200 border-dashed"></div>
-                          <div className="flex items-center gap-1">
-                            <span className="w-5 h-5 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[8px]">4</span>
+                          <div className="w-4 h-[1px] bg-gray-200 border-dashed"></div>
+                          <div className="flex items-center gap-0.5">
+                            <span className="w-4 h-4 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[6px]">4</span>
                             <span className="text-gray-400">Confirm</span>
                           </div>
                         </div>
@@ -486,13 +486,12 @@ export function MarketingLanding() {
                         <div className="flex">
                           {/* Left: Services */}
                           <div className="flex-1 p-4 border-r border-gray-100">
-                            <h4 className="text-[13px] font-semibold italic text-[#1A1A1A] mb-3">Services</h4>
+                            <h4 className="text-[13px] font-bold font-poppins text-[#1A1A1A] mb-3">Services</h4>
                             {/* Tabs */}
-                            <div className="flex flex-wrap gap-1.5 mb-3">
+                            <div className="flex flex-wrap gap-1.5 mb-3 justify-center">
                               <span className="px-2.5 py-1 bg-[#1A1A1A] text-white text-[8px] rounded-md font-medium">Beard</span>
                               <span className="px-2.5 py-1 bg-white border border-gray-200 text-[8px] rounded-md text-gray-600">Colour</span>
                               <span className="px-2.5 py-1 bg-white border border-gray-200 text-[8px] rounded-md text-gray-600">Hair</span>
-                              <span className="px-2.5 py-1 bg-white border border-gray-200 text-[8px] rounded-md text-gray-600">Hair & Beard</span>
                             </div>
                             {/* Category */}
                             <p className="text-[8px] text-gray-400 font-medium mb-2 tracking-wide">BEARD</p>
@@ -515,7 +514,7 @@ export function MarketingLanding() {
                           {/* Right: Summary */}
                           <div className="w-[45%] p-4 bg-gray-50/50">
                             <h4 className="text-[13px] font-bold text-[#1A1A1A]">Mr Z Fades</h4>
-                            <p className="text-[8px] text-gray-500 mb-3">247 Roman Road, London, E6 3SJ</p>
+                            <p className="text-[8px] text-gray-500 mb-3">1 Reservet Studios</p>
                             
                             <p className="text-[11px] font-semibold text-[#1A1A1A] mb-2">Booking Summary</p>
                             <div className="flex justify-between items-start mb-1">
