@@ -120,7 +120,7 @@ export function Pricing() {
             </div>
 
             {/* Premium Plan - Highlighted */}
-            <div className="bg-[#1A1A1A] rounded-2xl p-5 md:p-8 flex flex-col relative overflow-hidden order-first md:order-none">
+            <div className="bg-[#1A1A1A] rounded-2xl p-5 md:p-8 flex flex-col relative overflow-hidden">
               {/* Blue gradient glow from bottom */}
               <div 
                 className="absolute inset-0 pointer-events-none"
