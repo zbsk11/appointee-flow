@@ -48,28 +48,28 @@ export function TutorialCard({ title, steps, demoType }: TutorialCardProps) {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
+    <div className="bg-white rounded-xl md:rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
       {/* Demo Area */}
-      <div className="bg-gradient-to-br from-gray-50 to-gray-100 p-8 min-h-[320px] flex items-center justify-center border-b border-gray-200">
+      <div className="bg-gradient-to-br from-gray-50 to-gray-100 p-4 md:p-8 min-h-[240px] md:min-h-[320px] flex items-center justify-center border-b border-gray-200">
         {renderDemo()}
       </div>
 
       {/* Content Area */}
-      <div className="p-8">
-        <h3 className="text-xl font-semibold text-gray-900 mb-6">{title}</h3>
+      <div className="p-4 md:p-8">
+        <h3 className="text-sm md:text-xl font-semibold text-gray-900 mb-4 md:mb-6">{title}</h3>
         
-        <div className="space-y-4">
+        <div className="space-y-2.5 md:space-y-4">
           {steps.map((step, index) => (
             <div
               key={index}
-              className={`flex items-start gap-3 transition-all duration-500 ${
+              className={`flex items-start gap-2 md:gap-3 transition-all duration-500 ${
                 currentStep === index
                   ? "opacity-100 scale-100"
                   : "opacity-60 scale-95"
               }`}
             >
               <div
-                className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold transition-all duration-500 ${
+                className={`flex-shrink-0 w-5 md:w-6 h-5 md:h-6 rounded-full flex items-center justify-center text-[10px] md:text-xs font-semibold transition-all duration-500 ${
                   currentStep === index
                     ? "bg-gray-900 text-white scale-110"
                     : "bg-gray-200 text-gray-600"
@@ -77,10 +77,10 @@ export function TutorialCard({ title, steps, demoType }: TutorialCardProps) {
               >
                 {index + 1}
               </div>
-              <p className="text-sm text-gray-700 leading-relaxed pt-0.5">
+              <p className="text-[11px] md:text-sm text-gray-700 leading-relaxed pt-0.5">
                 {step.text}
                 {step.highlight && (
-                  <span className="inline-block ml-1 px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded font-medium">
+                  <span className="inline-block ml-1 px-1.5 md:px-2 py-0.5 bg-blue-100 text-blue-700 text-[9px] md:text-xs rounded font-medium">
                     {step.highlight}
                   </span>
                 )}
@@ -90,11 +90,11 @@ export function TutorialCard({ title, steps, demoType }: TutorialCardProps) {
         </div>
 
         {/* Progress Indicator */}
-        <div className="flex gap-1.5 mt-6 pt-6 border-t border-gray-200">
+        <div className="flex gap-1 md:gap-1.5 mt-4 md:mt-6 pt-4 md:pt-6 border-t border-gray-200">
           {steps.map((_, index) => (
             <div
               key={index}
-              className={`h-1 flex-1 rounded-full transition-all duration-500 ${
+              className={`h-0.5 md:h-1 flex-1 rounded-full transition-all duration-500 ${
                 currentStep === index ? "bg-gray-900" : "bg-gray-200"
               }`}
             />
