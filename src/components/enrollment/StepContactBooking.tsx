@@ -6,12 +6,13 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Phone, Mail, Lock, Eye, EyeOff, MessageSquare } from "lucide-react";
+import { Phone, Mail, Lock, Eye, EyeOff, MessageSquare, AlertCircle } from "lucide-react";
 import { useEnrollment } from "@/contexts/EnrollmentContext";
 import { sendVerificationEmail, generateVerificationCode } from "@/lib/email";
 import { useState, useEffect } from "react";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const schema = z.object({
   phone: z.string().min(1, "Phone number is required").regex(/^\+?[\d\s\-\(\)]+$/, "Please enter a valid phone number"),
@@ -40,6 +41,7 @@ export function StepContactBooking() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [emailExists, setEmailExists] = useState(false);
 
   const form = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -57,6 +59,7 @@ export function StepContactBooking() {
       if (name === "email") {
         setIsEmailVerified(false);
         setVerificationCode(null);
+        setEmailExists(false);
       }
     });
     return () => subscription.unsubscribe();
@@ -74,6 +77,21 @@ export function StepContactBooking() {
     }
 
     setIsVerifying(true);
+    setEmailExists(false);
+
+    // Check if email already exists in businesses table
+    const { data: existingBusiness } = await supabase
+      .from("businesses")
+      .select("id")
+      .eq("email", email)
+      .maybeSingle();
+
+    if (existingBusiness) {
+      setEmailExists(true);
+      setIsVerifying(false);
+      return;
+    }
+
     const code = generateVerificationCode();
     const success = await sendVerificationEmail(email, code);
     
@@ -216,6 +234,25 @@ export function StepContactBooking() {
               />
             </div>
           </Card>
+
+          {/* Email Already Exists Alert */}
+          {emailExists && (
+            <Alert variant="destructive" className="rounded-2xl border-2">
+              <AlertCircle className="h-5 w-5" />
+              <AlertTitle>Email Already Registered</AlertTitle>
+              <AlertDescription className="mt-2">
+                <p className="mb-3">This email is already associated with an existing business account.</p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => navigate("/business/sign-in")}
+                  className="rounded-full border-2"
+                >
+                  Go to Login
+                </Button>
+              </AlertDescription>
+            </Alert>
+          )}
 
           {/* Verification Code */}
           {verificationCode && !isEmailVerified && (
