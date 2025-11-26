@@ -720,9 +720,9 @@ export function MarketingLanding() {
                             <h4 className="text-[10px] md:text-[13px] font-bold font-poppins text-[#1A1A1A] mb-2 md:mb-3">Services</h4>
                             {/* Tabs */}
                             <div className="flex flex-wrap gap-1 md:gap-1.5 mb-2 md:mb-3 justify-center">
-                              <span className="px-2 md:px-2.5 py-0.5 md:py-1 bg-[#1A1A1A] text-white text-[7px] md:text-[8px] rounded-md font-medium">Beard</span>
-                              <span className="px-2 md:px-2.5 py-0.5 md:py-1 bg-white border border-gray-200 text-[7px] md:text-[8px] rounded-md text-gray-600">Colour</span>
-                              <span className="px-2 md:px-2.5 py-0.5 md:py-1 bg-white border border-gray-200 text-[7px] md:text-[8px] rounded-md text-gray-600">Hair</span>
+                              <span className="px-2 md:px-2.5 py-0.5 md:py-1 bg-[#1A1A1A] text-white text-[7px] md:text-[8px] rounded-md font-medium flex items-center justify-center">Beard</span>
+                              <span className="px-2 md:px-2.5 py-0.5 md:py-1 bg-white border border-gray-200 text-[7px] md:text-[8px] rounded-md text-gray-600 flex items-center justify-center">Colour</span>
+                              <span className="px-2 md:px-2.5 py-0.5 md:py-1 bg-white border border-gray-200 text-[7px] md:text-[8px] rounded-md text-gray-600 flex items-center justify-center">Hair</span>
                             </div>
                             {/* Category */}
                             <p className="text-[6px] md:text-[8px] text-gray-400 font-medium mb-1 md:mb-2 tracking-wide">BEARD</p>
@@ -902,10 +902,10 @@ export function MarketingLanding() {
         ></div>
 
         <div className="max-w-7xl mx-auto text-center relative z-10">
-          <h2 className="text-xl md:text-5xl font-medium text-[#1A1A1A] mb-3 md:mb-4 leading-tight">
+          <h2 className="text-lg md:text-5xl font-medium text-[#1A1A1A] mb-3 md:mb-4 leading-tight">
             Build a Booking Experience Your<br />Customers Will Love
           </h2>
-          <p className="text-xs md:text-sm text-[#6A6A6A] mb-6 md:mb-8 max-w-md mx-auto">
+          <p className="text-[10px] md:text-sm text-[#6A6A6A] mb-6 md:mb-8 max-w-md mx-auto">
             Ensure both are successful with Reservet
           </p>
           
@@ -925,7 +925,7 @@ export function MarketingLanding() {
             {/* Left: Branding */}
             <div>
               <h3 className="text-xl md:text-2xl font-semibold text-[#1A1A1A] mb-2 md:mb-4">Reservet</h3>
-              <p className="text-xs md:text-sm text-[#6A6A6A] leading-relaxed max-w-md">
+              <p className="text-[10px] md:text-sm text-[#6A6A6A] leading-relaxed max-w-md">
                 Reservet is a new-age booking system designed to give businesses full control and customers a seamless experience.
               </p>
             </div>
@@ -933,7 +933,7 @@ export function MarketingLanding() {
             {/* Right: Subscribe Form */}
             <div>
               <h4 className="text-base md:text-lg font-medium text-[#1A1A1A] mb-3 md:mb-4">Subscribe</h4>
-              <div className="flex flex-col sm:flex-row gap-2 md:gap-3 mb-2 md:mb-3">
+              <div className="flex gap-2 md:gap-3 mb-2 md:mb-3">
                 <input 
                   type="email" 
                   placeholder="Enter Your Email" 
