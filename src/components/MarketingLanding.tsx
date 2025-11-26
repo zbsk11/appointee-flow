@@ -36,8 +36,8 @@ export function MarketingLanding() {
                   fontFamily: "var(--font-twklausanne), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
                 }}
               >
-                Unlock Financial <br />
-                Clarity with Reservet
+                Beautifully Designed <br />
+                Powerfully Built
               </h1>
 
               <p className="text-sm md:text-base text-[#6A6A6A] leading-relaxed mb-8">
@@ -90,14 +90,14 @@ export function MarketingLanding() {
             <div style={{ maxWidth: '30rem' }}>
               <p className="text-xs font-medium text-gray-400 tracking-[0.2em] uppercase mb-3">• FEATURES</p>
               <h2 className="text-3xl md:text-4xl font-medium leading-[1.15]">
-                <span className="text-[#1A1A1A]">Essential Features for Smart Finances</span>
+                <span className="text-[#1A1A1A]">What's Been Missing<br />Until Now</span>
               </h2>
             </div>
             
             {/* Right: Description */}
             <div className="lg:max-w-md lg:pt-8">
               <p className="text-base text-[#6D6D6D] leading-[1.7] font-light">
-                Everything you need to take control of your financial future, all in one powerful platform.
+                Where other platforms offer pieces, Reservet offers everything your business actually needs in one place.
               </p>
             </div>
           </div>
@@ -106,19 +106,19 @@ export function MarketingLanding() {
           <div className="grid md:grid-cols-3 gap-10">
             {[
               {
+                icon: CreditCard,
+                title: "Online Payments & Deposits",
+                description: "Stripe-powered payments and deposits that eliminate no-shows and secure your bookings with clarity."
+              },
+              {
                 icon: TrendingUp,
-                title: "Layered Insights",
-                description: "Deep dive into spending patterns with multi-layered analytics."
+                title: "Smart Pricing",
+                description: "Smart pricing that automatically adjusts to demand, giving you clearer revenue and fuller schedules."
               },
               {
-                icon: BarChart3,
-                title: "Automated Budgeting",
-                description: "AI automatically categorizes transactions and adjusts budgets."
-              },
-              {
-                icon: Target,
-                title: "Custom Reports",
-                description: "Generate detailed reports tailored to your needs instantly."
+                icon: Calendar,
+                title: "Rescheduling Bookings",
+                description: "Customers reschedule easily while you stay fully in control of timing, clarity, and availability."
               }
             ].map((feature, idx) => (
               <div 
@@ -173,19 +173,19 @@ export function MarketingLanding() {
                   RSVT
                 </div>
                 <div className="relative z-10 mt-auto">
-                  <h3 className="text-2xl font-semibold text-[#1A1A1A] mb-3">Get the app</h3>
+                  <h3 className="text-2xl font-semibold text-[#1A1A1A] mb-3">Start Free Today</h3>
                   <button className="px-6 py-2.5 bg-[#1A1A1A] text-white text-sm rounded-full hover:bg-[#2A2A2A] transition-colors shadow-sm">
-                    Download Now
+                    Get Started
                   </button>
                 </div>
               </div>
 
-              {/* Financial Analytics - wider */}
+              {/* Modern Calendar - wider */}
               <div className="bg-gradient-to-br from-[#F5F2EE] to-[#FAF8F6] rounded-[24px] p-10 flex flex-col h-[320px] shadow-[0_4px_30px_rgba(0,0,0,0.06)] md:flex-1">
                 <div className="mb-4">
-                  <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Financial Analytics</h3>
+                  <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Modern Calendar, Built for Business</h3>
                   <p className="text-sm text-[#5E5E5E] leading-relaxed">
-                    Generate reports and visualizations to analyze spending habits
+                    Smart, intuitive scheduling with instant drag-to-reschedule controls
                   </p>
                 </div>
               </div>
@@ -193,12 +193,12 @@ export function MarketingLanding() {
 
             {/* Bottom Row - Smart Savings + Expense Tracking - equal widths */}
             <div className="grid md:grid-cols-2 gap-5">
-              {/* Smart Savings Goals */}
+              {/* Understand Your Money Instantly */}
               <div className="bg-gradient-to-br from-[#EDE9FE] to-[#F3F0FF] rounded-[24px] p-10 h-[320px] shadow-[0_4px_30px_rgba(139,92,246,0.12)]">
               <div className="mb-4">
-                <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Smart Savings Goals</h3>
+                <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Understand Your Money Instantly</h3>
                 <p className="text-sm text-[#5E5E5E] leading-relaxed">
-                  Set specific savings goals and track progress towards them
+                  Clean, simple insights into every payment you receive
                 </p>
               </div>
 
@@ -322,61 +322,61 @@ export function MarketingLanding() {
               </h3>
             </div>
 
-            {/* Stat Cards - 5K+ and 78% - Square */}
+            {/* Stat Cards - 3× Faster and 40% - Square */}
             <div className="flex-1 flex flex-col sm:flex-row gap-6 justify-center max-w-3xl">
-              {/* 5K+ Card - White to Blue Gradient - Square */}
+              {/* 3× Faster Card - White to Blue Gradient - Square */}
               <div 
                 className="rounded-[20px] p-8 text-[#1A1A1A] w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-between border border-gray-300"
                 style={{
                   background: 'linear-gradient(to bottom, #FFFFFF 0%, #93C5FD 100%)'
                 }}
               >
-                <div className="text-5xl md:text-6xl font-medium leading-none">5K+</div>
-                <div className="text-base md:text-lg font-light">Active users</div>
+                <div className="text-5xl md:text-6xl font-medium leading-none">3×</div>
+                <div className="text-base md:text-lg font-light">Faster to schedule or reschedule bookings</div>
               </div>
 
-              {/* 78% Card - Light Gray with Border - Square */}
+              {/* 40% Card - Light Gray with Border - Square */}
               <div 
                 className="bg-gradient-to-br from-[#F5F5F5] to-[#E5E5E5] rounded-[20px] p-8 w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-between border border-gray-300"
               >
-                <div className="text-5xl md:text-6xl font-medium text-[#1A1A1A] leading-none">78<span className="text-[#AAAAAA]">%</span></div>
-                <div className="text-base md:text-lg text-[#8A8A8A] font-light">Improve rate savings goals</div>
+                <div className="text-5xl md:text-6xl font-medium text-[#1A1A1A] leading-none">40<span className="text-[#AAAAAA]">%</span></div>
+                <div className="text-base md:text-lg text-[#8A8A8A] font-light">Time saved managing bookings weekly</div>
               </div>
             </div>
           </div>
 
-          {/* Bottom Row: Empowers text + 25% and 6 cards */}
+          {/* Bottom Row: Empowers text + 4.8★ and 68% cards */}
           <div className="flex flex-col lg:flex-row lg:items-end gap-12 md:gap-16">
             {/* Left: Empowers Text - slightly smaller */}
             <div className="lg:max-w-md">
               <p className="text-xl md:text-2xl text-[#1A1A1A] leading-[1.4]">
-                Empowers professionals with{" "}
+                Built for professionals tired of{" "}
                 <span className="font-semibold bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent">
-                  AI-driven
+                  outdated
                 </span>{" "}
-                <span className="text-[#8A8A8A]">tools to optimize finances, boost savings, and drive success.</span>
+                <span className="text-[#8A8A8A]">platforms — constantly improving with your feedback.</span>
               </p>
             </div>
 
-            {/* Right: 25% and 6 Cards - Square */}
+            {/* Right: 4.8★ and 68% Cards - Square */}
             <div className="flex-1 flex flex-col sm:flex-row gap-6 justify-end max-w-2xl lg:ml-auto">
-              {/* 25% Card - White to Light Green Gradient - Square */}
+              {/* 4.8★ Card - White to Light Green Gradient - Square */}
               <div 
                 className="rounded-[20px] p-8 w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-between border border-gray-300"
                 style={{
                   background: 'linear-gradient(to bottom, #FFFFFF 0%, #A7F3D0 100%)'
                 }}
               >
-                <div className="text-5xl md:text-6xl font-medium text-[#1A1A1A] leading-none">25<span className="text-[#10B981]/50">%</span></div>
-                <div className="text-base md:text-lg text-[#059669] font-light">Average spending reduction</div>
+                <div className="text-5xl md:text-6xl font-medium text-[#1A1A1A] leading-none">4.8★</div>
+                <div className="text-base md:text-lg text-[#059669] font-light">User satisfaction with Reservet's experience</div>
               </div>
 
-              {/* 6 Card - Light Gray with Border - Square */}
+              {/* 68% Card - Light Gray with Border - Square */}
               <div 
                 className="bg-gradient-to-br from-[#F5F5F5] to-[#E5E5E5] rounded-[20px] p-8 w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-between border border-gray-300"
               >
-                <div className="text-5xl md:text-6xl font-medium text-[#1A1A1A] leading-none">6<span className="text-[#AAAAAA]">M</span></div>
-                <div className="text-base md:text-lg text-[#8A8A8A] font-light">Connected accounts on average</div>
+                <div className="text-5xl md:text-6xl font-medium text-[#1A1A1A] leading-none">68<span className="text-[#AAAAAA]">%</span></div>
+                <div className="text-base md:text-lg text-[#8A8A8A] font-light">Report smoother workflow after switching</div>
               </div>
             </div>
           </div>
@@ -407,18 +407,18 @@ export function MarketingLanding() {
 
             {/* Cards Layout */}
             <div className="flex flex-col lg:flex-row gap-6">
-              {/* Left: Tall Vertical Card - OKRs & Goals */}
+              {/* Left: Tall Vertical Card - Build Your Page */}
               <div className="lg:w-[35%] rounded-2xl p-8 border border-gray-200" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
                 <div className="h-full flex flex-col">
                   <div className="mb-8">
                     <div className="bg-white rounded-xl p-6 border border-gray-200 mb-6">
-                      <h4 className="text-lg font-semibold text-[#1A1A1A] mb-4">Goals</h4>
+                      <h4 className="text-lg font-semibold text-[#1A1A1A] mb-4">Build Your Page</h4>
                       <div className="space-y-3">
                         {[
-                          { text: "Increase International Revenue", color: "bg-gray-200" },
-                          { text: "Increase Sales in Q4 by 15%", color: "bg-purple-200" },
-                          { text: "Complete EMEA Sales Training", color: "bg-emerald-200" },
-                          { text: "Complete Pricing Strategy", color: "bg-amber-200" }
+                          { text: "Add business images & logo", color: "bg-gray-200" },
+                          { text: "Set your opening times", color: "bg-purple-200" },
+                          { text: "Manage customer reviews", color: "bg-emerald-200" },
+                          { text: "Showcase your services", color: "bg-amber-200" }
                         ].map((goal, idx) => (
                           <div key={idx} className="flex items-center gap-3 text-sm text-gray-600">
                             <div className={`w-2 h-2 rounded-full ${goal.color}`}></div>
@@ -430,9 +430,9 @@ export function MarketingLanding() {
                     </div>
                   </div>
                   <div className="mt-auto">
-                    <h3 className="text-2xl font-semibold bg-gradient-to-r from-blue-600 via-blue-500 to-blue-400 bg-clip-text text-transparent mb-2">OKRs & Goals</h3>
+                    <h3 className="text-2xl font-semibold bg-gradient-to-r from-blue-600 via-blue-500 to-blue-400 bg-clip-text text-transparent mb-2">Fully Customizable</h3>
                     <p className="text-xs text-[#5E5E5E] leading-relaxed">
-                      Focus individuals and teams on your company's top priorities, tracking progress and risks each step of the way.
+                      Showcase your business with images, opening times, reviews, and full service details—giving customers everything they need to book confidently.
                     </p>
                   </div>
                 </div>
@@ -440,13 +440,13 @@ export function MarketingLanding() {
 
               {/* Right: Stacked Layout */}
               <div className="lg:w-[65%] flex flex-col gap-6">
-                {/* Analytics Card - Full Width Horizontal */}
+                {/* 4-Step Booking Card - Full Width Horizontal */}
                 <div className="rounded-2xl p-8 border border-gray-200" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
                   <div className="flex flex-col md:flex-row gap-6 items-center">
                     <div className="md:w-1/2">
-                      <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Analytics</h3>
+                      <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">4-Step Booking</h3>
                       <p className="text-xs text-[#5E5E5E] leading-relaxed">
-                        Seamlessly connect performance review cycle results into compensation decisions, creating fair and equitable pay outcomes.
+                        Ultra-fast booking flow that guides customers smoothly from service to confirmation.
                       </p>
                     </div>
                     <div className="md:w-1/2">
@@ -465,25 +465,25 @@ export function MarketingLanding() {
                   </div>
                 </div>
 
-                {/* Bottom Row: Grow and Reduced Turnover */}
+                {/* Bottom Row: Shops and RSVT */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* Grow Card */}
+                  {/* Shops Card */}
                   <div className="rounded-2xl p-8 border border-gray-200" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
-                    <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Grow</h3>
+                    <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Shops</h3>
                     <p className="text-xs text-[#5E5E5E] leading-relaxed mb-6">
-                      Increase growth and engagement with Reservet's dynamic employee development tools.
+                      Bring every barber or stylist under one digital roof for customers to discover.
                     </p>
                     <div className="bg-gradient-to-br from-emerald-100 to-white rounded-lg p-4 border border-gray-200">
                       <div className="flex items-center gap-3 mb-3">
                         <div className="w-10 h-10 rounded-full bg-gray-300"></div>
                         <div>
-                          <p className="text-sm font-semibold text-[#1A1A1A]">Bethany Hale</p>
-                          <p className="text-xs text-gray-500">People Operations</p>
+                          <p className="text-sm font-semibold text-[#1A1A1A]">Your Shop</p>
+                          <p className="text-xs text-gray-500">All providers in one place</p>
                         </div>
                       </div>
                       <div className="flex gap-2">
-                        <div className="bg-white rounded px-3 py-1.5 text-xs font-medium border border-gray-200">Career Goals</div>
-                        <div className="bg-white rounded px-3 py-1.5 text-xs font-medium border border-gray-200">Career Goals</div>
+                        <div className="bg-white rounded px-3 py-1.5 text-xs font-medium border border-gray-200">Team View</div>
+                        <div className="bg-white rounded px-3 py-1.5 text-xs font-medium border border-gray-200">Locations</div>
                       </div>
                     </div>
                   </div>
@@ -503,9 +503,9 @@ export function MarketingLanding() {
                     </div>
                     
                     <div className="relative z-10 mt-auto">
-                      <h4 className="text-xl font-semibold text-[#1A1A1A] mb-3">Get the app</h4>
+                      <h4 className="text-xl font-semibold text-[#1A1A1A] mb-3">Start Free Today</h4>
                       <button className="px-6 py-2.5 bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white text-sm rounded-full transition-all duration-300 shadow-sm hover:shadow-lg">
-                        Download Now
+                        Get Started
                       </button>
                     </div>
                   </div>
@@ -594,7 +594,7 @@ export function MarketingLanding() {
 
         <div className="max-w-7xl mx-auto text-center relative z-10">
           <h2 className="text-4xl md:text-5xl font-medium text-[#1A1A1A] mb-4 leading-tight">
-            One Platform For All Your<br />HR Needs
+            Build a Booking Experience Your<br />Customers Will Love
           </h2>
           <p className="text-sm text-[#6A6A6A] mb-8 max-w-md mx-auto">
             Ensure both are successful with Reservet
@@ -632,7 +632,7 @@ export function MarketingLanding() {
             <div>
               <h3 className="text-2xl font-semibold text-[#1A1A1A] mb-4">Reservet</h3>
               <p className="text-sm text-[#6A6A6A] leading-relaxed max-w-md">
-                Reservet is the #1 AI-powered people platform that turns managers into leaders, employees into high-performers, and companies into the best places to work.
+                Reservet is a new-age booking system designed to give businesses full control and customers a seamless experience.
               </p>
             </div>
 
