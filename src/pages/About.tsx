@@ -3,6 +3,7 @@ import { MarketingNavigation } from "@/components/MarketingNavigation";
 import { Footer } from "@/components/Footer";
 import { CTASection } from "@/components/CTASection";
 import { NewsletterSection } from "@/components/NewsletterSection";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import modernSalonInterior from "@/assets/modern-salon-interior.jpg";
 import professionalStylistPortrait from "@/assets/professional-stylist-portrait.jpg";
 import teamCollaborationSalon from "@/assets/team-collaboration-salon.jpg";
@@ -373,13 +374,66 @@ export function About() {
             </div>
           </div>
 
-          {/* Final Verdict */}
-          <div className="max-w-4xl mx-auto mb-8">
-            <div className="bg-[#F9F9F9] rounded-xl md:rounded-2xl p-5 md:p-8">
-              <h2 className="text-xl md:text-3xl font-semibold text-[#1A1A1A] mb-3 md:mb-6 text-center">Final Verdict</h2>
-              <p className="text-[#6A6A6A] leading-relaxed text-center text-xs md:text-base">
+          {/* Final Verdict - Desktop Only */}
+          <div className="hidden md:block max-w-4xl mx-auto mb-8">
+            <div className="bg-[#F9F9F9] rounded-2xl p-8">
+              <h2 className="text-3xl font-semibold text-[#1A1A1A] mb-6 text-center">Final Verdict</h2>
+              <p className="text-[#6A6A6A] leading-relaxed text-center text-base">
                 Reservet offers a cleaner design, transparent pricing, faster booking flows, modern calendar tools, and simpler setup than most competitors. While Fresha, Booksy, and Acuity have established marketplaces and user bases, they often rely on legacy systems, per-staff pricing models, or commission structures that can complicate costs for growing businesses. For professionals who value modern design, intuitive tools, and straightforward pricing, Reservet provides a refreshing alternative built for today's expectations.
               </p>
+            </div>
+          </div>
+
+          {/* FAQ Section - Mobile Only */}
+          <div className="md:hidden mb-8">
+            <div className="bg-[#0A0A0A] rounded-xl p-5 relative overflow-hidden">
+              {/* Decorative blurred circles */}
+              <div className="absolute top-10 left-5 w-32 h-32 bg-white/5 rounded-full blur-2xl"></div>
+              <div className="absolute bottom-10 right-5 w-36 h-36 bg-white/5 rounded-full blur-2xl"></div>
+              
+              <div className="relative z-10">
+                <h2 className="text-lg font-semibold text-white mb-4 text-center">
+                  Frequently Asked Questions
+                </h2>
+
+                <Accordion type="single" collapsible className="space-y-2">
+                  <AccordionItem value="item-1" className="border border-white/10 rounded-xl px-4 bg-white/5 backdrop-blur-sm">
+                    <AccordionTrigger className="text-white hover:text-gray-300 text-left text-xs font-medium py-3">
+                      What is Reservet?
+                    </AccordionTrigger>
+                    <AccordionContent className="text-gray-400 text-[11px] pb-3">
+                      Reservet is a comprehensive booking and business management platform designed for service professionals. It streamlines scheduling, payments, client management, and more in one powerful solution.
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  <AccordionItem value="item-2" className="border border-white/10 rounded-xl px-4 bg-white/5 backdrop-blur-sm">
+                    <AccordionTrigger className="text-white hover:text-gray-300 text-left text-xs font-medium py-3">
+                      How does the booking system work?
+                    </AccordionTrigger>
+                    <AccordionContent className="text-gray-400 text-[11px] pb-3">
+                      Customers can easily browse your services, select add-ons, choose their preferred time slots, and complete bookings with instant confirmations.
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  <AccordionItem value="item-3" className="border border-white/10 rounded-xl px-4 bg-white/5 backdrop-blur-sm">
+                    <AccordionTrigger className="text-white hover:text-gray-300 text-left text-xs font-medium py-3">
+                      What payment methods do you support?
+                    </AccordionTrigger>
+                    <AccordionContent className="text-gray-400 text-[11px] pb-3">
+                      We integrate with Stripe to support all major payment methods including credit/debit cards, Klarna, Revolut, and Amazon Pay.
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  <AccordionItem value="item-4" className="border border-white/10 rounded-xl px-4 bg-white/5 backdrop-blur-sm">
+                    <AccordionTrigger className="text-white hover:text-gray-300 text-left text-xs font-medium py-3">
+                      Is there a free trial available?
+                    </AccordionTrigger>
+                    <AccordionContent className="text-gray-400 text-[11px] pb-3">
+                      Yes! We offer a 14-day free trial with full access to all features. No credit card required.
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+              </div>
             </div>
           </div>
         </div>
