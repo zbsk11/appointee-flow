@@ -20,20 +20,15 @@ export function About() {
       fresha: "Per staff + optional commissions",
       booksy: "$29.99 + per staff fees",
       acuity: "$20/month + separate payments",
+      isIcon: false,
     },
     {
-      feature: "Booking Flow",
-      reservet: "Fast 4-step modern flow",
-      fresha: "Multi-page traditional flow",
-      booksy: "Multi-page traditional flow",
-      acuity: "Multi-page form-based flow",
-    },
-    {
-      feature: "Calendar",
-      reservet: "Drag-to-reschedule",
-      fresha: "Basic slot-based",
-      booksy: "Basic slot-based",
-      acuity: "Basic slot-based",
+      feature: "Modern 4-Step Booking Flow",
+      reservet: true,
+      fresha: false,
+      booksy: false,
+      acuity: false,
+      isIcon: true,
     },
     {
       feature: "UI Design",
@@ -41,13 +36,15 @@ export function About() {
       fresha: "Functional but dated",
       booksy: "Busy interface",
       acuity: "Utilitarian design",
+      isIcon: false,
     },
     {
-      feature: "Shops & Teams",
-      reservet: "Digital shops with multiple pros",
-      fresha: "Team management available",
-      booksy: "Team features with extra cost",
-      acuity: "Limited team features",
+      feature: "Customisable Staff & Shops",
+      reservet: true,
+      fresha: false,
+      booksy: true,
+      acuity: false,
+      isIcon: true,
     },
     {
       feature: "Payments",
@@ -55,6 +52,7 @@ export function About() {
       fresha: "Built-in with fees",
       booksy: "Built-in with fees",
       acuity: "Requires external setup",
+      isIcon: false,
     },
   ];
 
@@ -116,10 +114,34 @@ export function About() {
                   {comparisonData.map((row, index) => (
                     <tr key={index} className="border-b border-[#E5E5E5]">
                       <td className="py-4 px-4 text-[#1A1A1A] font-medium text-sm">{row.feature}</td>
-                      <td className="py-4 px-4 text-[#1A1A1A] text-sm bg-blue-50 border-x border-blue-100">{row.reservet}</td>
-                      <td className="py-4 px-4 text-[#6A6A6A] text-sm">{row.fresha}</td>
-                      <td className="py-4 px-4 text-[#6A6A6A] text-sm">{row.booksy}</td>
-                      <td className="py-4 px-4 text-[#6A6A6A] text-sm">{row.acuity}</td>
+                      <td className="py-4 px-4 text-sm bg-blue-50 border-x border-blue-100">
+                        {row.isIcon ? (
+                          row.reservet ? <Check className="w-5 h-5 text-[#4CAF50]" /> : <X className="w-5 h-5 text-[#EF4444]" />
+                        ) : (
+                          <span className="text-[#1A1A1A]">{row.reservet}</span>
+                        )}
+                      </td>
+                      <td className="py-4 px-4 text-sm">
+                        {row.isIcon ? (
+                          row.fresha ? <Check className="w-5 h-5 text-[#4CAF50]" /> : <X className="w-5 h-5 text-[#EF4444]" />
+                        ) : (
+                          <span className="text-[#6A6A6A]">{row.fresha}</span>
+                        )}
+                      </td>
+                      <td className="py-4 px-4 text-sm">
+                        {row.isIcon ? (
+                          row.booksy ? <Check className="w-5 h-5 text-[#4CAF50]" /> : <X className="w-5 h-5 text-[#EF4444]" />
+                        ) : (
+                          <span className="text-[#6A6A6A]">{row.booksy}</span>
+                        )}
+                      </td>
+                      <td className="py-4 px-4 text-sm">
+                        {row.isIcon ? (
+                          row.acuity ? <Check className="w-5 h-5 text-[#4CAF50]" /> : <X className="w-5 h-5 text-[#EF4444]" />
+                        ) : (
+                          <span className="text-[#6A6A6A]">{row.acuity}</span>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
