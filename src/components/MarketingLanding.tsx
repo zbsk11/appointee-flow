@@ -636,11 +636,11 @@ export function MarketingLanding() {
       </section>
 
       {/* Empowered Managers Section */}
-      <section className="py-10 md:py-20 px-4 md:px-8 bg-white">
+      <section className="py-10 md:py-20 px-5 md:px-8 bg-white">
         <div className="max-w-7xl mx-auto">
-          <div className="rounded-[20px] md:rounded-[40px] p-6 md:p-16 relative overflow-hidden">
-            {/* Fading border effect */}
-            <div className="absolute inset-0 rounded-[20px] md:rounded-[40px] pointer-events-none" style={{
+          <div className="md:rounded-[40px] p-0 md:p-16 relative overflow-hidden">
+            {/* Fading border effect - hidden on mobile */}
+            <div className="absolute inset-0 rounded-[40px] pointer-events-none hidden md:block" style={{
               border: '1px solid transparent',
               background: 'linear-gradient(white, white) padding-box, linear-gradient(to bottom, #E5E5E5 0%, rgba(229, 229, 229, 0.3) 70%, transparent 100%) border-box'
             }}></div>
