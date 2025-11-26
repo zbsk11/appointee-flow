@@ -203,51 +203,62 @@ export function MarketingLanding() {
             {/* Bottom Row - Smart Savings + Expense Tracking - equal widths */}
             <div className="grid md:grid-cols-2 gap-5">
               {/* Understand Your Money Instantly */}
-              <div className="bg-gradient-to-br from-[#EDE9FE] to-[#F3F0FF] rounded-[24px] p-10 h-[320px] shadow-[0_4px_30px_rgba(139,92,246,0.12)]">
-              <div className="mb-4">
-                <h3 className="text-xl font-semibold text-[#1A1A1A] mb-2">Understand Your Money Instantly</h3>
-                <p className="text-sm text-[#5E5E5E] leading-relaxed">
-                  Clean, simple insights into every payment you receive
-                </p>
-              </div>
+              <div className="bg-gradient-to-br from-[#EDE9FE] to-[#F3F0FF] rounded-[24px] p-6 h-[320px] shadow-[0_4px_30px_rgba(139,92,246,0.12)] overflow-hidden">
+                <div className="mb-3">
+                  <h3 className="text-xl font-semibold text-[#1A1A1A] mb-1">Understand Your Money Instantly</h3>
+                  <p className="text-sm text-[#5E5E5E] leading-relaxed">
+                    Clean, simple insights into every payment you receive
+                  </p>
+                </div>
 
-              <div className="mt-6">
-                <div className="text-xs font-medium text-[#6A6A6A] mb-3">Monthly Budget</div>
-                
-                <div className="bg-white/70 backdrop-blur-sm rounded-xl p-4 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-orange-400 to-pink-500 flex items-center justify-center text-sm">
-                        🎉
-                      </div>
-                      <div>
-                        <div className="font-semibold text-sm text-[#1A1A1A]">Flexing Buget</div>
-                        <div className="text-xs text-[#6A6A6A]">N140 daily</div>
-                      </div>
-                    </div>
-                    <div className="text-lg font-bold text-[#1A1A1A]">N18,241</div>
+                {/* Transaction History Table */}
+                <div className="bg-white rounded-xl p-4 shadow-sm">
+                  <div className="mb-3">
+                    <h4 className="text-sm font-semibold text-[#1A1A1A]">Transaction History</h4>
+                    <p className="text-[10px] text-[#6A6A6A]">View and manage all payment transactions</p>
                   </div>
-
-                  <div className="pt-3 border-t border-gray-200/60">
-                    <div className="flex items-center gap-1.5 text-xs text-[#6A6A6A] mb-2">
-                      <span>😊</span>
-                      <span>Ready to get your budget game started!</span>
+                  
+                  {/* Table Header */}
+                  <div className="grid grid-cols-7 gap-2 text-[9px] text-[#6A6A6A] font-medium mb-2 px-1">
+                    <span>Date</span>
+                    <span>Customer</span>
+                    <span>Service</span>
+                    <span>Type</span>
+                    <span>Amount</span>
+                    <span>Net</span>
+                    <span>Status</span>
+                  </div>
+                  
+                  {/* Table Rows */}
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-7 gap-2 text-[9px] items-center bg-[#FAFAFA] rounded-lg p-2">
+                      <span className="text-[#1A1A1A]">10/11/2025</span>
+                      <div>
+                        <div className="font-medium text-[#1A1A1A]">Emily Martinez</div>
+                        <div className="text-[8px] text-[#8B5CF6]">emily@reservet.co.uk</div>
+                      </div>
+                      <span className="text-[#1A1A1A]">Bob cut</span>
+                      <span className="bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded text-[8px] font-medium w-fit">deposit</span>
+                      <span className="text-[#1A1A1A]">£10.00</span>
+                      <span className="text-[#1A1A1A]">£9.90</span>
+                      <span className="bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded text-[8px] font-medium w-fit">succeeded</span>
                     </div>
                     
-                    <div className="text-[10px] text-[#6A6A6A] mb-1.5">Select an account</div>
-                    <div className="flex items-center justify-between bg-white rounded-lg p-2.5">
-                      <div className="flex items-center gap-2">
-                        <div className="w-5 h-5 bg-[#1A1A1A] rounded flex items-center justify-center text-white text-[10px] font-bold">
-                          K
-                        </div>
-                        <span className="font-medium text-sm text-[#1A1A1A]">Kuda Bank</span>
+                    <div className="grid grid-cols-7 gap-2 text-[9px] items-center bg-[#FAFAFA] rounded-lg p-2">
+                      <span className="text-[#1A1A1A]">10/10/2025</span>
+                      <div>
+                        <div className="font-medium text-[#1A1A1A]">Emily Martinez</div>
+                        <div className="text-[8px] text-[#8B5CF6]">emily@reservet.co.uk</div>
                       </div>
-                      <div className="font-bold text-sm text-[#1A1A1A]">N12,000.00</div>
+                      <span className="text-[#1A1A1A]">Hair Dye</span>
+                      <span className="bg-gray-100 text-gray-700 px-1.5 py-0.5 rounded text-[8px] font-medium w-fit">full</span>
+                      <span className="text-[#1A1A1A]">£60.00</span>
+                      <span className="text-[#1A1A1A]">£59.40</span>
+                      <span className="bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded text-[8px] font-medium w-fit">succeeded</span>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
 
               {/* Expense & Income Tracking */}
               <div className="bg-gradient-to-br from-[#ECFDF5] to-[#F0FDF9] rounded-[24px] p-10 flex flex-col h-[320px] shadow-[0_4px_30px_rgba(16,185,129,0.12)]">
