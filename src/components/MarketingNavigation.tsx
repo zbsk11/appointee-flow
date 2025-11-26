@@ -30,18 +30,18 @@ export function MarketingNavigation() {
         ? 'bg-white/80 backdrop-blur-xl shadow-[0_2px_30px_rgba(0,0,0,0.08)]' 
         : 'bg-transparent'
     }`}>
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        <div className="flex justify-between items-center h-20">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-16 md:h-20">
           {/* Logo and Left Links */}
           <div className="flex items-center gap-16">
             <Link to="/">
-              <h1 className="text-2xl font-bold text-[#1A1A1A]">
+              <h1 className="text-xl md:text-2xl font-bold text-[#1A1A1A]">
                 Reservet
               </h1>
             </Link>
             
             {/* Left Nav Links */}
-            <div className="hidden md:flex items-center space-x-6">
+            <div className="hidden lg:flex items-center space-x-6">
               <Link to="/features">
                 <button className="font-medium text-[#1A1A1A] hover:text-[#6D6D6D] transition-colors duration-300">
                   Features
@@ -66,16 +66,16 @@ export function MarketingNavigation() {
           </div>
 
           {/* Right Side - CTA and Menu */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 md:gap-3">
             {/* Menu Dropdown */}
             <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
               <DropdownMenuTrigger asChild>
                 <Button 
                   variant="ghost" 
-                  className="bg-white border border-gray-200 text-gray-900 hover:bg-gray-50 rounded-full px-4 py-2 font-medium text-sm"
+                  className="bg-white border border-gray-200 text-gray-900 hover:bg-gray-50 rounded-full px-3 py-1.5 md:px-4 md:py-2 font-medium text-xs md:text-sm"
                 >
-                  Menu
-                  <Menu className="h-4 w-4 ml-2" />
+                  <span className="hidden sm:inline">Menu</span>
+                  <Menu className="h-4 w-4 sm:ml-2" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56 bg-white border border-gray-200 rounded-xl z-50 p-2">
@@ -132,10 +132,11 @@ export function MarketingNavigation() {
             {/* CTA Button */}
             <Link to="/enroll/basics">
               <Button 
-                className="rounded-full px-6 py-2.5 font-medium bg-[#1A1A1A] text-white hover:bg-[#111111] inline-flex items-center gap-2"
+                className="rounded-full px-3 py-1.5 md:px-6 md:py-2.5 font-medium bg-[#1A1A1A] text-white hover:bg-[#111111] inline-flex items-center gap-1.5 md:gap-2 text-xs md:text-sm"
               >
-                <UserPlus className="h-4 w-4" />
-                Sign Up for Free
+                <UserPlus className="h-3.5 w-3.5 md:h-4 md:w-4" />
+                <span className="hidden sm:inline">Sign Up for Free</span>
+                <span className="sm:hidden">Sign Up</span>
               </Button>
             </Link>
           </div>
