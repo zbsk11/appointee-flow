@@ -83,7 +83,7 @@ export function MarketingLanding() {
       </section>
 
       {/* Mobile Hero Section - Visible only on mobile */}
-      <section className="relative overflow-hidden pt-20 pb-6 px-5 md:hidden">
+      <section className="relative overflow-hidden pt-24 pb-6 px-5 md:hidden">
         {/* Title - centered */}
         <div className="text-center mb-6">
           <h1 
@@ -175,18 +175,18 @@ export function MarketingLanding() {
       <section className="pt-16 pb-20 px-6 md:px-8 bg-white">
         <div className="max-w-7xl mx-auto">
           {/* Horizontal Title + Description Layout */}
-          <div className="flex flex-col lg:flex-row lg:items-start lg:justify-center gap-8 mb-16">
+          <div className="flex flex-col lg:flex-row lg:items-start lg:justify-center gap-4 md:gap-8 mb-16 text-center md:text-left">
             {/* Left: Label + Heading */}
-            <div style={{ maxWidth: '30rem' }}>
-              <p className="text-xs font-medium text-gray-400 tracking-[0.2em] uppercase mb-3">• FEATURES</p>
-              <h2 className="text-3xl md:text-4xl font-medium leading-[1.15]">
+            <div className="md:max-w-[30rem]">
+              <p className="text-[10px] md:text-xs font-medium text-gray-400 tracking-[0.2em] uppercase mb-2 md:mb-3">• FEATURES</p>
+              <h2 className="text-xl md:text-4xl font-medium leading-[1.15]">
                 <span className="text-[#1A1A1A]">What's Been Missing<br />Until Now</span>
               </h2>
             </div>
             
             {/* Right: Description */}
             <div className="lg:max-w-md lg:pt-8">
-              <p className="text-base text-[#6D6D6D] leading-[1.7] font-light">
+              <p className="text-xs md:text-base text-[#6D6D6D] leading-[1.7] font-light">
                 Where other platforms offer pieces, Reservet offers everything your business actually needs in one place.
               </p>
             </div>
@@ -236,11 +236,11 @@ export function MarketingLanding() {
         <div className="max-w-7xl mx-auto">
           {/* Section Header */}
           <div className="text-center mb-10">
-            <div className="inline-flex items-center gap-2 mb-4">
-              <div className="w-1.5 h-1.5 rounded-full bg-gray-400"></div>
-              <p className="text-xs font-medium text-gray-400 tracking-[0.2em] uppercase">FEATURES</p>
+            <div className="inline-flex items-center gap-2 mb-3 md:mb-4">
+              <div className="w-1 h-1 md:w-1.5 md:h-1.5 rounded-full bg-gray-400"></div>
+              <p className="text-[10px] md:text-xs font-medium text-gray-400 tracking-[0.2em] uppercase">FEATURES</p>
             </div>
-            <h2 className="text-3xl md:text-4xl font-medium leading-[1.15]">
+            <h2 className="text-xl md:text-4xl font-medium leading-[1.15]">
               <span className="text-[#1A1A1A]">Explore Our<br />Standout Features</span>
             </h2>
           </div>
@@ -422,7 +422,7 @@ export function MarketingLanding() {
 
         <div className="max-w-7xl mx-auto relative z-10 space-y-32">
           {/* Top Row: Why Choose Us heading + 5K+ and 78% cards */}
-          <div className="flex flex-col md:flex-row md:items-start gap-12 md:gap-16">
+          <div className="flex flex-col md:flex-row md:items-start gap-8 md:gap-16 text-center md:text-left">
             {/* Why Choose Us Text - smaller, thinner, black */}
             <div className="md:w-1/6">
               <h3 className="text-lg md:text-xl font-normal text-[#1A1A1A] leading-tight">
@@ -504,12 +504,12 @@ export function MarketingLanding() {
             
             <div className="relative z-10">
             {/* Header */}
-            <div className="text-center mb-16">
-              <p className="text-blue-500 text-sm font-medium mb-4">Optimised for Your Customers</p>
-              <h2 className="text-4xl md:text-5xl font-medium text-[#1A1A1A] mb-6 leading-[1.15]">
+            <div className="text-center mb-12 md:mb-16">
+              <p className="text-blue-500 text-[10px] md:text-sm font-medium mb-3 md:mb-4">Optimised for Your Customers</p>
+              <h2 className="text-xl md:text-5xl font-medium text-[#1A1A1A] mb-4 md:mb-6 leading-[1.15]">
                 Where Customer<br />Experience Comes First
               </h2>
-              <p className="text-gray-500 text-base font-light max-w-lg mx-auto">
+              <p className="text-gray-500 text-xs md:text-base font-light max-w-lg mx-auto">
                 We simplify the entire booking experience so your customers always feel confident and cared for.
               </p>
             </div>
@@ -740,7 +740,7 @@ export function MarketingLanding() {
 
           {/* Center Content - Positioned Absolutely */}
           <div className="absolute inset-0 flex items-center justify-center z-10">
-            <h2 className="text-4xl md:text-5xl font-medium text-[#1A1A1A] leading-[1.15] text-center">
+            <h2 className="text-xl md:text-5xl font-medium text-[#1A1A1A] leading-[1.15] text-center">
               Seamless Integrations<br />
               With Your Entire Tech Stack
             </h2>
