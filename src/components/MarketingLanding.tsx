@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { MarketingNavigation } from "./MarketingNavigation";
 import { Footer } from "./Footer";
 import { Button } from "@/components/ui/button";
+import { AppleCarousel } from "./AppleCarousel";
 import { BarChart3, Users, Calendar, TrendingUp, Zap, Shield, CheckCircle, Target, Clock, Sparkles, ArrowRight, ShoppingCart, Package, CreditCard, Lock, Workflow, MessageCircle, GraduationCap, Briefcase, FileText, Video, CheckSquare, Plus } from "lucide-react";
 import mofinPhoneHero from "@/assets/mofin-phone-hero.png";
 import mofinAnalyticsPhone from "@/assets/mofin-analytics-phone.png";
@@ -286,8 +287,109 @@ export function MarketingLanding() {
             </h2>
           </div>
 
-          {/* Two Row Layout */}
-          <div className="space-y-5 max-w-6xl mx-auto mb-12">
+          {/* Mobile Apple Carousel */}
+          <div className="md:hidden mb-8">
+            <AppleCarousel 
+              cards={[
+                {
+                  id: 'rsvt',
+                  content: (
+                    <div className="bg-gradient-to-br from-[#A5C8FF] via-[#C5DBFF] to-[#E0EBFF] h-full p-6 flex flex-col justify-between relative overflow-hidden">
+                      <div 
+                        className="absolute top-2 left-0 right-0 text-center text-[60px] font-bold leading-none pointer-events-none"
+                        style={{
+                          color: 'rgba(255, 255, 255, 0.35)',
+                          WebkitTextStroke: '1px rgba(255, 255, 255, 0.4)',
+                        }}
+                      >
+                        RSVT
+                      </div>
+                      <div className="relative z-10 mt-auto">
+                        <h3 className="text-lg font-semibold text-[#1A1A1A] mb-2">Start Free Today</h3>
+                        <button className="px-4 py-2 bg-[#1A1A1A] text-white text-xs rounded-full">
+                          Get Started
+                        </button>
+                      </div>
+                    </div>
+                  )
+                },
+                {
+                  id: 'calendar',
+                  content: (
+                    <div className="bg-gradient-to-br from-[#F5F2EE] to-[#FAF8F6] h-full relative overflow-hidden">
+                      <div className="p-5 relative z-10">
+                        <h3 className="text-base font-semibold text-[#1A1A1A] mb-1">Modern Calendar</h3>
+                        <p className="text-[10px] text-[#5E5E5E] leading-relaxed">
+                          Smart, intuitive scheduling
+                        </p>
+                      </div>
+                      <img
+                        src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/calendar2.png"
+                        alt="Calendar preview"
+                        className="absolute bottom-0 right-0 h-[75%] w-auto object-contain"
+                      />
+                    </div>
+                  )
+                },
+                {
+                  id: 'payments',
+                  content: (
+                    <div className="bg-gradient-to-br from-[#EDE9FE] to-[#F3F0FF] h-full p-5 overflow-hidden">
+                      <h3 className="text-base font-semibold text-[#1A1A1A] mb-1">Understand Your Money</h3>
+                      <p className="text-[10px] text-[#5E5E5E] leading-relaxed mb-3">
+                        Clean, simple payment insights
+                      </p>
+                      <div className="bg-white rounded-lg p-3 shadow-sm">
+                        <h4 className="text-[10px] font-semibold text-[#1A1A1A] mb-2">Transactions</h4>
+                        <div className="space-y-1.5">
+                          <div className="flex justify-between items-center text-[8px]">
+                            <span className="text-[#1A1A1A]">Emily M.</span>
+                            <span className="text-emerald-600">£10.00</span>
+                          </div>
+                          <div className="flex justify-between items-center text-[8px]">
+                            <span className="text-[#1A1A1A]">John D.</span>
+                            <span className="text-emerald-600">£60.00</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                },
+                {
+                  id: 'expense',
+                  content: (
+                    <div className="bg-gradient-to-br from-[#ECFDF5] to-[#F0FDF9] h-full p-5 flex flex-col">
+                      <h3 className="text-base font-semibold text-[#1A1A1A] mb-1">Expense Tracking</h3>
+                      <p className="text-[10px] text-[#5E5E5E] leading-relaxed mb-3">
+                        Record and categorize automatically
+                      </p>
+                      <div className="flex-1 flex items-center justify-center">
+                        <div 
+                          className="w-[180px] h-[100px] rounded-lg p-4 flex flex-col justify-between"
+                          style={{
+                            background: 'linear-gradient(135deg, #1A1A1A 0%, #2D2D2D 100%)',
+                            boxShadow: '0 8px 20px rgba(0, 0, 0, 0.2)'
+                          }}
+                        >
+                          <div className="flex justify-between items-start">
+                            <span className="text-white text-[8px]">Credit</span>
+                            <span className="text-white text-[10px] font-bold">VISA</span>
+                          </div>
+                          <div className="text-white text-[8px] font-mono">
+                            •••• 5168
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                }
+              ]}
+              autoPlayInterval={4000}
+            />
+          </div>
+
+          {/* Desktop Two Row Layout */}
+          <div className="hidden md:block space-y-5 max-w-6xl mx-auto mb-12">
             {/* Top Row - RSVT (narrow) + Financial Analytics (wide) */}
             <div className="flex flex-col md:flex-row gap-5">
               {/* RSVT Brand Card - narrower */}
