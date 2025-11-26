@@ -274,7 +274,7 @@ export function MarketingLanding() {
       </section>
 
       {/* Explore Features Section - Premium Fintech Style */}
-      <section className="pt-12 pb-20 px-6 md:px-8 bg-gradient-to-b from-[#FAFAFA] to-white">
+      <section className="pt-12 pb-0 md:pb-20 px-6 md:px-8 bg-gradient-to-b from-[#FAFAFA] to-white">
         <div className="max-w-7xl mx-auto">
           {/* Section Header */}
           <div className="text-center mb-10">
@@ -892,7 +892,7 @@ export function MarketingLanding() {
       </section>
 
       {/* One Platform CTA Section */}
-      <section className="relative py-20 px-6 md:px-8 bg-white overflow-hidden">
+      <section className="relative py-12 md:py-20 px-6 md:px-8 bg-white overflow-hidden">
         {/* Blue gradient background - semi-circle from bottom */}
         <div 
           className="absolute left-1/2 bottom-0 -translate-x-1/2 w-[100%] h-[60%] pointer-events-none opacity-80 blur-[80px]"
@@ -902,15 +902,15 @@ export function MarketingLanding() {
         ></div>
 
         <div className="max-w-7xl mx-auto text-center relative z-10">
-          <h2 className="text-4xl md:text-5xl font-medium text-[#1A1A1A] mb-4 leading-tight">
+          <h2 className="text-xl md:text-5xl font-medium text-[#1A1A1A] mb-3 md:mb-4 leading-tight">
             Build a Booking Experience Your<br />Customers Will Love
           </h2>
-          <p className="text-sm text-[#6A6A6A] mb-8 max-w-md mx-auto">
+          <p className="text-xs md:text-sm text-[#6A6A6A] mb-6 md:mb-8 max-w-md mx-auto">
             Ensure both are successful with Reservet
           </p>
           
           <Link to="/pricing">
-            <button className="bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white px-10 py-3.5 rounded-full font-medium text-sm shadow-lg hover:shadow-xl transition-all duration-300 mb-6">
+            <button className="bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white px-8 md:px-10 py-3 md:py-3.5 rounded-full font-medium text-xs md:text-sm shadow-lg hover:shadow-xl transition-all duration-300 mb-6">
               Get Started
             </button>
           </Link>
@@ -919,31 +919,31 @@ export function MarketingLanding() {
       </section>
 
       {/* Newsletter Section */}
-      <section className="py-16 px-6 md:px-8 bg-gray-50">
+      <section className="py-10 md:py-16 px-5 md:px-8 bg-gray-50">
         <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-12 items-start">
+          <div className="grid lg:grid-cols-2 gap-8 md:gap-12 items-start">
             {/* Left: Branding */}
             <div>
-              <h3 className="text-2xl font-semibold text-[#1A1A1A] mb-4">Reservet</h3>
-              <p className="text-sm text-[#6A6A6A] leading-relaxed max-w-md">
+              <h3 className="text-xl md:text-2xl font-semibold text-[#1A1A1A] mb-2 md:mb-4">Reservet</h3>
+              <p className="text-xs md:text-sm text-[#6A6A6A] leading-relaxed max-w-md">
                 Reservet is a new-age booking system designed to give businesses full control and customers a seamless experience.
               </p>
             </div>
 
             {/* Right: Subscribe Form */}
             <div>
-              <h4 className="text-lg font-medium text-[#1A1A1A] mb-4">Subscribe</h4>
-              <div className="flex gap-3 mb-3">
+              <h4 className="text-base md:text-lg font-medium text-[#1A1A1A] mb-3 md:mb-4">Subscribe</h4>
+              <div className="flex flex-col sm:flex-row gap-2 md:gap-3 mb-2 md:mb-3">
                 <input 
                   type="email" 
                   placeholder="Enter Your Email" 
-                  className="flex-1 px-5 py-3 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-300 placeholder:text-gray-400"
+                  className="flex-1 px-4 md:px-5 py-2.5 md:py-3 bg-white border border-gray-200 rounded-lg text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-gray-300 placeholder:text-gray-400"
                 />
-                <button className="bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white px-8 py-3 rounded-lg font-medium text-sm shadow-md hover:shadow-lg transition-all duration-300 whitespace-nowrap">
+                <button className="bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white px-6 md:px-8 py-2.5 md:py-3 rounded-lg font-medium text-xs md:text-sm shadow-md hover:shadow-lg transition-all duration-300 whitespace-nowrap">
                   Get Started
                 </button>
               </div>
-              <p className="text-xs text-[#6A6A6A]">
+              <p className="text-[10px] md:text-xs text-[#6A6A6A]">
                 By subscribing you agree to with our{" "}
                 <a href="#" className="text-blue-500 hover:underline">Privacy Policy</a>
               </p>
