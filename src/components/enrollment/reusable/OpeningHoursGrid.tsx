@@ -64,16 +64,16 @@ export function OpeningHoursGrid({ value, onChange, error }: OpeningHoursGridPro
   };
 
   return (
-    <div className="space-y-4 md:space-y-6">
+    <div className="space-y-3 md:space-y-6">
       <div className="flex flex-wrap gap-2 md:gap-3">
         <Button
           type="button"
           variant="outline"
           size="sm"
           onClick={copyMondayToFriday}
-          className="text-xs md:text-sm rounded-full border-2 border-border/50 hover:border-brand-primary/50 h-9 md:h-10 px-4"
+          className="text-[10px] md:text-sm rounded-full border-2 border-border/50 hover:border-brand-primary/50 h-7 md:h-10 px-3 md:px-4"
         >
-          <Copy className="h-3.5 w-3.5 mr-1.5" />
+          <Copy className="h-3 w-3 md:h-3.5 md:w-3.5 mr-1 md:mr-1.5" />
           Copy Mon→Fri
         </Button>
         <Button
@@ -81,15 +81,15 @@ export function OpeningHoursGrid({ value, onChange, error }: OpeningHoursGridPro
           variant="outline"
           size="sm"
           onClick={setAllClosed}
-          className="text-xs md:text-sm rounded-full border-2 border-border/50 hover:border-brand-primary/50 h-9 md:h-10 px-4"
+          className="text-[10px] md:text-sm rounded-full border-2 border-border/50 hover:border-brand-primary/50 h-7 md:h-10 px-3 md:px-4"
         >
-          <X className="h-3.5 w-3.5 mr-1.5" />
+          <X className="h-3 w-3 md:h-3.5 md:w-3.5 mr-1 md:mr-1.5" />
           Set all closed
         </Button>
       </div>
 
-      <Card className="p-4 md:p-6 rounded-2xl border-2 border-border/50 bg-background">
-        <div className="space-y-3 md:space-y-4">
+      <Card className="p-3 md:p-6 rounded-xl md:rounded-2xl border-2 border-border/50 bg-background">
+        <div className="space-y-2 md:space-y-4">
           {DAYS.map((day) => {
             const dayHour = value.find(h => h.day === day.index) || {
               day: day.index,
@@ -101,16 +101,17 @@ export function OpeningHoursGrid({ value, onChange, error }: OpeningHoursGridPro
             return (
               <div 
                 key={day.index} 
-                className={`flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-3 md:p-4 rounded-xl transition-colors ${
+                className={`flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 p-2 md:p-4 rounded-lg md:rounded-xl transition-colors ${
                   dayHour.isOpen ? "bg-brand-primary/5" : "bg-muted/30"
                 }`}
               >
-                <div className="flex items-center justify-between sm:w-24 font-medium text-sm md:text-base text-foreground">
-                  <span>{day.name}</span>
+                <div className="flex items-center justify-between sm:w-24 font-medium text-xs md:text-base text-foreground">
+                  <span>{day.short}</span>
                   <div className="sm:hidden" onClick={(e) => e.stopPropagation()}>
                     <Switch
                       checked={dayHour.isOpen}
                       onCheckedChange={(checked) => updateDay(day.index, { isOpen: checked })}
+                      className="scale-90 md:scale-100"
                     />
                   </div>
                 </div>
@@ -123,35 +124,35 @@ export function OpeningHoursGrid({ value, onChange, error }: OpeningHoursGridPro
                 </div>
                 
                 {dayHour.isOpen ? (
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 w-full sm:flex-1">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 w-full sm:flex-1">
                     <Select
                       value={dayHour.openTime}
                       onValueChange={(value) => updateDay(day.index, { openTime: value })}
                     >
-                      <SelectTrigger className="w-full sm:w-32 h-10 md:h-11 bg-background border-2 border-border/50 focus:border-brand-primary rounded-xl text-sm">
+                      <SelectTrigger className="w-full sm:w-32 h-8 md:h-11 bg-background border-2 border-border/50 focus:border-brand-primary rounded-lg md:rounded-xl text-xs md:text-sm">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         {TIME_OPTIONS.map((time) => (
-                          <SelectItem key={time.value} value={time.value}>
+                          <SelectItem key={time.value} value={time.value} className="text-xs md:text-sm">
                             {time.label}
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                     
-                    <span className="text-muted-foreground text-sm self-start sm:self-center">to</span>
+                    <span className="text-muted-foreground text-[10px] md:text-sm self-start sm:self-center">to</span>
                     
                     <Select
                       value={dayHour.closeTime}
                       onValueChange={(value) => updateDay(day.index, { closeTime: value })}
                     >
-                      <SelectTrigger className="w-full sm:w-32 h-10 md:h-11 bg-background border-2 border-border/50 focus:border-brand-primary rounded-xl text-sm">
+                      <SelectTrigger className="w-full sm:w-32 h-8 md:h-11 bg-background border-2 border-border/50 focus:border-brand-primary rounded-lg md:rounded-xl text-xs md:text-sm">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         {TIME_OPTIONS.map((time) => (
-                          <SelectItem key={time.value} value={time.value}>
+                          <SelectItem key={time.value} value={time.value} className="text-xs md:text-sm">
                             {time.label}
                           </SelectItem>
                         ))}
@@ -159,7 +160,7 @@ export function OpeningHoursGrid({ value, onChange, error }: OpeningHoursGridPro
                     </Select>
                   </div>
                 ) : (
-                  <div className="flex-1 text-muted-foreground text-sm md:text-base">
+                  <div className="flex-1 text-muted-foreground text-xs md:text-base">
                     Closed
                   </div>
                 )}
@@ -170,7 +171,7 @@ export function OpeningHoursGrid({ value, onChange, error }: OpeningHoursGridPro
       </Card>
       
       {error && (
-        <p className="text-sm text-destructive text-center">{error}</p>
+        <p className="text-xs md:text-sm text-destructive text-center">{error}</p>
       )}
     </div>
   );
