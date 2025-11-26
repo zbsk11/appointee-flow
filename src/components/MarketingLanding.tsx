@@ -185,20 +185,18 @@ export function MarketingLanding() {
               </div>
 
               {/* Modern Calendar - wider */}
-              <div className="bg-gradient-to-br from-[#F5F2EE] to-[#FAF8F6] rounded-[24px] p-6 flex flex-col h-[320px] shadow-[0_4px_30px_rgba(0,0,0,0.06)] md:flex-1 overflow-hidden relative">
-                <div className="mb-2">
+              <div className="bg-gradient-to-br from-[#F5F2EE] to-[#FAF8F6] rounded-[24px] h-[320px] shadow-[0_4px_30px_rgba(0,0,0,0.06)] md:flex-1 overflow-hidden relative">
+                <div className="absolute top-0 left-0 right-0 p-6 z-10">
                   <h3 className="text-xl font-semibold text-[#1A1A1A] mb-1">Modern Calendar, Built for Business</h3>
                   <p className="text-sm text-[#5E5E5E] leading-relaxed">
                     Smart, intuitive scheduling with instant drag-to-reschedule controls
                   </p>
                 </div>
-                <div className="flex-1 flex items-center justify-center">
-                  <img
-                    src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/calendar2.png"
-                    alt="Calendar preview"
-                    className="max-h-full w-auto object-contain"
-                  />
-                </div>
+                <img
+                  src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/calendar2.png"
+                  alt="Calendar preview"
+                  className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[75%] w-auto object-contain"
+                />
               </div>
             </div>
 
