@@ -1,10 +1,17 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Download } from "lucide-react";
+import { UserPlus, Menu, ChevronDown, HelpCircle, Store, Tag, LogIn } from "lucide-react";
 import { Link } from "react-router-dom";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export function MarketingNavigation() {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -23,58 +30,95 @@ export function MarketingNavigation() {
     }`}>
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="flex justify-between items-center h-20">
-          {/* Logo */}
-          <Link to="/">
-            <h1 className={`text-2xl font-bold transition-colors duration-300 ${
-              isScrolled ? 'text-[#1A1A1A]' : 'text-[#1A1A1A]'
-            }`}>
-              Reservet
-            </h1>
-          </Link>
-          
-          {/* Center Links */}
-          <div className="hidden md:flex items-center space-x-8">
-            <Link to="/features">
-              <button className={`font-medium transition-colors duration-300 ${
-                isScrolled ? 'text-[#1A1A1A] hover:text-[#6D6D6D]' : 'text-[#1A1A1A] hover:text-[#6D6D6D]'
-              }`}>
-                Features
-              </button>
+          {/* Logo and Left Links */}
+          <div className="flex items-center gap-8">
+            <Link to="/">
+              <h1 className="text-2xl font-bold text-[#1A1A1A]">
+                Reservet
+              </h1>
             </Link>
-            <Link to="/pricing">
-              <button className={`font-medium transition-colors duration-300 ${
-                isScrolled ? 'text-[#1A1A1A] hover:text-[#6D6D6D]' : 'text-[#1A1A1A] hover:text-[#6D6D6D]'
-              }`}>
-                Pricing
-              </button>
-            </Link>
-            <Link to="/about">
-              <button className={`font-medium transition-colors duration-300 ${
-                isScrolled ? 'text-[#1A1A1A] hover:text-[#6D6D6D]' : 'text-[#1A1A1A] hover:text-[#6D6D6D]'
-              }`}>
-                About
-              </button>
-            </Link>
-            <Link to="/contact">
-              <button className={`font-medium transition-colors duration-300 ${
-                isScrolled ? 'text-[#1A1A1A] hover:text-[#6D6D6D]' : 'text-[#1A1A1A] hover:text-[#6D6D6D]'
-              }`}>
-                Contact
-              </button>
-            </Link>
+            
+            {/* Left Nav Links */}
+            <div className="hidden md:flex items-center space-x-6">
+              <Link to="/features">
+                <button className="font-medium text-[#1A1A1A] hover:text-[#6D6D6D] transition-colors duration-300">
+                  Features
+                </button>
+              </Link>
+              <Link to="/pricing">
+                <button className="font-medium text-[#1A1A1A] hover:text-[#6D6D6D] transition-colors duration-300">
+                  Pricing
+                </button>
+              </Link>
+              <Link to="/about">
+                <button className="font-medium text-[#1A1A1A] hover:text-[#6D6D6D] transition-colors duration-300">
+                  About
+                </button>
+              </Link>
+              <Link to="/contact">
+                <button className="font-medium text-[#1A1A1A] hover:text-[#6D6D6D] transition-colors duration-300">
+                  Contact
+                </button>
+              </Link>
+            </div>
           </div>
 
-          {/* CTA Button */}
-          <Button 
-            className={`rounded-full px-6 py-2.5 font-medium transition-all duration-300 inline-flex items-center gap-2 ${
-              isScrolled 
-                ? 'bg-[#1A1A1A] text-white hover:bg-[#111111]' 
-                : 'bg-[#1A1A1A] text-white hover:bg-[#111111]'
-            }`}
-          >
-            <Download className="h-4 w-4" />
-            Download Free App
-          </Button>
+          {/* Right Side - CTA and Menu */}
+          <div className="flex items-center gap-3">
+            {/* Menu Dropdown */}
+            <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+              <DropdownMenuTrigger asChild>
+                <Button 
+                  variant="ghost" 
+                  className="bg-white border border-gray-200 text-gray-900 hover:bg-gray-50 rounded-full px-4 py-2 font-medium text-sm"
+                >
+                  Menu
+                  <Menu className="h-4 w-4 ml-2" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 bg-white border border-gray-200 rounded-xl z-50 p-2">
+                <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
+                  <Link to="/help" className="w-full flex items-center gap-2">
+                    <HelpCircle className="h-4 w-4" />
+                    Help and support
+                  </Link>
+                </DropdownMenuItem>
+                
+                <div className="my-2 border-t border-gray-200"></div>
+                
+                <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
+                  <Link to="/browse" className="w-full flex items-center gap-2">
+                    <Store className="h-4 w-4" />
+                    Browse businesses
+                  </Link>
+                </DropdownMenuItem>
+                
+                <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
+                  <Link to="/pricing" className="w-full flex items-center gap-2">
+                    <Tag className="h-4 w-4" />
+                    Pricing
+                  </Link>
+                </DropdownMenuItem>
+                
+                <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
+                  <Link to="/business-signin" className="w-full flex items-center gap-2">
+                    <LogIn className="h-4 w-4" />
+                    Login
+                  </Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {/* CTA Button */}
+            <Link to="/enroll/basics">
+              <Button 
+                className="rounded-full px-6 py-2.5 font-medium bg-[#1A1A1A] text-white hover:bg-[#111111] inline-flex items-center gap-2"
+              >
+                <UserPlus className="h-4 w-4" />
+                Sign Up for Free
+              </Button>
+            </Link>
+          </div>
         </div>
       </div>
     </nav>
