@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 interface Step {
   key: string;
   title: string;
+  shortTitle: string;
 }
 
 interface EnrollmentLayoutProps {
@@ -47,18 +48,22 @@ export function EnrollmentLayout({
 
   return (
     <div className="min-h-screen font-poppins relative flex flex-col">
-      {/* Sticky Top Header with Step Indicator */}
-      <div className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-border/30">
-        <div className="max-w-5xl mx-auto px-4 md:px-6 py-3 md:py-4">
+      {/* Sticky Top Header - Black */}
+      <div className="sticky top-0 z-50 bg-[#161617]">
+        <div className="max-w-6xl mx-auto px-3 md:px-6 py-2.5 md:py-3">
           <div className="flex items-center justify-between">
-            {/* Left: Branding */}
-            <Link to="/" className="flex items-center space-x-1.5 md:space-x-2">
-              <span className="text-base md:text-xl font-bold text-brand-primary">Reservet</span>
-              <span className="text-[10px] md:text-sm text-muted-foreground font-medium">Business</span>
+            {/* Left: Branding - Silver */}
+            <Link to="/" className="flex items-center space-x-1">
+              <span className="text-sm md:text-lg font-bold bg-gradient-to-b from-[#F5F5F5] via-[#E0E0E0] to-[#D0D0D0] bg-clip-text text-transparent">
+                Reservet
+              </span>
+              <span className="text-[9px] md:text-xs bg-gradient-to-b from-[#F5F5F5] via-[#E0E0E0] to-[#D0D0D0] bg-clip-text text-transparent font-medium">
+                Business
+              </span>
             </Link>
             
-            {/* Right: Step Indicators */}
-            <div className="flex items-center">
+            {/* Right: Step Indicators with Names */}
+            <div className="flex items-center gap-0.5 md:gap-1">
               {steps.map((step, index) => {
                 const isCompleted = index < currentStep;
                 const isCurrent = index === currentStep;
@@ -66,32 +71,52 @@ export function EnrollmentLayout({
                 
                 return (
                   <div key={step.key} className="flex items-center">
-                    {/* Step Circle */}
+                    {/* Step Indicator */}
                     <button
                       onClick={() => handleStepClick(index)}
                       disabled={isFuture}
                       className={cn(
-                        "relative flex items-center justify-center rounded-full transition-all duration-200",
-                        "w-6 h-6 md:w-8 md:h-8 text-xs md:text-sm font-medium",
-                        isCompleted && "bg-brand-primary text-white cursor-pointer hover:bg-brand-primary/90",
-                        isCurrent && "bg-brand-primary text-white ring-2 ring-brand-primary/30 ring-offset-2",
-                        isFuture && "bg-muted text-muted-foreground cursor-not-allowed"
+                        "flex items-center gap-1 md:gap-1.5 transition-all duration-200",
+                        isCompleted && "cursor-pointer",
+                        isFuture && "cursor-not-allowed opacity-50"
                       )}
                       title={step.title}
                     >
-                      {isCompleted ? (
-                        <Check className="h-3 w-3 md:h-4 md:w-4" />
-                      ) : (
-                        index + 1
-                      )}
+                      {/* Circle */}
+                      <div
+                        className={cn(
+                          "flex items-center justify-center rounded-full transition-all duration-200",
+                          "w-4 h-4 md:w-5 md:h-5",
+                          isCompleted && "bg-blue-500",
+                          isCurrent && "border-2 border-gray-400 bg-transparent",
+                          isFuture && "border border-gray-600 bg-transparent"
+                        )}
+                      >
+                        {isCompleted && (
+                          <Check className="h-2.5 w-2.5 md:h-3 md:w-3 text-white" strokeWidth={3} />
+                        )}
+                      </div>
+                      
+                      {/* Step Name */}
+                      <span
+                        className={cn(
+                          "text-[8px] md:text-[11px] font-medium whitespace-nowrap",
+                          isCompleted && "text-gray-300",
+                          isCurrent && "text-white",
+                          isFuture && "text-gray-500"
+                        )}
+                      >
+                        <span className="hidden md:inline">{step.title}</span>
+                        <span className="md:hidden">{step.shortTitle}</span>
+                      </span>
                     </button>
                     
-                    {/* Tracking Line */}
+                    {/* Chevron Separator */}
                     {index < steps.length - 1 && (
-                      <div 
+                      <ChevronRight 
                         className={cn(
-                          "w-4 md:w-8 h-0.5 mx-0.5 md:mx-1 transition-colors duration-200",
-                          index < currentStep ? "bg-brand-primary" : "bg-muted"
+                          "h-2.5 w-2.5 md:h-3 md:w-3 mx-0.5 md:mx-1 flex-shrink-0",
+                          index < currentStep ? "text-gray-400" : "text-gray-600"
                         )}
                       />
                     )}
@@ -104,12 +129,12 @@ export function EnrollmentLayout({
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 max-w-4xl mx-auto w-full px-4 md:px-6 py-4 md:py-10 pb-28 md:pb-10">
+      <div className="flex-1 max-w-4xl mx-auto w-full px-4 md:px-6 py-4 md:py-8 pb-24 md:pb-8">
         {children}
       </div>
 
       {/* Sticky Bottom Bar - Mobile */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-xl border-t border-border/30 px-4 py-3 safe-area-inset-bottom">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-xl border-t border-border/30 px-4 py-3 safe-area-inset-bottom">
         <div className="flex items-center gap-3">
           {canGoBack && (
             <Button
