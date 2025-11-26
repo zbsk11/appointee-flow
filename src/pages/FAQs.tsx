@@ -1,98 +1,24 @@
-import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { ArrowRight, Loader2, Gift } from "lucide-react";
+import { MarketingNavigation } from "@/components/MarketingNavigation";
 import { Footer } from "@/components/Footer";
-import { Button } from "@/components/ui/button";
+import { CTASection } from "@/components/CTASection";
+import { NewsletterSection } from "@/components/NewsletterSection";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { TutorialCard } from "@/components/pricing/TutorialCard";
 
 export function FAQs() {
-  const [showStickyNav, setShowStickyNav] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    setIsLoading(false);
-    
-    const handleScroll = () => {
-      setShowStickyNav(window.scrollY > 100);
-    };
-    
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-gray-900" />
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-white">
-      {/* Christmas Deal Banner */}
-      <div className="bg-gradient-to-r from-[hsl(355,78%,48%)] to-[hsl(355,78%,52%)] text-white py-1 px-3 text-center border-b border-white/10">
-        <div className="max-w-7xl mx-auto flex items-center justify-center gap-1.5 flex-wrap">
-          <Gift className="h-2.5 w-2.5 animate-pulse" />
-          <p className="text-[10px] font-medium">
-            Holiday Special: Save <span className="font-semibold">25%</span> on annual plans
-          </p>
-          <button className="hidden md:inline-flex bg-white text-[hsl(355,78%,48%)] hover:bg-white/95 rounded px-2 py-0.5 text-[9px] font-semibold transition-all">
-            Claim
-          </button>
-        </div>
-      </div>
-
-      {/* Sticky Glassmorphism Nav */}
-      <nav 
-        className={`fixed top-0 left-0 right-0 z-[60] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          showStickyNav 
-            ? 'translate-y-0 opacity-100 scale-100' 
-            : '-translate-y-full opacity-0 scale-95'
-        }`}
-      >
-        <div className="max-w-5xl mx-auto px-4 md:px-6 pt-3 md:pt-4 pb-2 md:pb-3">
-          <div className="bg-white/95 backdrop-blur-2xl border border-gray-200/60 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.08)] hover:shadow-[0_12px_48px_rgba(0,0,0,0.12)] transition-all duration-300 px-5 md:px-8 py-3.5 md:py-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center">
-                <span className="font-semibold text-base md:text-lg text-gray-900 tracking-tight">Reservet</span>
-              </div>
-              
-              <div className="flex items-center gap-1 md:gap-2">
-                <Link 
-                  to="/" 
-                  className="text-xs md:text-sm font-medium text-gray-700 px-3 py-1.5 md:px-4 md:py-2 rounded-lg transition-all duration-300 hover:text-gray-900 hover:bg-gray-100"
-                >
-                  Home
-                </Link>
-                <Link 
-                  to="/pricing" 
-                  className="text-xs md:text-sm font-medium text-gray-700 px-3 py-1.5 md:px-4 md:py-2 rounded-lg transition-all duration-300 hover:text-gray-900 hover:bg-gray-100"
-                >
-                  Pricing
-                </Link>
-                <Link 
-                  to="/faqs" 
-                  className="text-xs md:text-sm font-medium text-white bg-gray-900 px-3 py-1.5 md:px-4 md:py-2 rounded-lg transition-all duration-300 hover:bg-gray-800 shadow-sm"
-                >
-                  FAQs
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </nav>
-
-      {/* How-To Guides Section */}
-      <section className="pt-32 md:pt-40 pb-24 px-4 md:px-6 lg:px-8 bg-white">
+      <MarketingNavigation />
+      
+      {/* Main Content */}
+      <div className="pt-32 pb-20 px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
-          {/* Section Header */}
+          {/* Header */}
           <div className="text-center mb-16">
-            <h1 className="text-4xl md:text-5xl font-semibold text-gray-900 mb-4 tracking-tight">
+            <h1 className="text-5xl md:text-6xl font-semibold text-[#1A1A1A] mb-6">
               Learn how to use Reservet
             </h1>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            <p className="text-[#6A6A6A] text-base md:text-lg max-w-2xl mx-auto font-light">
               Step-by-step guides to help you get the most out of your business management platform
             </p>
           </div>
@@ -166,7 +92,7 @@ export function FAQs() {
             />
           </div>
         </div>
-      </section>
+      </div>
 
       {/* FAQ Section */}
       <section id="faqs" className="py-16 md:py-24 px-6 md:px-8 bg-black relative overflow-hidden">
@@ -243,29 +169,8 @@ export function FAQs() {
         </div>
       </section>
 
-      {/* Final CTA */}
-      <section className="py-40 px-6 md:px-8 relative overflow-hidden">
-        {/* Decorative blurred circles */}
-        <div className="absolute top-1/4 left-1/4 w-64 h-64 md:w-96 md:h-96 bg-black/5 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-72 h-72 md:w-[500px] md:h-[500px] bg-black/5 rounded-full blur-3xl"></div>
-        
-        <div className="max-w-5xl mx-auto text-center relative z-10">
-          <h2 className="text-3xl md:text-6xl font-extralight text-gray-900 mb-12 tracking-tight leading-[1.15]">
-            Ready to transform<br />
-            <span className="font-semibold">your business?</span>
-          </h2>
-          <Link to="/enroll/basics">
-            <Button 
-              size="lg" 
-              className="text-base px-12 py-7 bg-gray-900 text-white hover:bg-gray-800 transition-all duration-500 ease-out hover:scale-[1.02] rounded-xl shadow-lg hover:shadow-2xl font-medium group"
-            >
-              Get Started Today
-              <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
-            </Button>
-          </Link>
-        </div>
-      </section>
-
+      <CTASection />
+      <NewsletterSection source="faqs_page" />
       <Footer />
     </div>
   );

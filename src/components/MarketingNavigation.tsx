@@ -89,8 +89,20 @@ export function MarketingNavigation() {
                 <div className="my-2 border-t border-gray-200"></div>
                 
                 <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
+                  <Link to="/contact" className="w-full">
+                    Contact
+                  </Link>
+                </DropdownMenuItem>
+                
+                <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
                   <Link to="/about" className="w-full">
                     About
+                  </Link>
+                </DropdownMenuItem>
+                
+                <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
+                  <Link to="/pricing" className="w-full">
+                    Pricing
                   </Link>
                 </DropdownMenuItem>
                 
