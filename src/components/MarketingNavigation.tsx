@@ -31,7 +31,7 @@ export function MarketingNavigation() {
         : 'bg-transparent'
     }`}>
       <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16 md:h-20">
+        <div className="flex justify-between items-center h-14 md:h-20">
           {/* Logo and Left Links */}
           <div className="flex items-center gap-16">
             <Link to="/">
@@ -132,9 +132,9 @@ export function MarketingNavigation() {
             {/* CTA Button */}
             <Link to="/enroll/basics">
               <Button 
-                className="rounded-full px-3 py-1.5 md:px-6 md:py-2.5 font-medium bg-[#1A1A1A] text-white hover:bg-[#111111] inline-flex items-center gap-1.5 md:gap-2 text-xs md:text-sm"
+                className="rounded-full px-2.5 py-1 md:px-6 md:py-2.5 font-medium bg-[#1A1A1A] text-white hover:bg-[#111111] inline-flex items-center gap-1 md:gap-2 text-[10px] md:text-sm"
               >
-                <UserPlus className="h-3.5 w-3.5 md:h-4 md:w-4" />
+                <UserPlus className="h-3 w-3 md:h-4 md:w-4" />
                 <span className="hidden sm:inline">Sign Up for Free</span>
                 <span className="sm:hidden">Sign Up</span>
               </Button>
