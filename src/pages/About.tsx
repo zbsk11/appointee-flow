@@ -47,12 +47,28 @@ export function About() {
       isIcon: true,
     },
     {
+      feature: "Optimized for Self-Care Services",
+      reservet: true,
+      fresha: true,
+      booksy: false,
+      acuity: false,
+      isIcon: true,
+    },
+    {
       feature: "Payments",
       reservet: "Stripe with deposits built-in",
       fresha: "Built-in with fees",
       booksy: "Built-in with fees",
       acuity: "Requires external setup",
       isIcon: false,
+    },
+    {
+      feature: "No Customer Login Required",
+      reservet: true,
+      fresha: false,
+      booksy: false,
+      acuity: true,
+      isIcon: true,
     },
   ];
 
@@ -156,8 +172,13 @@ export function About() {
               <div className="space-y-4">
                 {keyTakeaways.map((takeaway, index) => (
                   <div key={index} className="flex items-start gap-3">
-                    <div className="w-5 h-5 rounded-full bg-[#E8F5E9] flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <Check className="w-3 h-3 text-[#4CAF50]" />
+                    <div className="flex flex-col items-center">
+                      <div className="w-5 h-5 rounded-full bg-[#E8F5E9] flex items-center justify-center flex-shrink-0">
+                        <Check className="w-3 h-3 text-[#4CAF50]" />
+                      </div>
+                      {index < keyTakeaways.length - 1 && (
+                        <div className="w-px h-6 bg-[#E5E5E5] mt-1" />
+                      )}
                     </div>
                     <span className="text-[#1A1A1A] text-sm leading-relaxed">{takeaway}</span>
                   </div>
@@ -169,22 +190,32 @@ export function About() {
           {/* Who Each Platform Is Best For */}
           <div className="mb-20">
             <h2 className="text-3xl font-semibold text-[#1A1A1A] mb-8 text-center">Who Each Platform Is Best For</h2>
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
               {platformBestFor.map((item, index) => (
                 <div
                   key={index}
                   className={`rounded-2xl p-6 ${
                     item.highlight
-                      ? "bg-gradient-to-br from-[#1A1A1A] via-[#2A2A2A] to-[#1A1A1A] text-white shadow-xl"
+                      ? "relative overflow-hidden bg-[#0A0A0A] text-white shadow-xl"
                       : "bg-white border border-[#E5E5E5]"
                   }`}
                 >
-                  <h3 className={`text-xl font-semibold mb-3 ${item.highlight ? "text-white" : "text-[#1A1A1A]"}`}>
-                    {item.platform}
-                  </h3>
-                  <p className={`text-sm leading-relaxed ${item.highlight ? "text-[#9A9A9A]" : "text-[#6A6A6A]"}`}>
-                    {item.description}
-                  </p>
+                  {item.highlight && (
+                    <div 
+                      className="absolute inset-0 pointer-events-none"
+                      style={{
+                        background: 'radial-gradient(ellipse 80% 50% at 50% 100%, rgba(59, 130, 246, 0.4), rgba(59, 130, 246, 0.1) 40%, transparent 70%)'
+                      }}
+                    />
+                  )}
+                  <div className="relative z-10">
+                    <h3 className={`text-xl font-semibold mb-3 ${item.highlight ? "text-white" : "text-[#1A1A1A]"}`}>
+                      {item.platform}
+                    </h3>
+                    <p className={`text-sm leading-relaxed ${item.highlight ? "text-gray-300" : "text-[#6A6A6A]"}`}>
+                      {item.description}
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>
