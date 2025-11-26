@@ -41,7 +41,7 @@ export function MarketingLanding() {
               </h1>
 
               <p className="text-sm md:text-base text-[#6A6A6A] leading-relaxed mb-8">
-                Gain complete insight into your finances with Reservet's easy-to-use tools for budgeting, tracking, and saving.
+                Everything your current tools leave out crafted together in one platform.
               </p>
 
               {/* Email Input + CTA Container */}
@@ -331,7 +331,7 @@ export function MarketingLanding() {
                   background: 'linear-gradient(to bottom, #FFFFFF 0%, #93C5FD 100%)'
                 }}
               >
-                <div className="text-5xl md:text-6xl font-medium leading-none">3×</div>
+                <div className="text-5xl md:text-6xl font-medium leading-none">3<span className="text-[#1A1A1A]/50">×</span></div>
                 <div className="text-base md:text-lg font-light">Faster to schedule or reschedule bookings</div>
               </div>
 
@@ -354,7 +354,8 @@ export function MarketingLanding() {
                 <span className="font-semibold bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent">
                   outdated
                 </span>{" "}
-                <span className="text-[#8A8A8A]">platforms — constantly improving with your feedback.</span>
+                <span className="text-[#1A1A1A]">platforms</span>{" "}
+                <span className="text-[#8A8A8A]">— constantly improving with your feedback.</span>
               </p>
             </div>
 
@@ -367,7 +368,7 @@ export function MarketingLanding() {
                   background: 'linear-gradient(to bottom, #FFFFFF 0%, #A7F3D0 100%)'
                 }}
               >
-                <div className="text-5xl md:text-6xl font-medium text-[#1A1A1A] leading-none">4.8★</div>
+                <div className="text-5xl md:text-6xl font-medium text-[#1A1A1A] leading-none">4.8<span className="text-[#1A1A1A]/50">★</span></div>
                 <div className="text-base md:text-lg text-[#059669] font-light">User satisfaction with Reservet's experience</div>
               </div>
 
@@ -396,12 +397,12 @@ export function MarketingLanding() {
             <div className="relative z-10">
             {/* Header */}
             <div className="text-center mb-16">
-              <p className="text-blue-500 text-sm font-medium mb-4">Improve Manager Productivity</p>
+              <p className="text-blue-500 text-sm font-medium mb-4">Optimised for Your Customers</p>
               <h2 className="text-4xl md:text-5xl font-medium text-[#1A1A1A] mb-6 leading-[1.15]">
-                Empowered Managers,<br />Higher Performing Teams
+                Where Customer<br />Experience Comes First
               </h2>
               <p className="text-gray-500 text-base font-light max-w-lg mx-auto">
-                Make manager your highest point of leverage with productive meetings, clear expectations, and accountability.
+                We simplify the entire booking experience so your customers always feel confident and cared for.
               </p>
             </div>
 
@@ -606,21 +607,6 @@ export function MarketingLanding() {
             </button>
           </Link>
 
-          {/* Rating Badges */}
-          <div className="flex items-center justify-center gap-8 mt-4">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
-                <span className="text-xs font-semibold text-gray-600">G2</span>
-              </div>
-              <span className="text-sm text-gray-500">4.7 on G2.com</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
-                <span className="text-xs font-semibold text-gray-600">C</span>
-              </div>
-              <span className="text-sm text-gray-500">4.5 on Capterra</span>
-            </div>
-          </div>
         </div>
       </section>
 
