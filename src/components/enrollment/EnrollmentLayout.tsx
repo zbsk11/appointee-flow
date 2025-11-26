@@ -41,9 +41,9 @@ export function EnrollmentLayout({
   const canGoBack = currentStep > 0 || location.pathname !== "/enroll/basics";
 
   return (
-    <div className="min-h-screen font-poppins">
+    <div className="min-h-screen font-poppins relative">
       {/* Sticky Progress Header */}
-      <div className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
+      <div className="sticky top-0 z-50 bg-white/70 backdrop-blur-xl border-b border-border/30">
         <div className="max-w-4xl mx-auto px-4 md:px-6 py-3 md:py-4">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-0 mb-3 md:mb-4">
             <div className="flex items-center justify-between md:justify-start md:space-x-4">
