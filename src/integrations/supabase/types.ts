@@ -667,6 +667,45 @@ export type Database = {
           },
         ]
       }
+      landing_page_enquiries: {
+        Row: {
+          business_name: string
+          created_at: string
+          email: string
+          id: string
+          message: string
+          name: string
+          phone: string | null
+          responded_at: string | null
+          status: string
+          user_type: string
+        }
+        Insert: {
+          business_name: string
+          created_at?: string
+          email: string
+          id?: string
+          message: string
+          name: string
+          phone?: string | null
+          responded_at?: string | null
+          status?: string
+          user_type: string
+        }
+        Update: {
+          business_name?: string
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          name?: string
+          phone?: string | null
+          responded_at?: string | null
+          status?: string
+          user_type?: string
+        }
+        Relationships: []
+      }
       mailing_list: {
         Row: {
           email: string
