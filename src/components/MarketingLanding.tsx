@@ -294,7 +294,7 @@ export function MarketingLanding() {
                 {
                   id: 'rsvt',
                   content: (
-                    <div className="bg-gradient-to-br from-[#A5C8FF] via-[#C5DBFF] to-[#E0EBFF] h-full p-6 flex flex-col justify-between relative overflow-hidden">
+                    <div className="bg-gradient-to-br from-[#8FB8F5] via-[#A8CAFF] to-[#C5DBFF] h-full p-6 flex flex-col justify-between relative overflow-hidden">
                       <div 
                         className="absolute top-2 left-0 right-0 text-center text-[60px] font-bold leading-none pointer-events-none"
                         style={{
@@ -305,7 +305,7 @@ export function MarketingLanding() {
                         RSVT
                       </div>
                       <div className="relative z-10 mt-auto">
-                        <h3 className="text-lg font-semibold text-[#1A1A1A] mb-2">Start Free Today</h3>
+                        <h3 className="text-base font-semibold text-[#1A1A1A] mb-2">Start Free Today</h3>
                         <button className="px-4 py-2 bg-[#1A1A1A] text-white text-xs rounded-full">
                           Get Started
                         </button>
@@ -316,7 +316,7 @@ export function MarketingLanding() {
                 {
                   id: 'calendar',
                   content: (
-                    <div className="bg-gradient-to-br from-[#F5F2EE] to-[#FAF8F6] h-full relative overflow-hidden">
+                    <div className="bg-gradient-to-br from-[#E8E4DE] to-[#F0EDE8] h-full relative overflow-hidden">
                       <div className="p-5 relative z-10">
                         <h3 className="text-base font-semibold text-[#1A1A1A] mb-1">Modern Calendar</h3>
                         <p className="text-[10px] text-[#5E5E5E] leading-relaxed">
@@ -334,8 +334,8 @@ export function MarketingLanding() {
                 {
                   id: 'payments',
                   content: (
-                    <div className="bg-gradient-to-br from-[#EDE9FE] to-[#F3F0FF] h-full p-5 overflow-hidden">
-                      <h3 className="text-base font-semibold text-[#1A1A1A] mb-1">Understand Your Money</h3>
+                    <div className="bg-gradient-to-br from-[#DDD6F3] to-[#E8E3FA] h-full p-5 overflow-hidden">
+                      <h3 className="text-base font-semibold text-[#1A1A1A] mb-1">Track Income</h3>
                       <p className="text-[10px] text-[#5E5E5E] leading-relaxed mb-3">
                         Clean, simple payment insights
                       </p>
@@ -358,14 +358,14 @@ export function MarketingLanding() {
                 {
                   id: 'expense',
                   content: (
-                    <div className="bg-gradient-to-br from-[#ECFDF5] to-[#F0FDF9] h-full p-5 flex flex-col">
+                    <div className="bg-gradient-to-br from-[#D1F0E0] to-[#E0F5EC] h-full p-5 flex flex-col">
                       <h3 className="text-base font-semibold text-[#1A1A1A] mb-1">Expense Tracking</h3>
                       <p className="text-[10px] text-[#5E5E5E] leading-relaxed mb-3">
                         Record and categorize automatically
                       </p>
                       <div className="flex-1 flex items-center justify-center">
                         <div 
-                          className="w-[180px] h-[100px] rounded-lg p-4 flex flex-col justify-between"
+                          className="w-[160px] h-[90px] rounded-lg p-3 flex flex-col justify-between"
                           style={{
                             background: 'linear-gradient(135deg, #1A1A1A 0%, #2D2D2D 100%)',
                             boxShadow: '0 8px 20px rgba(0, 0, 0, 0.2)'
