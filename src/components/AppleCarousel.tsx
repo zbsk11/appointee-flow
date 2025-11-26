@@ -14,17 +14,8 @@ interface AppleCarouselProps {
 export function AppleCarousel({ cards, autoPlayInterval = 4000 }: AppleCarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
-  const [translateX, setTranslateX] = useState(0);
 
   const totalCards = cards.length;
-  const cardWidth = 190;
-  const cardGap = 16;
-  const slideDistance = cardWidth + cardGap;
-
-  // Calculate translateX based on current index
-  useEffect(() => {
-    setTranslateX(-currentIndex * slideDistance);
-  }, [currentIndex, slideDistance]);
 
   const goToNext = useCallback(() => {
     setCurrentIndex((prev) => (prev + 1) % totalCards);
@@ -58,69 +49,60 @@ export function AppleCarousel({ cards, autoPlayInterval = 4000 }: AppleCarouselP
     return () => clearInterval(interval);
   }, [isPlaying, goToNext, autoPlayInterval]);
 
-  // Create extended cards array for infinite scroll illusion
-  const extendedCards = [...cards, ...cards, ...cards];
-  const centerOffset = cards.length;
+  // Get card index with wrapping
+  const getCardIndex = (offset: number) => {
+    return (currentIndex + offset + totalCards) % totalCards;
+  };
 
   return (
     <div className="relative w-full">
       {/* Carousel Container */}
-      <div className="relative overflow-hidden">
+      <div className="relative">
         {/* Cards wrapper */}
-        <div className="flex items-center justify-center h-[320px] relative">
+        <div className="flex items-center justify-center h-[320px] relative px-2">
           {/* Left Arrow */}
           <button
             onClick={() => handleArrowClick('prev')}
-            className="absolute left-1 z-20 w-8 h-8 flex items-center justify-center text-gray-600 hover:text-gray-800 transition-colors"
+            className="absolute left-0 z-20 w-10 h-10 flex items-center justify-center text-gray-600 hover:text-gray-800 transition-colors"
             aria-label="Previous"
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
 
-          {/* Cards Track Container */}
-          <div className="overflow-hidden" style={{ width: `${cardWidth + 90 + cardGap * 2}px` }}>
+          {/* Cards */}
+          <div className="flex items-center justify-center gap-3 overflow-hidden">
+            {/* Previous Card (partial, white overlay) */}
+            <div className="flex-shrink-0 w-[45px] h-[280px] overflow-hidden relative">
+              <div 
+                className="absolute right-0 w-[190px] h-full transition-all duration-500 ease-out"
+              >
+                {cards[getCardIndex(-1)].content}
+              </div>
+              <div className="absolute inset-0 bg-white/60 pointer-events-none"></div>
+            </div>
+
+            {/* Current Card */}
             <div 
-              className="flex items-center transition-transform duration-500 ease-out"
-              style={{ 
-                gap: `${cardGap}px`,
-                transform: `translateX(${translateX + (centerOffset * slideDistance) + 45 + cardGap}px)`
-              }}
+              className="flex-shrink-0 w-[190px] h-[280px] overflow-hidden shadow-xl z-10 transition-all duration-500 ease-out"
             >
-              {extendedCards.map((card, index) => {
-                const isCenter = index === currentIndex + centerOffset;
-                const isVisible = Math.abs(index - (currentIndex + centerOffset)) <= 1;
-                
-                return (
-                  <div 
-                    key={`${card.id}-${index}`}
-                    className="flex-shrink-0 relative transition-all duration-500 ease-out"
-                    style={{ 
-                      width: `${cardWidth}px`, 
-                      height: '280px',
-                      opacity: isVisible ? 1 : 0
-                    }}
-                  >
-                    <div className="w-full h-full overflow-hidden">
-                      {card.content}
-                    </div>
-                    {/* White overlay for non-center cards */}
-                    {!isCenter && (
-                      <div className="absolute inset-0 bg-white/60 pointer-events-none transition-opacity duration-500"></div>
-                    )}
-                    {/* Shadow for center card */}
-                    {isCenter && (
-                      <div className="absolute inset-0 shadow-xl pointer-events-none" style={{ boxShadow: '0 10px 40px rgba(0,0,0,0.15)' }}></div>
-                    )}
-                  </div>
-                );
-              })}
+              {cards[currentIndex].content}
+            </div>
+
+            {/* Next Card (partial, white overlay) */}
+            <div className="flex-shrink-0 w-[45px] h-[280px] overflow-hidden relative">
+              <div 
+                className="absolute left-0 w-[190px] h-full transition-all duration-500 ease-out"
+              >
+                {cards[getCardIndex(1)].content}
+              </div>
+              <div className="absolute inset-0 bg-white/60 pointer-events-none"></div>
             </div>
           </div>
 
           {/* Right Arrow */}
           <button
             onClick={() => handleArrowClick('next')}
-            className="absolute right-1 z-20 w-8 h-8 flex items-center justify-center text-gray-600 hover:text-gray-800 transition-colors"
+            className="absolute right-0 z-20 w-10 h-10 flex items-center justify-center text-gray-600 hover:text-gray-800 transition-colors"
             aria-label="Next"
           >
             <ChevronRight className="w-6 h-6" />
