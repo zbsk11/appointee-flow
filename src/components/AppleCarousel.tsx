@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { ChevronLeft, ChevronRight, Play, Pause } from "lucide-react";
 
 interface CarouselCard {
@@ -14,16 +14,25 @@ interface AppleCarouselProps {
 export function AppleCarousel({ cards, autoPlayInterval = 4000 }: AppleCarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
+  const [isAnimating, setIsAnimating] = useState(false);
 
   const totalCards = cards.length;
+  const cardWidth = 190;
+  const cardGap = 16;
 
   const goToNext = useCallback(() => {
+    if (isAnimating) return;
+    setIsAnimating(true);
     setCurrentIndex((prev) => (prev + 1) % totalCards);
-  }, [totalCards]);
+    setTimeout(() => setIsAnimating(false), 400);
+  }, [totalCards, isAnimating]);
 
   const goToPrev = useCallback(() => {
+    if (isAnimating) return;
+    setIsAnimating(true);
     setCurrentIndex((prev) => (prev - 1 + totalCards) % totalCards);
-  }, [totalCards]);
+    setTimeout(() => setIsAnimating(false), 400);
+  }, [totalCards, isAnimating]);
 
   const handleArrowClick = (direction: 'prev' | 'next') => {
     setIsPlaying(false);
@@ -49,16 +58,17 @@ export function AppleCarousel({ cards, autoPlayInterval = 4000 }: AppleCarouselP
     return () => clearInterval(interval);
   }, [isPlaying, goToNext, autoPlayInterval]);
 
-  // Get indices for visible cards (prev, current, next)
-  const getPrevIndex = () => (currentIndex - 1 + totalCards) % totalCards;
-  const getNextIndex = () => (currentIndex + 1) % totalCards;
+  // Get card index with wrapping
+  const getCardIndex = (offset: number) => {
+    return (currentIndex + offset + totalCards) % totalCards;
+  };
 
   return (
     <div className="relative w-full">
       {/* Carousel Container */}
       <div className="relative overflow-hidden">
         {/* Cards wrapper */}
-        <div className="flex items-center justify-center h-[300px] relative">
+        <div className="flex items-center justify-center h-[320px] relative">
           {/* Left Arrow */}
           <button
             onClick={() => handleArrowClick('prev')}
@@ -68,35 +78,47 @@ export function AppleCarousel({ cards, autoPlayInterval = 4000 }: AppleCarouselP
             <ChevronLeft className="w-5 h-5" />
           </button>
 
-          {/* Cards */}
-          <div className="flex items-center justify-center">
+          {/* Cards Track */}
+          <div 
+            className="flex items-center justify-center transition-transform duration-400 ease-out"
+            style={{ gap: `${cardGap}px` }}
+          >
             {/* Previous Card (partial, white overlay) */}
-            <div className="flex-shrink-0 w-[50px] h-[260px] overflow-hidden relative">
+            <div 
+              className="flex-shrink-0 overflow-hidden relative transition-all duration-400 ease-out"
+              style={{ width: '45px', height: '280px' }}
+            >
               <div 
-                className="absolute right-0 w-[220px] h-full"
-                style={{ transform: 'translateX(170px)' }}
+                className="absolute right-0 h-full transition-all duration-400 ease-out"
+                style={{ width: `${cardWidth}px`, transform: `translateX(${cardWidth - 45}px)` }}
               >
-                {cards[getPrevIndex()].content}
+                {cards[getCardIndex(-1)].content}
               </div>
               {/* White overlay */}
-              <div className="absolute inset-0 bg-white/60 pointer-events-none"></div>
+              <div className="absolute inset-0 bg-white/65 pointer-events-none transition-opacity duration-400"></div>
             </div>
 
             {/* Current Card (centered, prominent, square) */}
-            <div className="flex-shrink-0 w-[220px] h-[260px] overflow-hidden shadow-xl transition-all duration-500 z-10 mx-2">
+            <div 
+              className="flex-shrink-0 overflow-hidden shadow-xl z-10 transition-all duration-400 ease-out"
+              style={{ width: `${cardWidth}px`, height: '280px' }}
+            >
               {cards[currentIndex].content}
             </div>
 
             {/* Next Card (partial, white overlay) */}
-            <div className="flex-shrink-0 w-[50px] h-[260px] overflow-hidden relative">
+            <div 
+              className="flex-shrink-0 overflow-hidden relative transition-all duration-400 ease-out"
+              style={{ width: '45px', height: '280px' }}
+            >
               <div 
-                className="absolute left-0 w-[220px] h-full"
-                style={{ transform: 'translateX(-170px)' }}
+                className="absolute left-0 h-full transition-all duration-400 ease-out"
+                style={{ width: `${cardWidth}px`, transform: `translateX(-${cardWidth - 45}px)` }}
               >
-                {cards[getNextIndex()].content}
+                {cards[getCardIndex(1)].content}
               </div>
               {/* White overlay */}
-              <div className="absolute inset-0 bg-white/60 pointer-events-none"></div>
+              <div className="absolute inset-0 bg-white/65 pointer-events-none transition-opacity duration-400"></div>
             </div>
           </div>
 
@@ -119,13 +141,17 @@ export function AppleCarousel({ cards, autoPlayInterval = 4000 }: AppleCarouselP
             <button
               key={index}
               onClick={() => {
-                setCurrentIndex(index);
-                setIsPlaying(false);
+                if (!isAnimating) {
+                  setIsAnimating(true);
+                  setCurrentIndex(index);
+                  setIsPlaying(false);
+                  setTimeout(() => setIsAnimating(false), 400);
+                }
               }}
-              className={`w-2 h-2 rounded-full transition-all duration-300 ${
+              className={`h-2 rounded-full transition-all duration-300 ${
                 index === currentIndex 
                   ? 'bg-gray-800 w-4' 
-                  : 'bg-gray-300 hover:bg-gray-400'
+                  : 'bg-gray-300 hover:bg-gray-400 w-2'
               }`}
               aria-label={`Go to slide ${index + 1}`}
             />
