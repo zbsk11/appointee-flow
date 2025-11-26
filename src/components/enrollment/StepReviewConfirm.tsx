@@ -8,7 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { MapPin, Clock, Phone, Mail, Calendar, AlertCircle } from "lucide-react";
+import { MapPin, Clock, Phone, Mail, Calendar, AlertCircle, CheckCircle, Sparkles } from "lucide-react";
 import { useEnrollment } from "@/contexts/EnrollmentContext";
 import { supabase } from "@/integrations/supabase/client";
 import { EmailVerification } from "./EmailVerification";
@@ -49,14 +49,12 @@ export function StepReviewConfirm() {
     setIsSubmitting(true);
     setError(null);
 
-    // Update data first
     updateData({
       agreeToTerms: formData.agreeToTerms,
       acquisitionSource: formData.acquisitionSource,
     });
 
     try {
-      // Send verification email instead of directly submitting
       const { data: emailData, error: emailError } = await supabase.functions.invoke('send-verification-email', {
         body: {
           email: data.email,
@@ -87,13 +85,11 @@ export function StepReviewConfirm() {
     setIsSubmitting(true);
     
     try {
-      // Update with verified data
       updateData(businessData);
       
-      // Automatically sign in the user with the default password
       const { error: signInError } = await supabase.auth.signInWithPassword({
         email: businessData.email || data.email,
-        password: "password" // Default password set during account creation
+        password: "password"
       });
 
       if (signInError) {
@@ -104,7 +100,6 @@ export function StepReviewConfirm() {
         return;
       }
       
-      // Successfully signed in, redirect to loading page
       window.location.href = "/portal/loading";
     } catch (error: any) {
       console.error("Error during account setup:", error);
@@ -128,7 +123,6 @@ export function StepReviewConfirm() {
     ).join(", ");
   };
 
-  // Show email verification screen if needed
   if (showVerification) {
     return (
       <EmailVerification
@@ -145,36 +139,51 @@ export function StepReviewConfirm() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold mb-2">Review and confirm</h2>
-        <p className="text-muted-foreground">
+    <div className="space-y-8 md:space-y-12">
+      {/* Header */}
+      <div className="text-center space-y-3 md:space-y-4">
+        <div className="w-14 h-14 md:w-16 md:h-16 bg-brand-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <CheckCircle className="h-7 w-7 md:h-8 md:w-8 text-white" />
+        </div>
+        <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold text-foreground">
+          Review and confirm
+        </h1>
+        <p className="text-sm md:text-base lg:text-lg text-muted-foreground max-w-2xl mx-auto">
           Please review your business details before we create your account.
         </p>
       </div>
 
       {/* Business Summary */}
-      <Card className="p-6 space-y-4">
-        <div>
-          <h3 className="font-semibold text-lg">{data.businessName}</h3>
-          <p className="text-sm text-muted-foreground">reservet.com/{data.slug}</p>
+      <Card className="p-5 md:p-8 rounded-2xl border-2 border-border/50 bg-background">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-12 h-12 bg-brand-primary/10 rounded-xl flex items-center justify-center">
+            <Sparkles className="h-6 w-6 text-brand-primary" />
+          </div>
+          <div>
+            <h3 className="font-bold text-lg md:text-xl text-foreground">{data.businessName}</h3>
+            <p className="text-sm text-muted-foreground">reservet.com/{data.slug}</p>
+          </div>
         </div>
 
-        <div className="grid gap-4">
-          <div className="flex items-start space-x-3">
-            <Calendar className="h-5 w-5 text-muted-foreground mt-0.5" />
+        <div className="grid gap-5 md:gap-6">
+          <div className="flex items-start space-x-4">
+            <div className="w-10 h-10 bg-muted rounded-xl flex items-center justify-center flex-shrink-0">
+              <Calendar className="h-5 w-5 text-muted-foreground" />
+            </div>
             <div>
-              <p className="font-medium">Categories</p>
+              <p className="font-medium text-foreground">Categories</p>
               <p className="text-sm text-muted-foreground">
                 {data.categories.join(", ") || "None selected"}
               </p>
             </div>
           </div>
 
-          <div className="flex items-start space-x-3">
-            <MapPin className="h-5 w-5 text-muted-foreground mt-0.5" />
+          <div className="flex items-start space-x-4">
+            <div className="w-10 h-10 bg-muted rounded-xl flex items-center justify-center flex-shrink-0">
+              <MapPin className="h-5 w-5 text-muted-foreground" />
+            </div>
             <div>
-              <p className="font-medium">Service Delivery</p>
+              <p className="font-medium text-foreground">Service Delivery</p>
               <p className="text-sm text-muted-foreground">
                 {data.deliveryModes.join(", ") || "Not specified"}
               </p>
@@ -186,20 +195,24 @@ export function StepReviewConfirm() {
             </div>
           </div>
 
-          <div className="flex items-start space-x-3">
-            <Clock className="h-5 w-5 text-muted-foreground mt-0.5" />
+          <div className="flex items-start space-x-4">
+            <div className="w-10 h-10 bg-muted rounded-xl flex items-center justify-center flex-shrink-0">
+              <Clock className="h-5 w-5 text-muted-foreground" />
+            </div>
             <div>
-              <p className="font-medium">Opening Hours</p>
+              <p className="font-medium text-foreground">Opening Hours</p>
               <p className="text-sm text-muted-foreground">
                 {formatOpeningHours()}
               </p>
             </div>
           </div>
 
-          <div className="flex items-start space-x-3">
-            <Phone className="h-5 w-5 text-muted-foreground mt-0.5" />
+          <div className="flex items-start space-x-4">
+            <div className="w-10 h-10 bg-muted rounded-xl flex items-center justify-center flex-shrink-0">
+              <Phone className="h-5 w-5 text-muted-foreground" />
+            </div>
             <div>
-              <p className="font-medium">Contact</p>
+              <p className="font-medium text-foreground">Contact</p>
               <p className="text-sm text-muted-foreground">{data.phone}</p>
               <p className="text-sm text-muted-foreground">{data.email}</p>
             </div>
@@ -208,55 +221,58 @@ export function StepReviewConfirm() {
       </Card>
 
       {error && (
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="rounded-xl">
           <AlertCircle className="h-4 w-4" />
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <FormField
-            control={form.control}
-            name="acquisitionSource"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>How did you hear about Reservet? (Optional)</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select an option" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {ACQUISITION_SOURCES.map((source) => (
-                      <SelectItem key={source} value={source}>
-                        {source}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 md:space-y-8">
+          <Card className="p-5 md:p-6 rounded-2xl border-2 border-border/50 bg-background">
+            <FormField
+              control={form.control}
+              name="acquisitionSource"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-sm md:text-base font-medium">How did you hear about Reservet? (Optional)</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger className="h-12 md:h-14 bg-background border-2 border-border/50 focus:border-brand-primary rounded-xl">
+                        <SelectValue placeholder="Select an option" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {ACQUISITION_SOURCES.map((source) => (
+                        <SelectItem key={source} value={source}>
+                          {source}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </Card>
 
           <FormField
             control={form.control}
             name="agreeToTerms"
             render={({ field }) => (
-              <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+              <FormItem className="flex flex-row items-start space-x-4 space-y-0 p-5 md:p-6 rounded-2xl border-2 border-border/50 bg-background">
                 <FormControl>
                   <Checkbox
                     checked={field.value}
                     onCheckedChange={field.onChange}
+                    className="mt-1"
                   />
                 </FormControl>
                 <div className="space-y-1 leading-none">
-                  <FormLabel className="text-sm">
+                  <FormLabel className="text-sm md:text-base font-medium">
                     I agree to the Terms of Service and Privacy Policy *
                   </FormLabel>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs md:text-sm text-muted-foreground">
                     By enrolling, you agree to our terms and conditions and privacy policy.
                   </p>
                 </div>
@@ -265,10 +281,10 @@ export function StepReviewConfirm() {
             )}
           />
 
-          <div className="flex justify-end">
+          <div className="flex justify-center pt-4 md:pt-6">
             <Button 
               type="submit" 
-              className="bg-black text-white hover:bg-black/90 rounded-full px-8"
+              className="bg-brand-primary text-white hover:bg-brand-primary/90 rounded-full px-10 md:px-14 h-12 md:h-14 text-base md:text-lg font-medium shadow-lg hover:shadow-xl transition-all w-full md:w-auto"
               disabled={isSubmitting || isLoading}
             >
               {isSubmitting || isLoading ? "Creating Account..." : "Create My Business Account"}
