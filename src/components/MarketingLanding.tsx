@@ -548,10 +548,10 @@ export function MarketingLanding() {
       </section>
 
       {/* Why Choose Us Section */}
-      <section className="pt-20 pb-32 px-6 md:px-8 bg-white relative overflow-hidden">
-        {/* Premium geometric grid background with radial fade */}
+      <section className="pt-12 pb-16 md:pt-20 md:pb-32 px-6 md:px-8 bg-white relative overflow-hidden">
+        {/* Premium geometric grid background with radial fade - hidden on mobile */}
         <div 
-          className="absolute inset-0 pointer-events-none"
+          className="absolute inset-0 pointer-events-none hidden md:block"
           style={{
             backgroundImage: `
               radial-gradient(circle at center, rgba(255,255,255,0) 0%, rgba(255,255,255,0.95) 70%, white 100%),
@@ -563,9 +563,9 @@ export function MarketingLanding() {
           }}
         ></div>
 
-        <div className="max-w-7xl mx-auto relative z-10 space-y-32">
-          {/* Top Row: Why Choose Us heading + 5K+ and 78% cards */}
-          <div className="flex flex-col md:flex-row md:items-start gap-8 md:gap-16 text-center md:text-left">
+        <div className="max-w-7xl mx-auto relative z-10 space-y-16 md:space-y-32">
+          {/* Top Row: Why Choose Us heading + 5K+ and 78% cards - hidden on mobile */}
+          <div className="hidden md:flex flex-col md:flex-row md:items-start gap-8 md:gap-16 text-center md:text-left">
             {/* Why Choose Us Text - smaller, thinner, black */}
             <div className="md:w-1/6">
               <h3 className="text-lg md:text-xl font-normal text-[#1A1A1A] leading-tight">
@@ -598,9 +598,9 @@ export function MarketingLanding() {
 
           {/* Bottom Row: Empowers text + 4.8★ and 68% cards */}
           <div className="flex flex-col lg:flex-row lg:items-end gap-12 md:gap-16">
-            {/* Left: Empowers Text - slightly smaller */}
+            {/* Left: Empowers Text - smaller on mobile */}
             <div className="lg:max-w-md">
-              <p className="text-xl md:text-2xl text-[#1A1A1A] leading-[1.4]">
+              <p className="text-base md:text-2xl text-[#1A1A1A] leading-[1.4] text-center md:text-left">
                 Built for professionals tired of{" "}
                 <span className="font-semibold bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent">
                   outdated
@@ -610,8 +610,8 @@ export function MarketingLanding() {
               </p>
             </div>
 
-            {/* Right: 4.8★ and 68% Cards - Square */}
-            <div className="flex-1 flex flex-col sm:flex-row gap-6 justify-end max-w-2xl lg:ml-auto">
+            {/* Right: 4.8★ and 68% Cards - Square - hidden on mobile */}
+            <div className="hidden md:flex flex-1 flex-col sm:flex-row gap-6 justify-end max-w-2xl lg:ml-auto">
               {/* 4.8★ Card - White to Light Green Gradient - Square */}
               <div 
                 className="rounded-[20px] p-8 w-full sm:w-[240px] sm:h-[240px] flex flex-col justify-between border border-gray-300"
