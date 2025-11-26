@@ -139,7 +139,7 @@ export function StepReviewConfirm() {
   }
 
   return (
-    <div className="space-y-4 md:space-y-12 pb-24 md:pb-0">
+    <div className="space-y-4 md:space-y-10 pb-20">
       {/* Header */}
       <div className="text-center space-y-2 md:space-y-4">
         <div className="w-10 h-10 md:w-16 md:h-16 bg-brand-primary rounded-xl md:rounded-2xl flex items-center justify-center mx-auto mb-2 md:mb-4">
@@ -165,7 +165,7 @@ export function StepReviewConfirm() {
           </div>
         </div>
 
-        <div className="grid gap-4 md:gap-6">
+        <div className="grid gap-3 md:gap-6">
           <div className="flex items-start space-x-3 md:space-x-4">
             <div className="w-8 h-8 md:w-10 md:h-10 bg-muted rounded-lg md:rounded-xl flex items-center justify-center flex-shrink-0">
               <Calendar className="h-4 w-4 md:h-5 md:w-5 text-muted-foreground" />
@@ -228,7 +228,7 @@ export function StepReviewConfirm() {
       )}
 
       <Form {...form}>
-        <form id="enrollment-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 md:space-y-8">
+        <form id="enrollment-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 md:space-y-6">
           <Card className="p-4 md:p-6 rounded-xl md:rounded-2xl border-2 border-border/50 bg-background">
             <FormField
               control={form.control}
@@ -273,24 +273,13 @@ export function StepReviewConfirm() {
                     I agree to the Terms of Service and Privacy Policy *
                   </FormLabel>
                   <p className="text-[10px] md:text-sm text-muted-foreground">
-                    By enrolling, you agree to our terms and conditions and privacy policy.
+                    By enrolling, you agree to our terms and conditions.
                   </p>
                 </div>
                 <FormMessage className="text-xs" />
               </FormItem>
             )}
           />
-
-          {/* Desktop Continue Button */}
-          <div className="hidden md:flex justify-center pt-4 md:pt-6">
-            <Button 
-              type="submit" 
-              className="bg-brand-primary text-white hover:bg-brand-primary/90 rounded-full px-10 md:px-14 h-12 md:h-14 text-base md:text-lg font-medium shadow-lg hover:shadow-xl transition-all w-full md:w-auto"
-              disabled={isSubmitting || isLoading}
-            >
-              {isSubmitting || isLoading ? "Creating Account..." : "Create My Business Account"}
-            </Button>
-          </div>
         </form>
       </Form>
     </div>

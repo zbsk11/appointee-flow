@@ -166,7 +166,7 @@ export function StepContactBooking() {
   };
 
   return (
-    <div className="space-y-4 md:space-y-12 pb-24 md:pb-0">
+    <div className="space-y-4 md:space-y-10 pb-20">
       {/* Header */}
       <div className="text-center space-y-2 md:space-y-4">
         <div className="w-10 h-10 md:w-16 md:h-16 bg-brand-primary rounded-xl md:rounded-2xl flex items-center justify-center mx-auto mb-2 md:mb-4">
@@ -176,12 +176,12 @@ export function StepContactBooking() {
           Contact Details
         </h1>
         <p className="text-xs md:text-base lg:text-lg text-muted-foreground max-w-2xl mx-auto px-2">
-          Provide your contact information so clients can reach you for bookings and inquiries.
+          Provide your contact information so clients can reach you.
         </p>
       </div>
 
       <Form {...form}>
-        <form id="enrollment-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 md:space-y-8">
+        <form id="enrollment-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 md:space-y-6">
           <Card className="p-4 md:p-8 rounded-xl md:rounded-2xl border-2 border-border/50 bg-background">
             <div className="space-y-4 md:space-y-6">
               <FormField
@@ -201,7 +201,7 @@ export function StepContactBooking() {
                       />
                     </FormControl>
                     <FormDescription className="text-[10px] md:text-sm">
-                      This number will be visible to clients for booking inquiries
+                      This number will be visible to clients
                     </FormDescription>
                     <FormMessage className="text-xs" />
                   </FormItem>
@@ -226,7 +226,7 @@ export function StepContactBooking() {
                       />
                     </FormControl>
                     <FormDescription className="text-[10px] md:text-sm">
-                      This email will receive booking confirmations and customer inquiries
+                      This email will receive booking confirmations
                     </FormDescription>
                     <FormMessage className="text-xs" />
                   </FormItem>
@@ -320,7 +320,7 @@ export function StepContactBooking() {
                         </div>
                       </FormControl>
                       <FormDescription className="text-[10px] md:text-sm">
-                        Must be 8+ characters with uppercase, lowercase, number, and special character
+                        8+ chars with uppercase, lowercase, number & special char
                       </FormDescription>
                       <FormMessage className="text-xs" />
                     </FormItem>
@@ -357,27 +357,19 @@ export function StepContactBooking() {
             </Card>
           )}
 
-          <div className="flex flex-col md:flex-row justify-between items-center gap-3 md:gap-4 pt-2 md:pt-4">
-            {!verificationCode && !isEmailVerified && (
+          {!verificationCode && !isEmailVerified && (
+            <div className="flex justify-center">
               <Button
                 type="button"
                 variant="outline"
                 onClick={handleSendVerificationCode}
                 disabled={isVerifying || !form.getValues("email") || form.getFieldState("email").invalid}
-                className="h-10 md:h-14 px-6 md:px-8 rounded-full border-2 w-full md:w-auto text-xs md:text-base"
+                className="h-10 md:h-12 px-6 md:px-8 rounded-full border-2 text-xs md:text-sm"
               >
                 {isVerifying ? "Sending..." : "Send Verification Code"}
               </Button>
-            )}
-            {/* Desktop Continue Button */}
-            <Button 
-              type="submit" 
-              className="hidden md:flex bg-brand-primary text-white hover:bg-brand-primary/90 rounded-full px-10 md:px-14 h-12 md:h-14 text-base md:text-lg font-medium shadow-lg hover:shadow-xl transition-all w-full md:w-auto md:ml-auto"
-              disabled={isSubmitting || !isEmailVerified}
-            >
-              {isSubmitting ? "Creating Account..." : "Continue"}
-            </Button>
-          </div>
+            </div>
+          )}
         </form>
       </Form>
     </div>
