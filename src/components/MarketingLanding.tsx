@@ -460,24 +460,24 @@ export function MarketingLanding() {
                       {/* Booking Interface Preview */}
                       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
                         {/* Progress Bar */}
-                        <div className="flex items-center justify-center gap-2 px-4 py-3 border-b border-gray-100 text-[10px]">
+                        <div className="flex items-center justify-center gap-2 px-4 py-3 border-b border-gray-100 text-[9px]">
                           <div className="flex items-center gap-1">
-                            <span className="w-5 h-5 rounded-full bg-[#1A1A1A] text-white flex items-center justify-center text-[9px] font-medium">1</span>
+                            <span className="w-5 h-5 rounded-full bg-[#1A1A1A] text-white flex items-center justify-center text-[8px] font-medium">1</span>
                             <span className="font-medium text-[#1A1A1A]">Services</span>
                           </div>
                           <div className="w-6 h-[1px] bg-gray-300"></div>
                           <div className="flex items-center gap-1">
-                            <span className="w-5 h-5 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[9px]">2</span>
+                            <span className="w-5 h-5 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[8px]">2</span>
                             <span className="text-gray-400">Add-ons</span>
                           </div>
                           <div className="w-6 h-[1px] bg-gray-200 border-dashed"></div>
                           <div className="flex items-center gap-1">
-                            <span className="w-5 h-5 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[9px]">3</span>
+                            <span className="w-5 h-5 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[8px]">3</span>
                             <span className="text-gray-400">Time</span>
                           </div>
                           <div className="w-6 h-[1px] bg-gray-200 border-dashed"></div>
                           <div className="flex items-center gap-1">
-                            <span className="w-5 h-5 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[9px]">4</span>
+                            <span className="w-5 h-5 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[8px]">4</span>
                             <span className="text-gray-400">Confirm</span>
                           </div>
                         </div>
@@ -486,24 +486,24 @@ export function MarketingLanding() {
                         <div className="flex">
                           {/* Left: Services */}
                           <div className="flex-1 p-4 border-r border-gray-100">
-                            <h4 className="text-sm font-semibold italic text-[#1A1A1A] mb-3">Services</h4>
+                            <h4 className="text-[13px] font-semibold italic text-[#1A1A1A] mb-3">Services</h4>
                             {/* Tabs */}
                             <div className="flex flex-wrap gap-1.5 mb-3">
-                              <span className="px-2.5 py-1 bg-[#1A1A1A] text-white text-[9px] rounded-md font-medium">Beard</span>
-                              <span className="px-2.5 py-1 bg-white border border-gray-200 text-[9px] rounded-md text-gray-600">Colour</span>
-                              <span className="px-2.5 py-1 bg-white border border-gray-200 text-[9px] rounded-md text-gray-600">Hair</span>
-                              <span className="px-2.5 py-1 bg-white border border-gray-200 text-[9px] rounded-md text-gray-600">Hair & Beard</span>
+                              <span className="px-2.5 py-1 bg-[#1A1A1A] text-white text-[8px] rounded-md font-medium">Beard</span>
+                              <span className="px-2.5 py-1 bg-white border border-gray-200 text-[8px] rounded-md text-gray-600">Colour</span>
+                              <span className="px-2.5 py-1 bg-white border border-gray-200 text-[8px] rounded-md text-gray-600">Hair</span>
+                              <span className="px-2.5 py-1 bg-white border border-gray-200 text-[8px] rounded-md text-gray-600">Hair & Beard</span>
                             </div>
                             {/* Category */}
-                            <p className="text-[9px] text-gray-400 font-medium mb-2 tracking-wide">BEARD</p>
+                            <p className="text-[8px] text-gray-400 font-medium mb-2 tracking-wide">BEARD</p>
                             {/* Service Card */}
                             <div className="border border-gray-200 rounded-lg p-3">
                               <div className="flex justify-between items-start">
                                 <div>
-                                  <p className="text-xs font-semibold text-[#1A1A1A]">Mustache Trim</p>
-                                  <p className="text-[9px] text-blue-500">15 mins</p>
-                                  <p className="text-xs font-bold text-[#1A1A1A] mt-1">£25</p>
-                                  <p className="text-[9px] text-gray-400 mt-0.5">Precision mustache styling</p>
+                                  <p className="text-[11px] font-semibold text-[#1A1A1A]">Mustache Trim</p>
+                                  <p className="text-[8px] text-blue-500">15 mins</p>
+                                  <p className="text-[11px] font-bold text-[#1A1A1A] mt-1">£25</p>
+                                  <p className="text-[8px] text-gray-400 mt-0.5">Precision mustache styling</p>
                                 </div>
                                 <button className="w-6 h-6 rounded-full border border-gray-300 flex items-center justify-center text-gray-400">
                                   <Plus className="w-3 h-3" />
@@ -514,33 +514,33 @@ export function MarketingLanding() {
                           
                           {/* Right: Summary */}
                           <div className="w-[45%] p-4 bg-gray-50/50">
-                            <h4 className="text-sm font-bold text-[#1A1A1A]">Mr Z Fades</h4>
-                            <p className="text-[9px] text-gray-500 mb-3">247 Roman Road, London, E6 3SJ</p>
+                            <h4 className="text-[13px] font-bold text-[#1A1A1A]">Mr Z Fades</h4>
+                            <p className="text-[8px] text-gray-500 mb-3">247 Roman Road, London, E6 3SJ</p>
                             
-                            <p className="text-xs font-semibold text-[#1A1A1A] mb-2">Booking Summary</p>
+                            <p className="text-[11px] font-semibold text-[#1A1A1A] mb-2">Booking Summary</p>
                             <div className="flex justify-between items-start mb-1">
                               <div>
-                                <p className="text-[10px] font-medium text-[#1A1A1A]">Skin Fade</p>
-                                <p className="text-[9px] text-gray-400 flex items-center gap-0.5">
+                                <p className="text-[9px] font-medium text-[#1A1A1A]">Skin Fade</p>
+                                <p className="text-[8px] text-gray-400 flex items-center gap-0.5">
                                   <Clock className="w-2.5 h-2.5" /> 45 mins
                                 </p>
                               </div>
-                              <p className="text-[10px] font-medium text-[#1A1A1A]">£25</p>
+                              <p className="text-[9px] font-medium text-[#1A1A1A]">£25</p>
                             </div>
                             
                             <div className="border-t border-gray-200 pt-2 mt-2">
                               <div className="flex justify-between items-start">
                                 <div>
-                                  <p className="text-xs font-semibold text-[#1A1A1A]">Total</p>
-                                  <p className="text-[9px] text-gray-400 flex items-center gap-0.5">
+                                  <p className="text-[11px] font-semibold text-[#1A1A1A]">Total</p>
+                                  <p className="text-[8px] text-gray-400 flex items-center gap-0.5">
                                     <Clock className="w-2.5 h-2.5" /> 45 mins total
                                   </p>
                                 </div>
-                                <p className="text-xs font-bold text-[#1A1A1A]">£25.00</p>
+                                <p className="text-[11px] font-bold text-[#1A1A1A]">£25.00</p>
                               </div>
                             </div>
                             
-                            <button className="w-full mt-3 bg-[#1A1A1A] text-white text-[10px] font-medium py-2 rounded-lg">
+                            <button className="w-full mt-3 bg-[#1A1A1A] text-white text-[9px] font-medium py-2 rounded-lg">
                               Continue
                             </button>
                           </div>
