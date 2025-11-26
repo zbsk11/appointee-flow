@@ -107,15 +107,15 @@ export function OpeningHoursGrid({ value, onChange, error }: OpeningHoursGridPro
               >
                 <div className="flex items-center justify-between sm:w-24 font-medium text-sm md:text-base text-foreground">
                   <span>{day.name}</span>
-                  <span className="sm:hidden">
+                  <div className="sm:hidden" onClick={(e) => e.stopPropagation()}>
                     <Switch
                       checked={dayHour.isOpen}
                       onCheckedChange={(checked) => updateDay(day.index, { isOpen: checked })}
                     />
-                  </span>
+                  </div>
                 </div>
                 
-                <div className="hidden sm:block">
+                <div className="hidden sm:block" onClick={(e) => e.stopPropagation()}>
                   <Switch
                     checked={dayHour.isOpen}
                     onCheckedChange={(checked) => updateDay(day.index, { isOpen: checked })}

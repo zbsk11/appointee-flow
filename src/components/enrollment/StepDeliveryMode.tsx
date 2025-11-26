@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { useEnrollment } from "@/contexts/EnrollmentContext";
 
 const schema = z.object({
-  deliveryModes: z.array(z.string()).min(1, "Please select at least one delivery mode"),
+  deliveryMode: z.string().min(1, "Please select a delivery mode"),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -45,28 +45,22 @@ export function StepDeliveryMode() {
   const form = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: {
-      deliveryModes: data.deliveryModes,
+      deliveryMode: data.deliveryModes[0] || "",
     },
   });
 
-  const watchedModes = form.watch("deliveryModes");
+  const watchedMode = form.watch("deliveryMode");
 
-  const toggleMode = (mode: string) => {
-    const current = form.getValues("deliveryModes");
-    const updated = current.includes(mode)
-      ? current.filter(m => m !== mode)
-      : [...current, mode];
-    form.setValue("deliveryModes", updated);
+  const selectMode = (mode: string) => {
+    form.setValue("deliveryMode", mode);
   };
 
   const onSubmit = (formData: FormData) => {
-    updateData({ deliveryModes: formData.deliveryModes });
+    updateData({ deliveryModes: [formData.deliveryMode] });
     saveProgress();
     
     // Skip location step if no physical/mobile services
-    const needsLocation = formData.deliveryModes.some(mode => 
-      mode === "physical" || mode === "mobile"
-    );
+    const needsLocation = formData.deliveryMode === "physical" || formData.deliveryMode === "mobile";
     
     navigate(needsLocation ? "/enroll/location" : "/enroll/hours");
   };
@@ -90,13 +84,13 @@ export function StepDeliveryMode() {
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 md:space-y-8">
           <FormField
             control={form.control}
-            name="deliveryModes"
+            name="deliveryMode"
             render={() => (
               <FormItem>
                 <div className="grid gap-4 md:gap-5">
                   {DELIVERY_OPTIONS.map((option) => {
                     const Icon = option.icon;
-                    const isSelected = watchedModes.includes(option.value);
+                    const isSelected = watchedMode === option.value;
                     
                     return (
                       <Card
@@ -106,7 +100,7 @@ export function StepDeliveryMode() {
                             ? "border-brand-primary bg-brand-primary/5 shadow-lg"
                             : "border-border/50 hover:border-brand-primary/50 bg-background"
                         }`}
-                        onClick={() => toggleMode(option.value)}
+                        onClick={() => selectMode(option.value)}
                       >
                         <div className="flex items-start space-x-4">
                           <div className={`p-3 md:p-4 rounded-xl flex-shrink-0 ${

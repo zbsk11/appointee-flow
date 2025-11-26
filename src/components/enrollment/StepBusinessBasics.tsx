@@ -105,9 +105,7 @@ export function StepBusinessBasics() {
           {/* Business Name Section */}
           <div className="space-y-4 md:space-y-6">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 md:w-12 md:h-12 bg-brand-primary rounded-xl flex items-center justify-center">
-                <Building className="h-5 w-5 md:h-6 md:w-6 text-white" />
-              </div>
+              <Building className="h-6 w-6 md:h-7 md:w-7 text-foreground" />
               <div>
                 <h2 className="text-lg md:text-xl lg:text-2xl font-semibold text-foreground">Business Details</h2>
                 <p className="text-xs md:text-sm text-muted-foreground">What should we call your business?</p>
@@ -136,9 +134,7 @@ export function StepBusinessBasics() {
           {/* Category Selection Section */}
           <div className="space-y-4 md:space-y-6">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 md:w-12 md:h-12 bg-brand-primary rounded-xl flex items-center justify-center">
-                <Sparkles className="h-5 w-5 md:h-6 md:w-6 text-white" />
-              </div>
+              <Sparkles className="h-6 w-6 md:h-7 md:w-7 text-foreground" />
               <div>
                 <h2 className="text-lg md:text-xl lg:text-2xl font-semibold text-foreground">Business Category</h2>
                 <p className="text-xs md:text-sm text-muted-foreground">What type of services do you provide?</p>
@@ -166,11 +162,9 @@ export function StepBusinessBasics() {
                           onClick={() => field.onChange(category.value)}
                         >
                           <div className="text-center space-y-2 md:space-y-3">
-                            <div className={`w-12 h-12 md:w-14 md:h-14 mx-auto rounded-xl flex items-center justify-center ${
-                              isSelected ? "bg-white/20" : "bg-muted"
-                            }`}>
+                            <div className="w-12 h-12 md:w-14 md:h-14 mx-auto flex items-center justify-center">
                               <Icon className={`h-6 w-6 md:h-7 md:w-7 ${
-                                isSelected ? "text-white" : "text-muted-foreground"
+                                isSelected ? "text-white" : "text-foreground"
                               }`} />
                             </div>
                             <div>
@@ -195,9 +189,7 @@ export function StepBusinessBasics() {
           {/* Location Settings Section */}
           <div className="space-y-4 md:space-y-6">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 md:w-12 md:h-12 bg-brand-primary rounded-xl flex items-center justify-center">
-                <Globe className="h-5 w-5 md:h-6 md:w-6 text-white" />
-              </div>
+              <Globe className="h-6 w-6 md:h-7 md:w-7 text-foreground" />
               <div>
                 <h2 className="text-lg md:text-xl lg:text-2xl font-semibold text-foreground">Regional Settings</h2>
                 <p className="text-xs md:text-sm text-muted-foreground">Configure your preferences</p>
