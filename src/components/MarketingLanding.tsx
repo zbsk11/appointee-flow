@@ -15,8 +15,8 @@ export function MarketingLanding() {
     <div className="min-h-screen bg-white">
       <MarketingNavigation />
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden pt-20 md:pt-24 pb-0 px-6 md:px-8">
+      {/* Desktop Hero Section - Hidden on mobile */}
+      <section className="relative overflow-hidden pt-20 md:pt-24 pb-0 px-6 md:px-8 hidden md:block">
         {/* Freeform light blue gradient - shifted right, stretched from bottom */}
         <div 
           className="absolute left-[60%] bottom-0 -translate-x-1/2 w-[70%] h-full pointer-events-none opacity-85 blur-[80px] z-10"
@@ -78,6 +78,102 @@ export function MarketingLanding() {
                 className="relative w-[50vw] sm:w-[320px] lg:w-[380px] h-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.12)]"
               />
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Mobile Hero Section - Visible only on mobile */}
+      <section className="relative overflow-hidden pt-16 pb-6 px-5 md:hidden">
+        {/* Top row: Title + Get Started button */}
+        <div className="flex items-start justify-between gap-4 mb-6">
+          <h1 
+            className="text-[1.5rem] font-semibold leading-[1.15]"
+            style={{
+              fontFamily: "var(--font-twklausanne), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+            }}
+          >
+            Beautifully Designed, <br />
+            Powerfully Built
+          </h1>
+          <Link to="/enroll/basics">
+            <button 
+              type="button"
+              className="bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white px-4 py-2 rounded-full font-medium text-xs shadow-md hover:shadow-lg transition-all duration-300 whitespace-nowrap"
+            >
+              Get Started
+            </button>
+          </Link>
+        </div>
+
+        {/* Grey container with phone and floating badges */}
+        <div 
+          className="relative w-full rounded-[24px] overflow-hidden"
+          style={{
+            background: 'linear-gradient(180deg, rgba(255,255,255,0.6) 0%, #E8E8E8 15%, #E8E8E8 85%, rgba(255,255,255,0.6) 100%)',
+            minHeight: '340px'
+          }}
+        >
+          {/* Floating badges on the left side */}
+          <div className="absolute left-3 top-8 z-10">
+            {/* Badge 1 - Top left */}
+            <div className="bg-white rounded-full px-3 py-1.5 shadow-md flex items-center gap-2 mb-3">
+              <div className="w-5 h-5 rounded-full bg-gray-100 flex items-center justify-center">
+                <Calendar className="w-3 h-3 text-gray-600" />
+              </div>
+              <span className="text-[9px] text-[#1A1A1A] font-medium">Book online</span>
+            </div>
+          </div>
+
+          <div className="absolute left-2 top-24 z-10">
+            {/* Badge 2 - Middle left */}
+            <div className="bg-white rounded-lg px-2.5 py-2 shadow-md">
+              <div className="text-[8px] text-[#6A6A6A] mb-0.5">Balance</div>
+              <div className="text-[11px] font-semibold text-[#1A1A1A]">$5,042.00</div>
+              <div className="flex items-center gap-1 mt-0.5">
+                <TrendingUp className="w-2.5 h-2.5 text-emerald-500" />
+                <span className="text-[8px] text-emerald-500">+12.5%</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="absolute left-4 bottom-20 z-10">
+            {/* Badge 3 - Bottom left */}
+            <div className="bg-white rounded-lg px-2.5 py-1.5 shadow-md flex items-center gap-2">
+              <div className="w-4 h-4 rounded-full bg-blue-100 flex items-center justify-center">
+                <Zap className="w-2.5 h-2.5 text-blue-600" />
+              </div>
+              <span className="text-[8px] text-[#1A1A1A] font-medium">Smart tools for booking</span>
+            </div>
+          </div>
+
+          {/* Right side badge */}
+          <div className="absolute right-3 top-16 z-20">
+            <div className="bg-white rounded-lg px-2.5 py-1.5 shadow-md flex items-center gap-1.5">
+              <TrendingUp className="w-3 h-3 text-gray-600" />
+              <span className="text-[8px] text-[#6A6A6A]">Grow with ease</span>
+            </div>
+          </div>
+
+          {/* Bottom right badge with amount */}
+          <div className="absolute right-3 bottom-12 z-20">
+            <div className="bg-white rounded-xl px-3 py-2 shadow-lg flex items-center gap-2">
+              <div className="w-7 h-7 rounded-full bg-blue-500 flex items-center justify-center">
+                <BarChart3 className="w-4 h-4 text-white" />
+              </div>
+              <div>
+                <div className="text-[10px] font-semibold text-[#1A1A1A]">$1,235</div>
+                <div className="text-[8px] text-[#6A6A6A]">Revenue</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Phone Image - positioned on the right */}
+          <div className="absolute right-0 bottom-0 h-full flex items-end justify-end">
+            <img
+              src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/phoneHero.png"
+              alt="Reservet app preview"
+              className="h-[95%] w-auto object-contain drop-shadow-[0_10px_30px_rgba(0,0,0,0.15)]"
+            />
           </div>
         </div>
       </section>
