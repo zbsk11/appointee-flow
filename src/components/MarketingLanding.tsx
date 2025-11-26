@@ -86,6 +86,7 @@ export function MarketingLanding() {
       <section className="relative overflow-hidden pt-24 pb-6 px-5 md:hidden">
         {/* Title - centered */}
         <div className="text-center mb-6">
+          <p className="text-[10px] font-medium text-gray-400 tracking-[0.2em] uppercase mb-2">• BOOKING MADE SIMPLE</p>
           <h1 
             className="text-[1.25rem] font-medium leading-[1.15]"
             style={{
