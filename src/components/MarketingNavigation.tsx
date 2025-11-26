@@ -72,10 +72,10 @@ export function MarketingNavigation() {
               <DropdownMenuTrigger asChild>
                 <Button 
                   variant="ghost" 
-                  className="bg-white border border-gray-200 text-gray-900 hover:bg-gray-50 rounded-full px-3 py-1.5 md:px-4 md:py-2 font-medium text-xs md:text-sm"
+                  className="bg-white border border-gray-200 text-gray-900 hover:bg-gray-50 rounded-full px-2.5 py-1 md:px-4 md:py-2 font-medium text-[10px] md:text-sm"
                 >
                   <span className="hidden sm:inline">Menu</span>
-                  <Menu className="h-4 w-4 sm:ml-2" />
+                  <Menu className="h-3 w-3 sm:ml-2 md:h-4 md:w-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56 bg-white border border-gray-200 rounded-xl z-50 p-2">
