@@ -672,7 +672,7 @@ export function MarketingLanding() {
                 <img
                   src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/customer.png"
                   alt="Customer booking preview"
-                  className="absolute bottom-[-60px] md:bottom-[-110px] left-1/2 -translate-x-1/2 h-[75%] md:h-[85%] w-auto object-contain"
+                  className="absolute bottom-[-60px] md:bottom-[-110px] left-1/2 -translate-x-1/2 h-[85%] md:h-[85%] w-auto object-contain"
                 />
               </div>
 
@@ -812,7 +812,7 @@ export function MarketingLanding() {
                     </div>
                     
                     <div className="relative z-10 mt-auto">
-                      <h4 className="text-sm md:text-xl font-semibold text-[#1A1A1A] mb-2 md:mb-3">Start Free Today</h4>
+                      <h4 className="text-xs md:text-xl font-semibold text-[#1A1A1A] mb-2 md:mb-3">Start Free Today</h4>
                       <button className="px-4 md:px-6 py-1.5 md:py-2.5 bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white text-[10px] md:text-sm rounded-full transition-all duration-300 shadow-sm hover:shadow-lg">
                         Get Started
                       </button>
