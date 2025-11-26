@@ -384,60 +384,83 @@ export function About() {
             </div>
           </div>
 
-          {/* FAQ Section - Mobile Only */}
-          <div className="md:hidden mb-8">
-            <div className="bg-[#0A0A0A] rounded-xl p-5 relative overflow-hidden">
-              {/* Decorative blurred circles */}
-              <div className="absolute top-10 left-5 w-32 h-32 bg-white/5 rounded-full blur-2xl"></div>
-              <div className="absolute bottom-10 right-5 w-36 h-36 bg-white/5 rounded-full blur-2xl"></div>
-              
-              <div className="relative z-10">
-                <h2 className="text-lg font-semibold text-white mb-4 text-center">
-                  Frequently Asked Questions
-                </h2>
-
-                <Accordion type="single" collapsible className="space-y-2">
-                  <AccordionItem value="item-1" className="border border-white/10 rounded-xl px-4 bg-white/5 backdrop-blur-sm">
-                    <AccordionTrigger className="text-white hover:text-gray-300 text-left text-xs font-medium py-3">
-                      What is Reservet?
-                    </AccordionTrigger>
-                    <AccordionContent className="text-gray-400 text-[11px] pb-3">
-                      Reservet is a comprehensive booking and business management platform designed for service professionals. It streamlines scheduling, payments, client management, and more in one powerful solution.
-                    </AccordionContent>
-                  </AccordionItem>
-
-                  <AccordionItem value="item-2" className="border border-white/10 rounded-xl px-4 bg-white/5 backdrop-blur-sm">
-                    <AccordionTrigger className="text-white hover:text-gray-300 text-left text-xs font-medium py-3">
-                      How does the booking system work?
-                    </AccordionTrigger>
-                    <AccordionContent className="text-gray-400 text-[11px] pb-3">
-                      Customers can easily browse your services, select add-ons, choose their preferred time slots, and complete bookings with instant confirmations.
-                    </AccordionContent>
-                  </AccordionItem>
-
-                  <AccordionItem value="item-3" className="border border-white/10 rounded-xl px-4 bg-white/5 backdrop-blur-sm">
-                    <AccordionTrigger className="text-white hover:text-gray-300 text-left text-xs font-medium py-3">
-                      What payment methods do you support?
-                    </AccordionTrigger>
-                    <AccordionContent className="text-gray-400 text-[11px] pb-3">
-                      We integrate with Stripe to support all major payment methods including credit/debit cards, Klarna, Revolut, and Amazon Pay.
-                    </AccordionContent>
-                  </AccordionItem>
-
-                  <AccordionItem value="item-4" className="border border-white/10 rounded-xl px-4 bg-white/5 backdrop-blur-sm">
-                    <AccordionTrigger className="text-white hover:text-gray-300 text-left text-xs font-medium py-3">
-                      Is there a free trial available?
-                    </AccordionTrigger>
-                    <AccordionContent className="text-gray-400 text-[11px] pb-3">
-                      Yes! We offer a 14-day free trial with full access to all features. No credit card required.
-                    </AccordionContent>
-                  </AccordionItem>
-                </Accordion>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
+
+      {/* FAQ Section - Mobile Only */}
+      <section className="md:hidden py-12 px-5 bg-black relative overflow-hidden">
+        {/* Decorative blurred circles */}
+        <div className="absolute top-20 left-10 w-64 h-64 bg-white/5 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-20 right-10 w-72 h-72 bg-white/5 rounded-full blur-3xl"></div>
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-white/3 rounded-full blur-3xl"></div>
+        
+        <div className="max-w-4xl mx-auto relative z-10">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl font-semibold text-white mb-2">
+              Frequently Asked Questions
+            </h2>
+            <p className="text-gray-400 text-xs">
+              Everything you need to know about Reservet
+            </p>
+          </div>
+
+          <Accordion type="single" collapsible className="space-y-2">
+            <AccordionItem value="item-1" className="border border-white/10 rounded-xl px-4 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
+              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-xs font-medium py-3">
+                What is Reservet?
+              </AccordionTrigger>
+              <AccordionContent className="text-gray-400 text-[11px] pb-3">
+                Reservet is a comprehensive booking and business management platform designed for service professionals. It streamlines scheduling, payments, client management, and more in one powerful solution.
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="item-2" className="border border-white/10 rounded-xl px-4 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
+              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-xs font-medium py-3">
+                How does the booking system work?
+              </AccordionTrigger>
+              <AccordionContent className="text-gray-400 text-[11px] pb-3">
+                Customers can easily browse your services, select add-ons, choose their preferred time slots, and complete bookings with instant confirmations. The system integrates seamlessly with your calendar and sends automatic notifications.
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="item-3" className="border border-white/10 rounded-xl px-4 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
+              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-xs font-medium py-3">
+                What payment methods do you support?
+              </AccordionTrigger>
+              <AccordionContent className="text-gray-400 text-[11px] pb-3">
+                We integrate with Stripe to support all major payment methods including credit/debit cards, Klarna, Revolut, and Amazon Pay. You can accept both deposits and full payments securely.
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="item-4" className="border border-white/10 rounded-xl px-4 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
+              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-xs font-medium py-3">
+                Can I manage multiple locations or staff members?
+              </AccordionTrigger>
+              <AccordionContent className="text-gray-400 text-[11px] pb-3">
+                Yes! Reservet supports multi-location businesses and team management. You can assign services to specific staff members, manage individual schedules, and track performance across all your locations.
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="item-5" className="border border-white/10 rounded-xl px-4 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
+              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-xs font-medium py-3">
+                Is there a free trial available?
+              </AccordionTrigger>
+              <AccordionContent className="text-gray-400 text-[11px] pb-3">
+                Yes! We offer a 14-day free trial with full access to all features. No credit card required. Plus, with our holiday special, you can save 25% on annual plans when you're ready to upgrade.
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="item-6" className="border border-white/10 rounded-xl px-4 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
+              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-xs font-medium py-3">
+                How does smart pricing work?
+              </AccordionTrigger>
+              <AccordionContent className="text-gray-400 text-[11px] pb-3">
+                Our smart pricing feature allows you to set dynamic pricing rules based on time of day, day of week, or special dates. Maximize your revenue during peak hours and offer competitive rates during off-peak times automatically.
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
+      </section>
 
       <CTASection />
       <NewsletterSection source="about_page" />
