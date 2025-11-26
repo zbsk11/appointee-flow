@@ -31,7 +31,7 @@ export function MarketingLanding() {
             {/* LEFT TEXT */}
             <div className="relative max-w-xl w-full lg:w-auto pb-8 lg:pb-12">
               <h1 
-                className="text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.15] mb-6"
+                className="text-[1.75rem] sm:text-5xl lg:text-6xl font-semibold leading-[1.15] mb-6"
                 style={{
                   fontFamily: "var(--font-twklausanne), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
                 }}
