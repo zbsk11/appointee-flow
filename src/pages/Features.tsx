@@ -2,7 +2,7 @@ import { MarketingNavigation } from "@/components/MarketingNavigation";
 import { Footer } from "@/components/Footer";
 import { CTASection } from "@/components/CTASection";
 import { NewsletterSection } from "@/components/NewsletterSection";
-import { Calendar, Store, Megaphone, Clock, Mail, RefreshCw, CreditCard, UserX } from "lucide-react";
+import { Calendar, Store, Megaphone, Clock, Mail, RefreshCw, CreditCard, UserX, Star } from "lucide-react";
 
 export function Features() {
   const businessFeatures = [
@@ -90,26 +90,19 @@ export function Features() {
             </h2>
           </div>
 
-          {/* Bento Grid - Businesses */}
+          {/* Row of three cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Large card - Calendar */}
-            <div className="md:row-span-2 bg-white rounded-2xl border border-[#E5E5E5] p-8 pb-0 flex flex-col overflow-hidden">
+            {/* Reviews card */}
+            <div className="bg-white rounded-2xl border border-[#E5E5E5] p-8">
               <div className="w-12 h-12 rounded-xl bg-[#F5F5F5] flex items-center justify-center mb-6">
-                <Calendar className="w-6 h-6 text-[#1A1A1A]" />
+                <Star className="w-6 h-6 text-[#1A1A1A]" />
               </div>
               <h3 className="text-xl font-semibold text-[#1A1A1A] mb-3">
-                {businessFeatures[0].title}
+                Reviews
               </h3>
               <p className="text-[#6A6A6A] text-sm leading-relaxed">
-                {businessFeatures[0].description}
+                Customers can leave reviews after their bookings. Approve which reviews appear on your profile for full control over your business reputation.
               </p>
-              <div className="mt-6 flex-grow flex items-end -mx-8">
-                <img 
-                  src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/calendar3.png" 
-                  alt="Smart Calendar interface"
-                  className="w-[130%] -ml-[15%] object-cover object-top"
-                />
-              </div>
             </div>
 
             {/* Small card - Shops */}
@@ -136,6 +129,30 @@ export function Features() {
               <p className="text-[#6A6A6A] text-sm leading-relaxed">
                 {businessFeatures[2].description}
               </p>
+            </div>
+          </div>
+
+          {/* Smart Calendar - Full width row (image left, text right) */}
+          <div className="mt-6 bg-white rounded-2xl border border-[#E5E5E5] p-8 pb-0 pl-0 overflow-hidden">
+            <div className="flex flex-col md:flex-row md:items-start gap-6">
+              <div className="flex-1 flex items-end justify-start -mb-0">
+                <img 
+                  src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/calendar3.png" 
+                  alt="Smart Calendar interface"
+                  className="w-full max-w-2xl object-cover object-top rounded-tr-lg"
+                />
+              </div>
+              <div className="md:max-w-sm pl-8 md:pl-0 pr-8">
+                <div className="w-12 h-12 rounded-xl bg-[#F5F5F5] flex items-center justify-center mb-6">
+                  <Calendar className="w-6 h-6 text-[#1A1A1A]" />
+                </div>
+                <h3 className="text-xl font-semibold text-[#1A1A1A] mb-3">
+                  {businessFeatures[0].title}
+                </h3>
+                <p className="text-[#6A6A6A] text-sm leading-relaxed">
+                  {businessFeatures[0].description}
+                </p>
+              </div>
             </div>
           </div>
 
