@@ -87,7 +87,7 @@ export function MarketingLanding() {
         {/* Title - centered */}
         <div className="text-center mb-6">
           <h1 
-            className="text-[1.25rem] font-semibold leading-[1.15]"
+            className="text-[1.25rem] font-medium leading-[1.15]"
             style={{
               fontFamily: "var(--font-twklausanne), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
             }}
@@ -101,7 +101,7 @@ export function MarketingLanding() {
         <div 
           className="relative w-full rounded-[24px] overflow-hidden"
           style={{
-            background: 'linear-gradient(180deg, rgba(255,255,255,0.6) 0%, #E8E8E8 15%, #E8E8E8 85%, rgba(255,255,255,0.6) 100%)',
+            background: 'linear-gradient(180deg, #E8E8E8 0%, #E8E8E8 85%, rgba(255,255,255,0.6) 100%)',
             minHeight: '340px'
           }}
         >
