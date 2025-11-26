@@ -441,7 +441,7 @@ export function MarketingLanding() {
                 <img
                   src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/customer.png"
                   alt="Customer booking preview"
-                  className="absolute bottom-[-80px] left-1/2 -translate-x-1/2 h-[85%] w-auto object-contain"
+                  className="absolute bottom-[-110px] left-1/2 -translate-x-1/2 h-[85%] w-auto object-contain"
                 />
               </div>
 
