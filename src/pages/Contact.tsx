@@ -7,6 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MarketingNavigation } from "@/components/MarketingNavigation";
 import { Footer } from "@/components/Footer";
+import { CTASection } from "@/components/CTASection";
+import { NewsletterSection } from "@/components/NewsletterSection";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -143,10 +145,17 @@ export function Contact() {
                     >
                       <SelectValue placeholder="Select who you are" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="bg-white border border-[#E5E5E5] shadow-lg z-50">
+                      <SelectItem value="barber">Barber</SelectItem>
+                      <SelectItem value="hair_stylist">Hair Stylist</SelectItem>
+                      <SelectItem value="nail_tech">Nail Technician</SelectItem>
+                      <SelectItem value="lash_tech">Lash Technician</SelectItem>
+                      <SelectItem value="makeup_artist">Makeup Artist</SelectItem>
+                      <SelectItem value="esthetician">Esthetician / Skincare</SelectItem>
+                      <SelectItem value="massage_therapist">Massage Therapist</SelectItem>
+                      <SelectItem value="tattoo_artist">Tattoo Artist</SelectItem>
+                      <SelectItem value="salon_owner">Salon / Spa Owner</SelectItem>
                       <SelectItem value="business_owner">Business Owner</SelectItem>
-                      <SelectItem value="salon_manager">Salon/Spa Manager</SelectItem>
-                      <SelectItem value="freelancer">Freelance Professional</SelectItem>
                       <SelectItem value="chain_enterprise">Chain / Enterprise</SelectItem>
                       <SelectItem value="customer">Customer</SelectItem>
                       <SelectItem value="other">Other</SelectItem>
@@ -303,6 +312,8 @@ export function Contact() {
         </div>
       </div>
 
+      <CTASection />
+      <NewsletterSection source="contact_page" />
       <Footer />
     </div>
   );
