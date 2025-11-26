@@ -10,12 +10,12 @@ import { StepReviewConfirm } from "@/components/enrollment/StepReviewConfirm";
 import { AnimatedGradientBackground } from "@/components/AnimatedGradientBackground";
 
 const STEPS = [
-  { key: "basics", component: StepBusinessBasics, title: "Business Basics" },
-  { key: "delivery", component: StepDeliveryMode, title: "Delivery Mode" },
-  { key: "location", component: StepLocation, title: "Location" },
-  { key: "hours", component: StepOpeningHours, title: "Opening Hours" },
-  { key: "contact", component: StepContactBooking, title: "Contact & Booking" },
-  { key: "review", component: StepReviewConfirm, title: "Review & Confirm" },
+  { key: "basics", component: StepBusinessBasics, title: "Basics", shortTitle: "Basics" },
+  { key: "delivery", component: StepDeliveryMode, title: "Delivery", shortTitle: "Delivery" },
+  { key: "location", component: StepLocation, title: "Location", shortTitle: "Location" },
+  { key: "hours", component: StepOpeningHours, title: "Hours", shortTitle: "Hours" },
+  { key: "contact", component: StepContactBooking, title: "Contact", shortTitle: "Contact" },
+  { key: "review", component: StepReviewConfirm, title: "Review", shortTitle: "Review" },
 ];
 
 export default function BusinessEnrollment() {
