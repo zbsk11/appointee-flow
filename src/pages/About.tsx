@@ -98,6 +98,35 @@ export function About() {
             </p>
           </div>
 
+          {/* Quick Comparison Table */}
+          <div className="mb-16">
+            <h2 className="text-3xl font-semibold text-[#1A1A1A] mb-8 text-center">Quick Comparison Table</h2>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse">
+                <thead>
+                  <tr className="border-b border-[#E5E5E5]">
+                    <th className="text-left py-4 px-4 text-[#6A6A6A] font-medium text-sm">Feature</th>
+                    <th className="text-left py-4 px-4 text-[#1A1A1A] font-semibold text-sm bg-blue-50 border-x border-blue-100">Reservet</th>
+                    <th className="text-left py-4 px-4 text-[#6A6A6A] font-medium text-sm">Fresha</th>
+                    <th className="text-left py-4 px-4 text-[#6A6A6A] font-medium text-sm">Booksy</th>
+                    <th className="text-left py-4 px-4 text-[#6A6A6A] font-medium text-sm">Acuity</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {comparisonData.map((row, index) => (
+                    <tr key={index} className="border-b border-[#E5E5E5]">
+                      <td className="py-4 px-4 text-[#1A1A1A] font-medium text-sm">{row.feature}</td>
+                      <td className="py-4 px-4 text-[#1A1A1A] text-sm bg-blue-50 border-x border-blue-100">{row.reservet}</td>
+                      <td className="py-4 px-4 text-[#6A6A6A] text-sm">{row.fresha}</td>
+                      <td className="py-4 px-4 text-[#6A6A6A] text-sm">{row.booksy}</td>
+                      <td className="py-4 px-4 text-[#6A6A6A] text-sm">{row.acuity}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
           {/* Key Takeaways */}
           <div className="max-w-4xl mx-auto mb-20">
             <div className="bg-[#F9F9F9] rounded-2xl p-8">
@@ -115,130 +144,6 @@ export function About() {
             </div>
           </div>
 
-          {/* Quick Comparison Table */}
-          <div className="mb-20">
-            <h2 className="text-3xl font-semibold text-[#1A1A1A] mb-8 text-center">Quick Comparison Table</h2>
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr className="border-b border-[#E5E5E5]">
-                    <th className="text-left py-4 px-4 text-[#6A6A6A] font-medium text-sm">Feature</th>
-                    <th className="text-left py-4 px-4 text-[#1A1A1A] font-semibold text-sm bg-[#F9F9F9]">Reservet</th>
-                    <th className="text-left py-4 px-4 text-[#6A6A6A] font-medium text-sm">Fresha</th>
-                    <th className="text-left py-4 px-4 text-[#6A6A6A] font-medium text-sm">Booksy</th>
-                    <th className="text-left py-4 px-4 text-[#6A6A6A] font-medium text-sm">Acuity</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {comparisonData.map((row, index) => (
-                    <tr key={index} className="border-b border-[#E5E5E5]">
-                      <td className="py-4 px-4 text-[#1A1A1A] font-medium text-sm">{row.feature}</td>
-                      <td className="py-4 px-4 text-[#1A1A1A] text-sm bg-[#F9F9F9]">{row.reservet}</td>
-                      <td className="py-4 px-4 text-[#6A6A6A] text-sm">{row.fresha}</td>
-                      <td className="py-4 px-4 text-[#6A6A6A] text-sm">{row.booksy}</td>
-                      <td className="py-4 px-4 text-[#6A6A6A] text-sm">{row.acuity}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* Detailed Comparison Sections */}
-          <div className="space-y-16 mb-20">
-            {/* Pricing Comparison */}
-            <section>
-              <h2 className="text-3xl font-semibold text-[#1A1A1A] mb-6">Pricing Comparison</h2>
-              <div className="prose prose-lg max-w-none">
-                <p className="text-[#6A6A6A] leading-relaxed mb-4">
-                  <strong className="text-[#1A1A1A]">Reservet</strong> offers straightforward, transparent pricing with no hidden fees or per-staff charges. Our free tier includes unlimited bookings, while our premium tier unlocks advanced features like smart pricing and online payments.
-                </p>
-                <p className="text-[#6A6A6A] leading-relaxed mb-4">
-                  <strong className="text-[#1A1A1A]">Fresha</strong> starts with a free tier but charges £9.95 per additional staff calendar. Some marketplace bookings may also incur commission fees, making costs unpredictable for growing businesses.
-                </p>
-                <p className="text-[#6A6A6A] leading-relaxed mb-4">
-                  <strong className="text-[#1A1A1A]">Booksy</strong> charges $29.99/month for a single user, with additional fees for each team member. This per-seat pricing can quickly add up for salons and barbershops with multiple staff.
-                </p>
-                <p className="text-[#6A6A6A] leading-relaxed">
-                  <strong className="text-[#1A1A1A]">Acuity Scheduling</strong> starts at $20/month but requires third-party integrations for payment processing, adding complexity and potential additional costs.
-                </p>
-              </div>
-            </section>
-
-            {/* Feature Comparison */}
-            <section>
-              <h2 className="text-3xl font-semibold text-[#1A1A1A] mb-6">Feature Comparison</h2>
-              <div className="prose prose-lg max-w-none">
-                <p className="text-[#6A6A6A] leading-relaxed mb-4">
-                  <strong className="text-[#1A1A1A]">Reservet</strong> includes smart pricing rules that let you adjust prices based on time slots, days, or demand. Our drag-to-reschedule calendar makes managing appointments intuitive, and customisable shop pages help you stand out.
-                </p>
-                <p className="text-[#6A6A6A] leading-relaxed mb-4">
-                  <strong className="text-[#1A1A1A]">Fresha</strong> provides solid core features but lacks advanced pricing tools. Their calendar is functional but uses a traditional slot-based approach that can feel limiting.
-                </p>
-                <p className="text-[#6A6A6A] leading-relaxed mb-4">
-                  <strong className="text-[#1A1A1A]">Booksy</strong> focuses heavily on marketplace discovery but their feature set for individual businesses can feel bloated with unnecessary complexity.
-                </p>
-                <p className="text-[#6A6A6A] leading-relaxed">
-                  <strong className="text-[#1A1A1A]">Acuity Scheduling</strong> offers basic scheduling features but many advanced tools require upgrading to higher tiers or integrating external services.
-                </p>
-              </div>
-            </section>
-
-            {/* Customer Experience */}
-            <section>
-              <h2 className="text-3xl font-semibold text-[#1A1A1A] mb-6">Customer Experience</h2>
-              <div className="prose prose-lg max-w-none">
-                <p className="text-[#6A6A6A] leading-relaxed mb-4">
-                  <strong className="text-[#1A1A1A]">Reservet's</strong> 4-step booking flow is designed for speed and simplicity. Customers can book in under a minute, with a clean interface that works beautifully on mobile devices.
-                </p>
-                <p className="text-[#6A6A6A] leading-relaxed mb-4">
-                  <strong className="text-[#1A1A1A]">Fresha</strong> and <strong className="text-[#1A1A1A]">Booksy</strong> both rely on multi-page booking flows that can feel dated compared to modern expectations. While functional, they require more clicks and time from customers.
-                </p>
-                <p className="text-[#6A6A6A] leading-relaxed">
-                  <strong className="text-[#1A1A1A]">Acuity</strong> uses form-based booking that prioritises data collection over user experience, which can lead to higher abandonment rates.
-                </p>
-              </div>
-            </section>
-
-            {/* Business Tools and Calendar */}
-            <section>
-              <h2 className="text-3xl font-semibold text-[#1A1A1A] mb-6">Business Tools and Calendar Functionality</h2>
-              <div className="prose prose-lg max-w-none">
-                <p className="text-[#6A6A6A] leading-relaxed mb-4">
-                  <strong className="text-[#1A1A1A]">Reservet's</strong> calendar features drag-to-reschedule functionality, making it easy to move appointments around without multiple clicks. Combined with smart pricing and break management, you have complete control over your schedule.
-                </p>
-                <p className="text-[#6A6A6A] leading-relaxed mb-4">
-                  <strong className="text-[#1A1A1A]">Fresha</strong> provides a serviceable calendar but lacks the intuitive drag-and-drop functionality that modern professionals expect.
-                </p>
-                <p className="text-[#6A6A6A] leading-relaxed mb-4">
-                  <strong className="text-[#1A1A1A]">Booksy</strong> offers calendar features but the interface can feel cluttered, especially for businesses managing multiple services and staff.
-                </p>
-                <p className="text-[#6A6A6A] leading-relaxed">
-                  <strong className="text-[#1A1A1A]">Acuity</strong> provides basic calendar views but rescheduling typically requires more steps than necessary.
-                </p>
-              </div>
-            </section>
-
-            {/* Payments and Deposits */}
-            <section>
-              <h2 className="text-3xl font-semibold text-[#1A1A1A] mb-6">Payments and Deposits</h2>
-              <div className="prose prose-lg max-w-none">
-                <p className="text-[#6A6A6A] leading-relaxed mb-4">
-                  <strong className="text-[#1A1A1A]">Reservet</strong> integrates directly with Stripe, offering built-in deposit collection and seamless payment processing. No additional setup or third-party tools required.
-                </p>
-                <p className="text-[#6A6A6A] leading-relaxed mb-4">
-                  <strong className="text-[#1A1A1A]">Fresha</strong> has built-in payments but may charge additional processing fees or commissions on certain booking types.
-                </p>
-                <p className="text-[#6A6A6A] leading-relaxed mb-4">
-                  <strong className="text-[#1A1A1A]">Booksy</strong> offers payment processing but with fees that can eat into your margins, especially for businesses with high transaction volumes.
-                </p>
-                <p className="text-[#6A6A6A] leading-relaxed">
-                  <strong className="text-[#1A1A1A]">Acuity</strong> requires connecting external payment processors like Stripe or Square separately, adding setup complexity and potential integration issues.
-                </p>
-              </div>
-            </section>
-          </div>
-
           {/* Who Each Platform Is Best For */}
           <div className="mb-20">
             <h2 className="text-3xl font-semibold text-[#1A1A1A] mb-8 text-center">Who Each Platform Is Best For</h2>
@@ -248,7 +153,7 @@ export function About() {
                   key={index}
                   className={`rounded-2xl p-6 ${
                     item.highlight
-                      ? "bg-[#1A1A1A] text-white"
+                      ? "bg-gradient-to-br from-[#1A1A1A] via-[#2A2A2A] to-[#1A1A1A] text-white shadow-xl"
                       : "bg-white border border-[#E5E5E5]"
                   }`}
                 >
