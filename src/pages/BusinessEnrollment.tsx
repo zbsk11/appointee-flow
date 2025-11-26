@@ -31,7 +31,7 @@ export default function BusinessEnrollment() {
   
   return (
     <EnrollmentProvider>
-      <div className="min-h-screen bg-background font-poppins">
+      <div className="min-h-screen font-poppins">
         <EnrollmentLayout
           currentStep={currentStepIndex}
           totalSteps={STEPS.length}
