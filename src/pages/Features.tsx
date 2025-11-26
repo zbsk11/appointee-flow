@@ -91,9 +91,9 @@ export function Features() {
           </div>
 
           {/* Bento Grid - Businesses */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr] gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* Large card - Calendar */}
-            <div className="lg:row-span-2 bg-white rounded-2xl border border-[#E5E5E5] p-8 pb-0 flex flex-col overflow-hidden">
+            <div className="md:row-span-2 bg-white rounded-2xl border border-[#E5E5E5] p-8 pb-0 flex flex-col overflow-hidden">
               <div className="w-12 h-12 rounded-xl bg-[#F5F5F5] flex items-center justify-center mb-6">
                 <Calendar className="w-6 h-6 text-[#1A1A1A]" />
               </div>
@@ -137,28 +137,28 @@ export function Features() {
                 {businessFeatures[2].description}
               </p>
             </div>
+          </div>
 
-            {/* Large card - Time Off */}
-            <div className="lg:col-span-2 bg-white rounded-2xl border border-[#E5E5E5] p-8 pb-0 overflow-hidden">
-              <div className="flex flex-col md:flex-row md:items-start gap-6">
-                <div className="flex-1">
-                  <div className="w-12 h-12 rounded-xl bg-[#F5F5F5] flex items-center justify-center mb-6">
-                    <Clock className="w-6 h-6 text-[#1A1A1A]" />
-                  </div>
-                  <h3 className="text-xl font-semibold text-[#1A1A1A] mb-3">
-                    {businessFeatures[3].title}
-                  </h3>
-                  <p className="text-[#6A6A6A] text-sm leading-relaxed">
-                    {businessFeatures[3].description}
-                  </p>
+          {/* Time Off & Breaks - Full width row */}
+          <div className="mt-6 bg-white rounded-2xl border border-[#E5E5E5] p-8 pb-0 overflow-hidden">
+            <div className="flex flex-col md:flex-row md:items-start gap-6">
+              <div className="flex-1 md:max-w-md">
+                <div className="w-12 h-12 rounded-xl bg-[#F5F5F5] flex items-center justify-center mb-6">
+                  <Clock className="w-6 h-6 text-[#1A1A1A]" />
                 </div>
-                <div className="flex-1 flex items-end justify-center">
-                  <img 
-                    src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/breaks.png" 
-                    alt="Time Off & Breaks interface"
-                    className="w-full max-w-xs object-cover object-top rounded-t-lg"
-                  />
-                </div>
+                <h3 className="text-xl font-semibold text-[#1A1A1A] mb-3">
+                  {businessFeatures[3].title}
+                </h3>
+                <p className="text-[#6A6A6A] text-sm leading-relaxed">
+                  {businessFeatures[3].description}
+                </p>
+              </div>
+              <div className="flex-1 flex items-end justify-center md:justify-end">
+                <img 
+                  src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/breaks.png" 
+                  alt="Time Off & Breaks interface"
+                  className="w-full max-w-sm object-cover object-top rounded-t-lg"
+                />
               </div>
             </div>
           </div>
@@ -180,16 +180,9 @@ export function Features() {
           {/* Bento Grid - Customers (Alternated layout) */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* Large horizontal card - No Login */}
-            <div className="lg:col-span-2 bg-[#FAFAFA] rounded-2xl border border-[#E5E5E5] p-8 pb-0 overflow-hidden">
-              <div className="flex flex-col md:flex-row md:items-start gap-6 h-[320px] md:h-[280px]">
-                <div className="flex-1 flex items-end justify-center order-2 md:order-1 h-full">
-                  <img 
-                    src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/booking.png" 
-                    alt="No Login Required booking interface"
-                    className="w-full max-w-xs object-cover object-top rounded-t-lg"
-                  />
-                </div>
-                <div className="flex-1 order-1 md:order-2 pt-0">
+            <div className="lg:col-span-2 bg-[#FAFAFA] rounded-2xl border border-[#E5E5E5] p-8 pb-0 overflow-hidden flex flex-col">
+              <div className="flex flex-col md:flex-row gap-6 flex-grow">
+                <div className="flex-1 flex flex-col order-1 md:order-2">
                   <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center mb-6">
                     <UserX className="w-6 h-6 text-[#1A1A1A]" />
                   </div>
@@ -199,6 +192,13 @@ export function Features() {
                   <p className="text-[#6A6A6A] text-sm leading-relaxed">
                     {customerFeatures[0].description}
                   </p>
+                </div>
+                <div className="flex-1 flex items-end justify-center order-2 md:order-1">
+                  <img 
+                    src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/booking.png" 
+                    alt="No Login Required booking interface"
+                    className="w-full max-w-[280px] object-cover object-top rounded-t-lg"
+                  />
                 </div>
               </div>
             </div>
