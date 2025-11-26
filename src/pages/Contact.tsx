@@ -1,0 +1,311 @@
+import { useState } from "react";
+import { User, Mail, Phone, Building2, MessageSquare, CheckCircle, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MarketingNavigation } from "@/components/MarketingNavigation";
+import { Footer } from "@/components/Footer";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+import { z } from "zod";
+
+const contactSchema = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(100, "Name must be less than 100 characters"),
+  email: z.string().trim().email("Invalid email address").max(255, "Email must be less than 255 characters"),
+  phone: z.string().trim().optional(),
+  businessName: z.string().trim().min(2, "Business name must be at least 2 characters").max(100, "Business name must be less than 100 characters"),
+  userType: z.string().min(1, "Please select who you are"),
+  message: z.string().trim().min(10, "Message must be at least 10 characters").max(1000, "Message must be less than 1000 characters"),
+});
+
+export function Contact() {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    businessName: "",
+    userType: "",
+    message: "",
+  });
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+    if (errors[name]) {
+      setErrors(prev => ({ ...prev, [name]: "" }));
+    }
+  };
+
+  const handleSelectChange = (value: string) => {
+    setFormData(prev => ({ ...prev, userType: value }));
+    if (errors.userType) {
+      setErrors(prev => ({ ...prev, userType: "" }));
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrors({});
+
+    try {
+      const validatedData = contactSchema.parse(formData);
+      setIsSubmitting(true);
+
+      const { error } = await supabase.functions.invoke('send-enquiry-email', {
+        body: validatedData,
+      });
+
+      if (error) throw error;
+
+      setIsSuccess(true);
+      toast.success("Message sent successfully!");
+    } catch (error: any) {
+      if (error instanceof z.ZodError) {
+        const newErrors: Record<string, string> = {};
+        error.errors.forEach(err => {
+          if (err.path[0]) {
+            newErrors[err.path[0] as string] = err.message;
+          }
+        });
+        setErrors(newErrors);
+      } else {
+        toast.error("Failed to send message. Please try again.");
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-white">
+      <MarketingNavigation />
+      
+      {/* Main Content */}
+      <div className="pt-32 pb-20 px-6 lg:px-8">
+        <div className="max-w-3xl mx-auto">
+          {/* Header */}
+          <div className="text-center mb-12">
+            <h1 className="text-5xl md:text-6xl font-semibold text-[#1A1A1A] mb-6">
+              Get in Touch
+            </h1>
+            <p className="text-[#6A6A6A] text-base md:text-lg max-w-xl mx-auto font-light">
+              Have questions about Reservet? We'd love to hear from you. Send us a message and we'll respond as soon as possible.
+            </p>
+          </div>
+
+          {isSuccess ? (
+            <div className="bg-white border border-[#E5E5E5] rounded-2xl p-12 text-center animate-fade-in">
+              <div className="w-16 h-16 rounded-full bg-[#E8F5E9] flex items-center justify-center mx-auto mb-6">
+                <CheckCircle className="w-8 h-8 text-[#4CAF50]" />
+              </div>
+              <h2 className="text-2xl font-semibold text-[#1A1A1A] mb-3">Message Sent!</h2>
+              <p className="text-[#6A6A6A] mb-6">
+                Thank you for reaching out. We'll get back to you within 24 hours.
+              </p>
+              <Button 
+                onClick={() => {
+                  setIsSuccess(false);
+                  setFormData({
+                    name: "",
+                    email: "",
+                    phone: "",
+                    businessName: "",
+                    userType: "",
+                    message: "",
+                  });
+                }}
+                variant="outline"
+                className="rounded-full px-8"
+              >
+                Send Another Message
+              </Button>
+            </div>
+          ) : (
+            <div className="bg-white border border-[#E5E5E5] rounded-2xl p-8 md:p-12">
+              <form onSubmit={handleSubmit} className="space-y-6">
+                {/* User Type */}
+                <div className="space-y-2">
+                  <Label htmlFor="userType" className="text-sm font-medium text-[#1A1A1A]">
+                    I am a... *
+                  </Label>
+                  <Select value={formData.userType} onValueChange={handleSelectChange}>
+                    <SelectTrigger 
+                      className={cn(
+                        "h-12 rounded-lg",
+                        errors.userType ? "border-red-500 focus:ring-red-200" : "border-[#E5E5E5]"
+                      )}
+                    >
+                      <SelectValue placeholder="Select who you are" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="business_owner">Business Owner</SelectItem>
+                      <SelectItem value="salon_manager">Salon/Spa Manager</SelectItem>
+                      <SelectItem value="freelancer">Freelance Professional</SelectItem>
+                      <SelectItem value="chain_enterprise">Chain / Enterprise</SelectItem>
+                      <SelectItem value="customer">Customer</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {errors.userType && (
+                    <p className="text-sm text-red-500 animate-fade-in">{errors.userType}</p>
+                  )}
+                </div>
+
+                {/* Name & Business Name Row */}
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="name" className="text-sm font-medium text-[#1A1A1A]">
+                      Full Name *
+                    </Label>
+                    <div className="relative">
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                      <Input
+                        id="name"
+                        name="name"
+                        type="text"
+                        placeholder="John Smith"
+                        value={formData.name}
+                        onChange={handleChange}
+                        className={cn(
+                          "pl-10 h-12 rounded-lg",
+                          errors.name ? "border-red-500 focus:ring-red-200" : "border-[#E5E5E5]"
+                        )}
+                      />
+                    </div>
+                    {errors.name && (
+                      <p className="text-sm text-red-500 animate-fade-in">{errors.name}</p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="businessName" className="text-sm font-medium text-[#1A1A1A]">
+                      Business Name *
+                    </Label>
+                    <div className="relative">
+                      <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                      <Input
+                        id="businessName"
+                        name="businessName"
+                        type="text"
+                        placeholder="Your Business Name"
+                        value={formData.businessName}
+                        onChange={handleChange}
+                        className={cn(
+                          "pl-10 h-12 rounded-lg",
+                          errors.businessName ? "border-red-500 focus:ring-red-200" : "border-[#E5E5E5]"
+                        )}
+                      />
+                    </div>
+                    {errors.businessName && (
+                      <p className="text-sm text-red-500 animate-fade-in">{errors.businessName}</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Email & Phone Row */}
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="email" className="text-sm font-medium text-[#1A1A1A]">
+                      Email Address *
+                    </Label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                      <Input
+                        id="email"
+                        name="email"
+                        type="email"
+                        placeholder="john@example.com"
+                        value={formData.email}
+                        onChange={handleChange}
+                        className={cn(
+                          "pl-10 h-12 rounded-lg",
+                          errors.email ? "border-red-500 focus:ring-red-200" : "border-[#E5E5E5]"
+                        )}
+                      />
+                    </div>
+                    {errors.email && (
+                      <p className="text-sm text-red-500 animate-fade-in">{errors.email}</p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="phone" className="text-sm font-medium text-[#1A1A1A]">
+                      Phone Number <span className="text-[#9A9A9A]">(optional)</span>
+                    </Label>
+                    <div className="relative">
+                      <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                      <Input
+                        id="phone"
+                        name="phone"
+                        type="tel"
+                        placeholder="+44 7700 900000"
+                        value={formData.phone}
+                        onChange={handleChange}
+                        className="pl-10 h-12 rounded-lg border-[#E5E5E5]"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Message */}
+                <div className="space-y-2">
+                  <Label htmlFor="message" className="text-sm font-medium text-[#1A1A1A]">
+                    Your Message *
+                  </Label>
+                  <div className="relative">
+                    <MessageSquare className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                    <Textarea
+                      id="message"
+                      name="message"
+                      placeholder="Tell us about your business needs, questions, or how we can help..."
+                      value={formData.message}
+                      onChange={handleChange}
+                      rows={5}
+                      className={cn(
+                        "pl-10 pt-3 rounded-lg resize-none",
+                        errors.message ? "border-red-500 focus:ring-red-200" : "border-[#E5E5E5]"
+                      )}
+                    />
+                  </div>
+                  {errors.message && (
+                    <p className="text-sm text-red-500 animate-fade-in">{errors.message}</p>
+                  )}
+                </div>
+
+                {/* Submit Button */}
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full rounded-full py-6 bg-[#1A1A1A] text-white hover:bg-[#2A2A2A] font-medium disabled:opacity-50"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                      Sending...
+                    </>
+                  ) : (
+                    "Send Message"
+                  )}
+                </Button>
+
+                <p className="text-xs text-center text-[#6A6A6A]">
+                  We typically respond within 24 hours
+                </p>
+              </form>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <Footer />
+    </div>
+  );
+}
+
+export default Contact;
