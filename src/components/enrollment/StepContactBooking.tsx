@@ -166,44 +166,44 @@ export function StepContactBooking() {
   };
 
   return (
-    <div className="space-y-8 md:space-y-12">
+    <div className="space-y-4 md:space-y-12 pb-24 md:pb-0">
       {/* Header */}
-      <div className="text-center space-y-3 md:space-y-4">
-        <div className="w-14 h-14 md:w-16 md:h-16 bg-brand-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
-          <MessageSquare className="h-7 w-7 md:h-8 md:w-8 text-white" />
+      <div className="text-center space-y-2 md:space-y-4">
+        <div className="w-10 h-10 md:w-16 md:h-16 bg-brand-primary rounded-xl md:rounded-2xl flex items-center justify-center mx-auto mb-2 md:mb-4">
+          <MessageSquare className="h-5 w-5 md:h-8 md:w-8 text-white" />
         </div>
-        <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold text-foreground">
+        <h1 className="text-lg md:text-4xl lg:text-5xl font-bold text-foreground">
           Contact Details
         </h1>
-        <p className="text-sm md:text-base lg:text-lg text-muted-foreground max-w-2xl mx-auto">
+        <p className="text-xs md:text-base lg:text-lg text-muted-foreground max-w-2xl mx-auto px-2">
           Provide your contact information so clients can reach you for bookings and inquiries.
         </p>
       </div>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 md:space-y-8">
-          <Card className="p-5 md:p-8 rounded-2xl border-2 border-border/50 bg-background">
-            <div className="space-y-5 md:space-y-6">
+        <form id="enrollment-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 md:space-y-8">
+          <Card className="p-4 md:p-8 rounded-xl md:rounded-2xl border-2 border-border/50 bg-background">
+            <div className="space-y-4 md:space-y-6">
               <FormField
                 control={form.control}
                 name="phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="flex items-center gap-2 text-sm md:text-base font-medium">
-                      <Phone className="h-4 w-4 text-brand-primary" />
+                    <FormLabel className="flex items-center gap-1.5 md:gap-2 text-xs md:text-base font-medium">
+                      <Phone className="h-3 w-3 md:h-4 md:w-4 text-brand-primary" />
                       Public Phone Number *
                     </FormLabel>
                     <FormControl>
                       <Input 
                         placeholder="+44 20 1234 5678" 
-                        className="h-12 md:h-14 text-base bg-background border-2 border-border/50 focus:border-brand-primary rounded-xl"
+                        className="h-10 md:h-14 text-sm md:text-base bg-background border-2 border-border/50 focus:border-brand-primary rounded-lg md:rounded-xl"
                         {...field} 
                       />
                     </FormControl>
-                    <FormDescription className="text-xs md:text-sm">
+                    <FormDescription className="text-[10px] md:text-sm">
                       This number will be visible to clients for booking inquiries
                     </FormDescription>
-                    <FormMessage />
+                    <FormMessage className="text-xs" />
                   </FormItem>
                 )}
               />
@@ -213,22 +213,22 @@ export function StepContactBooking() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="flex items-center gap-2 text-sm md:text-base font-medium">
-                      <Mail className="h-4 w-4 text-brand-primary" />
+                    <FormLabel className="flex items-center gap-1.5 md:gap-2 text-xs md:text-base font-medium">
+                      <Mail className="h-3 w-3 md:h-4 md:w-4 text-brand-primary" />
                       Public Email Address *
                     </FormLabel>
                     <FormControl>
                       <Input 
                         placeholder="bookings@yourbusiness.com" 
                         type="email" 
-                        className="h-12 md:h-14 text-base bg-background border-2 border-border/50 focus:border-brand-primary rounded-xl"
+                        className="h-10 md:h-14 text-sm md:text-base bg-background border-2 border-border/50 focus:border-brand-primary rounded-lg md:rounded-xl"
                         {...field} 
                       />
                     </FormControl>
-                    <FormDescription className="text-xs md:text-sm">
+                    <FormDescription className="text-[10px] md:text-sm">
                       This email will receive booking confirmations and customer inquiries
                     </FormDescription>
-                    <FormMessage />
+                    <FormMessage className="text-xs" />
                   </FormItem>
                 )}
               />
@@ -237,16 +237,16 @@ export function StepContactBooking() {
 
           {/* Email Already Exists Alert */}
           {emailExists && (
-            <Alert variant="destructive" className="rounded-2xl border-2">
-              <AlertCircle className="h-5 w-5" />
-              <AlertTitle>Email Already Registered</AlertTitle>
-              <AlertDescription className="mt-2">
-                <p className="mb-3">This email is already associated with an existing business account.</p>
+            <Alert variant="destructive" className="rounded-xl md:rounded-2xl border-2">
+              <AlertCircle className="h-4 w-4 md:h-5 md:w-5" />
+              <AlertTitle className="text-sm md:text-base">Email Already Registered</AlertTitle>
+              <AlertDescription className="mt-1 md:mt-2">
+                <p className="mb-2 md:mb-3 text-xs md:text-sm">This email is already associated with an existing business account.</p>
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => navigate("/business/sign-in")}
-                  className="rounded-full border-2"
+                  className="rounded-full border-2 h-8 md:h-10 text-xs md:text-sm"
                 >
                   Go to Login
                 </Button>
@@ -256,19 +256,19 @@ export function StepContactBooking() {
 
           {/* Verification Code */}
           {verificationCode && !isEmailVerified && (
-            <Card className="p-5 md:p-6 rounded-2xl border-2 border-brand-primary/30 bg-brand-primary/5">
+            <Card className="p-4 md:p-6 rounded-xl md:rounded-2xl border-2 border-brand-primary/30 bg-brand-primary/5">
               <FormField
                 control={form.control}
                 name="verificationCode"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-sm md:text-base font-medium">Verification Code</FormLabel>
-                    <div className="flex gap-3">
+                    <FormLabel className="text-xs md:text-base font-medium">Verification Code</FormLabel>
+                    <div className="flex gap-2 md:gap-3">
                       <FormControl>
                         <Input
                           placeholder="Enter 6-digit code"
                           maxLength={6}
-                          className="h-12 md:h-14 text-base bg-background border-2 border-border/50 focus:border-brand-primary rounded-xl"
+                          className="h-10 md:h-14 text-sm md:text-base bg-background border-2 border-border/50 focus:border-brand-primary rounded-lg md:rounded-xl"
                           {...field}
                         />
                       </FormControl>
@@ -276,12 +276,12 @@ export function StepContactBooking() {
                         type="button"
                         variant="outline"
                         onClick={handleVerifyCode}
-                        className="h-12 md:h-14 px-6 rounded-xl border-2"
+                        className="h-10 md:h-14 px-4 md:px-6 rounded-lg md:rounded-xl border-2 text-xs md:text-sm"
                       >
                         Verify
                       </Button>
                     </div>
-                    <FormMessage />
+                    <FormMessage className="text-xs" />
                   </FormItem>
                 )}
               />
@@ -290,11 +290,11 @@ export function StepContactBooking() {
 
           {/* Password Fields */}
           {isEmailVerified && (
-            <Card className="p-5 md:p-8 rounded-2xl border-2 border-border/50 bg-background">
-              <div className="space-y-5 md:space-y-6">
-                <div className="flex items-center gap-2 mb-2">
-                  <Lock className="h-5 w-5 text-brand-primary" />
-                  <h3 className="font-semibold text-foreground">Create Your Password</h3>
+            <Card className="p-4 md:p-8 rounded-xl md:rounded-2xl border-2 border-border/50 bg-background">
+              <div className="space-y-4 md:space-y-6">
+                <div className="flex items-center gap-1.5 md:gap-2 mb-1 md:mb-2">
+                  <Lock className="h-4 w-4 md:h-5 md:w-5 text-brand-primary" />
+                  <h3 className="font-semibold text-sm md:text-base text-foreground">Create Your Password</h3>
                 </div>
                 
                 <FormField
@@ -302,27 +302,27 @@ export function StepContactBooking() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-sm md:text-base font-medium">Password</FormLabel>
+                      <FormLabel className="text-xs md:text-base font-medium">Password</FormLabel>
                       <FormControl>
                         <div className="relative">
                           <Input
                             type={showPassword ? "text" : "password"}
-                            className="h-12 md:h-14 text-base bg-background border-2 border-border/50 focus:border-brand-primary rounded-xl pr-12"
+                            className="h-10 md:h-14 text-sm md:text-base bg-background border-2 border-border/50 focus:border-brand-primary rounded-lg md:rounded-xl pr-10 md:pr-12"
                             {...field}
                           />
                           <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                            className="absolute right-3 md:right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                           >
-                            {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                            {showPassword ? <EyeOff className="h-4 w-4 md:h-5 md:w-5" /> : <Eye className="h-4 w-4 md:h-5 md:w-5" />}
                           </button>
                         </div>
                       </FormControl>
-                      <FormDescription className="text-xs md:text-sm">
+                      <FormDescription className="text-[10px] md:text-sm">
                         Must be 8+ characters with uppercase, lowercase, number, and special character
                       </FormDescription>
-                      <FormMessage />
+                      <FormMessage className="text-xs" />
                     </FormItem>
                   )}
                 />
@@ -332,24 +332,24 @@ export function StepContactBooking() {
                   name="confirmPassword"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-sm md:text-base font-medium">Confirm Password</FormLabel>
+                      <FormLabel className="text-xs md:text-base font-medium">Confirm Password</FormLabel>
                       <FormControl>
                         <div className="relative">
                           <Input
                             type={showConfirmPassword ? "text" : "password"}
-                            className="h-12 md:h-14 text-base bg-background border-2 border-border/50 focus:border-brand-primary rounded-xl pr-12"
+                            className="h-10 md:h-14 text-sm md:text-base bg-background border-2 border-border/50 focus:border-brand-primary rounded-lg md:rounded-xl pr-10 md:pr-12"
                             {...field}
                           />
                           <button
                             type="button"
                             onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                            className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                            className="absolute right-3 md:right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                           >
-                            {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                            {showConfirmPassword ? <EyeOff className="h-4 w-4 md:h-5 md:w-5" /> : <Eye className="h-4 w-4 md:h-5 md:w-5" />}
                           </button>
                         </div>
                       </FormControl>
-                      <FormMessage />
+                      <FormMessage className="text-xs" />
                     </FormItem>
                   )}
                 />
@@ -357,21 +357,22 @@ export function StepContactBooking() {
             </Card>
           )}
 
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4 pt-4">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-3 md:gap-4 pt-2 md:pt-4">
             {!verificationCode && !isEmailVerified && (
               <Button
                 type="button"
                 variant="outline"
                 onClick={handleSendVerificationCode}
                 disabled={isVerifying || !form.getValues("email") || form.getFieldState("email").invalid}
-                className="h-12 md:h-14 px-8 rounded-full border-2 w-full md:w-auto"
+                className="h-10 md:h-14 px-6 md:px-8 rounded-full border-2 w-full md:w-auto text-xs md:text-base"
               >
                 {isVerifying ? "Sending..." : "Send Verification Code"}
               </Button>
             )}
+            {/* Desktop Continue Button */}
             <Button 
               type="submit" 
-              className="bg-brand-primary text-white hover:bg-brand-primary/90 rounded-full px-10 md:px-14 h-12 md:h-14 text-base md:text-lg font-medium shadow-lg hover:shadow-xl transition-all w-full md:w-auto md:ml-auto"
+              className="hidden md:flex bg-brand-primary text-white hover:bg-brand-primary/90 rounded-full px-10 md:px-14 h-12 md:h-14 text-base md:text-lg font-medium shadow-lg hover:shadow-xl transition-all w-full md:w-auto md:ml-auto"
               disabled={isSubmitting || !isEmailVerified}
             >
               {isSubmitting ? "Creating Account..." : "Continue"}

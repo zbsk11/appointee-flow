@@ -139,118 +139,118 @@ export function StepReviewConfirm() {
   }
 
   return (
-    <div className="space-y-8 md:space-y-12">
+    <div className="space-y-4 md:space-y-12 pb-24 md:pb-0">
       {/* Header */}
-      <div className="text-center space-y-3 md:space-y-4">
-        <div className="w-14 h-14 md:w-16 md:h-16 bg-brand-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
-          <CheckCircle className="h-7 w-7 md:h-8 md:w-8 text-white" />
+      <div className="text-center space-y-2 md:space-y-4">
+        <div className="w-10 h-10 md:w-16 md:h-16 bg-brand-primary rounded-xl md:rounded-2xl flex items-center justify-center mx-auto mb-2 md:mb-4">
+          <CheckCircle className="h-5 w-5 md:h-8 md:w-8 text-white" />
         </div>
-        <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold text-foreground">
+        <h1 className="text-lg md:text-4xl lg:text-5xl font-bold text-foreground">
           Review and confirm
         </h1>
-        <p className="text-sm md:text-base lg:text-lg text-muted-foreground max-w-2xl mx-auto">
+        <p className="text-xs md:text-base lg:text-lg text-muted-foreground max-w-2xl mx-auto px-2">
           Please review your business details before we create your account.
         </p>
       </div>
 
       {/* Business Summary */}
-      <Card className="p-5 md:p-8 rounded-2xl border-2 border-border/50 bg-background">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 bg-brand-primary/10 rounded-xl flex items-center justify-center">
-            <Sparkles className="h-6 w-6 text-brand-primary" />
+      <Card className="p-4 md:p-8 rounded-xl md:rounded-2xl border-2 border-border/50 bg-background">
+        <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-6">
+          <div className="w-10 h-10 md:w-12 md:h-12 bg-brand-primary/10 rounded-lg md:rounded-xl flex items-center justify-center">
+            <Sparkles className="h-5 w-5 md:h-6 md:w-6 text-brand-primary" />
           </div>
           <div>
-            <h3 className="font-bold text-lg md:text-xl text-foreground">{data.businessName}</h3>
-            <p className="text-sm text-muted-foreground">reservet.com/{data.slug}</p>
+            <h3 className="font-bold text-base md:text-xl text-foreground">{data.businessName}</h3>
+            <p className="text-xs md:text-sm text-muted-foreground">reservet.com/{data.slug}</p>
           </div>
         </div>
 
-        <div className="grid gap-5 md:gap-6">
-          <div className="flex items-start space-x-4">
-            <div className="w-10 h-10 bg-muted rounded-xl flex items-center justify-center flex-shrink-0">
-              <Calendar className="h-5 w-5 text-muted-foreground" />
+        <div className="grid gap-4 md:gap-6">
+          <div className="flex items-start space-x-3 md:space-x-4">
+            <div className="w-8 h-8 md:w-10 md:h-10 bg-muted rounded-lg md:rounded-xl flex items-center justify-center flex-shrink-0">
+              <Calendar className="h-4 w-4 md:h-5 md:w-5 text-muted-foreground" />
             </div>
             <div>
-              <p className="font-medium text-foreground">Categories</p>
-              <p className="text-sm text-muted-foreground">
+              <p className="font-medium text-sm md:text-base text-foreground">Categories</p>
+              <p className="text-xs md:text-sm text-muted-foreground">
                 {data.categories.join(", ") || "None selected"}
               </p>
             </div>
           </div>
 
-          <div className="flex items-start space-x-4">
-            <div className="w-10 h-10 bg-muted rounded-xl flex items-center justify-center flex-shrink-0">
-              <MapPin className="h-5 w-5 text-muted-foreground" />
+          <div className="flex items-start space-x-3 md:space-x-4">
+            <div className="w-8 h-8 md:w-10 md:h-10 bg-muted rounded-lg md:rounded-xl flex items-center justify-center flex-shrink-0">
+              <MapPin className="h-4 w-4 md:h-5 md:w-5 text-muted-foreground" />
             </div>
             <div>
-              <p className="font-medium text-foreground">Service Delivery</p>
-              <p className="text-sm text-muted-foreground">
+              <p className="font-medium text-sm md:text-base text-foreground">Service Delivery</p>
+              <p className="text-xs md:text-sm text-muted-foreground">
                 {data.deliveryModes.join(", ") || "Not specified"}
               </p>
               {data.address && (
-                <p className="text-sm text-muted-foreground mt-1">
+                <p className="text-xs md:text-sm text-muted-foreground mt-1">
                   {data.address.line1}, {data.address.city}, {data.address.postcode}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="flex items-start space-x-4">
-            <div className="w-10 h-10 bg-muted rounded-xl flex items-center justify-center flex-shrink-0">
-              <Clock className="h-5 w-5 text-muted-foreground" />
+          <div className="flex items-start space-x-3 md:space-x-4">
+            <div className="w-8 h-8 md:w-10 md:h-10 bg-muted rounded-lg md:rounded-xl flex items-center justify-center flex-shrink-0">
+              <Clock className="h-4 w-4 md:h-5 md:w-5 text-muted-foreground" />
             </div>
             <div>
-              <p className="font-medium text-foreground">Opening Hours</p>
-              <p className="text-sm text-muted-foreground">
+              <p className="font-medium text-sm md:text-base text-foreground">Opening Hours</p>
+              <p className="text-xs md:text-sm text-muted-foreground">
                 {formatOpeningHours()}
               </p>
             </div>
           </div>
 
-          <div className="flex items-start space-x-4">
-            <div className="w-10 h-10 bg-muted rounded-xl flex items-center justify-center flex-shrink-0">
-              <Phone className="h-5 w-5 text-muted-foreground" />
+          <div className="flex items-start space-x-3 md:space-x-4">
+            <div className="w-8 h-8 md:w-10 md:h-10 bg-muted rounded-lg md:rounded-xl flex items-center justify-center flex-shrink-0">
+              <Phone className="h-4 w-4 md:h-5 md:w-5 text-muted-foreground" />
             </div>
             <div>
-              <p className="font-medium text-foreground">Contact</p>
-              <p className="text-sm text-muted-foreground">{data.phone}</p>
-              <p className="text-sm text-muted-foreground">{data.email}</p>
+              <p className="font-medium text-sm md:text-base text-foreground">Contact</p>
+              <p className="text-xs md:text-sm text-muted-foreground">{data.phone}</p>
+              <p className="text-xs md:text-sm text-muted-foreground">{data.email}</p>
             </div>
           </div>
         </div>
       </Card>
 
       {error && (
-        <Alert variant="destructive" className="rounded-xl">
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>{error}</AlertDescription>
+        <Alert variant="destructive" className="rounded-lg md:rounded-xl">
+          <AlertCircle className="h-3 w-3 md:h-4 md:w-4" />
+          <AlertDescription className="text-xs md:text-sm">{error}</AlertDescription>
         </Alert>
       )}
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 md:space-y-8">
-          <Card className="p-5 md:p-6 rounded-2xl border-2 border-border/50 bg-background">
+        <form id="enrollment-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 md:space-y-8">
+          <Card className="p-4 md:p-6 rounded-xl md:rounded-2xl border-2 border-border/50 bg-background">
             <FormField
               control={form.control}
               name="acquisitionSource"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-sm md:text-base font-medium">How did you hear about Reservet? (Optional)</FormLabel>
+                  <FormLabel className="text-xs md:text-base font-medium">How did you hear about Reservet? (Optional)</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
-                      <SelectTrigger className="h-12 md:h-14 bg-background border-2 border-border/50 focus:border-brand-primary rounded-xl">
+                      <SelectTrigger className="h-10 md:h-14 bg-background border-2 border-border/50 focus:border-brand-primary rounded-lg md:rounded-xl text-sm md:text-base">
                         <SelectValue placeholder="Select an option" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
                       {ACQUISITION_SOURCES.map((source) => (
-                        <SelectItem key={source} value={source}>
+                        <SelectItem key={source} value={source} className="text-sm md:text-base">
                           {source}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
-                  <FormMessage />
+                  <FormMessage className="text-xs" />
                 </FormItem>
               )}
             />
@@ -260,28 +260,29 @@ export function StepReviewConfirm() {
             control={form.control}
             name="agreeToTerms"
             render={({ field }) => (
-              <FormItem className="flex flex-row items-start space-x-4 space-y-0 p-5 md:p-6 rounded-2xl border-2 border-border/50 bg-background">
+              <FormItem className="flex flex-row items-start space-x-3 md:space-x-4 space-y-0 p-4 md:p-6 rounded-xl md:rounded-2xl border-2 border-border/50 bg-background">
                 <FormControl>
                   <Checkbox
                     checked={field.value}
                     onCheckedChange={field.onChange}
-                    className="mt-1"
+                    className="mt-0.5 md:mt-1"
                   />
                 </FormControl>
-                <div className="space-y-1 leading-none">
-                  <FormLabel className="text-sm md:text-base font-medium">
+                <div className="space-y-0.5 md:space-y-1 leading-none">
+                  <FormLabel className="text-xs md:text-base font-medium">
                     I agree to the Terms of Service and Privacy Policy *
                   </FormLabel>
-                  <p className="text-xs md:text-sm text-muted-foreground">
+                  <p className="text-[10px] md:text-sm text-muted-foreground">
                     By enrolling, you agree to our terms and conditions and privacy policy.
                   </p>
                 </div>
-                <FormMessage />
+                <FormMessage className="text-xs" />
               </FormItem>
             )}
           />
 
-          <div className="flex justify-center pt-4 md:pt-6">
+          {/* Desktop Continue Button */}
+          <div className="hidden md:flex justify-center pt-4 md:pt-6">
             <Button 
               type="submit" 
               className="bg-brand-primary text-white hover:bg-brand-primary/90 rounded-full px-10 md:px-14 h-12 md:h-14 text-base md:text-lg font-medium shadow-lg hover:shadow-xl transition-all w-full md:w-auto"
