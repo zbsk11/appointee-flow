@@ -429,34 +429,20 @@ export function MarketingLanding() {
             {/* Cards Layout */}
             <div className="flex flex-col lg:flex-row gap-6">
               {/* Left: Tall Vertical Card - Build Your Page */}
-              <div className="lg:w-[35%] rounded-2xl p-8 border border-gray-200" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
-                <div className="h-full flex flex-col">
-                  <div className="mb-8">
-                    <div className="bg-white rounded-xl p-6 border border-gray-200 mb-6">
-                      <h4 className="text-lg font-semibold text-[#1A1A1A] mb-4">Build Your Page</h4>
-                      <div className="space-y-3">
-                        {[
-                          { text: "Add business images & logo", color: "bg-gray-200" },
-                          { text: "Set your opening times", color: "bg-purple-200" },
-                          { text: "Manage customer reviews", color: "bg-emerald-200" },
-                          { text: "Showcase your services", color: "bg-amber-200" }
-                        ].map((goal, idx) => (
-                          <div key={idx} className="flex items-center gap-3 text-sm text-gray-600">
-                            <div className={`w-2 h-2 rounded-full ${goal.color}`}></div>
-                            <span className="flex-1">{goal.text}</span>
-                            <div className={`w-6 h-6 rounded-full ${goal.color}`}></div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="mt-auto">
-                    <h3 className="text-2xl font-semibold bg-gradient-to-r from-blue-600 via-blue-500 to-blue-400 bg-clip-text text-transparent mb-2">Fully Customizable</h3>
-                    <p className="text-xs text-[#5E5E5E] leading-relaxed">
-                      Showcase your business with images, opening times, reviews, and full service details—giving customers everything they need to book confidently.
-                    </p>
-                  </div>
+              <div className="lg:w-[35%] rounded-2xl p-8 border border-gray-200 relative overflow-hidden min-h-[480px]" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
+                {/* Text at top */}
+                <div className="relative z-10">
+                  <h3 className="text-2xl font-semibold bg-gradient-to-r from-blue-600 via-blue-500 to-blue-400 bg-clip-text text-transparent mb-2">Fully Customizable</h3>
+                  <p className="text-xs text-[#5E5E5E] leading-relaxed">
+                    Showcase your business with images, opening times, reviews, and full service details—giving customers everything they need to book confidently.
+                  </p>
                 </div>
+                {/* Image extending below card */}
+                <img
+                  src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/customer.png"
+                  alt="Customer booking preview"
+                  className="absolute bottom-[-40px] left-1/2 -translate-x-1/2 h-[85%] w-auto object-contain"
+                />
               </div>
 
               {/* Right: Stacked Layout */}
