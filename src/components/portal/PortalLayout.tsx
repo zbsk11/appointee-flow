@@ -121,7 +121,7 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
       <SidebarHeader>
         {!isCollapsed && (
           <div>
-            <h2 className="font-bold text-sidebar-foreground text-sm">Reservet</h2>
+            <h2 className="font-bold text-sidebar-foreground text-lg">Reservet</h2>
             <p className="text-xs text-muted-foreground">Business Portal</p>
           </div>
         )}

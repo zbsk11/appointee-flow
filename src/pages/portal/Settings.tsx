@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Settings as SettingsIcon, Save, Bell, Clock, Shield, X, AlertCircle, Store, Trash2 } from "lucide-react";
+import { Settings as SettingsIcon, Save, Bell, Clock, Shield, X, AlertCircle, Store, Trash2, Crown } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -314,15 +314,13 @@ export default function Settings() {
           <CardTitle className="flex items-center space-x-2 text-base md:text-lg">
             <Shield className="w-4 h-4 md:w-5 md:h-5" />
             <span>Security</span>
+            <Badge variant="outline" className="text-[10px] bg-amber-50 text-amber-700 border-amber-300">Coming Soon</Badge>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 md:space-y-4 px-4 md:px-6">
           <div className="flex items-center justify-between gap-4 opacity-50">
             <div className="space-y-0.5 flex-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <Label className="text-xs md:text-sm">Two-Factor Authentication</Label>
-                <Badge variant="outline" className="text-[10px] bg-amber-50 text-amber-700 border-amber-300">Coming Soon</Badge>
-              </div>
+              <Label className="text-xs md:text-sm">Two-Factor Authentication</Label>
               <p className="text-[10px] md:text-sm text-muted-foreground">
                 Add an extra layer of security to your account
               </p>
@@ -334,10 +332,7 @@ export default function Settings() {
 
           <div className="flex items-center justify-between gap-4 opacity-50">
             <div className="space-y-0.5 flex-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <Label className="text-xs md:text-sm">Data Export</Label>
-                <Badge variant="outline" className="text-[10px] bg-amber-50 text-amber-700 border-amber-300">Coming Soon</Badge>
-              </div>
+              <Label className="text-xs md:text-sm">Data Export</Label>
               <p className="text-[10px] md:text-sm text-muted-foreground">
                 Download a copy of your business data
               </p>
@@ -438,6 +433,35 @@ export default function Settings() {
           </CardContent>
         </Card>
       )}
+
+      {/* Manage Plan Section */}
+      <Card className="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-950/20 dark:to-purple-900/20 border-purple-200 dark:border-purple-700">
+        <CardHeader className="px-4 md:px-6 pb-3">
+          <CardTitle className="flex items-center space-x-2 text-base md:text-lg">
+            <Crown className="w-4 h-4 md:w-5 md:h-5 text-purple-600 dark:text-purple-400" />
+            <span>Subscription</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3 md:space-y-4 px-4 md:px-6">
+          <div className="flex items-center justify-between gap-4">
+            <div className="space-y-0.5 flex-1 min-w-0">
+              <Label className="text-xs md:text-sm">Manage Your Plan</Label>
+              <p className="text-[10px] md:text-sm text-muted-foreground">
+                View your current plan, upgrade, or manage your subscription
+              </p>
+            </div>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="h-8 text-xs whitespace-nowrap border-purple-300 dark:border-purple-700 hover:bg-purple-50 dark:hover:bg-purple-950/30"
+              onClick={() => navigate("/portal/upgrade")}
+            >
+              <Crown className="w-3 h-3 md:w-4 md:h-4 mr-1" />
+              Manage Plan
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Save Changes Dialog - Floating */}
       {showSaveDialog && (
