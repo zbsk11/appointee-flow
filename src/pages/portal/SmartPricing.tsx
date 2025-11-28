@@ -285,23 +285,28 @@ export default function SmartPricing() {
           </Badge>
         </div>
 
-        <Alert>
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription className="ml-2">
-            <strong className="font-semibold">Upgrade Required</strong>
-            <p className="mt-1">
-              Smart Pricing is available on Standard and Premium plans. Upgrade your plan to access dynamic pricing features.
-            </p>
-            <Button 
-              variant="default" 
-              size="sm" 
-              className="mt-3"
-              onClick={() => navigate('/portal/subscription')}
-            >
-              View Plans
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <Card className="bg-gradient-to-br from-orange-50 to-amber-50 border-2 border-orange-200">
+          <CardContent className="pt-6">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center flex-shrink-0">
+                <AlertCircle className="w-6 h-6 text-orange-600" />
+              </div>
+              <div className="flex-1">
+                <h3 className="font-semibold text-orange-900 mb-2">Premium Feature</h3>
+                <p className="text-sm text-orange-800 mb-4">
+                  Smart Pricing is available on Premium plans. Upgrade your plan to access dynamic pricing features and optimize your revenue with time-based pricing, day-of-week surcharges, and more.
+                </p>
+                <Button 
+                  variant="outline"
+                  className="bg-background border-2 border-orange-500 text-orange-600 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-600"
+                  onClick={() => navigate('/portal/upgrade')}
+                >
+                  Upgrade to Premium
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
       <Card className="border border-border rounded-2xl hover:shadow-lg transition-shadow">
           <CardHeader>

@@ -631,8 +631,9 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                     Upgrade to create shops and manage multi-provider locations.
                   </p>
                   <Button 
-                    onClick={() => window.location.href = "/portal/pricing"}
-                    className="bg-amber-600 hover:bg-amber-700 text-white"
+                    onClick={() => navigate('/portal/upgrade')}
+                    variant="outline"
+                    className="bg-background border-2 border-orange-500 text-orange-600 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-600"
                   >
                     <Crown className="w-4 h-4 mr-2" />
                     Upgrade to Premium
