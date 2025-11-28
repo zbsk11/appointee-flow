@@ -120,10 +120,34 @@ serve(async (req) => {
           break;
         }
 
+        // Remove from any shops
+        const { error: shopRemovalError } = await supabase
+          .from('shop_members')
+          .delete()
+          .eq('business_id', business.id);
+
+        if (shopRemovalError) {
+          console.error('Error removing from shops:', shopRemovalError);
+        } else {
+          console.log('Removed business from all shops');
+        }
+
+        // Disable all smart pricing rules
+        const { error: pricingError } = await supabase
+          .from('pricing_rules')
+          .update({ active: false })
+          .eq('business_id', business.id);
+
+        if (pricingError) {
+          console.error('Error disabling pricing rules:', pricingError);
+        } else {
+          console.log('Disabled all pricing rules');
+        }
+
         const { error: updateError } = await supabase
           .from('businesses')
           .update({
-            subscription_plan: 'free',
+            subscription_plan: 'basic_monthly',
             subscription_status: 'canceled',
             stripe_subscription_id: null,
           })
