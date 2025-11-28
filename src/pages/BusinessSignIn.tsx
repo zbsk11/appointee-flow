@@ -27,6 +27,10 @@ export default function BusinessSignIn() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
 
+  // Check for redirect parameter in URL
+  const searchParams = new URLSearchParams(window.location.search);
+  const redirectTo = searchParams.get('redirect') || '/portal/dashboard';
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
       ...formData,
@@ -56,7 +60,7 @@ export default function BusinessSignIn() {
       if (isAdmin) {
         navigate("/admin/dashboard");
       } else {
-        navigate("/portal/dashboard");
+        navigate(redirectTo);
       }
     } catch (error: any) {
       console.error("Sign in error:", error);

@@ -5,9 +5,12 @@ import { MarketingNavigation } from "@/components/MarketingNavigation";
 import { Footer } from "@/components/Footer";
 import { CTASection } from "@/components/CTASection";
 import { NewsletterSection } from "@/components/NewsletterSection";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
 
 export function Pricing() {
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const [billingPeriod, setBillingPeriod] = useState<"monthly" | "yearly">("yearly");
 
   const freePlanFeatures = [
@@ -36,6 +39,16 @@ export function Pricing() {
 
   const monthlyPrice = 12;
   const yearlyPricePerMonth = 10;
+
+  const handleUpgradeClick = () => {
+    if (user) {
+      // User is signed in, go to upgrade page
+      navigate("/portal/upgrade");
+    } else {
+      // User is not signed in, redirect to sign-in with return URL
+      navigate("/business-signin?redirect=/portal/upgrade");
+    }
+  };
 
   return (
     <div className="min-h-screen bg-white">
@@ -173,13 +186,12 @@ export function Pricing() {
               )}
               {billingPeriod === "monthly" && <div className="mb-4 md:mb-6" />}
 
-              <Link to="/enroll/basics" className="w-full relative z-10">
-                <Button 
-                  className="w-full rounded-full py-4 md:py-6 bg-white text-[#1A1A1A] hover:bg-[#F5F5F5] font-medium text-xs md:text-sm"
-                >
-                  Upgrade
-                </Button>
-              </Link>
+              <Button 
+                onClick={handleUpgradeClick}
+                className="w-full rounded-full py-4 md:py-6 bg-white text-[#1A1A1A] hover:bg-[#F5F5F5] font-medium text-xs md:text-sm relative z-10"
+              >
+                Upgrade
+              </Button>
             </div>
 
             {/* Business Plan */}
