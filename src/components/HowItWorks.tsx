@@ -158,7 +158,7 @@ export function HowItWorks() {
           <div className="lg:hidden bg-white relative">
             <div className="relative overflow-hidden">
               {/* Icon - Top */}
-              <div className="text-center mb-6 px-5 pt-6">
+              <div className="text-center mb-3 px-5 pt-6">
                 <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full transition-all duration-500 ${
                   isAnimating ? 'scale-90 opacity-50' : 'scale-100 opacity-100'
                 } bg-[#6B9FFF] text-white`}>
@@ -170,7 +170,7 @@ export function HowItWorks() {
               </div>
 
               {/* Card Container with Side Arrows */}
-              <div className="relative mb-6">
+              <div className="relative mb-3">
                 {/* Left Arrow */}
                 <button
                   onClick={prevStep}
