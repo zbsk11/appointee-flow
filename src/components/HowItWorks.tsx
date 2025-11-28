@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { UserPlus, Link2, Calendar, TrendingUp, Check } from "lucide-react";
+import { UserPlus, Link2, Calendar, TrendingUp, Check, ChevronLeft, ChevronRight } from "lucide-react";
 
 export function HowItWorks() {
   const [currentStep, setCurrentStep] = useState(0);
@@ -16,6 +16,23 @@ export function HowItWorks() {
 
     return () => clearInterval(interval);
   }, []);
+
+  const goToStep = (step: number) => {
+    if (step === currentStep) return;
+    setIsAnimating(true);
+    setTimeout(() => {
+      setCurrentStep(step);
+      setIsAnimating(false);
+    }, 300);
+  };
+
+  const nextStep = () => {
+    goToStep((currentStep + 1) % 4);
+  };
+
+  const prevStep = () => {
+    goToStep((currentStep - 1 + 4) % 4);
+  };
 
   const steps = [
     {
@@ -60,32 +77,34 @@ export function HowItWorks() {
           </p>
         </div>
 
-        {/* Steps - Mobile: Vertical, Desktop: Horizontal */}
+        {/* Steps - Mobile: Slider, Desktop: Horizontal */}
         <div className="relative">
-          {/* Desktop: Horizontal Layout */}
+          {/* Desktop: Horizontal Layout with Wave Pattern */}
           <div className="hidden lg:grid lg:grid-cols-4 gap-8 relative">
             {steps.map((step, index) => (
               <div key={index} className="relative">
-                {/* Connecting Line */}
+                {/* Connecting Line - Wave Pattern: above, below, above */}
                 {index < steps.length - 1 && (
-                  <div className="absolute top-[120px] left-[calc(50%+80px)] w-[calc(100%-160px)] h-[2px] flex items-center z-0">
+                  <div className={`absolute ${
+                    index === 0 ? 'top-[-40px]' : index === 1 ? 'bottom-[-40px]' : 'top-[-40px]'
+                  } left-[calc(50%+80px)] w-[calc(100%-160px)] h-[2px] flex items-center z-10`}>
                     {/* Dotted path */}
-                    <svg className="w-full h-16" viewBox="0 0 200 64" preserveAspectRatio="none">
+                    <svg className="w-full h-20" viewBox="0 0 200 80" preserveAspectRatio="none">
                       <path
-                        d="M 0 32 Q 50 0, 100 32 T 200 32"
+                        d={index === 1 ? "M 0 40 Q 50 80, 100 40 T 200 40" : "M 0 40 Q 50 0, 100 40 T 200 40"}
                         fill="none"
                         stroke="#E5E7EB"
-                        strokeWidth="2"
-                        strokeDasharray="6,6"
+                        strokeWidth="3"
+                        strokeDasharray="8,8"
                         className="transition-all duration-1000"
                       />
                       {currentStep === index && (
                         <path
-                          d="M 0 32 Q 50 0, 100 32 T 200 32"
+                          d={index === 1 ? "M 0 40 Q 50 80, 100 40 T 200 40" : "M 0 40 Q 50 0, 100 40 T 200 40"}
                           fill="none"
                           stroke="#6B9FFF"
-                          strokeWidth="2"
-                          strokeDasharray="6,6"
+                          strokeWidth="3"
+                          strokeDasharray="8,8"
                           className="animate-[dash_2s_linear_infinite]"
                           style={{
                             strokeDashoffset: 0,
@@ -96,11 +115,10 @@ export function HowItWorks() {
                     </svg>
                     {/* Arrow */}
                     <div className={`absolute right-0 transform translate-x-1/2 transition-all duration-500 ${
-                      currentStep === index ? 'text-gray-900 scale-110' : 'text-gray-300'
+                      currentStep === index ? 'text-[#6B9FFF] scale-125' : 'text-gray-300'
                     }`}>
-                      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
-                        <path d="M10 0 L10 14 L6 10 M10 14 L14 10" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" />
-                        <circle cx="10" cy="16" r="2" fill="currentColor" />
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 4 L12 18 M12 18 L8 14 M12 18 L16 14" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </div>
                   </div>
@@ -134,63 +152,68 @@ export function HowItWorks() {
             ))}
           </div>
 
-          {/* Mobile: Vertical Layout */}
-          <div className="lg:hidden space-y-8">
-            {steps.map((step, index) => (
-              <div key={index} className="relative">
-                {/* Connecting Line */}
-                {index < steps.length - 1 && (
-                  <div className="absolute left-[24px] top-[280px] w-[2px] h-[calc(100%-240px)] z-0">
-                    <div className={`w-full h-full border-l-2 border-dashed transition-colors duration-500 ${
-                      currentStep === index ? 'border-gray-900' : 'border-gray-300'
-                    }`} />
-                    {/* Arrow */}
-                    <div className={`absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2 transition-all duration-500 ${
-                      currentStep === index ? 'text-gray-900 scale-110' : 'text-gray-400'
-                    }`}>
-                      ↓
-                    </div>
-                  </div>
-                )}
-
-                {/* Step Content */}
-                <div className="relative z-10 flex gap-4">
-                  {/* Step Number */}
-                  <div className={`flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center font-semibold transition-all duration-500 ${
-                    currentStep === index 
-                      ? 'bg-[#6B9FFF] text-white scale-110' 
-                      : 'bg-gray-100 text-gray-600'
-                  }`}>
-                    <step.icon className="w-6 h-6" />
-                  </div>
-
-                  {/* Content */}
-                  <div className="flex-1">
-                    <h3 className="text-base font-semibold text-[#1A1A1A] mb-2">{step.title}</h3>
-                    <p className="text-sm text-[#6A6A6A] mb-4 leading-relaxed">{step.description}</p>
-                    
-                    {/* Demo Area */}
-                    <div className={`bg-white rounded-xl border-2 p-4 h-[200px] flex items-center justify-center transition-all duration-500 ${
-                      currentStep === index 
-                        ? 'border-gray-900 shadow-lg shadow-gray-200' 
-                        : 'border-gray-200 shadow-sm'
-                    }`}>
-                      {step.demo}
-                    </div>
-                  </div>
+          {/* Mobile/Tablet: Slider Layout */}
+          <div className="lg:hidden">
+            <div className="relative overflow-hidden">
+              {/* Step Info - Animates */}
+              <div className="text-center mb-6">
+                <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full mb-4 transition-all duration-500 ${
+                  isAnimating ? 'scale-90 opacity-50' : 'scale-100 opacity-100'
+                } bg-[#6B9FFF] text-white`}>
+                  {(() => {
+                    const StepIcon = steps[currentStep].icon;
+                    return <StepIcon className="w-8 h-8" />;
+                  })()}
                 </div>
+                <h3 className={`text-xl font-semibold text-[#1A1A1A] mb-2 transition-all duration-300 ${
+                  isAnimating ? 'opacity-0 translate-y-2' : 'opacity-100 translate-y-0'
+                }`}>
+                  {steps[currentStep].title}
+                </h3>
+                <p className={`text-sm text-[#6A6A6A] leading-relaxed transition-all duration-300 ${
+                  isAnimating ? 'opacity-0 translate-y-2' : 'opacity-100 translate-y-0'
+                }`}>
+                  {steps[currentStep].description}
+                </p>
               </div>
-            ))}
+
+              {/* Demo Area - Animates */}
+              <div className={`bg-white rounded-xl border-2 border-gray-900 shadow-lg shadow-gray-200 p-6 h-[280px] flex items-center justify-center mb-6 transition-all duration-300 ${
+                isAnimating ? 'opacity-0 scale-95' : 'opacity-100 scale-100'
+              }`}>
+                {steps[currentStep].demo}
+              </div>
+
+              {/* Navigation Arrows */}
+              <div className="flex items-center justify-center gap-4 mb-4">
+                <button
+                  onClick={prevStep}
+                  className="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
+                  aria-label="Previous step"
+                >
+                  <ChevronLeft className="w-5 h-5 text-gray-700" />
+                </button>
+                <button
+                  onClick={nextStep}
+                  className="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
+                  aria-label="Next step"
+                >
+                  <ChevronRight className="w-5 h-5 text-gray-700" />
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* Progress Dots */}
-          <div className="flex justify-center gap-2 mt-8 md:mt-12">
+          <div className="flex justify-center gap-2 mt-8">
             {steps.map((_, index) => (
-              <div
+              <button
                 key={index}
+                onClick={() => goToStep(index)}
                 className={`h-2 rounded-full transition-all duration-500 ${
                   currentStep === index ? 'w-8 bg-gray-900' : 'w-2 bg-gray-300'
                 }`}
+                aria-label={`Go to step ${index + 1}`}
               />
             ))}
           </div>
