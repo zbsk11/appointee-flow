@@ -1,9 +1,15 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Menu, LogIn } from "lucide-react";
+import { Menu, LogIn, HelpCircle, Store, Tag } from "lucide-react";
 import { Link } from "react-router-dom";
 import { MobileMenuSheet } from "@/components/MobileMenuSheet";
 import { useIsMobile } from "@/hooks/use-mobile";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -35,14 +41,59 @@ export function Navigation() {
           
           {/* Right side navigation */}
           <div className="flex items-center gap-2 md:gap-3">
-            {/* Menu Button */}
-            <Button 
-              variant="ghost" 
-              onClick={() => setIsMenuOpen(true)}
-              className="rounded-full hover:bg-white/10"
-            >
-              <Menu className="h-5 w-5" />
-            </Button>
+            {/* Menu - Mobile shows sheet, Desktop shows dropdown */}
+            {isMobile ? (
+              <Button 
+                variant="ghost" 
+                onClick={() => setIsMenuOpen(true)}
+                className="rounded-full hover:bg-white/10"
+              >
+                <Menu className="h-5 w-5" />
+              </Button>
+            ) : (
+              <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+                <DropdownMenuTrigger asChild>
+                  <Button 
+                    variant="ghost" 
+                    className="bg-white border border-gray-200 text-gray-900 hover:bg-gray-50 rounded-full px-4 py-2 font-medium text-sm"
+                  >
+                    Menu
+                    <Menu className="h-4 w-4 ml-2" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56 bg-white border border-gray-200 rounded-xl z-50 p-2">
+                  <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
+                    <Link to="/help" className="w-full flex items-center gap-2">
+                      <HelpCircle className="h-4 w-4" />
+                      Help and support
+                    </Link>
+                  </DropdownMenuItem>
+                  
+                  <div className="my-2 border-t border-gray-200"></div>
+                  
+                  <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
+                    <Link to="/" className="w-full flex items-center gap-2">
+                      <Store className="h-4 w-4" />
+                      For businesses
+                    </Link>
+                  </DropdownMenuItem>
+                  
+                  <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
+                    <Link to="/pricing" className="w-full flex items-center gap-2">
+                      <Tag className="h-4 w-4" />
+                      Pricing
+                    </Link>
+                  </DropdownMenuItem>
+                  
+                  <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
+                    <Link to="/business-signin" className="w-full flex items-center gap-2">
+                      <LogIn className="h-4 w-4" />
+                      Login
+                    </Link>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
 
             {/* Log In Button */}
             <Link to="/business-signin" className="hidden md:block">

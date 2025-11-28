@@ -1,4 +1,4 @@
-import { X, ChevronRight, Globe } from "lucide-react";
+import { ChevronRight, Globe } from "lucide-react";
 import { Link } from "react-router-dom";
 import {
   Sheet,
@@ -21,17 +21,9 @@ export function MobileMenuSheet({ isOpen, onClose, variant }: MobileMenuSheetPro
       <SheetContent side="right" className="w-full p-0 flex flex-col">
         {/* Header */}
         <SheetHeader className="p-6 pb-4">
-          <div className="flex items-center justify-between">
-            <SheetTitle className="text-2xl font-semibold">
-              {isBusinessView ? "For businesses" : "For customers"}
-            </SheetTitle>
-            <button
-              onClick={onClose}
-              className="rounded-full p-2 hover:bg-gray-100 transition-colors"
-            >
-              <X className="h-6 w-6" />
-            </button>
-          </div>
+          <SheetTitle className="text-2xl font-semibold">
+            {isBusinessView ? "For businesses" : "For customers"}
+          </SheetTitle>
         </SheetHeader>
 
         {/* Menu Content */}
