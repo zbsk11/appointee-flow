@@ -270,7 +270,7 @@ export default function SmartPricing() {
   }
 
   const plan = business?.subscription_plan?.toLowerCase() || 'basic';
-  const hasAccess = plan.includes('standard') || plan.includes('premium') || plan.includes('advanced');
+  const hasAccess = plan.includes('premium'); // Only Premium plan has access
   const hasActiveRules = rules.some(rule => rule.active);
 
   // Show upgrade message if they don't have access (regardless of whether they have rules)
