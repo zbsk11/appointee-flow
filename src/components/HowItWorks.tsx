@@ -4,8 +4,11 @@ import { UserPlus, Link2, Calendar, TrendingUp, Check, ChevronLeft, ChevronRight
 export function HowItWorks() {
   const [currentStep, setCurrentStep] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
+    if (isPaused) return;
+    
     const interval = setInterval(() => {
       setIsAnimating(true);
       setTimeout(() => {
@@ -15,10 +18,11 @@ export function HowItWorks() {
     }, 4000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [isPaused]);
 
   const goToStep = (step: number) => {
     if (step === currentStep) return;
+    setIsPaused(true);
     setIsAnimating(true);
     setTimeout(() => {
       setCurrentStep(step);
@@ -27,10 +31,12 @@ export function HowItWorks() {
   };
 
   const nextStep = () => {
+    setIsPaused(true);
     goToStep((currentStep + 1) % 4);
   };
 
   const prevStep = () => {
+    setIsPaused(true);
     goToStep((currentStep - 1 + 4) % 4);
   };
 
@@ -162,7 +168,7 @@ export function HowItWorks() {
                 {/* Left Arrow */}
                 <button
                   onClick={prevStep}
-                  className="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white hover:bg-gray-100 flex items-center justify-center transition-colors shadow-md"
+                  className="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white hover:bg-gray-100 flex items-center justify-center transition-colors"
                   aria-label="Previous step"
                 >
                   <ChevronLeft className="w-5 h-5 text-gray-700" />
@@ -180,7 +186,7 @@ export function HowItWorks() {
                 {/* Right Arrow */}
                 <button
                   onClick={nextStep}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white hover:bg-gray-100 flex items-center justify-center transition-colors shadow-md"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white hover:bg-gray-100 flex items-center justify-center transition-colors"
                   aria-label="Next step"
                 >
                   <ChevronRight className="w-5 h-5 text-gray-700" />
