@@ -37,17 +37,6 @@ export function FAQs() {
             />
 
             <TutorialCard
-              title="How to Create Recurring Breaks"
-              demoType="recurring"
-              steps={[
-                { text: "Select which days of the week you want the break to repeat", highlight: "Mon-Fri" },
-                { text: "Set the start and end times for your recurring break" },
-                { text: "Review the pattern confirmation message" },
-                { text: "Click 'Create Pattern' to apply to all selected weekdays" }
-              ]}
-            />
-
-            <TutorialCard
               title="How to Add a New Service"
               demoType="service"
               steps={[
@@ -77,17 +66,6 @@ export function FAQs() {
                 { text: "Set your opening and closing times for each active day" },
                 { text: "Review all days to ensure your schedule is correct" },
                 { text: "Click 'Save Hours' to update your business availability" }
-              ]}
-            />
-
-            <TutorialCard
-              title="How to Manage Bookings"
-              demoType="bookings"
-              steps={[
-                { text: "View your daily appointment list in chronological order" },
-                { text: "Click on any booking to see full customer details" },
-                { text: "Update booking status from pending to confirmed" },
-                { text: "Send automatic confirmations to customers via email", highlight: "Automated" }
               ]}
             />
           </div>
