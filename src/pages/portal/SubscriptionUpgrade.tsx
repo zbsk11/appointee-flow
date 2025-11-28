@@ -164,15 +164,15 @@ export default function SubscriptionUpgrade() {
 
       {/* Current Plan Badge */}
       {isPremium && (
-        <Card className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/20 dark:to-orange-950/20 border-amber-200">
+        <Card className="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-950/20 dark:to-purple-900/20 border-purple-300 dark:border-purple-700">
           <CardContent className="p-4 md:p-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 md:w-12 md:h-12 bg-amber-100 dark:bg-amber-900/50 rounded-full flex items-center justify-center flex-shrink-0">
-                <Crown className="w-5 h-5 md:w-6 md:h-6 text-amber-600 dark:text-amber-500" />
+              <div className="w-10 h-10 md:w-12 md:h-12 bg-purple-100 dark:bg-purple-900/50 rounded-full flex items-center justify-center flex-shrink-0">
+                <Crown className="w-5 h-5 md:w-6 md:h-6 text-purple-600 dark:text-purple-400" />
               </div>
               <div>
-                <h3 className="text-sm md:text-base font-semibold text-amber-900 dark:text-amber-100">Premium Plan Active</h3>
-                <p className="text-xs md:text-sm text-amber-800 dark:text-amber-200">
+                <h3 className="text-sm md:text-base font-semibold text-purple-900 dark:text-purple-100">Premium Plan Active</h3>
+                <p className="text-xs md:text-sm text-purple-800 dark:text-purple-200">
                   You have access to all premium features
                 </p>
               </div>
