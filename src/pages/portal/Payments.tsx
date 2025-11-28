@@ -404,6 +404,8 @@ export default function Payments() {
 
   const stats = getStats();
   const isStripeConnected = !!stripeAccount?.stripe_account_id;
+  const plan = business?.subscription_plan?.toLowerCase() || 'basic';
+  const hasPaidPlan = plan.includes('premium') || plan.includes('standard') || plan.includes('advanced');
 
   return (
     <div className="w-full max-w-[1400px] mx-auto p-4 sm:p-6 space-y-4 sm:space-y-6 overflow-x-hidden">
@@ -416,7 +418,7 @@ export default function Payments() {
       </div>
 
       {/* Stripe Account Management */}
-      <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/20 dark:to-indigo-950/20 border-blue-200 dark:border-blue-800">
+      <Card className={`bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/20 dark:to-indigo-950/20 border-blue-200 dark:border-blue-800 ${!hasPaidPlan && !isStripeConnected ? 'opacity-60' : ''}`}>
         <CardHeader>
           <div className="flex flex-col gap-4">
             <div className="flex items-start gap-3">
@@ -439,25 +441,38 @@ export default function Payments() {
                   )}
                 </CardTitle>
                 <CardDescription className="text-xs sm:text-sm mt-1">
-                  {isStripeConnected 
-                    ? stripeAccountStatus?.account?.chargesEnabled 
-                      ? "Your Stripe account is active and ready to accept payments"
-                      : "Complete onboarding to start accepting payments"
-                    : "Create a Stripe account to accept online payments and deposits"
+                  {!hasPaidPlan && !isStripeConnected
+                    ? "Online payments are a premium feature. Upgrade your plan to accept online payments."
+                    : isStripeConnected 
+                      ? stripeAccountStatus?.account?.chargesEnabled 
+                        ? "Your Stripe account is active and ready to accept payments"
+                        : "Complete onboarding to start accepting payments"
+                      : "Create a Stripe account to accept online payments and deposits"
                   }
                 </CardDescription>
               </div>
             </div>
             <div className="flex flex-wrap gap-2 justify-end sm:justify-start">
               {!isStripeConnected ? (
-                <Button 
-                  onClick={handleCreateStripeAccount} 
-                  disabled={creatingAccount}
-                  className="bg-primary hover:bg-primary/90 text-xs sm:text-sm h-9"
-                >
-                  <Building2 className="w-4 h-4 mr-1.5" />
-                  {creatingAccount ? "Creating..." : "Create Account"}
-                </Button>
+                !hasPaidPlan ? (
+                  <Button 
+                    onClick={() => window.location.href = '/portal/upgrade'}
+                    variant="outline"
+                    className="bg-background border-2 border-orange-500 text-orange-600 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-600 text-xs sm:text-sm h-9"
+                  >
+                    <AlertCircle className="w-4 h-4 mr-1.5" />
+                    Upgrade to Enable
+                  </Button>
+                ) : (
+                  <Button 
+                    onClick={handleCreateStripeAccount} 
+                    disabled={creatingAccount}
+                    className="bg-primary hover:bg-primary/90 text-xs sm:text-sm h-9"
+                  >
+                    <Building2 className="w-4 h-4 mr-1.5" />
+                    {creatingAccount ? "Creating..." : "Create Account"}
+                  </Button>
+                )
               ) : !stripeAccountStatus?.account?.chargesEnabled ? (
                 <Button 
                   onClick={() => handleStartOnboarding(stripeAccount.stripe_account_id)} 
@@ -603,6 +618,14 @@ export default function Payments() {
           <div>
             <CardTitle className="text-base sm:text-lg">Payment Method</CardTitle>
             <CardDescription className="text-xs sm:text-sm">Choose how you want customers to pay for bookings</CardDescription>
+            {!hasPaidPlan && (
+              <div className="mt-2 flex items-center gap-2 p-2 bg-orange-50 dark:bg-orange-950/30 rounded-md border border-orange-200 dark:border-orange-800">
+                <AlertCircle className="w-4 h-4 text-orange-600 flex-shrink-0" />
+                <p className="text-xs text-orange-800 dark:text-orange-300">
+                  Online payment options require a paid plan and Stripe account.
+                </p>
+              </div>
+            )}
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -624,12 +647,13 @@ export default function Payments() {
             </div>
 
             {/* Deposit */}
-            <div className={`flex items-start space-x-3 p-3 sm:p-4 rounded-lg border-2 hover:bg-accent/50 transition-colors ${!isStripeConnected && 'opacity-50'}`}>
-              <RadioGroupItem value="deposit" id="deposit" disabled={!isStripeConnected} className="mt-1" />
+            <div className={`flex items-start space-x-3 p-3 sm:p-4 rounded-lg border-2 hover:bg-accent/50 transition-colors ${(!isStripeConnected || !hasPaidPlan) && 'opacity-50'}`}>
+              <RadioGroupItem value="deposit" id="deposit" disabled={!isStripeConnected || !hasPaidPlan} className="mt-1" />
               <div className="flex-1">
                 <Label htmlFor="deposit" className="text-sm sm:text-base font-semibold cursor-pointer flex items-center gap-2">
                   Deposit Required
                   {!isStripeConnected && <Badge variant="outline" className="text-xs">Requires Stripe</Badge>}
+                  {!hasPaidPlan && <Badge variant="outline" className="text-xs bg-orange-100 text-orange-700 border-orange-300">Paid Plan</Badge>}
                 </Label>
                 <p className="text-xs sm:text-sm text-muted-foreground mt-1">
                   Customers pay a deposit online to secure their booking. Remaining balance paid at venue.
@@ -658,12 +682,13 @@ export default function Payments() {
             </div>
 
             {/* Full Payment */}
-            <div className={`flex items-start space-x-3 p-3 sm:p-4 rounded-lg border-2 hover:bg-accent/50 transition-colors ${!isStripeConnected && 'opacity-50'}`}>
-              <RadioGroupItem value="full_payment" id="full_payment" disabled={!isStripeConnected} className="mt-1" />
+            <div className={`flex items-start space-x-3 p-3 sm:p-4 rounded-lg border-2 hover:bg-accent/50 transition-colors ${(!isStripeConnected || !hasPaidPlan) && 'opacity-50'}`}>
+              <RadioGroupItem value="full_payment" id="full_payment" disabled={!isStripeConnected || !hasPaidPlan} className="mt-1" />
               <div className="flex-1">
                 <Label htmlFor="full_payment" className="text-sm sm:text-base font-semibold cursor-pointer flex items-center gap-2">
                   Full Payment Online
                   {!isStripeConnected && <Badge variant="outline" className="text-xs">Requires Stripe</Badge>}
+                  {!hasPaidPlan && <Badge variant="outline" className="text-xs bg-orange-100 text-orange-700 border-orange-300">Paid Plan</Badge>}
                 </Label>
                 <p className="text-xs sm:text-sm text-muted-foreground mt-1">
                   Customers pay the full amount online when booking. No payment needed at venue.
