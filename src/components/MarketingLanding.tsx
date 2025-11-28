@@ -534,16 +534,6 @@ export function MarketingLanding() {
             </div>
           </div>
 
-          {/* Integration Logos - Using Lucide Icons */}
-          <div className="flex flex-wrap items-center justify-center gap-8 md:gap-12 opacity-30">
-            <Workflow className="w-16 h-6 text-[#5E5E5E]" />
-            <MessageCircle className="w-16 h-6 text-[#5E5E5E]" />
-            <GraduationCap className="w-16 h-6 text-[#5E5E5E]" />
-            <CheckSquare className="w-16 h-6 text-[#5E5E5E]" />
-            <Briefcase className="w-16 h-6 text-[#5E5E5E]" />
-            <FileText className="w-16 h-6 text-[#5E5E5E]" />
-            <Video className="w-16 h-6 text-[#5E5E5E]" />
-          </div>
         </div>
       </section>
 
@@ -660,7 +650,7 @@ export function MarketingLanding() {
             {/* Cards Layout */}
             <div className="flex flex-col lg:flex-row gap-4 md:gap-6">
               {/* Left: Tall Vertical Card - Build Your Page */}
-              <div className="lg:w-[35%] rounded-xl md:rounded-2xl p-5 md:p-8 border border-gray-200 relative overflow-hidden min-h-[320px] md:min-h-[480px]" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
+              <div className="lg:w-[35%] rounded-none md:rounded-2xl p-5 md:p-8 border-0 md:border border-gray-200 relative overflow-hidden h-[500px] md:min-h-[480px] w-full" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
                 {/* Text at top */}
                 <div className="relative z-10">
                   <h3 className="text-base md:text-2xl font-semibold bg-gradient-to-r from-blue-600 via-blue-500 to-blue-400 bg-clip-text text-transparent mb-1 md:mb-2">Fully Customizable</h3>
@@ -679,17 +669,17 @@ export function MarketingLanding() {
               {/* Right: Stacked Layout */}
               <div className="lg:w-[65%] flex flex-col gap-4 md:gap-6">
                 {/* 4-Step Booking Card - Full Width Horizontal */}
-                <div className="rounded-xl md:rounded-2xl p-4 md:p-6 border border-gray-200" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
-                  <div className="flex flex-col md:flex-row gap-3 md:gap-4 items-start">
+                <div className="rounded-none md:rounded-2xl p-4 md:p-6 border-0 md:border border-gray-200 relative overflow-hidden h-[500px] md:h-auto w-full" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
+                  <div className="flex flex-col md:flex-row gap-3 md:gap-4 items-start h-full">
                     <div className="md:w-1/3">
                       <h3 className="text-sm md:text-xl font-semibold text-[#1A1A1A] mb-1 md:mb-2">4-Step Booking</h3>
                       <p className="text-[8px] md:text-xs text-[#5E5E5E] leading-relaxed">
                         Ultra-fast booking flow that guides customers smoothly from service to confirmation.
                       </p>
                     </div>
-                    <div className="md:w-2/3 w-full">
+                    <div className="md:w-2/3 w-full flex-1 md:flex-none flex items-end">
                       {/* Booking Interface Preview */}
-                      <div className="bg-white rounded-lg md:rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+                      <div className="bg-white rounded-t-lg md:rounded-xl border border-gray-200 overflow-hidden w-full" style={{ boxShadow: '0 -4px 20px rgba(0, 0, 0, 0.15)' }}>
                         {/* Progress Bar */}
                         <div className="flex items-center justify-center gap-1 md:gap-1.5 px-2 md:px-4 py-1.5 md:py-2.5 border-b border-gray-100 text-[6px] md:text-[7px]">
                           <div className="flex items-center gap-0.5">
@@ -781,9 +771,9 @@ export function MarketingLanding() {
                 </div>
 
                 {/* Bottom Row: Shops and RSVT */}
-                <div className="grid grid-cols-2 gap-3 md:gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
                   {/* Shops Card */}
-                  <div className="rounded-xl md:rounded-2xl border border-gray-200 relative overflow-hidden min-h-[180px] md:min-h-[280px]" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
+                  <div className="rounded-none md:rounded-2xl border-0 md:border border-gray-200 relative overflow-hidden h-[500px] md:min-h-[280px] w-full" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
                     <div className="p-4 md:p-8 pb-0 relative z-10">
                       <h3 className="text-sm md:text-xl font-semibold text-[#1A1A1A] mb-1 md:mb-2">Shops</h3>
                       <p className="text-[8px] md:text-xs text-[#5E5E5E] leading-relaxed">
@@ -798,7 +788,7 @@ export function MarketingLanding() {
                   </div>
 
                   {/* RSVT Brand Card - Light Blue Gradient */}
-                  <div className="bg-gradient-to-br from-[#A5C8FF] via-[#C5DBFF] to-[#E0EBFF] rounded-xl md:rounded-2xl p-4 md:p-8 border border-blue-200 relative overflow-hidden flex flex-col justify-between min-h-[180px] md:min-h-[280px]">
+                  <div className="bg-gradient-to-br from-[#A5C8FF] via-[#C5DBFF] to-[#E0EBFF] rounded-none md:rounded-2xl p-4 md:p-8 border-0 md:border border-blue-200 relative overflow-hidden flex flex-col justify-between h-[500px] md:min-h-[280px] w-full">
                     {/* Large faded RSVT text in background */}
                     <div 
                       className="absolute top-2 md:top-4 left-1/2 -translate-x-1/2 text-[40px] md:text-[90px] font-bold leading-none pointer-events-none"
