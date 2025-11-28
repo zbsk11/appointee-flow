@@ -405,7 +405,7 @@ export default function Payments() {
   const stats = getStats();
   const isStripeConnected = !!stripeAccount?.stripe_account_id;
   const plan = business?.subscription_plan?.toLowerCase() || 'basic';
-  const hasPaidPlan = plan.includes('premium') || plan.includes('standard') || plan.includes('advanced');
+  const hasPaidPlan = plan.includes('premium'); // Only Premium plan has Stripe access
 
   return (
     <div className="w-full max-w-[1400px] mx-auto p-4 sm:p-6 space-y-4 sm:space-y-6 overflow-x-hidden">
