@@ -1,22 +1,39 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { UserPlus, Menu, HelpCircle, ArrowRight, Globe } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { UserPlus, Menu, HelpCircle, ArrowRight, Globe, LogOut, User } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { MobileMenuSheet } from "@/components/MobileMenuSheet";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useBusinessProfile } from "@/hooks/useBusinessProfile";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 
 export function MarketingNavigation() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const isMobile = useIsMobile();
   const isLandingPage = location.pathname === "/";
+  const { businessName, isAuthenticated, loading } = useBusinessProfile();
+
+  const handleSignOut = async () => {
+    try {
+      await supabase.auth.signOut();
+      toast.success("Signed out successfully");
+      navigate("/");
+    } catch (error) {
+      console.error("Error signing out:", error);
+      toast.error("Failed to sign out");
+    }
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -73,13 +90,29 @@ export function MarketingNavigation() {
             {/* Menu - Mobile shows sheet, Desktop shows dropdown */}
             {isMobile ? (
               <>
-                <Link to="/enroll/basics">
-                  <Button 
-                    className="rounded-full px-4 h-8 font-medium bg-[#1A1A1A] text-white hover:bg-[#111111] inline-flex items-center gap-1 text-xs"
-                  >
-                    <span>Sign Up</span>
-                  </Button>
-                </Link>
+                {!loading && (
+                  <>
+                    {isAuthenticated && businessName ? (
+                      <Link to="/portal/dashboard">
+                        <Button 
+                          className="rounded-full px-4 h-8 font-medium text-white hover:bg-[rgb(120,165,235)] inline-flex items-center gap-1 text-xs"
+                          style={{ backgroundColor: 'rgb(139, 184, 255)' }}
+                        >
+                          <User className="h-3 w-3" />
+                          <span>Continue</span>
+                        </Button>
+                      </Link>
+                    ) : (
+                      <Link to="/enroll/basics">
+                        <Button 
+                          className="rounded-full px-4 h-8 font-medium bg-[#1A1A1A] text-white hover:bg-[#111111] inline-flex items-center gap-1 text-xs"
+                        >
+                          <span>Sign Up</span>
+                        </Button>
+                      </Link>
+                    )}
+                  </>
+                )}
                 <Button 
                   variant="ghost" 
                   onClick={() => setIsMenuOpen(true)}
@@ -116,13 +149,30 @@ export function MarketingNavigation() {
                       English
                     </DropdownMenuItem>
                     
-                    <div className="my-2 border-t border-gray-200"></div>
+                    <DropdownMenuSeparator className="my-2" />
                     
-                    <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                      <Link to="/business-signin" className="w-full" style={{ color: 'rgb(139, 184, 255)' }}>
-                        Login or signup
-                      </Link>
-                    </DropdownMenuItem>
+                    {/* Continue as Business / Login */}
+                    {!loading && (
+                      <>
+                        {isAuthenticated && businessName ? (
+                          <DropdownMenuItem asChild className="cursor-pointer rounded-lg">
+                            <Link 
+                              to="/portal/dashboard" 
+                              className="w-full flex items-center gap-2 bg-[rgb(139,184,255)] hover:bg-[rgb(120,165,235)] text-white font-medium px-3 py-2"
+                            >
+                              <User className="h-4 w-4" />
+                              Continue as {businessName}
+                            </Link>
+                          </DropdownMenuItem>
+                        ) : (
+                          <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
+                            <Link to="/business-signin" className="w-full" style={{ color: 'rgb(139, 184, 255)' }}>
+                              Login or signup
+                            </Link>
+                          </DropdownMenuItem>
+                        )}
+                      </>
+                    )}
                     
                     <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
                       <Link to="/contact" className="w-full">
@@ -154,7 +204,21 @@ export function MarketingNavigation() {
                       </Link>
                     </DropdownMenuItem>
                     
-                    <div className="my-2 border-t border-gray-200"></div>
+                    <DropdownMenuSeparator className="my-2" />
+                    
+                    {/* Sign out option - Only show when authenticated */}
+                    {isAuthenticated && (
+                      <>
+                        <DropdownMenuItem 
+                          onClick={handleSignOut}
+                          className="cursor-pointer hover:bg-red-50 rounded-lg text-red-600 font-medium"
+                        >
+                          <LogOut className="h-4 w-4 mr-2" />
+                          Sign out
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator className="my-2" />
+                      </>
+                    )}
                     
                     <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
                       <Link to={isLandingPage ? "/browse" : "/"} className="w-full flex items-center justify-between">
@@ -166,14 +230,30 @@ export function MarketingNavigation() {
                 </DropdownMenu>
 
                 {/* CTA Button - Desktop only */}
-                <Link to="/enroll/basics">
-                  <Button 
-                    className="rounded-full px-6 py-2.5 font-medium bg-[#1A1A1A] text-white hover:bg-[#111111] inline-flex items-center gap-2 text-sm"
-                  >
-                    <UserPlus className="h-4 w-4" />
-                    <span>Sign Up for Free</span>
-                  </Button>
-                </Link>
+                {!loading && (
+                  <>
+                    {isAuthenticated && businessName ? (
+                      <Link to="/portal/dashboard">
+                        <Button 
+                          className="rounded-full px-6 py-2.5 font-medium text-white hover:bg-[rgb(120,165,235)] inline-flex items-center gap-2 text-sm"
+                          style={{ backgroundColor: 'rgb(139, 184, 255)' }}
+                        >
+                          <User className="h-4 w-4" />
+                          <span>Continue as {businessName}</span>
+                        </Button>
+                      </Link>
+                    ) : (
+                      <Link to="/enroll/basics">
+                        <Button 
+                          className="rounded-full px-6 py-2.5 font-medium bg-[#1A1A1A] text-white hover:bg-[#111111] inline-flex items-center gap-2 text-sm"
+                        >
+                          <UserPlus className="h-4 w-4" />
+                          <span>Sign Up for Free</span>
+                        </Button>
+                      </Link>
+                    )}
+                  </>
+                )}
               </>
             )}
           </div>

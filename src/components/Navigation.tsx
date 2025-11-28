@@ -1,20 +1,37 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Menu, LogIn, HelpCircle, Globe, ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Menu, LogIn, HelpCircle, Globe, ArrowRight, LogOut, User } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import { MobileMenuSheet } from "@/components/MobileMenuSheet";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useBusinessProfile } from "@/hooks/useBusinessProfile";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 
 export function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const isMobile = useIsMobile();
+  const navigate = useNavigate();
+  const { businessName, isAuthenticated, loading } = useBusinessProfile();
+
+  const handleSignOut = async () => {
+    try {
+      await supabase.auth.signOut();
+      toast.success("Signed out successfully");
+      navigate("/");
+    } catch (error) {
+      console.error("Error signing out:", error);
+      toast.error("Failed to sign out");
+    }
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -66,6 +83,22 @@ export function Navigation() {
                     <h3 className="text-lg font-bold text-gray-900">For customers</h3>
                   </div>
                   
+                  {/* Continue as Business Name - Only show when authenticated */}
+                  {isAuthenticated && businessName && (
+                    <>
+                      <DropdownMenuItem asChild className="cursor-pointer rounded-lg">
+                        <Link 
+                          to="/portal/dashboard" 
+                          className="w-full flex items-center gap-2 bg-[rgb(139,184,255)] hover:bg-[rgb(120,165,235)] text-white font-medium px-3 py-2"
+                        >
+                          <User className="h-4 w-4" />
+                          Continue as {businessName}
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator className="my-2" />
+                    </>
+                  )}
+                  
                   <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
                     <Link to="/help" className="w-full flex items-center gap-2">
                       Help and support
@@ -83,7 +116,18 @@ export function Navigation() {
                     </Link>
                   </DropdownMenuItem>
                   
-                  <div className="my-2 border-t border-gray-200"></div>
+                  <DropdownMenuSeparator className="my-2" />
+                  
+                  {/* Sign out option - Only show when authenticated */}
+                  {isAuthenticated && (
+                    <DropdownMenuItem 
+                      onClick={handleSignOut}
+                      className="cursor-pointer hover:bg-red-50 rounded-lg text-red-600 font-medium"
+                    >
+                      <LogOut className="h-4 w-4 mr-2" />
+                      Sign out
+                    </DropdownMenuItem>
+                  )}
                   
                   <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
                     <Link to="/" className="w-full flex items-center justify-between">
@@ -95,15 +139,30 @@ export function Navigation() {
               </DropdownMenu>
             )}
 
-            {/* Log In Button */}
-            <Link to="/business-signin" className="hidden md:block">
-              <Button 
-                className="bg-gray-900 text-white hover:bg-gray-800 border-0 rounded-full font-medium text-sm px-3 py-1.5 md:px-4 md:py-2"
-              >
-                <LogIn className="h-3 w-3 md:h-4 md:w-4 md:mr-2" />
-                <span className="hidden md:inline">Log In</span>
-              </Button>
-            </Link>
+            {/* Log In / Continue Button */}
+            {!loading && (
+              <>
+                {isAuthenticated && businessName ? (
+                  <Link to="/portal/dashboard" className="hidden md:block">
+                    <Button 
+                      className="bg-[rgb(139,184,255)] text-white hover:bg-[rgb(120,165,235)] border-0 rounded-full font-medium text-sm px-3 py-1.5 md:px-4 md:py-2"
+                    >
+                      <User className="h-3 w-3 md:h-4 md:w-4 md:mr-2" />
+                      <span className="hidden md:inline">Continue as {businessName}</span>
+                    </Button>
+                  </Link>
+                ) : (
+                  <Link to="/business-signin" className="hidden md:block">
+                    <Button 
+                      className="bg-gray-900 text-white hover:bg-gray-800 border-0 rounded-full font-medium text-sm px-3 py-1.5 md:px-4 md:py-2"
+                    >
+                      <LogIn className="h-3 w-3 md:h-4 md:w-4 md:mr-2" />
+                      <span className="hidden md:inline">Log In</span>
+                    </Button>
+                  </Link>
+                )}
+              </>
+            )}
           </div>
         </div>
       </div>
