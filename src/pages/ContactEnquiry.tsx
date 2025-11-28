@@ -1,13 +1,12 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Navigation } from "@/components/Navigation";
+import { MarketingNavigation } from "@/components/MarketingNavigation";
 import { Footer } from "@/components/Footer";
-import { Phone, Mail, User, Building2, ArrowLeft } from "lucide-react";
+import { Phone, Mail, User, Building2, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
@@ -21,7 +20,6 @@ const enquirySchema = z.object({
 });
 
 export default function ContactEnquiry() {
-  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
@@ -57,9 +55,6 @@ export default function ContactEnquiry() {
         businessName: "",
         message: "",
       });
-
-      // Navigate back after a short delay
-      setTimeout(() => navigate("/landing"), 2000);
     } catch (error: any) {
       console.error("Error submitting enquiry:", error);
       
@@ -81,144 +76,143 @@ export default function ContactEnquiry() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
-      <Navigation />
+    <div className="min-h-screen bg-background">
+      <MarketingNavigation />
       
-      <div className="max-w-2xl mx-auto px-4 py-24">
-        <Button
-          variant="ghost"
-          onClick={() => navigate("/landing")}
-          className="mb-6"
-        >
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to Home
-        </Button>
+      <main className="pt-32 pb-20">
+        <div className="max-w-3xl mx-auto px-6">
+          {/* Breadcrumb */}
+          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-8">
+            <Link to="/" className="hover:text-foreground transition-colors">
+              Home
+            </Link>
+            <ChevronRight className="w-4 h-4" />
+            <span className="text-foreground">Business Enquiry</span>
+          </div>
 
-        <Card className="border-2 shadow-xl">
-          <CardHeader className="text-center pb-6">
-            <CardTitle className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">
-              Get in Touch
-            </CardTitle>
-            <CardDescription className="text-base text-gray-600">
-              Fill out the form below and we'll get back to you shortly to discuss your booking needs
-            </CardDescription>
-          </CardHeader>
+          <h1 className="text-5xl font-bold mb-4">Get in Touch</h1>
+          <p className="text-lg text-muted-foreground mb-12">
+            Fill out the form below and we'll get back to you shortly to discuss your booking needs
+          </p>
 
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-6">
-              {/* Name */}
-              <div className="space-y-2">
-                <Label htmlFor="name" className="text-sm font-medium text-gray-700">
-                  Full Name *
-                </Label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                  <Input
-                    id="name"
-                    name="name"
-                    type="text"
-                    placeholder="John Smith"
-                    value={formData.name}
-                    onChange={handleChange}
-                    required
-                    className="pl-10 h-12"
-                  />
-                </div>
-              </div>
-
-              {/* Email */}
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-sm font-medium text-gray-700">
-                  Email Address *
-                </Label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    placeholder="john@example.com"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                    className="pl-10 h-12"
-                  />
-                </div>
-              </div>
-
-              {/* Phone */}
-              <div className="space-y-2">
-                <Label htmlFor="phone" className="text-sm font-medium text-gray-700">
-                  Phone Number *
-                </Label>
-                <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                  <Input
-                    id="phone"
-                    name="phone"
-                    type="tel"
-                    placeholder="+44 7700 900000"
-                    value={formData.phone}
-                    onChange={handleChange}
-                    required
-                    className="pl-10 h-12"
-                  />
-                </div>
-              </div>
-
-              {/* Business Name */}
-              <div className="space-y-2">
-                <Label htmlFor="businessName" className="text-sm font-medium text-gray-700">
-                  Business Name *
-                </Label>
-                <div className="relative">
-                  <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                  <Input
-                    id="businessName"
-                    name="businessName"
-                    type="text"
-                    placeholder="Your Business Name"
-                    value={formData.businessName}
-                    onChange={handleChange}
-                    required
-                    className="pl-10 h-12"
-                  />
-                </div>
-              </div>
-
-              {/* Message */}
-              <div className="space-y-2">
-                <Label htmlFor="message" className="text-sm font-medium text-gray-700">
-                  Tell us about your needs *
-                </Label>
-                <Textarea
-                  id="message"
-                  name="message"
-                  placeholder="Tell us about your business and what you're looking for..."
-                  value={formData.message}
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Name */}
+            <div>
+              <Label htmlFor="name" className="text-base font-semibold mb-2 block">
+                Full Name <span className="text-destructive">*</span>
+              </Label>
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input
+                  id="name"
+                  name="name"
+                  type="text"
+                  placeholder="John Smith"
+                  value={formData.name}
                   onChange={handleChange}
                   required
-                  rows={5}
-                  className="resize-none"
+                  className="pl-10 h-12"
                 />
               </div>
+            </div>
 
-              {/* Submit Button */}
-              <Button
-                type="submit"
-                disabled={loading}
-                className="w-full h-12 text-base font-medium"
-              >
-                {loading ? "Sending..." : "Send Enquiry"}
-              </Button>
+            {/* Email */}
+            <div>
+              <Label htmlFor="email" className="text-base font-semibold mb-2 block">
+                Email Address <span className="text-destructive">*</span>
+              </Label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="john@example.com"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                  className="pl-10 h-12"
+                />
+              </div>
+            </div>
 
-              <p className="text-xs text-center text-gray-500">
-                We'll get back to you within 24 hours
-              </p>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
+            {/* Phone */}
+            <div>
+              <Label htmlFor="phone" className="text-base font-semibold mb-2 block">
+                Phone Number <span className="text-destructive">*</span>
+              </Label>
+              <div className="relative">
+                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  placeholder="+44 7700 900000"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  required
+                  className="pl-10 h-12"
+                />
+              </div>
+            </div>
+
+            {/* Business Name */}
+            <div>
+              <Label htmlFor="businessName" className="text-base font-semibold mb-2 block">
+                Business Name <span className="text-destructive">*</span>
+              </Label>
+              <div className="relative">
+                <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input
+                  id="businessName"
+                  name="businessName"
+                  type="text"
+                  placeholder="Your Business Name"
+                  value={formData.businessName}
+                  onChange={handleChange}
+                  required
+                  className="pl-10 h-12"
+                />
+              </div>
+            </div>
+
+            {/* Message */}
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <Label htmlFor="message" className="text-base font-semibold">
+                  Tell us about your needs <span className="text-destructive">*</span>
+                </Label>
+                <span className="text-sm text-muted-foreground">
+                  {formData.message.length}/1000
+                </span>
+              </div>
+              <Textarea
+                id="message"
+                name="message"
+                placeholder="Tell us about your business and what you're looking for..."
+                value={formData.message}
+                onChange={handleChange}
+                required
+                className="min-h-32 resize-y"
+              />
+            </div>
+
+            {/* Submit Button */}
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full h-12 text-base"
+              size="lg"
+            >
+              {loading ? "Sending..." : "Send Enquiry"}
+            </Button>
+
+            <p className="text-sm text-center text-muted-foreground">
+              We'll get back to you within 24 hours
+            </p>
+          </form>
+        </div>
+      </main>
 
       <Footer />
     </div>
