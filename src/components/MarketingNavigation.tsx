@@ -98,7 +98,6 @@ export function MarketingNavigation() {
                   
                   <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
                     <Link to="/help" className="w-full flex items-center gap-2">
-                      <HelpCircle className="h-4 w-4" />
                       Help and support
                     </Link>
                   </DropdownMenuItem>
@@ -109,6 +108,12 @@ export function MarketingNavigation() {
                   </DropdownMenuItem>
                   
                   <div className="my-2 border-t border-gray-200"></div>
+                  
+                  <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
+                    <Link to="/business-signin" className="w-full" style={{ color: '#A5C8FF' }}>
+                      Login or signup
+                    </Link>
+                  </DropdownMenuItem>
                   
                   <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
                     <Link to="/contact" className="w-full">
@@ -137,12 +142,6 @@ export function MarketingNavigation() {
                   <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
                     <Link to="/faqs" className="w-full">
                       FAQs
-                    </Link>
-                  </DropdownMenuItem>
-                  
-                  <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                    <Link to="/business-signin" className="w-full" style={{ color: '#A5C8FF' }}>
-                      Login or signup
                     </Link>
                   </DropdownMenuItem>
                   
