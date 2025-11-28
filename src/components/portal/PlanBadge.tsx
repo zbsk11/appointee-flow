@@ -67,8 +67,8 @@ export default function PlanBadge({ plan = "free", className, isCollapsed = fals
         <div className="flex items-center justify-between">
           <Badge className={cn(
             "text-xs border-0", 
-            planInfo.bgColor,
-            isBasic ? "text-white" : planInfo.textColor
+            isPremium ? "bg-[hsl(272.92deg_100%_92.46%)] text-purple-900 dark:text-purple-950" : planInfo.bgColor,
+            isBasic && "text-white"
           )}>
             <Icon className="w-3 h-3 mr-1" />
             {planInfo.name}
