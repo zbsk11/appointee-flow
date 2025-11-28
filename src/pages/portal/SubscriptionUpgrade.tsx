@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Check, Crown, TrendingUp, CreditCard, Users, MapPin, Mail, AlertTriangle } from "lucide-react";
+import { Check, Crown, TrendingUp, CreditCard, Users, MapPin, Mail, AlertTriangle, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -81,7 +81,7 @@ export default function SubscriptionUpgrade() {
     "SLA-backed support"
   ];
 
-  const handleUpgrade = async () => {
+  const handleUpgrade = async (billingCycle: 'monthly' | 'annual') => {
     if (!user?.email) {
       toast.error("Please sign in to upgrade your subscription");
       return;
@@ -90,11 +90,17 @@ export default function SubscriptionUpgrade() {
     setIsUpgrading(true);
 
     try {
+      // Replace these with your actual Stripe price IDs from Stripe Dashboard
+      const priceId = billingCycle === 'monthly' 
+        ? 'price_premium_monthly_12'  
+        : 'price_premium_annual_120';
+
       const { data, error } = await supabase.functions.invoke('create-checkout-session', {
         body: {
-          priceId: "price_premium_monthly",
+          priceId,
           plan: "premium",
-          email: user.email
+          email: user.email,
+          billingCycle
         }
       });
 
@@ -191,7 +197,7 @@ export default function SubscriptionUpgrade() {
             </CardTitle>
             {!isPremium && (
               <Badge variant="secondary" className="bg-amber-100 text-amber-900 border-amber-300 text-xs">
-                £79/month
+                From £10/month
               </Badge>
             )}
           </div>
@@ -216,16 +222,44 @@ export default function SubscriptionUpgrade() {
           ))}
 
           {!isPremium && (
-            <div className="pt-4">
-              <Button 
-                className="w-full text-sm md:text-base"
-                size="lg"
-                onClick={handleUpgrade}
-                disabled={isUpgrading}
-              >
-                {isUpgrading ? "Processing..." : "Upgrade to Premium - £79/month"}
-              </Button>
-              <div className="flex items-center justify-center gap-2 mt-3 md:mt-4">
+            <div className="pt-4 space-y-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <Card className="border-2 border-border hover:border-primary/50 transition-colors">
+                  <CardContent className="p-4 space-y-3">
+                    <div>
+                      <p className="text-2xl font-bold text-foreground">£12</p>
+                      <p className="text-xs text-muted-foreground">per month</p>
+                    </div>
+                    <Button 
+                      className="w-full text-sm"
+                      onClick={() => handleUpgrade('monthly')}
+                      disabled={isUpgrading}
+                    >
+                      {isUpgrading ? "Processing..." : "Monthly Plan"}
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-2 border-primary bg-primary/5 relative">
+                  <Badge className="absolute -top-2 left-1/2 -translate-x-1/2 bg-primary text-xs">
+                    Save 17%
+                  </Badge>
+                  <CardContent className="p-4 space-y-3">
+                    <div>
+                      <p className="text-2xl font-bold text-foreground">£120</p>
+                      <p className="text-xs text-muted-foreground">per year (£10/month)</p>
+                    </div>
+                    <Button 
+                      className="w-full text-sm"
+                      onClick={() => handleUpgrade('annual')}
+                      disabled={isUpgrading}
+                    >
+                      {isUpgrading ? "Processing..." : "Annual Plan"}
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+              <div className="flex items-center justify-center gap-2">
                 <img 
                   src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/stripe.png" 
                   alt="Stripe" 
