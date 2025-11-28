@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { UserPlus, Menu, HelpCircle, ArrowRight } from "lucide-react";
+import { UserPlus, Menu, HelpCircle, ArrowRight, Globe } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { MobileMenuSheet } from "@/components/MobileMenuSheet";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -97,6 +97,11 @@ export function MarketingNavigation() {
                       <HelpCircle className="h-4 w-4" />
                       Help and support
                     </Link>
+                  </DropdownMenuItem>
+                  
+                  <DropdownMenuItem className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg flex items-center gap-2">
+                    <Globe className="h-4 w-4" />
+                    English
                   </DropdownMenuItem>
                   
                   <div className="my-2 border-t border-gray-200"></div>
