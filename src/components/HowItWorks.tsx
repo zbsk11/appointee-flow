@@ -62,10 +62,10 @@ export function HowItWorks() {
   ];
 
   return (
-    <section className="py-12 md:py-24 lg:px-8 bg-white">
+    <section className="py-6 md:py-24 lg:px-8 bg-white">
       <div className="max-w-7xl mx-auto lg:px-5">
         {/* Header */}
-        <div className="text-center mb-8 md:mb-16 px-5">
+        <div className="text-center mb-4 md:mb-16 px-5">
           <p className="text-blue-500 text-[10px] md:text-sm font-medium mb-2 md:mb-4">
             How it works
           </p>
