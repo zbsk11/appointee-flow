@@ -1,8 +1,5 @@
-import { ChevronRight, Globe, LogOut, User } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
-import { useBusinessProfile } from "@/hooks/useBusinessProfile";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
+import { ChevronRight, Globe } from "lucide-react";
+import { Link } from "react-router-dom";
 import {
   Sheet,
   SheetContent,
@@ -18,20 +15,6 @@ interface MobileMenuSheetProps {
 
 export function MobileMenuSheet({ isOpen, onClose, variant }: MobileMenuSheetProps) {
   const isBusinessView = variant === "business";
-  const navigate = useNavigate();
-  const { businessName, isAuthenticated, loading } = useBusinessProfile();
-
-  const handleSignOut = async () => {
-    try {
-      await supabase.auth.signOut();
-      toast.success("Signed out successfully");
-      onClose();
-      navigate("/");
-    } catch (error) {
-      console.error("Error signing out:", error);
-      toast.error("Failed to sign out");
-    }
-  };
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
@@ -138,47 +121,17 @@ export function MobileMenuSheet({ isOpen, onClose, variant }: MobileMenuSheetPro
             </div>
           </div>
 
-          {/* Login / Continue Button - Customer View Only */}
-          {!isBusinessView && !loading && (
-            <>
-              {isAuthenticated && businessName ? (
-                <>
-                  <Link
-                    to="/portal/dashboard"
-                    onClick={onClose}
-                    className="rounded-2xl p-4 flex items-center justify-between hover:bg-[rgb(120,165,235)] transition-colors"
-                    style={{ backgroundColor: 'rgb(139, 184, 255)', color: 'white' }}
-                  >
-                    <div className="flex items-center gap-2">
-                      <User className="h-5 w-5" />
-                      <span className="font-medium">Continue as {businessName}</span>
-                    </div>
-                    <ChevronRight className="h-6 w-6" />
-                  </Link>
-                  
-                  <button
-                    onClick={handleSignOut}
-                    className="bg-red-50 rounded-2xl p-4 flex items-center justify-between hover:bg-red-100 transition-colors text-red-600"
-                  >
-                    <div className="flex items-center gap-2">
-                      <LogOut className="h-5 w-5" />
-                      <span className="font-medium">Sign out</span>
-                    </div>
-                    <ChevronRight className="h-6 w-6" />
-                  </button>
-                </>
-              ) : (
-                <Link
-                  to="/business-signin"
-                  onClick={onClose}
-                  className="bg-gray-50 rounded-2xl p-4 flex items-center justify-between hover:bg-gray-100 transition-colors"
-                  style={{ color: 'rgb(139, 184, 255)' }}
-                >
-                  <span className="font-medium">Login or signup</span>
-                  <ChevronRight className="h-6 w-6 text-gray-400" />
-                </Link>
-              )}
-            </>
+          {/* Login Button - Customer View Only */}
+          {!isBusinessView && (
+            <Link
+              to="/business-signin"
+              onClick={onClose}
+              className="bg-gray-50 rounded-2xl p-4 flex items-center justify-between hover:bg-gray-100 transition-colors"
+              style={{ color: 'rgb(139, 184, 255)' }}
+            >
+              <span className="font-medium">Login or signup</span>
+              <ChevronRight className="h-6 w-6 text-gray-400" />
+            </Link>
           )}
 
           {/* Switch View */}
