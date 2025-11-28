@@ -220,7 +220,7 @@ export default function BusinessSignIn() {
           {/* Form Header */}
           {viewMode === "signin" ? (
             <div className="space-y-2 text-center">
-              <h1 className="text-3xl lg:text-4xl font-bold text-foreground">Reservet for businesses</h1>
+              <h1 className="text-2xl lg:text-4xl font-bold text-foreground">Reservet for businesses</h1>
               <p className="text-sm text-muted-foreground">Create an account or log in to manage your business</p>
             </div>
           ) : (
@@ -364,7 +364,8 @@ export default function BusinessSignIn() {
                 <button
                   type="button"
                   onClick={() => navigate("/enroll/basics")}
-                  className="text-xs lg:text-sm text-brand-primary hover:text-brand-primary/80 font-semibold"
+                  className="text-xs lg:text-sm font-semibold hover:opacity-80"
+                  style={{ color: '#A5C8FF' }}
                 >
                   Signup
                 </button>
@@ -477,17 +478,17 @@ export default function BusinessSignIn() {
         {viewMode === "signin" && (
           <div className="w-full max-w-[440px] mt-auto pt-8 lg:hidden">
             <Separator className="mb-4" />
-            <div className="flex items-center justify-center gap-4 text-sm text-brand-primary">
-              <button className="flex items-center gap-1 hover:text-brand-primary/80">
+            <div className="flex items-center justify-center gap-4 text-sm" style={{ color: '#A5C8FF' }}>
+              <button className="flex items-center gap-1 hover:opacity-80">
                 <Globe className="w-4 h-4" />
                 English
               </button>
               <span className="text-muted-foreground">•</span>
-              <Link to="/contact-support" className="hover:text-brand-primary/80">
+              <Link to="/contact-support" className="hover:opacity-80">
                 Support
               </Link>
               <span className="text-muted-foreground">•</span>
-              <button className="hover:text-brand-primary/80">
+              <button className="hover:opacity-80">
                 Privacy Policy
               </button>
             </div>
