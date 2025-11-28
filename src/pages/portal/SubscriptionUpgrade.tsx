@@ -90,14 +90,9 @@ export default function SubscriptionUpgrade() {
     setIsUpgrading(true);
 
     try {
-      // TODO: Replace these placeholder IDs with your actual Stripe Price IDs
-      // 1. Go to https://dashboard.stripe.com/products
-      // 2. Create a Premium Monthly product (£12/month recurring)
-      // 3. Create a Premium Annual product (£120/year recurring)
-      // 4. Copy the Price IDs (format: price_xxxxxxxxxxxxx) and paste them below
       const priceId = billingCycle === 'monthly' 
-        ? 'REPLACE_WITH_MONTHLY_PRICE_ID'  // e.g., 'price_1ABcDeFgHiJkLmNo'
-        : 'REPLACE_WITH_ANNUAL_PRICE_ID';   // e.g., 'price_2XYzAbCdEfGhIjKl'
+        ? 'price_1PvV5xRs8CoQuxZV5iLTTisy'  // £12/month
+        : 'price_1PvvGRRs8CoQuxZVRdDZ5QWw';   // £120/year
 
       const { data, error } = await supabase.functions.invoke('create-checkout-session', {
         body: {
