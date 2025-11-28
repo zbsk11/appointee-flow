@@ -119,17 +119,12 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border min-w-[60px] z-50">
       <SidebarHeader>
-        <div className="flex items-center space-x-3">
-          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-            <span className="text-sm font-bold text-primary-foreground">R</span>
+        {!isCollapsed && (
+          <div>
+            <h2 className="font-bold text-sidebar-foreground text-sm">Reservet</h2>
+            <p className="text-xs text-muted-foreground">Business Portal</p>
           </div>
-          {!isCollapsed && (
-            <div>
-              <h2 className="font-bold text-sidebar-foreground text-sm">Reservet</h2>
-              <p className="text-xs text-muted-foreground">Business Portal</p>
-            </div>
-          )}
-        </div>
+        )}
       </SidebarHeader>
       
       <SidebarContent>
@@ -325,19 +320,28 @@ export default function PortalLayout() {
           {/* Top Bar */}
           <header className="bg-background/80 backdrop-blur-md border-b border-border sticky top-0 z-40">
             <div className="flex items-center justify-between px-4 py-3">
-              <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-2">
                 <SidebarTrigger className="lg:flex" />
+                
+                {/* Notifications Bell - Show next to sidebar button on mobile */}
+                <div className="md:hidden">
+                  {business?.id && <NotificationBell businessId={business.id} />}
+                </div>
                 
                 <div className="hidden md:block">
                   <h1 className="text-xl font-semibold text-brand-primary">
-                    {sidebarGroups.flatMap(g => g.items).find(item => item.path === currentPath)?.label || "Dashboard"}
+                    {currentPath === "/portal/upgrade" 
+                      ? "Manage Plan" 
+                      : sidebarGroups.flatMap(g => g.items).find(item => item.path === currentPath)?.label || "Dashboard"}
                   </h1>
                 </div>
               </div>
 
               <div className="flex items-center space-x-2 md:space-x-3">
-                {/* Notifications Bell - Combined shop invites, bookings, and permission changes */}
-                {business?.id && <NotificationBell businessId={business.id} />}
+                {/* Notifications Bell - Desktop only (mobile is next to sidebar) */}
+                <div className="hidden md:block">
+                  {business?.id && <NotificationBell businessId={business.id} />}
+                </div>
 
                 {/* Profile Dropdown */}
                 <DropdownMenu>
