@@ -365,7 +365,7 @@ export default function BusinessSignIn() {
                   type="button"
                   onClick={() => navigate("/enroll/basics")}
                   className="text-xs lg:text-sm font-semibold hover:opacity-80"
-                  style={{ color: '#A5C8FF' }}
+                  style={{ color: 'rgb(139, 184, 255)' }}
                 >
                   Signup
                 </button>
@@ -373,7 +373,7 @@ export default function BusinessSignIn() {
 
               {/* App Store Badge - Mobile Only */}
               <div className="mt-6 lg:hidden">
-                <div className="relative overflow-hidden rounded-2xl p-4 border border-border/50" style={{ backgroundColor: '#E3F2FD' }}>
+                <div className="relative overflow-hidden rounded-2xl p-4 border border-border/50" style={{ backgroundColor: 'rgb(232, 240, 254)' }}>
                   {/* Content */}
                   <div className="flex items-center justify-between">
                     <p className="text-left text-lg font-semibold text-foreground">

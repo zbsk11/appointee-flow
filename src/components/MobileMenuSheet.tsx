@@ -35,7 +35,7 @@ export function MobileMenuSheet({ isOpen, onClose, variant }: MobileMenuSheetPro
               onClick={onClose}
               className="flex items-center justify-between py-3 px-2 hover:bg-white rounded-lg transition-colors"
             >
-              <span className="text-brand-primary font-medium">
+              <span className="font-medium" style={{ color: isBusinessView ? 'rgb(139, 184, 255)' : 'hsl(var(--brand-primary))' }}>
                 {isBusinessView ? "Log in or sign up" : "Browse businesses"}
               </span>
               <ChevronRight className="h-5 w-5 text-gray-400" />
@@ -127,7 +127,7 @@ export function MobileMenuSheet({ isOpen, onClose, variant }: MobileMenuSheetPro
               to="/business-signin"
               onClick={onClose}
               className="bg-gray-50 rounded-2xl p-4 flex items-center justify-between hover:bg-gray-100 transition-colors"
-              style={{ color: '#A5C8FF' }}
+              style={{ color: 'rgb(139, 184, 255)' }}
             >
               <span className="font-medium">Login or signup</span>
               <ChevronRight className="h-6 w-6 text-gray-400" />

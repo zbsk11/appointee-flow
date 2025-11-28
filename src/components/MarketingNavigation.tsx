@@ -110,7 +110,7 @@ export function MarketingNavigation() {
                   <div className="my-2 border-t border-gray-200"></div>
                   
                   <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                    <Link to="/business-signin" className="w-full" style={{ color: '#A5C8FF' }}>
+                    <Link to="/business-signin" className="w-full" style={{ color: 'rgb(139, 184, 255)' }}>
                       Login or signup
                     </Link>
                   </DropdownMenuItem>
