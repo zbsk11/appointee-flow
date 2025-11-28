@@ -75,7 +75,7 @@ export function MarketingNavigation() {
               <>
                 <Link to="/enroll/basics">
                   <Button 
-                    className="rounded-full px-3 py-1.5 font-medium bg-[#1A1A1A] text-white hover:bg-[#111111] inline-flex items-center gap-1 text-[10px]"
+                    className="rounded-full px-4 h-8 font-medium bg-[#1A1A1A] text-white hover:bg-[#111111] inline-flex items-center gap-1 text-xs"
                   >
                     <span>Sign Up</span>
                   </Button>
@@ -83,7 +83,7 @@ export function MarketingNavigation() {
                 <Button 
                   variant="ghost" 
                   onClick={() => setIsMenuOpen(true)}
-                  className="text-[#1A1A1A] hover:bg-transparent rounded-full p-2"
+                  className="text-[#1A1A1A] hover:bg-transparent rounded-full w-8 h-8 p-0 flex items-center justify-center"
                 >
                   <Menu className="h-5 w-5" />
                 </Button>
