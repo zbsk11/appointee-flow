@@ -81,6 +81,11 @@ All colors MUST be HSL.
     --verified-badge-foreground: 0 0% 100%;
     --rating-star: 45 93% 47%;
     
+    /* Standard plan / upgrade colors - Orange theme */
+    --standard-orange: 24 95% 53%;
+    --standard-orange-light: 24 95% 97%;
+    --standard-orange-border: 24 95% 70%;
+    
     /* Holiday/Christmas colors */
     --holiday-red: 355 85% 45%;
     --holiday-green: 142 60% 35%;

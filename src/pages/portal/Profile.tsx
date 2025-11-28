@@ -816,9 +816,10 @@ export default function Profile() {
                         </>
                       ) : (
                         <Button
-                          onClick={() => navigate('/portal/pricing')}
+                          onClick={() => navigate('/portal/upgrade')}
                           size="sm"
-                          className="bg-amber-600 hover:bg-amber-700 text-white w-full sm:w-auto"
+                          variant="outline"
+                          className="bg-background border-2 border-orange-500 text-orange-600 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-600 w-full sm:w-auto"
                         >
                           Upgrade to Accept
                         </Button>
