@@ -20,8 +20,8 @@ export function MobileMenuSheet({ isOpen, onClose, variant }: MobileMenuSheetPro
     <Sheet open={isOpen} onOpenChange={onClose}>
       <SheetContent side="right" className="w-full p-0 flex flex-col">
         {/* Header */}
-        <SheetHeader className="p-6 pb-4">
-          <SheetTitle className="text-2xl font-semibold">
+        <SheetHeader className="p-6 pb-4 text-left">
+          <SheetTitle className="text-2xl font-semibold text-left">
             {isBusinessView ? "For businesses" : "For customers"}
           </SheetTitle>
         </SheetHeader>
@@ -35,7 +35,7 @@ export function MobileMenuSheet({ isOpen, onClose, variant }: MobileMenuSheetPro
               onClick={onClose}
               className="flex items-center justify-between py-3 px-2 hover:bg-white rounded-lg transition-colors"
             >
-              <span className="text-[#6366f1] font-medium">
+              <span className="text-brand-primary font-medium">
                 {isBusinessView ? "Log in or sign up" : "Browse businesses"}
               </span>
               <ChevronRight className="h-5 w-5 text-gray-400" />
@@ -90,27 +90,6 @@ export function MobileMenuSheet({ isOpen, onClose, variant }: MobileMenuSheetPro
               </>
             )}
 
-            {!isBusinessView && (
-              <>
-                <Link
-                  to="/browse"
-                  onClick={onClose}
-                  className="flex items-center justify-between py-3 px-2 hover:bg-white rounded-lg transition-colors"
-                >
-                  <span className="font-medium">Home</span>
-                  <ChevronRight className="h-5 w-5 text-gray-400" />
-                </Link>
-
-                <Link
-                  to="/pricing"
-                  onClick={onClose}
-                  className="flex items-center justify-between py-3 px-2 hover:bg-white rounded-lg transition-colors"
-                >
-                  <span className="font-medium">Pricing</span>
-                  <ChevronRight className="h-5 w-5 text-gray-400" />
-                </Link>
-              </>
-            )}
           </div>
 
           {/* Secondary Actions */}
