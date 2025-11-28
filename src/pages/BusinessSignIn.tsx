@@ -209,7 +209,13 @@ export default function BusinessSignIn() {
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() => navigate(-1)}
+              onClick={() => {
+                if (window.history.length > 1) {
+                  navigate(-1);
+                } else {
+                  navigate("/browse");
+                }
+              }}
               className="-ml-2"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
