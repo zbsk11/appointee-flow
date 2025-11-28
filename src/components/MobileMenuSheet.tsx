@@ -121,6 +121,18 @@ export function MobileMenuSheet({ isOpen, onClose, variant }: MobileMenuSheetPro
             </div>
           </div>
 
+          {/* Login Button - Customer View Only */}
+          {!isBusinessView && (
+            <Link
+              to="/business-signin"
+              onClick={onClose}
+              className="bg-gray-50 rounded-2xl p-4 flex items-center justify-between hover:bg-gray-100 transition-colors"
+            >
+              <span className="font-medium text-brand-primary">Login or signup</span>
+              <ChevronRight className="h-6 w-6 text-gray-400" />
+            </Link>
+          )}
+
           {/* Switch View */}
           <Link
             to={isBusinessView ? "/browse" : "/"}
