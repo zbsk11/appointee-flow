@@ -17,17 +17,21 @@ export function useBusinessProfile() {
 
       try {
         // Query businesses table where user_id matches the logged-in user
+        // Use maybeSingle() to handle cases where user has no business
         const { data, error } = await supabase
           .from('businesses')
           .select('name')
           .eq('user_id', user.id)
-          .single();
+          .maybeSingle();
 
         if (error) {
           console.error('Error fetching business name:', error);
           setBusinessName(null);
         } else if (data) {
           setBusinessName(data.name);
+        } else {
+          // User is authenticated but has no business - this is fine
+          setBusinessName(null);
         }
       } catch (err) {
         console.error('Error:', err);
