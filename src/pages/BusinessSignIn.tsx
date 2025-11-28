@@ -6,7 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ArrowLeft, Eye, EyeOff, Globe } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Globe, Apple, Smartphone } from "lucide-react";
 import beautyProfessionalsImage from "@/assets/beauty-professionals.jpg";
 import { isUserAdmin } from "@/lib/admin-queries";
 import { Separator } from "@/components/ui/separator";
@@ -221,7 +221,7 @@ export default function BusinessSignIn() {
           {viewMode === "signin" ? (
             <div className="space-y-2 text-center">
               <h1 className="text-2xl lg:text-4xl font-bold text-foreground">Reservet for businesses</h1>
-              <p className="text-sm text-muted-foreground">Create an account or log in to manage your business</p>
+              <p className="text-xs lg:text-sm text-muted-foreground">Create an account or log in to manage your business</p>
             </div>
           ) : (
             <div className="space-y-2">
@@ -370,6 +370,39 @@ export default function BusinessSignIn() {
                   Signup
                 </button>
               </div>
+
+              {/* App Store Badge - Mobile Only */}
+              <div className="mt-6 lg:hidden">
+                <div className="relative overflow-hidden rounded-2xl bg-white p-6 shadow-lg border border-border/50">
+                  {/* Background Splashes */}
+                  <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                    <div className="absolute top-0 right-0 w-40 h-40 rounded-full bg-[hsl(210_95%_70%_/_0.12)] blur-3xl" />
+                    <div className="absolute bottom-0 left-0 w-32 h-32 rounded-full bg-[hsl(142_60%_35%_/_0.12)] blur-3xl" />
+                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 rounded-full bg-[hsl(200_90%_65%_/_0.08)] blur-3xl" />
+                  </div>
+                  
+                  {/* Content */}
+                  <div className="relative z-10">
+                    <p className="text-center text-sm font-semibold text-foreground mb-4">
+                      Coming to App Stores Soon
+                    </p>
+                    <div className="flex items-center justify-center gap-6">
+                      <div className="flex flex-col items-center gap-1.5">
+                        <div className="w-10 h-10 rounded-xl bg-foreground/5 flex items-center justify-center">
+                          <Apple className="w-6 h-6 text-foreground/80" />
+                        </div>
+                        <span className="text-xs text-muted-foreground font-medium">App Store</span>
+                      </div>
+                      <div className="flex flex-col items-center gap-1.5">
+                        <div className="w-10 h-10 rounded-xl bg-foreground/5 flex items-center justify-center">
+                          <Smartphone className="w-6 h-6 text-foreground/80" />
+                        </div>
+                        <span className="text-xs text-muted-foreground font-medium">Google Play</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </form>
           )}
 
@@ -478,7 +511,7 @@ export default function BusinessSignIn() {
         {viewMode === "signin" && (
           <div className="w-full max-w-[440px] mt-auto pt-8 lg:hidden">
             <Separator className="mb-4" />
-            <div className="flex items-center justify-center gap-4 text-sm" style={{ color: '#A5C8FF' }}>
+            <div className="flex items-center justify-center gap-4 text-sm text-foreground">
               <button className="flex items-center gap-1 hover:opacity-80">
                 <Globe className="w-4 h-4" />
                 English
