@@ -296,7 +296,7 @@ export function MarketingLanding() {
                   content: (
                     <div className="bg-gradient-to-br from-[#8FB8F5] via-[#A8CAFF] to-[#C5DBFF] h-full p-6 flex flex-col justify-between relative overflow-hidden">
                       <div 
-                        className="absolute top-2 left-0 right-0 text-center text-[60px] font-bold leading-none pointer-events-none"
+                        className="absolute top-2 left-0 right-0 text-center text-[90px] font-bold leading-none pointer-events-none w-full"
                         style={{
                           color: 'rgba(255, 255, 255, 0.35)',
                           WebkitTextStroke: '1px rgba(255, 255, 255, 0.4)',
@@ -305,8 +305,8 @@ export function MarketingLanding() {
                         RSVT
                       </div>
                       <div className="relative z-10 mt-auto">
-                        <h3 className="text-base font-semibold text-[#1A1A1A] mb-2">Start Free Today</h3>
-                        <button className="px-4 py-2 bg-[#1A1A1A] text-white text-xs rounded-full">
+                        <h3 className="text-lg font-semibold text-[#1A1A1A] mb-3">Start Free Today</h3>
+                        <button className="px-6 py-2.5 bg-[#1A1A1A] text-white text-sm rounded-full">
                           Get Started
                         </button>
                       </div>
@@ -653,7 +653,7 @@ export function MarketingLanding() {
               <div className="lg:w-[35%] rounded-none md:rounded-2xl p-5 md:p-8 border-0 md:border border-gray-200 relative overflow-hidden h-[500px] md:min-h-[480px] w-full" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
                 {/* Text at top */}
                 <div className="relative z-10">
-                  <h3 className="text-base md:text-2xl font-semibold bg-gradient-to-r from-blue-600 via-blue-500 to-blue-400 bg-clip-text text-transparent mb-1 md:mb-2">Fully Customizable</h3>
+                  <h3 className="text-base md:text-2xl font-semibold text-[#1A1A1A] md:bg-gradient-to-r md:from-blue-600 md:via-blue-500 md:to-blue-400 md:bg-clip-text md:text-transparent mb-1 md:mb-2">Fully Customizable</h3>
                   <p className="text-[9px] md:text-xs text-[#5E5E5E] leading-relaxed">
                     Showcase your business with images, opening times, reviews, and full service details—giving customers everything they need to book confidently.
                   </p>
@@ -669,8 +669,8 @@ export function MarketingLanding() {
               {/* Right: Stacked Layout */}
               <div className="lg:w-[65%] flex flex-col gap-4 md:gap-6">
                 {/* 4-Step Booking Card - Full Width Horizontal */}
-                <div className="rounded-none md:rounded-2xl p-4 md:p-6 border-0 md:border border-gray-200 relative overflow-hidden h-[500px] md:h-auto w-full" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
-                  <div className="flex flex-col md:flex-row gap-3 md:gap-4 items-start h-full">
+                <div className="rounded-none md:rounded-2xl p-0 md:p-6 border-0 md:border border-gray-200 relative overflow-hidden h-[500px] md:h-auto w-full pb-0" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
+                  <div className="flex flex-col md:flex-row gap-3 md:gap-4 items-start h-full p-4 md:p-0 pb-0">
                     <div className="md:w-1/3">
                       <h3 className="text-sm md:text-xl font-semibold text-[#1A1A1A] mb-1 md:mb-2">4-Step Booking</h3>
                       <p className="text-[8px] md:text-xs text-[#5E5E5E] leading-relaxed">
@@ -678,8 +678,14 @@ export function MarketingLanding() {
                       </p>
                     </div>
                     <div className="md:w-2/3 w-full flex-1 md:flex-none flex items-end">
-                      {/* Booking Interface Preview */}
-                      <div className="bg-white rounded-t-lg md:rounded-xl border border-gray-200 overflow-hidden w-full" style={{ boxShadow: '0 -4px 20px rgba(0, 0, 0, 0.15)' }}>
+                      {/* Mobile: Image instead of code */}
+                      <img
+                        src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/booking.png"
+                        alt="Booking flow preview"
+                        className="md:hidden absolute bottom-0 left-1/2 -translate-x-1/2 h-[85%] w-auto object-contain object-bottom"
+                      />
+                      {/* Desktop: Booking Interface Preview */}
+                      <div className="hidden md:block bg-white rounded-t-lg md:rounded-xl border border-gray-200 overflow-hidden w-full" style={{ boxShadow: '0 -4px 20px rgba(0, 0, 0, 0.15)' }}>
                         {/* Progress Bar */}
                         <div className="flex items-center justify-center gap-1 md:gap-1.5 px-2 md:px-4 py-1.5 md:py-2.5 border-b border-gray-100 text-[6px] md:text-[7px]">
                           <div className="flex items-center gap-0.5">
@@ -781,7 +787,7 @@ export function MarketingLanding() {
                       </p>
                     </div>
                     <img
-                      src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/shop.png"
+                      src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/shopM.png"
                       alt="Shop preview"
                       className="absolute bottom-0 right-0 h-[60%] md:h-[70%] w-auto object-contain object-right-bottom"
                     />
@@ -791,7 +797,7 @@ export function MarketingLanding() {
                   <div className="bg-gradient-to-br from-[#A5C8FF] via-[#C5DBFF] to-[#E0EBFF] rounded-none md:rounded-2xl p-4 md:p-8 border-0 md:border border-blue-200 relative overflow-hidden flex flex-col justify-between h-[500px] md:min-h-[280px] w-full">
                     {/* Large faded RSVT text in background */}
                     <div 
-                      className="absolute top-2 md:top-4 left-1/2 -translate-x-1/2 text-[40px] md:text-[90px] font-bold leading-none pointer-events-none"
+                      className="absolute top-2 md:top-4 left-1/2 -translate-x-1/2 text-[100px] md:text-[90px] font-bold leading-none pointer-events-none w-full"
                       style={{
                         color: 'rgba(255, 255, 255, 0.35)',
                         WebkitTextStroke: '1px rgba(255, 255, 255, 0.4)',
@@ -802,8 +808,8 @@ export function MarketingLanding() {
                     </div>
                     
                     <div className="relative z-10 mt-auto">
-                      <h4 className="text-xs md:text-xl font-semibold text-[#1A1A1A] mb-2 md:mb-3">Start Free Today</h4>
-                      <button className="px-4 md:px-6 py-1.5 md:py-2.5 bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white text-[10px] md:text-sm rounded-full transition-all duration-300 shadow-sm hover:shadow-lg">
+                      <h4 className="text-lg md:text-xl font-semibold text-[#1A1A1A] mb-3 md:mb-3">Start Free Today</h4>
+                      <button className="px-6 md:px-6 py-2.5 md:py-2.5 bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white text-sm md:text-sm rounded-full transition-all duration-300 shadow-sm hover:shadow-lg">
                         Get Started
                       </button>
                     </div>
