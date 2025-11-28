@@ -39,10 +39,10 @@ export function FAQSection() {
 
           <AccordionItem value="item-3" className="border border-white/10 rounded-xl md:rounded-2xl px-4 md:px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
             <AccordionTrigger className="text-white hover:text-gray-300 text-left text-xs md:text-base font-medium py-3 md:py-4">
-              How does the booking system work?
+              How do customers book?
             </AccordionTrigger>
             <AccordionContent className="text-gray-400 text-[11px] md:text-sm pb-3 md:pb-4">
-              Customers follow a simple 4-step booking flow: browse your services, select optional add-ons, choose their preferred date and time, and enter their details. They receive instant confirmations via email, and the booking automatically appears in your calendar. No customer account or login required.
+              Every business gets a unique booking link (e.g., reservet.co.uk/your-business) that you can share with customers via social media, your website, or anywhere else. Customers follow a simple 4-step booking flow: browse your services, select optional add-ons, choose their preferred date and time, and enter their details. They receive instant confirmations via email, and the booking automatically appears in your calendar. No customer account or login required.
             </AccordionContent>
           </AccordionItem>
 
@@ -88,6 +88,15 @@ export function FAQSection() {
             </AccordionTrigger>
             <AccordionContent className="text-gray-400 text-[11px] md:text-sm pb-3 md:pb-4">
               Shops are shared spaces where multiple professionals work together (like salons or barbershops). Premium users can create and manage shops, invite other professionals to join, and showcase all services in one place. Each professional keeps their own bookings and payments separate while sharing a unified storefront.
+            </AccordionContent>
+          </AccordionItem>
+
+          <AccordionItem value="item-9" className="border border-white/10 rounded-xl md:rounded-2xl px-4 md:px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
+            <AccordionTrigger className="text-white hover:text-gray-300 text-left text-xs md:text-base font-medium py-3 md:py-4">
+              Is Reservet available on the App Store?
+            </AccordionTrigger>
+            <AccordionContent className="text-gray-400 text-[11px] md:text-sm pb-3 md:pb-4">
+              Reservet is coming soon to the Apple App Store and Google Play Store! While native apps are in development, our web platform is extremely mobile-optimized for the best user experience on all devices. You can access your full business dashboard and customers can book seamlessly from any mobile browser without downloading anything.
             </AccordionContent>
           </AccordionItem>
         </Accordion>
