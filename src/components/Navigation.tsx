@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Menu, LogIn, HelpCircle, Store, Tag } from "lucide-react";
+import { Menu, LogIn, HelpCircle, Globe, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { MobileMenuSheet } from "@/components/MobileMenuSheet";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -69,26 +69,23 @@ export function Navigation() {
                     </Link>
                   </DropdownMenuItem>
                   
+                  <DropdownMenuItem className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg flex items-center gap-2">
+                    <Globe className="h-4 w-4" />
+                    English
+                  </DropdownMenuItem>
+                  
+                  <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
+                    <Link to="/faqs" className="w-full">
+                      FAQs
+                    </Link>
+                  </DropdownMenuItem>
+                  
                   <div className="my-2 border-t border-gray-200"></div>
                   
                   <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                    <Link to="/" className="w-full flex items-center gap-2">
-                      <Store className="h-4 w-4" />
-                      For businesses
-                    </Link>
-                  </DropdownMenuItem>
-                  
-                  <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                    <Link to="/pricing" className="w-full flex items-center gap-2">
-                      <Tag className="h-4 w-4" />
-                      Pricing
-                    </Link>
-                  </DropdownMenuItem>
-                  
-                  <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                    <Link to="/business-signin" className="w-full flex items-center gap-2">
-                      <LogIn className="h-4 w-4" />
-                      Login
+                    <Link to="/" className="w-full flex items-center justify-between">
+                      <span>For businesses</span>
+                      <ArrowRight className="h-4 w-4" />
                     </Link>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
