@@ -312,9 +312,11 @@ export function MarketingLanding() {
                       </div>
                       <div className="relative z-10 mt-auto">
                         <h3 className="text-lg font-semibold text-[#1A1A1A] mb-3">Start Free Today</h3>
-                        <button className="px-6 py-2.5 bg-[#1A1A1A] text-white text-sm rounded-full">
-                          Get Started
-                        </button>
+                        <Link to="/enroll/basics">
+                          <button className="px-6 py-2.5 bg-[#1A1A1A] text-white text-sm rounded-full hover:bg-[#2A2A2A] transition-colors">
+                            Get Started
+                          </button>
+                        </Link>
                       </div>
                     </div>
                   )
@@ -724,9 +726,11 @@ export function MarketingLanding() {
                     
                     <div className="relative z-10 mt-auto">
                       <h4 className="text-lg md:text-xl font-semibold text-[#1A1A1A] mb-3 md:mb-3">Start Free Today</h4>
-                      <button className="px-6 md:px-6 py-2.5 md:py-2.5 bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white text-sm md:text-sm rounded-full transition-all duration-300 shadow-sm hover:shadow-lg">
-                        Get Started
-                      </button>
+                      <Link to="/enroll/basics">
+                        <button className="px-6 md:px-6 py-2.5 md:py-2.5 bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white text-sm md:text-sm rounded-full transition-all duration-300 shadow-sm hover:shadow-lg">
+                          Get Started
+                        </button>
+                      </Link>
                     </div>
                   </div>
 
@@ -835,7 +839,7 @@ export function MarketingLanding() {
             Ensure both are successful with Reservet
           </p>
           
-          <Link to="/pricing">
+          <Link to="/enroll/basics">
             <button className="bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white px-8 md:px-10 py-3 md:py-3.5 rounded-full font-medium text-xs md:text-sm shadow-lg hover:shadow-xl transition-all duration-300 mb-6">
               Get Started
             </button>
@@ -865,9 +869,11 @@ export function MarketingLanding() {
                   placeholder="Enter Your Email" 
                   className="flex-1 px-4 md:px-5 py-2.5 md:py-3 bg-white border border-gray-200 rounded-lg text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-gray-300 placeholder:text-gray-400"
                 />
-                <button className="bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white px-6 md:px-8 py-2.5 md:py-3 rounded-lg font-medium text-xs md:text-sm shadow-md hover:shadow-lg transition-all duration-300 whitespace-nowrap">
-                  Get Started
-                </button>
+                <Link to="/enroll/basics">
+                  <button className="bg-gradient-to-br from-[#1A1A1A] to-[#2D2D2D] hover:from-[#2A2A2A] hover:to-[#3D3D3D] text-white px-6 md:px-8 py-2.5 md:py-3 rounded-lg font-medium text-xs md:text-sm shadow-md hover:shadow-lg transition-all duration-300 whitespace-nowrap">
+                    Get Started
+                  </button>
+                </Link>
               </div>
               <p className="text-[10px] md:text-xs text-[#6A6A6A]">
                 By subscribing you agree to with our{" "}
