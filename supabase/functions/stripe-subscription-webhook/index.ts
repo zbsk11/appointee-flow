@@ -72,23 +72,16 @@ serve(async (req) => {
           break;
         }
 
-        // Extract plan name from price metadata or use the price ID
-        const priceId = subscription.items.data[0]?.price.id;
-        let planName = 'basic_monthly';
+        // Extract plan name from subscription metadata
+        const plan = subscription.metadata?.plan || 'premium';
         
-        // Map your Stripe price IDs to plan names
-        // You'll need to adjust these based on your actual Stripe price IDs
-        if (priceId?.includes('advanced') || priceId?.includes('pro')) {
-          planName = 'advanced_monthly';
-        } else if (priceId?.includes('premium')) {
-          planName = 'premium_monthly';
-        }
+        console.log('Extracted plan from metadata:', plan);
 
         // Update business subscription plan
         const { error: updateError } = await supabase
           .from('businesses')
           .update({
-            subscription_plan: planName,
+            subscription_plan: plan,
             subscription_status: subscription.status,
             stripe_subscription_id: subscription.id,
           })
@@ -130,7 +123,7 @@ serve(async (req) => {
         const { error: updateError } = await supabase
           .from('businesses')
           .update({
-            subscription_plan: 'basic_monthly',
+            subscription_plan: 'free',
             subscription_status: 'canceled',
             stripe_subscription_id: null,
           })

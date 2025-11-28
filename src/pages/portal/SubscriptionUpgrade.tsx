@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Check, Crown, TrendingUp, CreditCard, Users, MapPin, Mail, AlertTriangle, Loader2 } from "lucide-react";
+import { Check, Crown, TrendingUp, CreditCard, Users, MapPin, Mail, AlertTriangle, Loader2, Sparkles } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +14,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { useNavigate } from "react-router-dom";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
@@ -22,10 +29,13 @@ import { useAuth } from "@/hooks/useAuth";
 export default function SubscriptionUpgrade() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [currentPlan, setCurrentPlan] = useState<string | null>(null);
   const [isUpgrading, setIsUpgrading] = useState(false);
   const [isCanceling, setIsCanceling] = useState(false);
+  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
+  const [verifying, setVerifying] = useState(false);
 
   useEffect(() => {
     const fetchCurrentPlan = async () => {
@@ -45,6 +55,65 @@ export default function SubscriptionUpgrade() {
 
     fetchCurrentPlan();
   }, [user]);
+
+  // Handle successful payment verification
+  useEffect(() => {
+    const verifyPayment = async () => {
+      const success = searchParams.get('success');
+      const sessionId = searchParams.get('session_id');
+      const canceled = searchParams.get('canceled');
+
+      if (canceled === 'true') {
+        toast.error("Payment canceled. Your subscription was not upgraded.");
+        setSearchParams({});
+        return;
+      }
+
+      if (success === 'true' && sessionId) {
+        setVerifying(true);
+        
+        try {
+          console.log('Verifying payment for session:', sessionId);
+          
+          const { data, error } = await supabase.functions.invoke('verify-subscription-payment', {
+            body: { sessionId }
+          });
+
+          if (error) throw error;
+
+          if (data?.verified) {
+            // Refresh the current plan
+            const { data: businessData } = await supabase
+              .from("businesses")
+              .select("subscription_plan")
+              .eq("user_id", user?.id)
+              .single();
+
+            if (businessData) {
+              setCurrentPlan(businessData.subscription_plan);
+            }
+
+            // Show success dialog
+            setShowSuccessDialog(true);
+            
+            // Clear URL parameters
+            setSearchParams({});
+          } else {
+            toast.error(data?.message || "Payment verification failed");
+          }
+        } catch (error: any) {
+          console.error('Payment verification error:', error);
+          toast.error("Failed to verify payment. Please contact support if you were charged.");
+        } finally {
+          setVerifying(false);
+        }
+      }
+    };
+
+    if (user && !loading) {
+      verifyPayment();
+    }
+  }, [user, searchParams, loading, setSearchParams]);
 
   const isPremium = currentPlan?.toLowerCase().includes('premium') || currentPlan?.toLowerCase().includes('advanced');
 
@@ -142,19 +211,81 @@ export default function SubscriptionUpgrade() {
     }
   };
 
-  if (loading) {
+  if (loading || verifying) {
     return (
       <div className="p-6 space-y-6 max-w-5xl mx-auto">
         <div className="animate-pulse space-y-4">
           <div className="h-8 bg-muted rounded w-1/3"></div>
           <div className="h-64 bg-muted rounded"></div>
         </div>
+        {verifying && (
+          <div className="flex items-center justify-center gap-2 text-muted-foreground">
+            <Loader2 className="w-4 h-4 animate-spin" />
+            <span>Verifying your payment...</span>
+          </div>
+        )}
       </div>
     );
   }
 
   return (
     <div className="p-4 md:p-6 space-y-6 md:space-y-8 max-w-5xl mx-auto">
+      {/* Success Dialog */}
+      <Dialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <div className="mx-auto w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center mb-4">
+              <Sparkles className="w-6 h-6 text-white" />
+            </div>
+            <DialogTitle className="text-center text-2xl">Welcome to Premium!</DialogTitle>
+            <DialogDescription className="text-center space-y-4 pt-4">
+              <p className="text-base">
+                Thank you for upgrading! You now have access to all premium features.
+              </p>
+              
+              <div className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-950/20 dark:to-pink-950/20 rounded-lg p-4 space-y-3 text-left">
+                <p className="font-semibold text-foreground flex items-center gap-2">
+                  <Crown className="w-4 h-4 text-amber-600" />
+                  Your Premium Features:
+                </p>
+                <ul className="space-y-2 text-sm">
+                  <li className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
+                    <span>Create & manage multi-provider shops</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
+                    <span>Unlimited service providers</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
+                    <span>Advanced shop permissions</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
+                    <span>API access & integrations</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
+                    <span>Priority support</span>
+                  </li>
+                </ul>
+              </div>
+
+              <Button 
+                onClick={() => {
+                  setShowSuccessDialog(false);
+                  navigate('/portal/dashboard');
+                }}
+                className="w-full"
+              >
+                Go to Dashboard
+              </Button>
+            </DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
+
       {/* Header */}
       <div className="space-y-1 md:space-y-2">
         <h1 className="text-2xl md:text-3xl font-bold text-foreground">

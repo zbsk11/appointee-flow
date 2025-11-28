@@ -37,14 +37,16 @@ serve(async (req) => {
         },
       ],
       customer_email: email || undefined,
-      success_url: `${req.headers.get('origin')}/enrollment?session_id={CHECKOUT_SESSION_ID}&plan=${plan}`,
-      cancel_url: `${req.headers.get('origin')}/pricing`,
+      success_url: `${req.headers.get('origin')}/portal/upgrade?success=true&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${req.headers.get('origin')}/portal/upgrade?canceled=true`,
       metadata: {
         plan: plan,
+        email: email,
       },
       subscription_data: {
         metadata: {
           plan: plan,
+          email: email,
         },
       },
     });
