@@ -2,8 +2,8 @@ import { MarketingNavigation } from "@/components/MarketingNavigation";
 import { Footer } from "@/components/Footer";
 import { CTASection } from "@/components/CTASection";
 import { NewsletterSection } from "@/components/NewsletterSection";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { TutorialCard } from "@/components/pricing/TutorialCard";
+import { FAQSection } from "@/components/FAQSection";
 
 export function FAQs() {
   return (
@@ -95,79 +95,7 @@ export function FAQs() {
       </div>
 
       {/* FAQ Section */}
-      <section id="faqs" className="py-12 md:py-24 px-5 md:px-8 bg-black relative overflow-hidden">
-        {/* Decorative blurred circles */}
-        <div className="absolute top-20 left-10 w-64 h-64 bg-white/5 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-20 right-10 w-72 h-72 bg-white/5 rounded-full blur-3xl"></div>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-white/3 rounded-full blur-3xl"></div>
-        
-        <div className="max-w-4xl mx-auto relative z-10">
-          <div className="text-center mb-8 md:mb-16">
-            <h2 className="text-2xl md:text-5xl font-semibold text-white mb-2 md:mb-4">
-              Frequently Asked Questions
-            </h2>
-            <p className="text-gray-400 text-xs md:text-base">
-              Everything you need to know about Reservet
-            </p>
-          </div>
-
-          <Accordion type="single" collapsible className="space-y-2 md:space-y-4">
-            <AccordionItem value="item-1" className="border border-white/10 rounded-xl md:rounded-2xl px-4 md:px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
-              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-xs md:text-base font-medium py-3 md:py-4">
-                What is Reservet?
-              </AccordionTrigger>
-              <AccordionContent className="text-gray-400 text-[11px] md:text-sm pb-3 md:pb-4">
-                Reservet is a comprehensive booking and business management platform designed for service professionals. It streamlines scheduling, payments, client management, and more in one powerful solution.
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="item-2" className="border border-white/10 rounded-xl md:rounded-2xl px-4 md:px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
-              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-xs md:text-base font-medium py-3 md:py-4">
-                How does the booking system work?
-              </AccordionTrigger>
-              <AccordionContent className="text-gray-400 text-[11px] md:text-sm pb-3 md:pb-4">
-                Customers can easily browse your services, select add-ons, choose their preferred time slots, and complete bookings with instant confirmations. The system integrates seamlessly with your calendar and sends automatic notifications.
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="item-3" className="border border-white/10 rounded-xl md:rounded-2xl px-4 md:px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
-              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-xs md:text-base font-medium py-3 md:py-4">
-                What payment methods do you support?
-              </AccordionTrigger>
-              <AccordionContent className="text-gray-400 text-[11px] md:text-sm pb-3 md:pb-4">
-                We integrate with Stripe to support all major payment methods including credit/debit cards, Klarna, Revolut, and Amazon Pay. You can accept both deposits and full payments securely.
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="item-4" className="border border-white/10 rounded-xl md:rounded-2xl px-4 md:px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
-              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-xs md:text-base font-medium py-3 md:py-4">
-                Can I manage multiple locations or staff members?
-              </AccordionTrigger>
-              <AccordionContent className="text-gray-400 text-[11px] md:text-sm pb-3 md:pb-4">
-                Yes! Reservet supports multi-location businesses and team management. You can assign services to specific staff members, manage individual schedules, and track performance across all your locations.
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="item-5" className="border border-white/10 rounded-xl md:rounded-2xl px-4 md:px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
-              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-xs md:text-base font-medium py-3 md:py-4">
-                Is there a free trial available?
-              </AccordionTrigger>
-              <AccordionContent className="text-gray-400 text-[11px] md:text-sm pb-3 md:pb-4">
-                Yes! We offer a 14-day free trial with full access to all features. No credit card required. Plus, with our holiday special, you can save 25% on annual plans when you're ready to upgrade.
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="item-6" className="border border-white/10 rounded-xl md:rounded-2xl px-4 md:px-6 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors">
-              <AccordionTrigger className="text-white hover:text-gray-300 text-left text-xs md:text-base font-medium py-3 md:py-4">
-                How does smart pricing work?
-              </AccordionTrigger>
-              <AccordionContent className="text-gray-400 text-[11px] md:text-sm pb-3 md:pb-4">
-                Our smart pricing feature allows you to set dynamic pricing rules based on time of day, day of week, or special dates. Maximize your revenue during peak hours and offer competitive rates during off-peak times automatically.
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </div>
-      </section>
+      <FAQSection />
 
       <CTASection />
       <NewsletterSection source="faqs_page" />
