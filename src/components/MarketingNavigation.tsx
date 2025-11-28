@@ -28,17 +28,17 @@ export function MarketingNavigation() {
   }, []);
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 w-full z-50 transition-all duration-500 backdrop-blur-xl bg-[rgba(22,22,23,0.8)] md:bg-transparent md:backdrop-blur-none ${
-      isScrolled 
-        ? 'md:bg-white/80 md:backdrop-blur-xl shadow-[0_2px_30px_rgba(0,0,0,0.08)]' 
-        : ''
+    <nav className={`fixed top-0 left-0 right-0 w-full z-50 transition-all duration-500 ${
+      isMobile 
+        ? 'bg-white border-b border-gray-200'
+        : `backdrop-blur-xl bg-transparent ${isScrolled ? 'bg-white/80 backdrop-blur-xl shadow-[0_2px_30px_rgba(0,0,0,0.08)]' : ''}`
     }`}>
       <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
         <div className="flex justify-between items-center h-14 md:h-20">
           {/* Logo and Left Links */}
           <div className="flex items-center gap-16">
             <Link to="/">
-              <h1 className="text-xl md:text-2xl font-bold bg-gradient-to-b from-[#F5F5F5] via-[#E0E0E0] to-[#D0D0D0] md:from-[#1A1A1A] md:via-[#1A1A1A] md:to-[#1A1A1A] bg-clip-text text-transparent md:text-[#1A1A1A]">
+              <h1 className="text-xl md:text-2xl font-bold text-[#1A1A1A]">
                 Reservet
               </h1>
             </Link>
@@ -72,101 +72,110 @@ export function MarketingNavigation() {
           <div className="flex items-center gap-2 md:gap-3">
             {/* Menu - Mobile shows sheet, Desktop shows dropdown */}
             {isMobile ? (
-              <Button 
-                variant="ghost" 
-                onClick={() => setIsMenuOpen(true)}
-                className="bg-gradient-to-b from-[#F5F5F5] via-[#E8E8E8] to-[#DEDEDE] border border-[#AAA]/30 text-[#1A1A1A] hover:opacity-90 rounded-full px-2.5 py-1 font-medium text-[10px]"
-              >
-                <span className="hidden sm:inline">Menu</span>
-                <Menu className="h-3 w-3 sm:ml-2" />
-              </Button>
-            ) : (
-              <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
-                <DropdownMenuTrigger asChild>
+              <>
+                <Link to="/enroll/basics">
                   <Button 
-                    variant="ghost" 
-                    className="bg-white border border-gray-200 text-[#1A1A1A] hover:bg-gray-50 rounded-full px-4 py-2 font-medium text-sm"
+                    className="rounded-full px-3 py-1.5 font-medium bg-[#1A1A1A] text-white hover:bg-[#111111] inline-flex items-center gap-1 text-[10px]"
                   >
-                    <span>Menu</span>
-                    <Menu className="h-4 w-4 ml-2" />
+                    <span>Sign Up</span>
                   </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 bg-white border border-gray-200 rounded-xl z-50 p-2">
-                  <div className="px-2 py-2">
-                    <h3 className="text-lg font-bold text-gray-900">For businesses</h3>
-                  </div>
-                  
-                  <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                    <Link to="/help" className="w-full flex items-center gap-2">
-                      Help and support
-                    </Link>
-                  </DropdownMenuItem>
-                  
-                  <DropdownMenuItem className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg flex items-center gap-2">
-                    <Globe className="h-4 w-4" />
-                    English
-                  </DropdownMenuItem>
-                  
-                  <div className="my-2 border-t border-gray-200"></div>
-                  
-                  <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                    <Link to="/business-signin" className="w-full" style={{ color: 'rgb(139, 184, 255)' }}>
-                      Login or signup
-                    </Link>
-                  </DropdownMenuItem>
-                  
-                  <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                    <Link to="/contact" className="w-full">
-                      Contact
-                    </Link>
-                  </DropdownMenuItem>
-                  
-                  <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                    <Link to="/about" className="w-full">
-                      About
-                    </Link>
-                  </DropdownMenuItem>
-                  
-                  <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                    <Link to="/features" className="w-full">
-                      Features
-                    </Link>
-                  </DropdownMenuItem>
-                  
-                  <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                    <Link to="/pricing" className="w-full">
-                      Pricing
-                    </Link>
-                  </DropdownMenuItem>
-                  
-                  <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                    <Link to="/faqs" className="w-full">
-                      FAQs
-                    </Link>
-                  </DropdownMenuItem>
-                  
-                  <div className="my-2 border-t border-gray-200"></div>
-                  
-                  <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                    <Link to={isLandingPage ? "/browse" : "/"} className="w-full flex items-center justify-between">
-                      <span>{isLandingPage ? "For customers" : "For businesses"}</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
+                </Link>
+                <Button 
+                  variant="ghost" 
+                  onClick={() => setIsMenuOpen(true)}
+                  className="text-[#1A1A1A] hover:bg-transparent rounded-full p-2"
+                >
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </>
+            ) : (
+              <>
+                <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+                  <DropdownMenuTrigger asChild>
+                    <Button 
+                      variant="ghost" 
+                      className="bg-white border border-gray-200 text-[#1A1A1A] hover:bg-gray-50 rounded-full px-4 py-2 font-medium text-sm"
+                    >
+                      <span>Menu</span>
+                      <Menu className="h-4 w-4 ml-2" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56 bg-white border border-gray-200 rounded-xl z-50 p-2">
+                    <div className="px-2 py-2">
+                      <h3 className="text-lg font-bold text-gray-900">For businesses</h3>
+                    </div>
+                    
+                    <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
+                      <Link to="/help" className="w-full flex items-center gap-2">
+                        Help and support
+                      </Link>
+                    </DropdownMenuItem>
+                    
+                    <DropdownMenuItem className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg flex items-center gap-2">
+                      <Globe className="h-4 w-4" />
+                      English
+                    </DropdownMenuItem>
+                    
+                    <div className="my-2 border-t border-gray-200"></div>
+                    
+                    <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
+                      <Link to="/business-signin" className="w-full" style={{ color: 'rgb(139, 184, 255)' }}>
+                        Login or signup
+                      </Link>
+                    </DropdownMenuItem>
+                    
+                    <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
+                      <Link to="/contact" className="w-full">
+                        Contact
+                      </Link>
+                    </DropdownMenuItem>
+                    
+                    <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
+                      <Link to="/about" className="w-full">
+                        About
+                      </Link>
+                    </DropdownMenuItem>
+                    
+                    <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
+                      <Link to="/features" className="w-full">
+                        Features
+                      </Link>
+                    </DropdownMenuItem>
+                    
+                    <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
+                      <Link to="/pricing" className="w-full">
+                        Pricing
+                      </Link>
+                    </DropdownMenuItem>
+                    
+                    <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
+                      <Link to="/faqs" className="w-full">
+                        FAQs
+                      </Link>
+                    </DropdownMenuItem>
+                    
+                    <div className="my-2 border-t border-gray-200"></div>
+                    
+                    <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
+                      <Link to={isLandingPage ? "/browse" : "/"} className="w-full flex items-center justify-between">
+                        <span>{isLandingPage ? "For customers" : "For businesses"}</span>
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
 
-            {/* CTA Button */}
-            <Link to="/enroll/basics">
-              <Button 
-                className="rounded-full px-2.5 py-1 md:px-6 md:py-2.5 font-medium bg-gradient-to-b from-[#F5F5F5] via-[#E8E8E8] to-[#DEDEDE] md:bg-[#1A1A1A] md:from-[#1A1A1A] md:via-[#1A1A1A] md:to-[#1A1A1A] text-[#1A1A1A] md:text-white hover:opacity-90 md:hover:bg-[#111111] inline-flex items-center gap-1 md:gap-2 text-[10px] md:text-sm border border-[#AAA]/30 md:border-transparent"
-              >
-                <UserPlus className="h-3 w-3 md:h-4 md:w-4" />
-                <span className="hidden sm:inline">Sign Up for Free</span>
-                <span className="sm:hidden">Sign Up</span>
-              </Button>
-            </Link>
+                {/* CTA Button - Desktop only */}
+                <Link to="/enroll/basics">
+                  <Button 
+                    className="rounded-full px-6 py-2.5 font-medium bg-[#1A1A1A] text-white hover:bg-[#111111] inline-flex items-center gap-2 text-sm"
+                  >
+                    <UserPlus className="h-4 w-4" />
+                    <span>Sign Up for Free</span>
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>
