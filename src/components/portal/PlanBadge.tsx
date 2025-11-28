@@ -91,7 +91,7 @@ export default function PlanBadge({ plan = "free", className, isCollapsed = fals
                   ? "bg-white dark:bg-gray-900 text-black dark:text-white border-2 border-orange-600 hover:bg-orange-50 dark:hover:bg-orange-950/20"
                   : "bg-foreground text-background hover:bg-foreground/90"
               )}
-              onClick={() => navigate("/portal/pricing")}
+              onClick={() => navigate("/portal/upgrade")}
             >
               <Crown className="w-3 h-3 mr-1" />
               Upgrade

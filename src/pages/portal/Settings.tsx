@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Settings as SettingsIcon, Save, Bell, Clock, Shield, X, AlertCircle, Store, Trash2, Crown } from "lucide-react";
+import { Settings as SettingsIcon, Save, Bell, Clock, Shield, X, AlertCircle, Store, Trash2, Crown, Zap } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -173,6 +173,34 @@ export default function Settings() {
       </div>
     );
   }
+
+  // Determine plan tier
+  const isPremium = business?.subscription_plan?.toLowerCase().includes("premium");
+  const isStandard = business?.subscription_plan?.toLowerCase().includes("standard") || business?.subscription_plan?.toLowerCase().includes("advanced");
+  
+  // Plan colors and icons
+  const planIcon = isPremium ? Crown : isStandard ? Zap : Crown;
+  const planIconColor = isPremium 
+    ? "text-purple-600 dark:text-purple-400" 
+    : isStandard 
+    ? "text-orange-600 dark:text-orange-400" 
+    : "text-purple-600 dark:text-purple-400";
+  const planCardBg = isPremium
+    ? "bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-950/20 dark:to-purple-900/20 border-purple-200 dark:border-purple-700"
+    : isStandard
+    ? "bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-950/20 dark:to-orange-900/20 border-orange-200 dark:border-orange-700"
+    : "bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-950/20 dark:to-purple-900/20 border-purple-200 dark:border-purple-700";
+  const planBorderColor = isPremium
+    ? "border-purple-300 dark:border-purple-700"
+    : isStandard
+    ? "border-orange-300 dark:border-orange-700"
+    : "border-purple-300 dark:border-purple-700";
+  const planBgHover = isPremium
+    ? "hover:bg-purple-50 dark:hover:bg-purple-950/30"
+    : isStandard
+    ? "hover:bg-orange-50 dark:hover:bg-orange-950/30"
+    : "hover:bg-purple-50 dark:hover:bg-purple-950/30";
+  const PlanIcon = planIcon;
 
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-4 md:space-y-6 max-w-7xl mx-auto">
@@ -435,10 +463,10 @@ export default function Settings() {
       )}
 
       {/* Manage Plan Section */}
-      <Card className="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-950/20 dark:to-purple-900/20 border-purple-200 dark:border-purple-700">
+      <Card className={planCardBg}>
         <CardHeader className="px-4 md:px-6 pb-3">
           <CardTitle className="flex items-center space-x-2 text-base md:text-lg">
-            <Crown className="w-4 h-4 md:w-5 md:h-5 text-purple-600 dark:text-purple-400" />
+            <PlanIcon className={`w-4 h-4 md:w-5 md:h-5 ${planIconColor}`} />
             <span>Subscription</span>
           </CardTitle>
         </CardHeader>
@@ -453,10 +481,10 @@ export default function Settings() {
             <Button 
               variant="outline" 
               size="sm" 
-              className="h-8 text-xs whitespace-nowrap border-purple-300 dark:border-purple-700 hover:bg-purple-50 dark:hover:bg-purple-950/30"
+              className={`h-8 text-xs whitespace-nowrap ${planBorderColor} ${planBgHover}`}
               onClick={() => navigate("/portal/upgrade")}
             >
-              <Crown className="w-3 h-3 md:w-4 md:h-4 mr-1" />
+              <PlanIcon className="w-3 h-3 md:w-4 md:h-4 mr-1" />
               Manage Plan
             </Button>
           </div>
