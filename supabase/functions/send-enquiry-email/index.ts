@@ -1,7 +1,12 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "npm:resend@2.0.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
+
+const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const supabase = createClient(supabaseUrl, supabaseKey);
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -26,6 +31,26 @@ const handler = async (req: Request): Promise<Response> => {
     const { name, email, phone, businessName, message }: EnquiryEmailRequest = await req.json();
 
     console.log("Sending enquiry email for:", { name, email, businessName });
+
+    // Save to database
+    const { error: dbError } = await supabase
+      .from("landing_page_enquiries")
+      .insert({
+        name,
+        email,
+        phone,
+        business_name: businessName,
+        message,
+        user_type: "professional",
+        status: "new"
+      });
+
+    if (dbError) {
+      console.error("Error saving enquiry to database:", dbError);
+      throw new Error("Failed to save enquiry");
+    }
+
+    console.log("Enquiry saved to database successfully");
 
     // Send notification email to you (replace with your email)
     const emailResponse = await resend.emails.send({
