@@ -1,18 +1,14 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, Home, Store, Tag, HelpCircle, LogIn } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Menu, LogIn } from "lucide-react";
+import { Link } from "react-router-dom";
+import { MobileMenuSheet } from "@/components/MobileMenuSheet";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const location = useLocation();
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -39,51 +35,14 @@ export function Navigation() {
           
           {/* Right side navigation */}
           <div className="flex items-center gap-2 md:gap-3">
-            {/* Menu Dropdown */}
-            <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
-              <DropdownMenuTrigger asChild>
-                <Button 
-                  variant="ghost" 
-                  className="bg-white border border-gray-200 text-gray-900 hover:bg-gray-50 rounded-full px-3 py-1.5 md:px-4 md:py-2 font-medium text-sm"
-                >
-                  Menu
-                  <ChevronDown 
-                    className={`h-3 w-3 md:h-4 md:w-4 ml-1.5 md:ml-2 transition-transform duration-200 ${isMenuOpen ? 'rotate-180' : ''}`} 
-                  />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 bg-white border border-gray-200 rounded-xl z-50 p-2">
-                <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                  <Link to="/help" className="w-full flex items-center gap-2">
-                    <HelpCircle className="h-4 w-4" />
-                    Help and support
-                  </Link>
-                </DropdownMenuItem>
-                
-                <div className="my-2 border-t border-gray-200"></div>
-                
-                <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                  <Link to="/landing" className="w-full flex items-center gap-2">
-                    <Store className="h-4 w-4" />
-                    For businesses
-                  </Link>
-                </DropdownMenuItem>
-                
-                <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                  <Link to="/pricing" className="w-full flex items-center gap-2">
-                    <Tag className="h-4 w-4" />
-                    Pricing
-                  </Link>
-                </DropdownMenuItem>
-                
-                <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                  <Link to="/business-signin" className="w-full flex items-center gap-2">
-                    <LogIn className="h-4 w-4" />
-                    Login
-                  </Link>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {/* Menu Button */}
+            <Button 
+              variant="ghost" 
+              onClick={() => setIsMenuOpen(true)}
+              className="rounded-full hover:bg-white/10"
+            >
+              <Menu className="h-5 w-5" />
+            </Button>
 
             {/* Log In Button */}
             <Link to="/business-signin" className="hidden md:block">
@@ -95,6 +54,15 @@ export function Navigation() {
           </div>
         </div>
       </div>
+
+      {/* Mobile Menu Sheet */}
+      {isMobile && (
+        <MobileMenuSheet
+          isOpen={isMenuOpen}
+          onClose={() => setIsMenuOpen(false)}
+          variant="customer"
+        />
+      )}
     </nav>
   );
 }
