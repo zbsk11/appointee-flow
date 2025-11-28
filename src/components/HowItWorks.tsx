@@ -155,11 +155,11 @@ export function HowItWorks() {
           </div>
 
           {/* Mobile/Tablet: Slider Layout */}
-          <div className="lg:hidden bg-white">
+          <div className="lg:hidden bg-white relative">
             <div className="relative overflow-hidden">
-              {/* Step Info - Animates */}
+              {/* Icon - Top */}
               <div className="text-center mb-6 px-5 pt-6">
-                <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full mb-4 transition-all duration-500 ${
+                <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full transition-all duration-500 ${
                   isAnimating ? 'scale-90 opacity-50' : 'scale-100 opacity-100'
                 } bg-[#6B9FFF] text-white`}>
                   {(() => {
@@ -167,41 +167,50 @@ export function HowItWorks() {
                     return <StepIcon className="w-8 h-8" />;
                   })()}
                 </div>
-                <h3 className={`text-xl font-semibold text-[#1A1A1A] mb-2 transition-all duration-300 ${
-                  isAnimating ? 'opacity-0 translate-y-2' : 'opacity-100 translate-y-0'
-                }`}>
-                  {steps[currentStep].title}
-                </h3>
-                <p className={`text-sm text-[#6A6A6A] leading-relaxed transition-all duration-300 ${
-                  isAnimating ? 'opacity-0 translate-y-2' : 'opacity-100 translate-y-0'
-                }`}>
-                  {steps[currentStep].description}
-                </p>
               </div>
 
-              {/* Demo Area - Animates (Full Width, Square, No Border) */}
-              <div className={`bg-white w-full aspect-square flex items-center justify-center px-6 py-8 mb-6 transition-all duration-300 ${
-                isAnimating ? 'opacity-0 scale-95' : 'opacity-100 scale-100'
-              }`}>
-                {steps[currentStep].demo}
-              </div>
-
-              {/* Navigation Arrows */}
-              <div className="flex items-center justify-center gap-4 mb-6 px-5">
+              {/* Card Container with Side Arrows */}
+              <div className="relative mb-6">
+                {/* Left Arrow */}
                 <button
                   onClick={prevStep}
-                  className="w-10 h-10 rounded-full bg-white hover:bg-gray-100 flex items-center justify-center transition-colors shadow-sm"
+                  className="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white hover:bg-gray-100 flex items-center justify-center transition-colors shadow-md"
                   aria-label="Previous step"
                 >
                   <ChevronLeft className="w-5 h-5 text-gray-700" />
                 </button>
+
+                {/* Demo Area - Animates (Full Width, Square, No Border) */}
+                <div className="relative w-full aspect-square flex items-center justify-center px-6 py-8 overflow-hidden">
+                  <div className={`absolute inset-0 flex items-center justify-center px-6 py-8 bg-white transition-all duration-500 ${
+                    isAnimating ? 'opacity-0 translate-x-8' : 'opacity-100 translate-x-0'
+                  }`} key={currentStep}>
+                    {steps[currentStep].demo}
+                  </div>
+                </div>
+
+                {/* Right Arrow */}
                 <button
                   onClick={nextStep}
-                  className="w-10 h-10 rounded-full bg-white hover:bg-gray-100 flex items-center justify-center transition-colors shadow-sm"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white hover:bg-gray-100 flex items-center justify-center transition-colors shadow-md"
                   aria-label="Next step"
                 >
                   <ChevronRight className="w-5 h-5 text-gray-700" />
                 </button>
+              </div>
+
+              {/* Title and Description - Below Card */}
+              <div className="text-center px-5 mb-6">
+                <h3 className={`text-xl font-semibold text-[#1A1A1A] mb-2 transition-all duration-500 ${
+                  isAnimating ? 'opacity-0 translate-y-4' : 'opacity-100 translate-y-0'
+                }`} key={`title-${currentStep}`}>
+                  {steps[currentStep].title}
+                </h3>
+                <p className={`text-sm text-[#6A6A6A] leading-relaxed transition-all duration-500 ${
+                  isAnimating ? 'opacity-0 translate-y-4' : 'opacity-100 translate-y-0'
+                }`} key={`desc-${currentStep}`}>
+                  {steps[currentStep].description}
+                </p>
               </div>
             </div>
           </div>
