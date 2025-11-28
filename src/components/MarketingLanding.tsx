@@ -590,6 +590,7 @@ export function MarketingLanding() {
           <div className="flex flex-col lg:flex-row lg:items-end gap-12 md:gap-16">
             {/* Left: Empowers Text - smaller on mobile */}
             <div className="lg:max-w-md">
+              <p className="text-blue-500 text-[10px] font-medium mb-3 text-center md:hidden">Optimised for Your Customers</p>
               <p className="text-base md:text-2xl text-[#1A1A1A] leading-[1.4] text-center md:text-left">
                 Built for professionals tired of{" "}
                 <span className="font-semibold bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent">
@@ -636,8 +637,8 @@ export function MarketingLanding() {
             }}></div>
             
             <div className="relative z-10">
-            {/* Header */}
-            <div className="text-center mb-6 md:mb-16">
+            {/* Header - Hidden on mobile */}
+            <div className="hidden md:block text-center mb-6 md:mb-16">
               <p className="text-blue-500 text-[10px] md:text-sm font-medium mb-2 md:mb-4">Optimised for Your Customers</p>
               <h2 className="text-lg md:text-5xl font-medium text-[#1A1A1A] mb-2 md:mb-6 leading-[1.15]">
                 Where Customer<br />Experience Comes First
@@ -729,7 +730,7 @@ export function MarketingLanding() {
                     <img
                       src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/shopM.png"
                       alt="Shop preview"
-                      className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[85%] w-auto object-contain object-bottom"
+                      className="absolute bottom-[-40px] md:bottom-0 left-1/2 -translate-x-1/2 h-[85%] w-auto object-contain object-bottom"
                     />
                   </div>
                 </div>
