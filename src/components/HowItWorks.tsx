@@ -62,10 +62,10 @@ export function HowItWorks() {
   ];
 
   return (
-    <section className="py-6 md:py-24 lg:px-8 bg-white">
+    <section className="pt-0 pb-6 md:py-24 lg:px-8 bg-white">
       <div className="max-w-7xl mx-auto lg:px-5">
         {/* Header */}
-        <div className="text-center mb-4 md:mb-16 px-5">
+        <div className="text-center mb-0 md:mb-16 px-5">
           <p className="text-blue-500 text-[10px] md:text-sm font-medium mb-2 md:mb-4">
             How it works
           </p>
@@ -158,7 +158,7 @@ export function HowItWorks() {
           <div className="lg:hidden bg-white relative">
             <div className="relative overflow-hidden">
               {/* Card Container with Side Arrows */}
-              <div className="relative mb-3 pt-6">
+              <div className="relative mb-3 pt-0">
                 {/* Left Arrow */}
                 <button
                   onClick={prevStep}
