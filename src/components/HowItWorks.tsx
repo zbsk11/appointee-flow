@@ -157,20 +157,8 @@ export function HowItWorks() {
           {/* Mobile/Tablet: Slider Layout */}
           <div className="lg:hidden bg-white relative">
             <div className="relative overflow-hidden">
-              {/* Icon - Top */}
-              <div className="text-center mb-3 px-5 pt-6">
-                <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full transition-all duration-500 ${
-                  isAnimating ? 'scale-90 opacity-50' : 'scale-100 opacity-100'
-                } bg-[#6B9FFF] text-white`}>
-                  {(() => {
-                    const StepIcon = steps[currentStep].icon;
-                    return <StepIcon className="w-8 h-8" />;
-                  })()}
-                </div>
-              </div>
-
               {/* Card Container with Side Arrows */}
-              <div className="relative mb-3">
+              <div className="relative mb-3 pt-6">
                 {/* Left Arrow */}
                 <button
                   onClick={prevStep}
@@ -180,8 +168,8 @@ export function HowItWorks() {
                   <ChevronLeft className="w-5 h-5 text-gray-700" />
                 </button>
 
-                {/* Demo Area - Animates (Full Width, Square, No Border) */}
-                <div className="relative w-full aspect-square flex items-center justify-center px-6 py-8 overflow-hidden">
+                {/* Demo Area - Animates (Full Width, Lower Height) */}
+                <div className="relative w-full h-[300px] flex items-center justify-center px-6 py-8 overflow-hidden">
                   <div className={`absolute inset-0 flex items-center justify-center px-6 py-8 bg-white transition-all duration-500 ${
                     isAnimating ? 'opacity-0 translate-x-8' : 'opacity-100 translate-x-0'
                   }`} key={currentStep}>
