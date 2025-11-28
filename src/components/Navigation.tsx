@@ -62,6 +62,10 @@ export function Navigation() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56 bg-white border border-gray-200 rounded-xl z-50 p-2">
+                  <div className="px-2 py-2">
+                    <h3 className="text-lg font-bold text-gray-900">For customers</h3>
+                  </div>
+                  
                   <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
                     <Link to="/help" className="w-full flex items-center gap-2">
                       <HelpCircle className="h-4 w-4" />
