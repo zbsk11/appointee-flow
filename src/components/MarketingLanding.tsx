@@ -3,6 +3,7 @@ import { MarketingNavigation } from "./MarketingNavigation";
 import { Footer } from "./Footer";
 import { Button } from "@/components/ui/button";
 import { AppleCarousel } from "./AppleCarousel";
+import { HowItWorks } from "./HowItWorks";
 import { BarChart3, Users, Calendar, TrendingUp, Zap, Shield, CheckCircle, Target, Clock, Sparkles, ArrowRight, ShoppingCart, Package, CreditCard, Lock, Workflow, MessageCircle, GraduationCap, Briefcase, FileText, Video, CheckSquare, Plus } from "lucide-react";
 import mofinPhoneHero from "@/assets/mofin-phone-hero.png";
 import mofinAnalyticsPhone from "@/assets/mofin-analytics-phone.png";
@@ -626,6 +627,9 @@ export function MarketingLanding() {
         </div>
       </section>
 
+      {/* How It Works Section */}
+      <HowItWorks />
+
       {/* Empowered Managers Section */}
       <section className="py-10 md:py-20 px-5 md:px-8 bg-white">
         <div className="max-w-7xl mx-auto">
@@ -730,7 +734,7 @@ export function MarketingLanding() {
                     <img
                       src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/shopM.png"
                       alt="Shop preview"
-                      className="absolute bottom-[-40px] md:bottom-0 left-1/2 -translate-x-1/2 h-[85%] w-auto object-contain object-bottom"
+                      className="absolute bottom-[-40px] left-1/2 -translate-x-1/2 h-[85%] w-auto object-contain object-bottom"
                     />
                   </div>
                 </div>
