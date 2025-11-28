@@ -79,8 +79,8 @@ export default function ContactEnquiry() {
     <div className="min-h-screen bg-background">
       <MarketingNavigation />
       
-      <main className="pt-32 pb-20">
-        <div className="max-w-3xl mx-auto px-6">
+      <main className="pt-24 md:pt-32 pb-12 md:pb-20">
+        <div className="max-w-3xl mx-auto px-4 md:px-6">
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-sm text-muted-foreground mb-8">
             <Link to="/" className="hover:text-foreground transition-colors">
@@ -90,15 +90,15 @@ export default function ContactEnquiry() {
             <span className="text-foreground">Business Enquiry</span>
           </div>
 
-          <h1 className="text-5xl font-bold mb-4">Get in Touch</h1>
-          <p className="text-lg text-muted-foreground mb-12">
+          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-3 md:mb-4">Get in Touch</h1>
+          <p className="text-sm md:text-base lg:text-lg text-muted-foreground mb-8 md:mb-12">
             Fill out the form below and we'll get back to you shortly to discuss your booking needs
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Name */}
             <div>
-              <Label htmlFor="name" className="text-base font-semibold mb-2 block">
+              <Label htmlFor="name" className="text-sm md:text-base font-semibold mb-2 block">
                 Full Name <span className="text-destructive">*</span>
               </Label>
               <div className="relative">
@@ -118,7 +118,7 @@ export default function ContactEnquiry() {
 
             {/* Email */}
             <div>
-              <Label htmlFor="email" className="text-base font-semibold mb-2 block">
+              <Label htmlFor="email" className="text-sm md:text-base font-semibold mb-2 block">
                 Email Address <span className="text-destructive">*</span>
               </Label>
               <div className="relative">
@@ -138,7 +138,7 @@ export default function ContactEnquiry() {
 
             {/* Phone */}
             <div>
-              <Label htmlFor="phone" className="text-base font-semibold mb-2 block">
+              <Label htmlFor="phone" className="text-sm md:text-base font-semibold mb-2 block">
                 Phone Number <span className="text-destructive">*</span>
               </Label>
               <div className="relative">
@@ -158,7 +158,7 @@ export default function ContactEnquiry() {
 
             {/* Business Name */}
             <div>
-              <Label htmlFor="businessName" className="text-base font-semibold mb-2 block">
+              <Label htmlFor="businessName" className="text-sm md:text-base font-semibold mb-2 block">
                 Business Name <span className="text-destructive">*</span>
               </Label>
               <div className="relative">
@@ -179,7 +179,7 @@ export default function ContactEnquiry() {
             {/* Message */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <Label htmlFor="message" className="text-base font-semibold">
+                <Label htmlFor="message" className="text-sm md:text-base font-semibold">
                   Tell us about your needs <span className="text-destructive">*</span>
                 </Label>
                 <span className="text-sm text-muted-foreground">
@@ -201,13 +201,13 @@ export default function ContactEnquiry() {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full h-12 text-base"
+              className="w-full h-11 md:h-12 text-sm md:text-base"
               size="lg"
             >
               {loading ? "Sending..." : "Send Enquiry"}
             </Button>
 
-            <p className="text-sm text-center text-muted-foreground">
+            <p className="text-xs md:text-sm text-center text-muted-foreground">
               We'll get back to you within 24 hours
             </p>
           </form>
