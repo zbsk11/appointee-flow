@@ -67,8 +67,9 @@ export default function PlanBadge({ plan = "free", className, isCollapsed = fals
         <div className="flex items-center justify-between">
           <Badge className={cn(
             "text-xs border-0", 
-            isPremium ? "bg-[hsl(272.92deg_100%_92.46%)] text-purple-900 dark:text-purple-950" : planInfo.bgColor,
-            isBasic && "text-white"
+            isPremium && "bg-[hsl(272.92deg_100%_92.46%)] text-purple-900 dark:text-purple-950",
+            isStandard && "bg-orange-100 text-orange-700 dark:bg-orange-950/50 dark:text-orange-400",
+            isBasic && planInfo.bgColor + " text-white"
           )}>
             <Icon className="w-3 h-3 mr-1" />
             {planInfo.name}
@@ -84,7 +85,12 @@ export default function PlanBadge({ plan = "free", className, isCollapsed = fals
             </p>
             <Button 
               size="sm" 
-              className="w-full h-7 text-xs bg-foreground text-background hover:bg-foreground/90"
+              className={cn(
+                "w-full h-7 text-xs",
+                isStandard 
+                  ? "bg-white dark:bg-gray-900 text-black dark:text-white border-2 border-orange-600 hover:bg-orange-50 dark:hover:bg-orange-950/20"
+                  : "bg-foreground text-background hover:bg-foreground/90"
+              )}
               onClick={() => navigate("/portal/pricing")}
             >
               <Crown className="w-3 h-3 mr-1" />
