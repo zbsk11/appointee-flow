@@ -173,6 +173,11 @@ export function MarketingLanding() {
         </div>
       </section>
 
+      {/* How It Works Section - Mobile Only */}
+      <div className="md:hidden">
+        <HowItWorks />
+      </div>
+
       {/* Essential Features Section */}
       {/* Essential Features Section */}
       <section className="pt-16 pb-0 md:pb-20 px-6 md:px-8 bg-white">
@@ -627,8 +632,10 @@ export function MarketingLanding() {
         </div>
       </section>
 
-      {/* How It Works Section */}
-      <HowItWorks />
+      {/* How It Works Section - Desktop Only */}
+      <div className="hidden md:block">
+        <HowItWorks />
+      </div>
 
       {/* Empowered Managers Section */}
       <section className="py-10 md:py-20 px-5 md:px-8 bg-white">

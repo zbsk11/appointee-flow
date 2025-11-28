@@ -62,7 +62,7 @@ export function HowItWorks() {
   ];
 
   return (
-    <section className="py-12 md:py-24 lg:px-8 bg-gradient-to-b from-white to-gray-50 lg:bg-white">
+    <section className="py-12 md:py-24 lg:px-8 bg-white">
       <div className="max-w-7xl mx-auto lg:px-5">
         {/* Header */}
         <div className="text-center mb-8 md:mb-16 px-5">
@@ -155,7 +155,7 @@ export function HowItWorks() {
           </div>
 
           {/* Mobile/Tablet: Slider Layout */}
-          <div className="lg:hidden bg-gray-50">
+          <div className="lg:hidden bg-white">
             <div className="relative overflow-hidden">
               {/* Step Info - Animates */}
               <div className="text-center mb-6 px-5 pt-6">
