@@ -6,9 +6,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Globe } from "lucide-react";
 import beautyProfessionalsImage from "@/assets/beauty-professionals.jpg";
 import { isUserAdmin } from "@/lib/admin-queries";
+import { Separator } from "@/components/ui/separator";
 
 type ViewMode = "signin" | "forgot-email" | "forgot-verify" | "forgot-reset";
 
@@ -189,28 +190,38 @@ export default function BusinessSignIn() {
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
-      {/* Image Section - Top on mobile, Right on desktop */}
-      <div className="relative h-64 lg:h-auto lg:flex-1 order-1 lg:order-2">
+      {/* Image Section - Hidden on mobile, Right on desktop */}
+      <div className="hidden lg:block relative lg:h-auto lg:flex-1 order-1 lg:order-2">
         <img
           src={beautyProfessionalsImage}
           alt="Beauty professionals working"
           className="absolute inset-0 w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-black/40" />
-        {/* Rounded bottom cutoff for mobile */}
-        <div className="absolute bottom-0 left-0 right-0 h-8 bg-background rounded-t-3xl lg:hidden" />
       </div>
 
-      {/* Form Section - Bottom on mobile, Left on desktop */}
-      <div className="flex-1 flex items-center justify-center p-6 lg:p-8 bg-background order-2 lg:order-1 -mt-8 lg:mt-0 font-dm-sans">
-        <div className="w-full max-w-[440px] space-y-6 lg:space-y-8">
+      {/* Form Section - Full height on mobile, Left on desktop */}
+      <div className="min-h-screen flex-1 flex flex-col justify-between lg:justify-center lg:items-center p-6 lg:p-8 bg-background order-2 lg:order-1 font-dm-sans">
+        <div className="w-full max-w-[440px] space-y-6 lg:space-y-8 flex-shrink-0">
+          {/* Back Button - Top Left */}
+          {viewMode === "signin" && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate(-1)}
+              className="-ml-2"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back
+            </Button>
+          )}
 
           {/* Form Header */}
           {viewMode === "signin" ? (
-            <div className="space-y-2 lg:space-y-3 text-center">
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold text-brand-primary mb-2">Reservet</h2>
-              </div>
+            <div className="space-y-2 text-center">
+              <h1 className="text-3xl lg:text-4xl font-bold text-foreground">Reservet for businesses</h1>
+              <p className="text-sm text-muted-foreground">Create an account or log in to manage your business</p>
             </div>
           ) : (
             <div className="space-y-2">
@@ -353,9 +364,9 @@ export default function BusinessSignIn() {
                 <button
                   type="button"
                   onClick={() => navigate("/enroll/basics")}
-                  className="text-xs lg:text-sm text-foreground hover:text-primary font-semibold"
+                  className="text-xs lg:text-sm text-brand-primary hover:text-brand-primary/80 font-semibold"
                 >
-                  Enroll
+                  Signup
                 </button>
               </div>
             </form>
@@ -460,16 +471,28 @@ export default function BusinessSignIn() {
             </form>
           )}
 
-          {/* Back to main site */}
-          {viewMode === "signin" && (
-            <div className="text-center pt-4 flex justify-center">
-              <Link to="/browse" className="flex items-center gap-2 text-red-600 hover:text-red-700 transition-colors mb-8">
-                <ArrowLeft className="h-5 w-5" />
-                <span>Back to home</span>
-              </Link>
-            </div>
-          )}
         </div>
+
+        {/* Footer - Only show on signin view */}
+        {viewMode === "signin" && (
+          <div className="w-full max-w-[440px] mt-auto pt-8 lg:hidden">
+            <Separator className="mb-4" />
+            <div className="flex items-center justify-center gap-4 text-sm text-brand-primary">
+              <button className="flex items-center gap-1 hover:text-brand-primary/80">
+                <Globe className="w-4 h-4" />
+                English
+              </button>
+              <span className="text-muted-foreground">•</span>
+              <Link to="/contact-support" className="hover:text-brand-primary/80">
+                Support
+              </Link>
+              <span className="text-muted-foreground">•</span>
+              <button className="hover:text-brand-primary/80">
+                Privacy Policy
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
