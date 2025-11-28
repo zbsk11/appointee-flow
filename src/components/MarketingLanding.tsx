@@ -650,11 +650,11 @@ export function MarketingLanding() {
             {/* Cards Layout */}
             <div className="flex flex-col lg:flex-row gap-4 md:gap-6">
               {/* Left: Tall Vertical Card - Build Your Page */}
-              <div className="lg:w-[35%] rounded-none md:rounded-2xl p-5 md:p-8 border-0 md:border border-gray-200 relative overflow-hidden h-[500px] md:min-h-[480px] w-full" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
+              <div className="lg:w-[35%] rounded-none md:rounded-2xl p-5 md:p-8 border-0 md:border border-gray-200 relative overflow-hidden h-[500px] md:min-h-[480px] w-full bg-gradient-to-br from-[#E8E4DE] to-[#F0EDE8]">
                 {/* Text at top */}
                 <div className="relative z-10">
-                  <h3 className="text-base md:text-2xl font-semibold text-[#1A1A1A] md:bg-gradient-to-r md:from-blue-600 md:via-blue-500 md:to-blue-400 md:bg-clip-text md:text-transparent mb-1 md:mb-2">Fully Customizable</h3>
-                  <p className="text-[9px] md:text-xs text-[#5E5E5E] leading-relaxed">
+                  <h3 className="text-lg md:text-2xl font-semibold text-[#1A1A1A] md:bg-gradient-to-r md:from-blue-600 md:via-blue-500 md:to-blue-400 md:bg-clip-text md:text-transparent mb-1 md:mb-2">Fully Customizable</h3>
+                  <p className="text-[11px] md:text-sm text-[#5E5E5E] leading-relaxed">
                     Showcase your business with images, opening times, reviews, and full service details—giving customers everything they need to book confidently.
                   </p>
                 </div>
@@ -669,132 +669,35 @@ export function MarketingLanding() {
               {/* Right: Stacked Layout */}
               <div className="lg:w-[65%] flex flex-col gap-4 md:gap-6">
                 {/* 4-Step Booking Card - Full Width Horizontal */}
-                <div className="rounded-none md:rounded-2xl p-0 md:p-6 border-0 md:border border-gray-200 relative overflow-hidden h-[500px] md:h-auto w-full pb-0" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
+                <div className="rounded-none md:rounded-2xl p-0 md:p-6 border-0 md:border border-gray-200 relative overflow-hidden h-[500px] md:h-auto w-full pb-0 bg-gradient-to-br from-[#DDD6F3] to-[#E8E3FA]">
                   <div className="flex flex-col md:flex-row gap-3 md:gap-4 items-start h-full p-4 md:p-0 pb-0">
                     <div className="md:w-1/3">
-                      <h3 className="text-sm md:text-xl font-semibold text-[#1A1A1A] mb-1 md:mb-2">4-Step Booking</h3>
-                      <p className="text-[8px] md:text-xs text-[#5E5E5E] leading-relaxed">
+                      <h3 className="text-base md:text-2xl font-semibold text-[#1A1A1A] mb-1 md:mb-2">4-Step Booking</h3>
+                      <p className="text-[10px] md:text-sm text-[#5E5E5E] leading-relaxed">
                         Ultra-fast booking flow that guides customers smoothly from service to confirmation.
                       </p>
                     </div>
-                    <div className="md:w-2/3 w-full flex-1 md:flex-none flex items-end">
+                    <div className="md:w-2/3 w-full flex-1 md:flex-none flex items-end md:pb-0">
                       {/* Mobile: Image instead of code */}
                       <img
                         src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/booking.png"
                         alt="Booking flow preview"
                         className="md:hidden absolute bottom-0 left-1/2 -translate-x-1/2 h-[85%] w-auto object-contain object-bottom"
                       />
-                      {/* Desktop: Booking Interface Preview */}
-                      <div className="hidden md:block bg-white rounded-t-lg md:rounded-xl border border-gray-200 overflow-hidden w-full" style={{ boxShadow: '0 -4px 20px rgba(0, 0, 0, 0.15)' }}>
-                        {/* Progress Bar */}
-                        <div className="flex items-center justify-center gap-1 md:gap-1.5 px-2 md:px-4 py-1.5 md:py-2.5 border-b border-gray-100 text-[6px] md:text-[7px]">
-                          <div className="flex items-center gap-0.5">
-                            <span className="w-3 md:w-4 h-3 md:h-4 rounded-full bg-[#1A1A1A] text-white flex items-center justify-center text-[5px] md:text-[6px] font-medium">1</span>
-                            <span className="font-medium text-[#1A1A1A]">Services</span>
-                          </div>
-                          <div className="w-2 md:w-4 h-[1px] bg-gray-300"></div>
-                          <div className="flex items-center gap-0.5">
-                            <span className="w-3 md:w-4 h-3 md:h-4 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[5px] md:text-[6px]">2</span>
-                            <span className="text-gray-400">Add-ons</span>
-                          </div>
-                          <div className="w-2 md:w-4 h-[1px] bg-gray-200 border-dashed"></div>
-                          <div className="flex items-center gap-0.5">
-                            <span className="w-3 md:w-4 h-3 md:h-4 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[5px] md:text-[6px]">3</span>
-                            <span className="text-gray-400">Time</span>
-                          </div>
-                          <div className="w-2 md:w-4 h-[1px] bg-gray-200 border-dashed"></div>
-                          <div className="flex items-center gap-0.5">
-                            <span className="w-3 md:w-4 h-3 md:h-4 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center text-[5px] md:text-[6px]">4</span>
-                            <span className="text-gray-400">Confirm</span>
-                          </div>
-                        </div>
-                        
-                        {/* Content */}
-                        <div className="flex">
-                          {/* Left: Services */}
-                          <div className="flex-1 p-2 md:p-4 border-r border-gray-100">
-                            <h4 className="text-[10px] md:text-[13px] font-bold font-poppins text-[#1A1A1A] mb-2 md:mb-3">Services</h4>
-                            {/* Tabs */}
-                            <div className="flex flex-wrap gap-1 md:gap-1.5 mb-2 md:mb-3 justify-center">
-                              <span className="px-2 md:px-2.5 py-0.5 md:py-1 bg-[#1A1A1A] text-white text-[7px] md:text-[8px] rounded-md font-medium flex items-center justify-center">Beard</span>
-                              <span className="px-2 md:px-2.5 py-0.5 md:py-1 bg-white border border-gray-200 text-[7px] md:text-[8px] rounded-md text-gray-600 flex items-center justify-center">Colour</span>
-                              <span className="px-2 md:px-2.5 py-0.5 md:py-1 bg-white border border-gray-200 text-[7px] md:text-[8px] rounded-md text-gray-600 flex items-center justify-center">Hair</span>
-                            </div>
-                            {/* Category */}
-                            <p className="text-[6px] md:text-[8px] text-gray-400 font-medium mb-1 md:mb-2 tracking-wide">BEARD</p>
-                            {/* Service Card */}
-                            <div className="border border-gray-200 rounded-lg p-2 md:p-3">
-                              <div className="flex justify-between items-start">
-                                <div>
-                                  <p className="text-[9px] md:text-[11px] font-semibold text-[#1A1A1A]">Mustache Trim</p>
-                                  <p className="text-[7px] md:text-[8px] text-blue-500">15 mins</p>
-                                  <p className="text-[9px] md:text-[11px] font-bold text-[#1A1A1A] mt-0.5 md:mt-1">£25</p>
-                                  <p className="text-[6px] md:text-[8px] text-gray-400 mt-0.5">Precision mustache styling</p>
-                                </div>
-                                <button className="w-5 md:w-6 h-5 md:h-6 rounded-full border border-gray-300 flex items-center justify-center text-gray-400">
-                                  <Plus className="w-2.5 md:w-3 h-2.5 md:h-3" />
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                          
-                          {/* Right: Summary */}
-                          <div className="w-[45%] p-2 md:p-4 bg-gray-50/50">
-                            <h4 className="text-[10px] md:text-[13px] font-bold text-[#1A1A1A]">Mr Z Fades</h4>
-                            <p className="text-[6px] md:text-[8px] text-gray-500 mb-2 md:mb-3">1 Reservet Studios</p>
-                            
-                            <p className="text-[9px] md:text-[11px] font-semibold text-[#1A1A1A] mb-1 md:mb-2">Booking Summary</p>
-                            <div className="flex justify-between items-start mb-1">
-                              <div>
-                                <p className="text-[8px] md:text-[9px] font-medium text-[#1A1A1A]">Skin Fade</p>
-                                <p className="text-[6px] md:text-[8px] text-gray-400 flex items-center gap-0.5">
-                                  <Clock className="w-2 md:w-2.5 h-2 md:h-2.5" /> 45 mins
-                                </p>
-                              </div>
-                              <p className="text-[8px] md:text-[9px] font-medium text-[#1A1A1A]">£25</p>
-                            </div>
-                            
-                            <div className="border-t border-gray-200 pt-1 md:pt-2 mt-1 md:mt-2">
-                              <div className="flex justify-between items-start">
-                                <div>
-                                  <p className="text-[9px] md:text-[11px] font-semibold text-[#1A1A1A]">Total</p>
-                                  <p className="text-[6px] md:text-[8px] text-gray-400 flex items-center gap-0.5">
-                                    <Clock className="w-2 md:w-2.5 h-2 md:h-2.5" /> 45 mins total
-                                  </p>
-                                </div>
-                                <p className="text-[9px] md:text-[11px] font-bold text-[#1A1A1A]">£25.00</p>
-                              </div>
-                            </div>
-                            
-                            <button className="w-full mt-2 md:mt-3 bg-[#1A1A1A] text-white text-[8px] md:text-[9px] font-medium py-1.5 md:py-2 rounded-lg">
-                              Continue
-                            </button>
-                          </div>
-                        </div>
-                      </div>
+                      {/* Desktop: Booking image on right */}
+                      <img
+                        src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/booking.png"
+                        alt="Booking flow preview"
+                        className="hidden md:block absolute bottom-0 right-0 h-[85%] w-auto object-contain object-bottom"
+                      />
                     </div>
                   </div>
                 </div>
 
-                {/* Bottom Row: Shops and RSVT */}
+                {/* Bottom Row: Shops and RSVT - RSVT first on mobile */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
-                  {/* Shops Card */}
-                  <div className="rounded-none md:rounded-2xl border-0 md:border border-gray-200 relative overflow-hidden h-[500px] md:min-h-[280px] w-full" style={{ background: 'linear-gradient(to top, #F5F5F5 0%, #FFFFFF 35%)' }}>
-                    <div className="p-4 md:p-8 pb-0 relative z-10">
-                      <h3 className="text-sm md:text-xl font-semibold text-[#1A1A1A] mb-1 md:mb-2">Shops</h3>
-                      <p className="text-[8px] md:text-xs text-[#5E5E5E] leading-relaxed">
-                        Bring every barber or stylist under one digital roof for customers to discover.
-                      </p>
-                    </div>
-                    <img
-                      src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/shopM.png"
-                      alt="Shop preview"
-                      className="absolute bottom-0 right-0 h-[60%] md:h-[70%] w-auto object-contain object-right-bottom"
-                    />
-                  </div>
-
-                  {/* RSVT Brand Card - Light Blue Gradient */}
-                  <div className="bg-gradient-to-br from-[#A5C8FF] via-[#C5DBFF] to-[#E0EBFF] rounded-none md:rounded-2xl p-4 md:p-8 border-0 md:border border-blue-200 relative overflow-hidden flex flex-col justify-between h-[500px] md:min-h-[280px] w-full">
+                  {/* RSVT Brand Card - Light Blue Gradient - First on mobile, second on desktop */}
+                  <div className="bg-gradient-to-br from-[#A5C8FF] via-[#C5DBFF] to-[#E0EBFF] rounded-none md:rounded-2xl p-4 md:p-8 border-0 md:border border-blue-200 relative overflow-hidden flex flex-col justify-between h-[500px] md:min-h-[280px] w-full order-1 lg:order-2">
                     {/* Large faded RSVT text in background */}
                     <div 
                       className="absolute top-2 md:top-4 left-1/2 -translate-x-1/2 text-[100px] md:text-[90px] font-bold leading-none pointer-events-none w-full"
@@ -813,6 +716,21 @@ export function MarketingLanding() {
                         Get Started
                       </button>
                     </div>
+                  </div>
+
+                  {/* Shops Card - Second on mobile, first on desktop */}
+                  <div className="rounded-none md:rounded-2xl border-0 md:border border-gray-200 relative overflow-hidden h-[500px] md:min-h-[280px] w-full pb-0 bg-gradient-to-br from-[#D1F0E0] to-[#E0F5EC] order-2 lg:order-1">
+                    <div className="p-4 md:p-8 pb-0 relative z-10">
+                      <h3 className="text-base md:text-2xl font-semibold text-[#1A1A1A] mb-1 md:mb-2">Shops</h3>
+                      <p className="text-[10px] md:text-sm text-[#5E5E5E] leading-relaxed">
+                        Bring every barber or stylist under one digital roof for customers to discover.
+                      </p>
+                    </div>
+                    <img
+                      src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/shopM.png"
+                      alt="Shop preview"
+                      className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[85%] w-auto object-contain object-bottom"
+                    />
                   </div>
                 </div>
               </div>
