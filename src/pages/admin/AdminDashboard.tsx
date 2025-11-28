@@ -7,7 +7,8 @@ import {
   Calendar,
   ArrowUp,
   ArrowDown,
-  Activity
+  Activity,
+  Mail
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -101,11 +102,11 @@ export default function AdminDashboard() {
       color: "bg-green-500/10 text-green-600"
     },
     {
-      title: "Today's Bookings",
-      value: stats?.todayAppointments || 0,
-      icon: Activity,
+      title: "New Enquiries",
+      value: stats?.newEnquiries || 0,
+      icon: Mail,
       color: "bg-orange-500/10 text-orange-600",
-      change: stats?.dailyChange || 0
+      onClick: () => navigate("/admin/support")
     }
   ];
 
@@ -140,8 +141,6 @@ export default function AdminDashboard() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {statsCards.map((stat, index) => {
           const Icon = stat.icon;
-          const hasPositiveChange = stat.change && stat.change > 0;
-          const hasNegativeChange = stat.change && stat.change < 0;
 
           return (
             <Card 
@@ -160,16 +159,6 @@ export default function AdminDashboard() {
               <CardContent>
                 <div className="flex items-end justify-between">
                   <div className="text-2xl md:text-3xl font-bold">{stat.value}</div>
-                  {stat.change !== undefined && (
-                    <div className={`flex items-center text-xs ${
-                      hasPositiveChange ? 'text-green-600' : 
-                      hasNegativeChange ? 'text-red-600' : 'text-muted-foreground'
-                    }`}>
-                      {hasPositiveChange && <ArrowUp className="w-3 h-3 mr-1" />}
-                      {hasNegativeChange && <ArrowDown className="w-3 h-3 mr-1" />}
-                      <span>{Math.abs(stat.change)}%</span>
-                    </div>
-                  )}
                 </div>
               </CardContent>
             </Card>

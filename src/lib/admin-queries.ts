@@ -91,10 +91,11 @@ export async function updateBusinessDetails(businessId: string, details: {
 }
 
 export async function getAdminStats() {
-  const [businessesRes, shopsRes, appointmentsRes] = await Promise.all([
+  const [businessesRes, shopsRes, appointmentsRes, enquiriesRes] = await Promise.all([
     supabase.from('businesses').select('id', { count: 'exact', head: true }),
     supabase.from('shops').select('id', { count: 'exact', head: true }),
-    supabase.from('appointments').select('id, created_at', { count: 'exact' })
+    supabase.from('appointments').select('id, created_at', { count: 'exact' }),
+    supabase.from('landing_page_enquiries').select('id', { count: 'exact', head: true }).eq('status', 'new')
   ]);
 
   const today = new Date();
@@ -121,6 +122,7 @@ export async function getAdminStats() {
     totalShops: shopsRes.count || 0,
     totalAppointments: appointmentsRes.count || 0,
     todayAppointments,
+    newEnquiries: enquiriesRes.count || 0,
     dailyChange: Math.round(dailyChange * 10) / 10
   };
 }
