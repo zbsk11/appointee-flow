@@ -373,7 +373,7 @@ export default function BusinessSignIn() {
 
               {/* App Store Badge - Mobile Only */}
               <div className="mt-6 lg:hidden">
-                <div className="relative overflow-hidden rounded-2xl bg-white p-6 shadow-lg border border-border/50">
+                <div className="relative overflow-hidden rounded-2xl bg-white p-4 border border-border/50">
                   {/* Background Splashes */}
                   <div className="absolute inset-0 overflow-hidden pointer-events-none">
                     <div className="absolute top-0 right-0 w-40 h-40 rounded-full bg-[hsl(210_95%_70%_/_0.12)] blur-3xl" />
@@ -382,22 +382,23 @@ export default function BusinessSignIn() {
                   </div>
                   
                   {/* Content */}
-                  <div className="relative z-10">
-                    <p className="text-center text-sm font-semibold text-foreground mb-4">
-                      Coming to App Stores Soon
+                  <div className="relative z-10 flex items-center justify-between">
+                    <p className="text-left text-base font-semibold text-foreground leading-tight">
+                      Coming to<br />App Store<br />soon
                     </p>
-                    <div className="flex items-center justify-center gap-6">
-                      <div className="flex flex-col items-center gap-1.5">
-                        <div className="w-10 h-10 rounded-xl bg-foreground/5 flex items-center justify-center">
-                          <Apple className="w-6 h-6 text-foreground/80" />
-                        </div>
-                        <span className="text-xs text-muted-foreground font-medium">App Store</span>
+                    <div className="flex items-center gap-3">
+                      <div className="w-14 h-14 rounded-2xl bg-[#007AFF] flex items-center justify-center">
+                        <Apple className="w-8 h-8 text-white" />
                       </div>
-                      <div className="flex flex-col items-center gap-1.5">
-                        <div className="w-10 h-10 rounded-xl bg-foreground/5 flex items-center justify-center">
-                          <Smartphone className="w-6 h-6 text-foreground/80" />
-                        </div>
-                        <span className="text-xs text-muted-foreground font-medium">Google Play</span>
+                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#34A853] via-[#FBBC04] to-[#EA4335] flex items-center justify-center">
+                        <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none">
+                          <path d="M3.609 4.545L13.5 9.909l-9.891-5.364z" fill="#00F076"/>
+                          <path d="M13.5 9.909L3.609 4.545 3 14.455l10.5-4.546z" fill="#00D3F0"/>
+                          <path d="M13.5 14.091L3 18.637V14.455l10.5-.364z" fill="#FFCA28"/>
+                          <path d="M21 12l-7.5 2.091L13.5 9.91 21 12z" fill="#FF3D00"/>
+                          <path d="M13.5 14.091L21 12v6.818L13.5 14.09z" fill="#C33"/>
+                          <path d="M3 18.637l10.5-4.546v4.454L3 18.637z" fill="#FFC107"/>
+                        </svg>
                       </div>
                     </div>
                   </div>
