@@ -488,6 +488,95 @@ export default function Settings() {
               Manage Plan
             </Button>
           </div>
+          
+          {(isPremium || isStandard) && business?.stripe_subscription_id && (
+            <>
+              <div className="border-t pt-3 mt-3">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="space-y-0.5 flex-1 min-w-0">
+                    <Label className="text-xs md:text-sm text-red-700 dark:text-red-400">Cancel Subscription</Label>
+                    <p className="text-[10px] md:text-sm text-red-600 dark:text-red-400">
+                      End your subscription and downgrade to the free plan
+                    </p>
+                  </div>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="h-8 text-xs whitespace-nowrap border-red-300 text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-700 dark:text-red-400 dark:hover:bg-red-950/30"
+                      >
+                        Cancel Plan
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle className="flex items-center gap-2">
+                          <AlertCircle className="w-5 h-5 text-red-600" />
+                          Cancel Subscription - Are you sure?
+                        </AlertDialogTitle>
+                        <AlertDialogDescription className="space-y-3">
+                          <p>
+                            You are about to cancel your <strong>{isPremium ? 'Premium' : 'Standard'}</strong> subscription. This action will:
+                          </p>
+                          <div className="p-3 bg-red-50 dark:bg-red-950/30 rounded-md border border-red-200 dark:border-red-900 space-y-2">
+                            {shop && (
+                              <div className="flex items-start gap-2">
+                                <X className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" />
+                                <p className="text-sm text-red-900 dark:text-red-300">
+                                  <strong>Remove you from your shop:</strong> You will be removed from "{shop.name}" and lose all shop access.
+                                </p>
+                              </div>
+                            )}
+                            <div className="flex items-start gap-2">
+                              <X className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" />
+                              <p className="text-sm text-red-900 dark:text-red-300">
+                                <strong>Disable Smart Pricing:</strong> All your dynamic pricing rules will be deactivated.
+                              </p>
+                            </div>
+                            <div className="flex items-start gap-2">
+                              <X className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" />
+                              <p className="text-sm text-red-900 dark:text-red-300">
+                                <strong>Lose Premium features:</strong> Access to advanced features will be removed.
+                              </p>
+                            </div>
+                          </div>
+                          <div className="p-3 bg-amber-50 dark:bg-amber-950/30 rounded-md border border-amber-200 dark:border-amber-900">
+                            <p className="text-xs text-amber-900 dark:text-amber-300">
+                              You can resubscribe at any time to regain access to premium features, but your previous settings may not be restored.
+                            </p>
+                          </div>
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Go Back</AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={async () => {
+                            try {
+                              const { error } = await supabase.functions.invoke('cancel-stripe-subscription', {
+                                body: { subscriptionId: business.stripe_subscription_id }
+                              });
+                              
+                              if (error) throw error;
+                              
+                              toast.success("Subscription canceled successfully");
+                              setTimeout(() => window.location.reload(), 1500);
+                            } catch (error: any) {
+                              console.error('Error canceling subscription:', error);
+                              toast.error(error.message || "Failed to cancel subscription");
+                            }
+                          }}
+                          className="bg-red-600 hover:bg-red-700"
+                        >
+                          Yes, Cancel Subscription
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
+              </div>
+            </>
+          )}
         </CardContent>
       </Card>
 

@@ -271,7 +271,9 @@ export default function SmartPricing() {
 
   const plan = business?.subscription_plan?.toLowerCase() || 'basic';
   const hasAccess = plan.includes('standard') || plan.includes('premium') || plan.includes('advanced');
+  const hasActiveRules = rules.some(rule => rule.active);
 
+  // Show upgrade message if they don't have access (regardless of whether they have rules)
   if (!hasAccess) {
     return (
       <div className="p-6 md:p-8 space-y-6 max-w-4xl mx-auto">
@@ -296,6 +298,13 @@ export default function SmartPricing() {
                 <p className="text-sm text-orange-800 mb-4">
                   Smart Pricing is available on Premium plans. Upgrade your plan to access dynamic pricing features and optimize your revenue with time-based pricing, day-of-week surcharges, and more.
                 </p>
+                {hasActiveRules && (
+                  <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md">
+                    <p className="text-sm text-red-800 font-medium">
+                      ⚠️ You have existing pricing rules that are currently inactive. Upgrade to reactivate them.
+                    </p>
+                  </div>
+                )}
                 <Button 
                   variant="outline"
                   className="bg-background border-2 border-orange-500 text-orange-600 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-600"

@@ -15,6 +15,9 @@ verify_jwt = false
 [functions.verify-subscription-payment]
 verify_jwt = false
 
+[functions.cancel-stripe-subscription]
+verify_jwt = true
+
 [functions.send-booking-verification-email]
 verify_jwt = false
 
