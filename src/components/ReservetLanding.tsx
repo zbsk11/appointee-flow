@@ -215,7 +215,7 @@ export function ReservetLanding() {
               <p className="text-sm md:text-lg font-medium text-gray-700 mb-4">
                 <span className="font-bold text-gray-900">{todayAppointmentsCount.toLocaleString()}</span> appointments booked today
               </p>
-              <Link to="/landing">
+              <Link to="/">
                 <Button 
                   variant="outline" 
                   className="rounded-full border-gray-300 hover:bg-gray-50"
