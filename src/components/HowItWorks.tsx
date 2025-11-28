@@ -62,10 +62,10 @@ export function HowItWorks() {
   ];
 
   return (
-    <section className="py-12 md:py-24 px-5 md:px-8 bg-gradient-to-b from-white to-gray-50">
-      <div className="max-w-7xl mx-auto">
+    <section className="py-12 md:py-24 lg:px-8 bg-gradient-to-b from-white to-gray-50 lg:bg-white">
+      <div className="max-w-7xl mx-auto lg:px-5">
         {/* Header */}
-        <div className="text-center mb-8 md:mb-16">
+        <div className="text-center mb-8 md:mb-16 px-5">
           <p className="text-blue-500 text-[10px] md:text-sm font-medium mb-2 md:mb-4">
             How it works
           </p>
@@ -86,12 +86,12 @@ export function HowItWorks() {
                 {/* Connecting Line - Wave Pattern: above, below, above */}
                 {index < steps.length - 1 && (
                   <div className={`absolute ${
-                    index === 0 ? 'top-[-40px]' : index === 1 ? 'bottom-[-40px]' : 'top-[-40px]'
-                  } left-[calc(50%+80px)] w-[calc(100%-160px)] h-[2px] flex items-center z-10`}>
+                    index === 0 ? 'top-[60px]' : index === 1 ? 'top-[180px]' : 'top-[60px]'
+                  } left-[calc(50%+60px)] w-[calc(100%-120px)] h-[2px] flex items-center z-10`}>
                     {/* Dotted path */}
-                    <svg className="w-full h-20" viewBox="0 0 200 80" preserveAspectRatio="none">
+                    <svg className="w-full h-24" viewBox="0 0 200 96" preserveAspectRatio="none">
                       <path
-                        d={index === 1 ? "M 0 40 Q 50 80, 100 40 T 200 40" : "M 0 40 Q 50 0, 100 40 T 200 40"}
+                        d={index === 1 ? "M 0 48 Q 50 96, 100 48 T 200 48" : "M 0 48 Q 50 0, 100 48 T 200 48"}
                         fill="none"
                         stroke="#E5E7EB"
                         strokeWidth="3"
@@ -100,7 +100,7 @@ export function HowItWorks() {
                       />
                       {currentStep === index && (
                         <path
-                          d={index === 1 ? "M 0 40 Q 50 80, 100 40 T 200 40" : "M 0 40 Q 50 0, 100 40 T 200 40"}
+                          d={index === 1 ? "M 0 48 Q 50 96, 100 48 T 200 48" : "M 0 48 Q 50 0, 100 48 T 200 48"}
                           fill="none"
                           stroke="#6B9FFF"
                           strokeWidth="3"
@@ -112,15 +112,17 @@ export function HowItWorks() {
                           }}
                         />
                       )}
+                      {/* Arrow head integrated into the line */}
+                      <path
+                        d={index === 1 ? "M 195 48 L 200 48 L 196 44 M 200 48 L 196 52" : "M 195 48 L 200 48 L 196 44 M 200 48 L 196 52"}
+                        fill="none"
+                        stroke={currentStep === index ? "#6B9FFF" : "#E5E7EB"}
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="transition-all duration-500"
+                      />
                     </svg>
-                    {/* Arrow */}
-                    <div className={`absolute right-0 transform translate-x-1/2 transition-all duration-500 ${
-                      currentStep === index ? 'text-[#6B9FFF] scale-125' : 'text-gray-300'
-                    }`}>
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                        <path d="M12 4 L12 18 M12 18 L8 14 M12 18 L16 14" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </div>
                   </div>
                 )}
 
@@ -153,10 +155,10 @@ export function HowItWorks() {
           </div>
 
           {/* Mobile/Tablet: Slider Layout */}
-          <div className="lg:hidden">
+          <div className="lg:hidden bg-gray-50">
             <div className="relative overflow-hidden">
               {/* Step Info - Animates */}
-              <div className="text-center mb-6">
+              <div className="text-center mb-6 px-5 pt-6">
                 <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full mb-4 transition-all duration-500 ${
                   isAnimating ? 'scale-90 opacity-50' : 'scale-100 opacity-100'
                 } bg-[#6B9FFF] text-white`}>
@@ -177,25 +179,25 @@ export function HowItWorks() {
                 </p>
               </div>
 
-              {/* Demo Area - Animates */}
-              <div className={`bg-white rounded-xl border-2 border-gray-900 shadow-lg shadow-gray-200 p-6 h-[280px] flex items-center justify-center mb-6 transition-all duration-300 ${
+              {/* Demo Area - Animates (Full Width, Square, No Border) */}
+              <div className={`bg-white w-full aspect-square flex items-center justify-center px-6 py-8 mb-6 transition-all duration-300 ${
                 isAnimating ? 'opacity-0 scale-95' : 'opacity-100 scale-100'
               }`}>
                 {steps[currentStep].demo}
               </div>
 
               {/* Navigation Arrows */}
-              <div className="flex items-center justify-center gap-4 mb-4">
+              <div className="flex items-center justify-center gap-4 mb-6 px-5">
                 <button
                   onClick={prevStep}
-                  className="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
+                  className="w-10 h-10 rounded-full bg-white hover:bg-gray-100 flex items-center justify-center transition-colors shadow-sm"
                   aria-label="Previous step"
                 >
                   <ChevronLeft className="w-5 h-5 text-gray-700" />
                 </button>
                 <button
                   onClick={nextStep}
-                  className="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
+                  className="w-10 h-10 rounded-full bg-white hover:bg-gray-100 flex items-center justify-center transition-colors shadow-sm"
                   aria-label="Next step"
                 >
                   <ChevronRight className="w-5 h-5 text-gray-700" />
@@ -205,7 +207,7 @@ export function HowItWorks() {
           </div>
 
           {/* Progress Dots */}
-          <div className="flex justify-center gap-2 mt-8">
+          <div className="flex justify-center gap-2 mt-8 px-5">
             {steps.map((_, index) => (
               <button
                 key={index}
