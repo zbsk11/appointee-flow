@@ -6,7 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ArrowLeft, Eye, EyeOff, Globe, Apple, Smartphone } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Globe } from "lucide-react";
 import beautyProfessionalsImage from "@/assets/beauty-professionals.jpg";
 import { isUserAdmin } from "@/lib/admin-queries";
 import { Separator } from "@/components/ui/separator";
@@ -219,7 +219,7 @@ export default function BusinessSignIn() {
 
           {/* Form Header */}
           {viewMode === "signin" ? (
-            <div className="space-y-2 text-center">
+            <div className="space-y-2 text-center mb-4 lg:mb-0">
               <h1 className="text-2xl lg:text-4xl font-bold text-foreground">Reservet for businesses</h1>
               <p className="text-xs lg:text-sm text-muted-foreground">Create an account or log in to manage your business</p>
             </div>
@@ -357,7 +357,7 @@ export default function BusinessSignIn() {
                 </Button>
               </div>
 
-              <div className="text-center pt-2 lg:pt-4">
+              <div className="text-center pt-2 lg:pt-4 mb-4 lg:mb-0">
                 <span className="text-xs lg:text-sm text-muted-foreground font-light">
                   Don't have an account?{" "}
                 </span>
@@ -373,33 +373,23 @@ export default function BusinessSignIn() {
 
               {/* App Store Badge - Mobile Only */}
               <div className="mt-6 lg:hidden">
-                <div className="relative overflow-hidden rounded-2xl bg-white p-4 border border-border/50">
-                  {/* Background Splashes */}
-                  <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                    <div className="absolute top-0 right-0 w-40 h-40 rounded-full bg-[hsl(210_95%_70%_/_0.12)] blur-3xl" />
-                    <div className="absolute bottom-0 left-0 w-32 h-32 rounded-full bg-[hsl(142_60%_35%_/_0.12)] blur-3xl" />
-                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 rounded-full bg-[hsl(200_90%_65%_/_0.08)] blur-3xl" />
-                  </div>
-                  
+                <div className="relative overflow-hidden rounded-2xl p-4 border border-border/50" style={{ backgroundColor: '#E3F2FD' }}>
                   {/* Content */}
-                  <div className="relative z-10 flex items-center justify-between">
-                    <p className="text-left text-base font-semibold text-foreground leading-tight">
-                      Coming to<br />App Store<br />soon
+                  <div className="flex items-center justify-between">
+                    <p className="text-left text-lg font-semibold text-foreground">
+                      Coming soon
                     </p>
                     <div className="flex items-center gap-3">
-                      <div className="w-14 h-14 rounded-2xl bg-[#007AFF] flex items-center justify-center">
-                        <Apple className="w-8 h-8 text-white" />
-                      </div>
-                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#34A853] via-[#FBBC04] to-[#EA4335] flex items-center justify-center">
-                        <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none">
-                          <path d="M3.609 4.545L13.5 9.909l-9.891-5.364z" fill="#00F076"/>
-                          <path d="M13.5 9.909L3.609 4.545 3 14.455l10.5-4.546z" fill="#00D3F0"/>
-                          <path d="M13.5 14.091L3 18.637V14.455l10.5-.364z" fill="#FFCA28"/>
-                          <path d="M21 12l-7.5 2.091L13.5 9.91 21 12z" fill="#FF3D00"/>
-                          <path d="M13.5 14.091L21 12v6.818L13.5 14.09z" fill="#C33"/>
-                          <path d="M3 18.637l10.5-4.546v4.454L3 18.637z" fill="#FFC107"/>
-                        </svg>
-                      </div>
+                      <img 
+                        src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/appstore.png"
+                        alt="App Store"
+                        className="h-12 w-auto"
+                      />
+                      <img 
+                        src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/playstore.png"
+                        alt="Google Play"
+                        className="h-12 w-auto"
+                      />
                     </div>
                   </div>
                 </div>
