@@ -227,12 +227,9 @@ function Step1Demo({ step, isAnimating }: { step: number; isAnimating: boolean }
           <div className="flex items-center justify-between">
             <div className="text-[10px] font-medium text-gray-900">{day.name}</div>
             {day.closed ? (
-              <div className="text-[9px] text-gray-500">Closed</div>
+              <div className="text-[9px] text-red-500 font-medium">Closed</div>
             ) : (
-              <div className="flex items-center gap-1">
-                <div className="w-3 h-3 bg-gray-900 rounded-full" />
-                <div className="text-[8px] text-gray-600">9:00 AM - 5:00 PM</div>
-              </div>
+              <div className="text-[8px] text-gray-600">9:00 AM - 5:00 PM</div>
             )}
           </div>
         </div>
@@ -242,8 +239,8 @@ function Step1Demo({ step, isAnimating }: { step: number; isAnimating: boolean }
 }
 
 function Step2Demo({ step, isAnimating }: { step: number; isAnimating: boolean }) {
-  const instagramUrl = "https://kqjjvpgyzwefeyzytnsg.supabase.co/storage/v1/object/public/landing-assets/instagram.png";
-  const tiktokUrl = "https://kqjjvpgyzwefeyzytnsg.supabase.co/storage/v1/object/public/landing-assets/tiktok.png";
+  const instagramUrl = "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/Instagram.png";
+  const tiktokUrl = "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/tiktok.png";
   
   return (
     <div className="w-full max-w-[200px] space-y-2">
@@ -306,19 +303,15 @@ function Step3Demo({ step, isAnimating }: { step: number; isAnimating: boolean }
         <div className="text-[8px] font-medium text-gray-600 mb-1">Legend:</div>
         <div className="flex flex-wrap gap-1.5 text-[7px]">
           <div className="flex items-center gap-1">
-            <div className="w-2 h-2 bg-green-400 rounded-sm" />
-            <span>Paid in Full</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <div className="w-2 h-2 bg-blue-400 rounded-sm" />
-            <span>Deposit Paid</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <div className="w-2 h-2 bg-yellow-200 rounded-sm" />
+            <div className="w-2 h-2 rounded-sm border" style={{ backgroundColor: '#fef3c7', borderColor: '#fde68a' }} />
             <span>Pending</span>
           </div>
           <div className="flex items-center gap-1">
-            <div className="w-2 h-2 bg-purple-200 rounded-sm" />
+            <div className="w-2 h-2 rounded-sm border" style={{ backgroundColor: '#dbeafe', borderColor: '#bfdbfe' }} />
+            <span>Deposit Paid</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <div className="w-2 h-2 rounded-sm border" style={{ backgroundColor: '#d1fae5', borderColor: '#a7f3d0' }} />
             <span>Confirmed</span>
           </div>
         </div>
