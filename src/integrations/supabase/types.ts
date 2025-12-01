@@ -318,6 +318,51 @@ export type Database = {
           },
         ]
       }
+      booking_sessions: {
+        Row: {
+          business_id: string
+          completed_at: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          selected_datetime: string
+          session_token: string
+        }
+        Insert: {
+          business_id: string
+          completed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          selected_datetime: string
+          session_token?: string
+        }
+        Update: {
+          business_id?: string
+          completed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          selected_datetime?: string
+          session_token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_sessions_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_sessions_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "v_public_businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       booking_verifications: {
         Row: {
           code: string
