@@ -683,37 +683,67 @@ export const BookingCustomer = ({
 
       {/* Slot Conflict Dialog */}
       <Dialog open={showConflictDialog} onOpenChange={setShowConflictDialog}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <AlertCircle className="h-5 w-5 text-red-500" />
-              Time Slot No Longer Available
-            </DialogTitle>
-            <DialogDescription>
-              Sorry, the time slot you selected ({format(new Date(bookingData.selectedDateTime), 'EEEE, MMMM do \'at\' HH:mm')}) has been booked by another customer.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              Please select a different time slot to continue with your booking.
-            </p>
-            <div className="flex gap-2">
+        <DialogContent className="sm:max-w-md p-0 gap-0 rounded-2xl overflow-hidden">
+          {/* Header with business logo */}
+          <div className="bg-gradient-to-r from-red-50 to-orange-50 p-6 pb-4">
+            <div className="flex items-center gap-3 mb-4">
+              {business?.logo_url ? (
+                <div className="w-12 h-12 rounded-xl overflow-hidden bg-white shadow-sm">
+                  <img 
+                    src={business.logo_url} 
+                    alt={business.name}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ) : (
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <span className="text-primary font-semibold text-lg">
+                    {business?.name?.charAt(0) || 'B'}
+                  </span>
+                </div>
+              )}
+              <div>
+                <h3 className="font-semibold text-gray-900">{business?.name}</h3>
+                <p className="text-sm text-gray-600">Booking Conflict</p>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-2 text-red-600">
+              <AlertCircle className="h-5 w-5" />
+              <span className="font-medium">Time Slot No Longer Available</span>
+            </div>
+          </div>
+
+          {/* Content */}
+          <div className="p-6 pt-4">
+            <div className="mb-6">
+              <p className="text-gray-700 mb-3">
+                <span className="font-medium">
+                  {format(new Date(bookingData.selectedDateTime), 'EEEE, do MMMM')} at {format(new Date(bookingData.selectedDateTime), 'h:mm a')}
+                </span>
+                {' '}has been booked by another customer.
+              </p>
+              <p className="text-sm text-gray-600">
+                Please select a different time slot to continue with your booking.
+              </p>
+            </div>
+
+            <div className="space-y-3">
               <Button 
                 onClick={() => {
                   setShowConflictDialog(false);
-                  // This will be handled by the parent component
                   window.dispatchEvent(new CustomEvent('goToTimeSelection'));
                 }}
-                className="flex-1"
+                className="w-full bg-primary hover:bg-primary/90 text-white rounded-xl h-12 font-medium"
               >
                 Choose New Time
               </Button>
               <Button 
                 variant="outline" 
                 onClick={() => setShowConflictDialog(false)}
-                className="flex-1"
+                className="w-full border-gray-200 text-gray-700 hover:bg-gray-50 rounded-xl h-12 font-medium"
               >
-                Cancel
+                Cancel Booking
               </Button>
             </div>
           </div>
