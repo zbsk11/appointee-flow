@@ -506,9 +506,14 @@ export type Database = {
       }
       businesses: {
         Row: {
+          booking_notice_hours: number | null
           booking_notice_min: number | null
+          booking_notice_minutes: number | null
           booking_slot_min: number
+          business_email_notifications: boolean | null
+          cancel_deadline_hours: number | null
           cancel_deadline_min: number | null
+          cancel_deadline_minutes: number | null
           category: string | null
           city: string | null
           country: string | null
@@ -531,7 +536,9 @@ export type Database = {
           postcode: string | null
           profile_image_path: string | null
           recommended_rank: number | null
+          reschedule_deadline_hours: number | null
           reschedule_deadline_min: number | null
+          reschedule_deadline_minutes: number | null
           slug: string | null
           stripe_customer_id: string | null
           stripe_subscription_id: string | null
@@ -544,9 +551,14 @@ export type Database = {
           website: string | null
         }
         Insert: {
+          booking_notice_hours?: number | null
           booking_notice_min?: number | null
+          booking_notice_minutes?: number | null
           booking_slot_min?: number
+          business_email_notifications?: boolean | null
+          cancel_deadline_hours?: number | null
           cancel_deadline_min?: number | null
+          cancel_deadline_minutes?: number | null
           category?: string | null
           city?: string | null
           country?: string | null
@@ -569,7 +581,9 @@ export type Database = {
           postcode?: string | null
           profile_image_path?: string | null
           recommended_rank?: number | null
+          reschedule_deadline_hours?: number | null
           reschedule_deadline_min?: number | null
+          reschedule_deadline_minutes?: number | null
           slug?: string | null
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
@@ -582,9 +596,14 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          booking_notice_hours?: number | null
           booking_notice_min?: number | null
+          booking_notice_minutes?: number | null
           booking_slot_min?: number
+          business_email_notifications?: boolean | null
+          cancel_deadline_hours?: number | null
           cancel_deadline_min?: number | null
+          cancel_deadline_minutes?: number | null
           category?: string | null
           city?: string | null
           country?: string | null
@@ -607,7 +626,9 @@ export type Database = {
           postcode?: string | null
           profile_image_path?: string | null
           recommended_rank?: number | null
+          reschedule_deadline_hours?: number | null
           reschedule_deadline_min?: number | null
+          reschedule_deadline_minutes?: number | null
           slug?: string | null
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null

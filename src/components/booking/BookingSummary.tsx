@@ -1,6 +1,6 @@
 import React from 'react';
 import { format } from 'date-fns';
-import { Clock, MapPin, Star, TrendingUp, TrendingDown } from 'lucide-react';
+import { Clock, MapPin, Star, TrendingUp, TrendingDown, CheckCircle2 } from 'lucide-react';
 import { BookingData } from '../../pages/BookingPage';
 import businessPlaceholder from '@/assets/business-placeholder.png';
 
@@ -40,14 +40,31 @@ export const BookingSummary = ({ business, bookingData, onNext, canProceed, curr
         <div className={`bg-white border border-border rounded-xl overflow-hidden shadow-lg transition-all duration-500 ${bookingComplete ? 'animate-scale-in' : ''}`}>
         {bookingComplete ? (
           <div className="p-8 text-center animate-fade-in">
-            <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-4 animate-scale-in">
-              <Star className="w-8 h-8 text-green-600 dark:text-green-400" />
-            </div>
-            <h3 className="text-xl font-bold text-foreground mb-2">Thank You!</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              Your booking with <span className="font-semibold">{business?.name}</span> has been confirmed.
-            </p>
-            <p className="text-xs text-muted-foreground">
+            {business?.deposit_required ? (
+              <>
+                <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-4 animate-scale-in">
+                  <CheckCircle2 className="w-8 h-8 text-green-600 dark:text-green-400" />
+                </div>
+                <h3 className="text-xl font-bold text-foreground mb-2">Booking Confirmed!</h3>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Your booking with <span className="font-semibold">{business?.name}</span> has been confirmed.
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="w-16 h-16 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mx-auto mb-4 animate-scale-in">
+                  <Clock className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+                </div>
+                <h3 className="text-xl font-bold text-foreground mb-2">Booking Submitted!</h3>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Your booking request with <span className="font-semibold">{business?.name}</span> is pending confirmation.
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  You'll receive an email once the business confirms your booking.
+                </p>
+              </>
+            )}
+            <p className="text-xs text-muted-foreground mt-2">
               Thank you for choosing Reservet for your booking needs.
             </p>
           </div>

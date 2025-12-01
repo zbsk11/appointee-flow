@@ -24,21 +24,29 @@ export default function Settings() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   
   const [settings, setSettings] = useState({
-    booking_notice_min: 60,
-    cancel_deadline_min: 1440,
-    reschedule_deadline_min: 0,
+    booking_notice_hours: 0,
+    booking_notice_minutes: 60,
+    cancel_deadline_hours: 24,
+    cancel_deadline_minutes: 0,
+    reschedule_deadline_hours: 0,
+    reschedule_deadline_minutes: 0,
     deposit_required: false,
     deposit_amount: 10,
-    booking_slot_min: 15
+    booking_slot_min: 15,
+    business_email_notifications: true
   });
 
   const [originalSettings, setOriginalSettings] = useState({
-    booking_notice_min: 60,
-    cancel_deadline_min: 1440,
-    reschedule_deadline_min: 0,
+    booking_notice_hours: 0,
+    booking_notice_minutes: 60,
+    cancel_deadline_hours: 24,
+    cancel_deadline_minutes: 0,
+    reschedule_deadline_hours: 0,
+    reschedule_deadline_minutes: 0,
     deposit_required: false,
     deposit_amount: 10,
-    booking_slot_min: 15
+    booking_slot_min: 15,
+    business_email_notifications: true
   });
 
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
@@ -62,12 +70,16 @@ export default function Settings() {
       
       if (businessData) {
         const loadedSettings = {
-          booking_notice_min: businessData.booking_notice_min || 60,
-          cancel_deadline_min: businessData.cancel_deadline_min || 1440,
-          reschedule_deadline_min: businessData.reschedule_deadline_min || 0,
+          booking_notice_hours: (businessData as any).booking_notice_hours ?? Math.floor((businessData.booking_notice_min || 60) / 60),
+          booking_notice_minutes: (businessData as any).booking_notice_minutes ?? ((businessData.booking_notice_min || 60) % 60),
+          cancel_deadline_hours: (businessData as any).cancel_deadline_hours ?? Math.floor((businessData.cancel_deadline_min || 1440) / 60),
+          cancel_deadline_minutes: (businessData as any).cancel_deadline_minutes ?? ((businessData.cancel_deadline_min || 1440) % 60),
+          reschedule_deadline_hours: (businessData as any).reschedule_deadline_hours ?? Math.floor((businessData.reschedule_deadline_min || 0) / 60),
+          reschedule_deadline_minutes: (businessData as any).reschedule_deadline_minutes ?? ((businessData.reschedule_deadline_min || 0) % 60),
           deposit_required: businessData.deposit_required || false,
           deposit_amount: (businessData as any).deposit_amount || 10,
-          booking_slot_min: businessData.booking_slot_min || 15
+          booking_slot_min: businessData.booking_slot_min || 15,
+          business_email_notifications: (businessData as any).business_email_notifications ?? true
         };
         setSettings(loadedSettings);
         setOriginalSettings(loadedSettings);
@@ -103,9 +115,17 @@ export default function Settings() {
   const handleSave = async () => {
     setSaving(true);
     try {
+      // Calculate total minutes from hours and minutes for backward compatibility
+      const updateData = {
+        ...settings,
+        booking_notice_min: (settings.booking_notice_hours * 60) + settings.booking_notice_minutes,
+        cancel_deadline_min: (settings.cancel_deadline_hours * 60) + settings.cancel_deadline_minutes,
+        reschedule_deadline_min: (settings.reschedule_deadline_hours * 60) + settings.reschedule_deadline_minutes
+      };
+
       const { error } = await supabase
         .from('businesses')
-        .update(settings)
+        .update(updateData)
         .eq('id', business.id);
 
       if (error) throw error;
@@ -223,22 +243,37 @@ export default function Settings() {
         <CardContent className="space-y-4 md:space-y-6 px-4 md:px-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
             <div>
-              <Label htmlFor="booking_notice_min" className="text-xs md:text-sm">Minimum Booking Notice (minutes)</Label>
-              <Input
-                id="booking_notice_min"
-                type="number"
-                value={settings.booking_notice_min}
-                onChange={(e) => updateSetting("booking_notice_min", parseInt(e.target.value))}
-                min="0"
-                className="h-9"
-              />
+              <Label className="text-xs md:text-sm">Minimum Booking Notice</Label>
+              <div className="flex gap-2">
+                <div className="flex-1">
+                  <Input
+                    type="number"
+                    value={settings.booking_notice_hours}
+                    onChange={(e) => updateSetting("booking_notice_hours", parseInt(e.target.value) || 0)}
+                    min="0"
+                    className="h-9"
+                    placeholder="Hours"
+                  />
+                </div>
+                <div className="flex-1">
+                  <Input
+                    type="number"
+                    value={settings.booking_notice_minutes}
+                    onChange={(e) => updateSetting("booking_notice_minutes", parseInt(e.target.value) || 0)}
+                    min="0"
+                    max="59"
+                    className="h-9"
+                    placeholder="Minutes"
+                  />
+                </div>
+              </div>
               <p className="text-[10px] md:text-xs text-muted-foreground mt-1">
                 How far in advance customers must book
               </p>
             </div>
 
             <div>
-              <Label htmlFor="booking_slot_min" className="text-xs md:text-sm">Booking Time Slot (minutes)</Label>
+              <Label htmlFor="booking_slot_min" className="text-xs md:text-sm">Booking Time Slot</Label>
               <Select 
                 value={settings.booking_slot_min.toString()} 
                 onValueChange={(value) => updateSetting("booking_slot_min", parseInt(value))}
@@ -249,7 +284,9 @@ export default function Settings() {
                 <SelectContent>
                   <SelectItem value="15">15 minutes</SelectItem>
                   <SelectItem value="30">30 minutes</SelectItem>
-                  <SelectItem value="60">60 minutes</SelectItem>
+                  <SelectItem value="45">45 minutes</SelectItem>
+                  <SelectItem value="60">1 hour</SelectItem>
+                  <SelectItem value="120">2 hours</SelectItem>
                 </SelectContent>
               </Select>
               <p className="text-[10px] md:text-xs text-muted-foreground mt-1">
@@ -260,30 +297,60 @@ export default function Settings() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
             <div>
-              <Label htmlFor="cancel_deadline_min" className="text-xs md:text-sm">Cancellation Deadline (minutes)</Label>
-              <Input
-                id="cancel_deadline_min"
-                type="number"
-                value={settings.cancel_deadline_min}
-                onChange={(e) => updateSetting("cancel_deadline_min", parseInt(e.target.value))}
-                min="0"
-                className="h-9"
-              />
+              <Label className="text-xs md:text-sm">Cancellation Deadline</Label>
+              <div className="flex gap-2">
+                <div className="flex-1">
+                  <Input
+                    type="number"
+                    value={settings.cancel_deadline_hours}
+                    onChange={(e) => updateSetting("cancel_deadline_hours", parseInt(e.target.value) || 0)}
+                    min="0"
+                    className="h-9"
+                    placeholder="Hours"
+                  />
+                </div>
+                <div className="flex-1">
+                  <Input
+                    type="number"
+                    value={settings.cancel_deadline_minutes}
+                    onChange={(e) => updateSetting("cancel_deadline_minutes", parseInt(e.target.value) || 0)}
+                    min="0"
+                    max="59"
+                    className="h-9"
+                    placeholder="Minutes"
+                  />
+                </div>
+              </div>
               <p className="text-[10px] md:text-xs text-muted-foreground mt-1">
                 How far in advance customers can cancel
               </p>
             </div>
 
             <div>
-              <Label htmlFor="reschedule_deadline_min" className="text-xs md:text-sm">Reschedule Deadline (minutes)</Label>
-              <Input
-                id="reschedule_deadline_min"
-                type="number"
-                value={settings.reschedule_deadline_min}
-                onChange={(e) => updateSetting("reschedule_deadline_min", parseInt(e.target.value))}
-                min="0"
-                className="h-9"
-              />
+              <Label className="text-xs md:text-sm">Reschedule Deadline</Label>
+              <div className="flex gap-2">
+                <div className="flex-1">
+                  <Input
+                    type="number"
+                    value={settings.reschedule_deadline_hours}
+                    onChange={(e) => updateSetting("reschedule_deadline_hours", parseInt(e.target.value) || 0)}
+                    min="0"
+                    className="h-9"
+                    placeholder="Hours"
+                  />
+                </div>
+                <div className="flex-1">
+                  <Input
+                    type="number"
+                    value={settings.reschedule_deadline_minutes}
+                    onChange={(e) => updateSetting("reschedule_deadline_minutes", parseInt(e.target.value) || 0)}
+                    min="0"
+                    max="59"
+                    className="h-9"
+                    placeholder="Minutes"
+                  />
+                </div>
+              </div>
               <p className="text-[10px] md:text-xs text-muted-foreground mt-1">
                 How far in advance customers can reschedule
               </p>
@@ -303,12 +370,15 @@ export default function Settings() {
         <CardContent className="space-y-3 md:space-y-4 px-4 md:px-6">
           <div className="flex items-center justify-between gap-4">
             <div className="space-y-0.5 flex-1 min-w-0">
-              <Label className="text-xs md:text-sm">Email Notifications</Label>
+              <Label className="text-xs md:text-sm">Business Email Notifications</Label>
               <p className="text-[10px] md:text-sm text-muted-foreground">
-                Receive email alerts for new bookings and changes
+                Receive email alerts when customers book appointments
               </p>
             </div>
-            <Switch defaultChecked />
+            <Switch 
+              checked={settings.business_email_notifications}
+              onCheckedChange={(checked) => updateSetting("business_email_notifications", checked)}
+            />
           </div>
 
           <div className="flex items-center justify-between gap-4 opacity-50">
@@ -324,14 +394,14 @@ export default function Settings() {
             <Switch disabled />
           </div>
 
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center justify-between gap-4 opacity-60 cursor-not-allowed">
             <div className="space-y-0.5 flex-1 min-w-0">
-              <Label className="text-xs md:text-sm">Customer Reminders</Label>
+              <Label className="text-xs md:text-sm">Customer Email Notifications</Label>
               <p className="text-[10px] md:text-sm text-muted-foreground">
-                Send automatic reminder emails to customers
+                Customers always receive booking confirmations and reminders
               </p>
             </div>
-            <Switch defaultChecked />
+            <Switch checked disabled />
           </div>
         </CardContent>
       </Card>
