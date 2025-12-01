@@ -37,8 +37,6 @@ export const BookingCustomer = ({
   const [sendingCode, setSendingCode] = useState(false);
   const [appointmentId, setAppointmentId] = useState<string | null>(null);
   const [bookingStep, setBookingStep] = useState<'details' | 'verify' | 'payment' | 'complete'>('details');
-  const [slotConflict, setSlotConflict] = useState(false);
-  const [showConflictDialog, setShowConflictDialog] = useState(false);
   const [sessionToken, setSessionToken] = useState<string | null>(null);
 
   // Create booking session when slot is selected
@@ -109,10 +107,9 @@ export const BookingCustomer = ({
 
               // Only show conflict if we're NOT the first session
               if (olderSessions && olderSessions.length > 0 && olderSessions[0].session_token !== sessionToken) {
-                setSlotConflict(true);
-                setShowConflictDialog(true);
-                // Immediately deselect the slot
-                window.dispatchEvent(new CustomEvent('deselectTimeSlot'));
+                console.log('This is not the first session - showing conflict');
+                // Trigger conflict dialog and force back
+                window.dispatchEvent(new CustomEvent('showBookingConflict'));
               }
               return;
             }
@@ -120,7 +117,6 @@ export const BookingCustomer = ({
         }
         
         // No conflicts found
-        setSlotConflict(false);
       } catch (error) {
         console.error('Error checking slot availability:', error);
       }
@@ -135,13 +131,13 @@ export const BookingCustomer = ({
       .on(
         'postgres_changes',
         {
-          event: '*',
+          event: 'INSERT',
           schema: 'public',
           table: 'appointments',
           filter: `business_id=eq.${business.id}`
         },
         (payload) => {
-          console.log('Real-time appointment change detected:', payload);
+          console.log('New appointment detected in real-time:', payload);
           checkSlotAvailability();
         }
       )
@@ -150,7 +146,7 @@ export const BookingCustomer = ({
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [business?.id, bookingData.selectedDateTime, bookingData.selectedServices]);
+  }, [business?.id, bookingData.selectedDateTime, bookingData.selectedServices, sessionToken]);
 
   const handleInputChange = (field: string, value: string) => {
     onUpdateCustomer({
@@ -729,75 +725,6 @@ export const BookingCustomer = ({
           </div>
         </div>
       </div>
-
-      {/* Slot Conflict Dialog */}
-      <Dialog open={showConflictDialog} onOpenChange={setShowConflictDialog}>
-        <DialogContent className="sm:max-w-md p-0 gap-0 rounded-2xl overflow-hidden mx-4 sm:mx-0">
-          {/* Header with business logo */}
-          <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-accent/10 p-6 pb-4">
-            <div className="flex items-center gap-3 mb-4">
-              {business?.logo_url ? (
-                <div className="w-12 h-12 rounded-xl overflow-hidden bg-white shadow-sm">
-                  <img 
-                    src={business.logo_url} 
-                    alt={business.name}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              ) : (
-                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <span className="text-primary font-semibold text-lg">
-                    {business?.name?.charAt(0) || 'B'}
-                  </span>
-                </div>
-              )}
-              <div>
-                <h3 className="font-semibold text-gray-900">{business?.name}</h3>
-                <p className="text-sm text-gray-600">Booking Conflict</p>
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-2 text-destructive">
-              <AlertCircle className="h-5 w-5" />
-              <span className="font-medium">Time Slot No Longer Available</span>
-            </div>
-          </div>
-
-          {/* Content */}
-          <div className="p-6 pt-4">
-            <div className="mb-6">
-              <p className="text-foreground mb-3">
-                <span className="font-medium">
-                  {format(new Date(bookingData.selectedDateTime), 'EEEE, do MMMM')} at {format(new Date(bookingData.selectedDateTime), 'h:mm a')}
-                </span>
-                {' '}has been booked by another customer.
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Please select a different time slot to continue with your booking.
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              <Button 
-                onClick={() => {
-                  setShowConflictDialog(false);
-                  window.dispatchEvent(new CustomEvent('goToTimeSelection'));
-                }}
-                className="w-full rounded-xl h-12 font-medium"
-              >
-                Choose New Time
-              </Button>
-              <Button 
-                variant="outline" 
-                onClick={() => setShowConflictDialog(false)}
-                className="w-full rounded-xl h-12 font-medium"
-              >
-                Cancel Booking
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };

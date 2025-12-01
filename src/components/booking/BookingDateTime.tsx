@@ -78,8 +78,31 @@ export const BookingDateTime = ({
           table: 'appointments',
           filter: `business_id=eq.${business.id}`
         },
-        (payload) => {
+        async (payload) => {
           console.log('Real-time appointment change:', payload);
+          
+          // If a new appointment was created, check if it conflicts with selected time
+          if (payload.eventType === 'INSERT' && selectedTime) {
+            const newAppointment = payload.new;
+            const appointmentStart = new Date(newAppointment.start_at);
+            const appointmentEnd = new Date(newAppointment.end_at);
+            
+            // Calculate our slot's end time
+            const [hours, minutes] = selectedTime.split(':').map(Number);
+            const selectedStart = new Date(selectedDate);
+            selectedStart.setHours(hours, minutes, 0, 0);
+            const selectedEnd = addMinutes(selectedStart, totalDuration);
+            
+            // Check for overlap
+            if (selectedStart < appointmentEnd && selectedEnd > appointmentStart) {
+              console.log('Selected time slot conflicts with new appointment!');
+              // Trigger conflict dialog and deselect
+              setSelectedTime(null);
+              onDateTimeChange(null as any);
+              window.dispatchEvent(new CustomEvent('showBookingConflict'));
+            }
+          }
+          
           // Regenerate time slots when appointments change
           generateTimeSlots(selectedDate);
         }
@@ -89,7 +112,7 @@ export const BookingDateTime = ({
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [business?.id, selectedDate]);
+  }, [business?.id, selectedDate, selectedTime, totalDuration]);
 
   const generateTimeSlots = async (date: Date) => {
     setLoading(true);

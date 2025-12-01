@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, AlertCircle } from 'lucide-react';
 import { BookingServices } from '@/components/booking/BookingServices';
 import { BookingAddons } from '@/components/booking/BookingAddons';
 import { BookingDateTime } from '@/components/booking/BookingDateTime';
@@ -9,6 +9,12 @@ import { BookingProgress } from '@/components/booking/BookingProgress';
 import { BookingSummary } from '@/components/booking/BookingSummary';
 import { getBusinessDetail } from '@/lib/supabase-queries';
 import { supabase } from '@/integrations/supabase/client';
+import { format } from 'date-fns';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+} from '@/components/ui/dialog';
 
 export interface BookingData {
   businessId: string;
@@ -45,6 +51,7 @@ const BookingPage = () => {
   const [business, setBusiness] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [bookingComplete, setBookingComplete] = useState(false);
+  const [showConflictDialog, setShowConflictDialog] = useState(false);
   
   console.log('BookingPage mounted with businessId:', businessId);
   
@@ -115,10 +122,26 @@ const BookingPage = () => {
       setBookingData(prev => ({ ...prev, selectedDateTime: null }));
     };
 
+    const handleForceBackToTimeSelection = () => {
+      // Force back to step 3 from any step
+      setCurrentStep(3);
+      // Clear the selected time to force user to pick a new one
+      setBookingData(prev => ({ ...prev, selectedDateTime: null }));
+    };
+
+    const handleShowConflictDialog = () => {
+      setShowConflictDialog(true);
+      handleForceBackToTimeSelection();
+    };
+
     window.addEventListener('goToTimeSelection', handleGoToTimeSelection);
+    window.addEventListener('forceBackToTimeSelection', handleForceBackToTimeSelection);
+    window.addEventListener('showBookingConflict', handleShowConflictDialog);
     
     return () => {
       window.removeEventListener('goToTimeSelection', handleGoToTimeSelection);
+      window.removeEventListener('forceBackToTimeSelection', handleForceBackToTimeSelection);
+      window.removeEventListener('showBookingConflict', handleShowConflictDialog);
     };
   }, []);
 
@@ -325,6 +348,83 @@ const BookingPage = () => {
           </div>
         </div>
       </div>
+
+      {/* Slot Conflict Dialog */}
+      <Dialog open={showConflictDialog} onOpenChange={setShowConflictDialog}>
+        <DialogContent className="sm:max-w-md p-0 gap-0 rounded-2xl overflow-hidden mx-4 sm:mx-0">
+          {/* Header with business logo */}
+          <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-accent/10 p-6 pb-4">
+            <div className="flex items-center gap-3 mb-4">
+              {business?.logo_url ? (
+                <div className="w-12 h-12 rounded-xl overflow-hidden bg-white shadow-sm">
+                  <img 
+                    src={business.logo_url} 
+                    alt={business.name}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ) : (
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <span className="text-primary font-semibold text-lg">
+                    {business?.name?.charAt(0) || 'B'}
+                  </span>
+                </div>
+              )}
+              <div>
+                <h3 className="font-semibold text-foreground">{business?.name}</h3>
+                <p className="text-sm text-muted-foreground">Booking Conflict</p>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-2 text-destructive">
+              <AlertCircle className="h-5 w-5" />
+              <span className="font-medium">Time Slot No Longer Available</span>
+            </div>
+          </div>
+
+          {/* Content */}
+          <div className="p-6 pt-4">
+            <div className="mb-6">
+              <p className="text-foreground mb-3">
+                {bookingData.selectedDateTime ? (
+                  <>
+                    <span className="font-medium">
+                      {format(new Date(bookingData.selectedDateTime), 'EEEE, do MMMM')} at {format(new Date(bookingData.selectedDateTime), 'h:mm a')}
+                    </span>
+                    {' '}has been booked by another customer.
+                  </>
+                ) : (
+                  'The time slot you selected has been booked by another customer.'
+                )}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Please select a different time slot to continue with your booking.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <Button 
+                onClick={() => {
+                  setShowConflictDialog(false);
+                }}
+                className="w-full rounded-xl h-12 font-medium"
+              >
+                Choose New Time
+              </Button>
+              <Button 
+                variant="outline" 
+                onClick={() => {
+                  setShowConflictDialog(false);
+                  window.location.reload();
+                }}
+                className="w-full rounded-xl h-12 font-medium"
+              >
+                Cancel Booking
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
