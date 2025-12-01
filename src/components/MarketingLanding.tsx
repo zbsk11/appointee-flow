@@ -86,22 +86,8 @@ export function MarketingLanding() {
 
       {/* Mobile Hero Section - Visible only on mobile */}
       <section className="relative overflow-hidden pt-24 pb-6 px-5 md:hidden">
-        {/* Title - centered */}
-        <div className="text-center mb-6">
-          <p className="text-[10px] font-medium text-gray-400 tracking-[0.2em] uppercase mb-2">• BOOKING MADE SIMPLE</p>
-          <h1 
-            className="text-[1.25rem] font-medium leading-[1.15]"
-            style={{
-              fontFamily: "var(--font-twklausanne), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
-            }}
-          >
-            Beautifully Designed, <br />
-            Powerfully Built
-          </h1>
-        </div>
-
         {/* Light blue container with phone and floating badges */}
-        <div 
+        <div
           className="relative w-full rounded-[24px] overflow-hidden"
           style={{
             background: 'linear-gradient(180deg, hsl(210 95% 90%) 0%, hsl(210 90% 92%) 85%, rgba(255,255,255,0.6) 100%)',
