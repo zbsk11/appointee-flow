@@ -37,7 +37,12 @@ export function MarketingNavigation() {
         <div className="flex justify-between items-center h-14 md:h-20">
           {/* Logo and Left Links */}
           <div className="flex items-center gap-16">
-            <Link to="/">
+            <Link to="/" className="flex items-center gap-3">
+              <img 
+                src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/rsvtLogo.svg" 
+                alt="Reservet Logo" 
+                className="h-8 md:h-10 w-auto"
+              />
               <h1 className="text-xl md:text-2xl font-bold text-[#1A1A1A]">
                 Reservet
               </h1>

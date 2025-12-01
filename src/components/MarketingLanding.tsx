@@ -100,11 +100,11 @@ export function MarketingLanding() {
           </h1>
         </div>
 
-        {/* Grey container with phone and floating badges */}
+        {/* Light blue container with phone and floating badges */}
         <div 
           className="relative w-full rounded-[24px] overflow-hidden"
           style={{
-            background: 'linear-gradient(180deg, #E8E8E8 0%, #E8E8E8 85%, rgba(255,255,255,0.6) 100%)',
+            background: 'linear-gradient(180deg, hsl(210 95% 90%) 0%, hsl(210 90% 92%) 85%, rgba(255,255,255,0.6) 100%)',
             minHeight: '340px'
           }}
         >
@@ -119,27 +119,6 @@ export function MarketingLanding() {
             </div>
           </div>
 
-          <div className="absolute left-2 top-24 z-10">
-            {/* Badge 2 - Middle left */}
-            <div className="bg-white rounded-lg px-2.5 py-2 shadow-md">
-              <div className="text-[8px] text-[#6A6A6A] mb-0.5">Balance</div>
-              <div className="text-[11px] font-semibold text-[#1A1A1A]">$5,042.00</div>
-              <div className="flex items-center gap-1 mt-0.5">
-                <TrendingUp className="w-2.5 h-2.5 text-emerald-500" />
-                <span className="text-[8px] text-emerald-500">+12.5%</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="absolute left-4 bottom-20 z-10">
-            {/* Badge 3 - Bottom left */}
-            <div className="bg-white rounded-lg px-2.5 py-1.5 shadow-md flex items-center gap-2">
-              <div className="w-4 h-4 rounded-full bg-blue-100 flex items-center justify-center">
-                <Zap className="w-2.5 h-2.5 text-blue-600" />
-              </div>
-              <span className="text-[8px] text-[#1A1A1A] font-medium">Smart tools for booking</span>
-            </div>
-          </div>
 
           {/* Right side badge */}
           <div className="absolute right-3 top-16 z-20">
