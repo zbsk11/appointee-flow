@@ -192,18 +192,6 @@ export function ReservetLanding() {
       <section className="relative pt-32 pb-8 md:pb-24 overflow-hidden">
         
         <div className="container mx-auto px-4 relative z-10">
-          {/* Mobile Logo + Text - Only visible on mobile */}
-          <div className="md:hidden flex items-center justify-center gap-2 mb-6">
-            <img 
-              src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/rsvtLogo.svg" 
-              alt="Reservet Logo" 
-              className="h-8 w-auto"
-            />
-            <h1 className="text-xl font-semibold text-[#1A1A1A]">
-              Reservet
-            </h1>
-          </div>
-          
           <div className="text-center md:text-center max-w-6xl mx-auto mb-12">
             <h1 className="hidden md:block text-center text-4xl lg:text-5xl font-bold mb-2 text-gray-900">
               <span>Don't just book it</span>
