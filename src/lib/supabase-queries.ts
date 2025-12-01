@@ -61,12 +61,16 @@ export const searchBusinesses = async (
       country,
       recommended_rank,
       created_at
-    `);
+    `)
+    // Only show businesses with logo and cover image
+    .not('logo_url', 'is', null)
+    .not('cover_image_url', 'is', null);
 
-  // Location filter
-  if (params.location) {
-    const likeTerm = `%${params.location}%`;
-    query = query.or(`city.ilike.${likeTerm},postcode.ilike.${likeTerm}`);
+  // Search by name, location, or address
+  if (params.location || params.treatment) {
+    const searchTerm = params.location || params.treatment || '';
+    const likeTerm = `%${searchTerm}%`;
+    query = query.or(`name.ilike.${likeTerm},city.ilike.${likeTerm},postcode.ilike.${likeTerm},line1.ilike.${likeTerm},line2.ilike.${likeTerm}`);
   }
 
   const { data: businesses, error } = await query
@@ -114,12 +118,18 @@ export const searchBusinesses = async (
     .select('business_id, rating')
     .in('business_id', businessIds);
 
-  // Get business images
+  // Get business images and count per business
   const { data: businessImages } = await supabase
     .from('business_images')
     .select('business_id, path')
     .in('business_id', businessIds)
     .order('created_at', { ascending: true });
+
+  // Count images per business
+  const imageCountMap = new Map();
+  businessImages?.forEach(img => {
+    imageCountMap.set(img.business_id, (imageCountMap.get(img.business_id) || 0) + 1);
+  });
 
   // Get services and categories for filtering and display
   const { data: services } = await supabase
@@ -134,8 +144,10 @@ export const searchBusinesses = async (
     .in('business_id', businessIds)
     .eq('active', true);
 
-  // Process results
-  const businessesWithReviews: BusinessWithReviews[] = businesses.map(business => {
+  // Process results - filter out businesses without at least one business_image
+  const businessesWithReviews: BusinessWithReviews[] = businesses
+    .filter(business => (imageCountMap.get(business.id) || 0) >= 1)
+    .map(business => {
     // Calculate average rating and count
     const businessReviews = reviews?.filter(r => r.business_id === business.id) || [];
     const avgRating = businessReviews.length > 0 
@@ -404,6 +416,9 @@ export const getShops = async (
       owner_business_id,
       logo_path,
       cover_image_path,
+      image_1_path,
+      image_2_path,
+      image_3_path,
       shop_locations (
         id,
         shop_id,
@@ -415,7 +430,10 @@ export const getShops = async (
         country
       )
     `)
-    .eq('approved_by_admin', true);
+    .eq('approved_by_admin', true)
+    // Only show shops with logo and cover image
+    .not('logo_path', 'is', null)
+    .not('cover_image_path', 'is', null);
 
   const { data: shops, error } = await query
     .order('name')
@@ -439,8 +457,10 @@ export const getShops = async (
     .in('shop_id', shopIds)
     .eq('status', 'approved');
 
-  // Process results
-  const shopsWithLocations: ShopWithLocations[] = shops.map(shop => {
+  // Process results - filter out shops without at least one example image
+  const shopsWithLocations: ShopWithLocations[] = shops
+    .filter(shop => shop.image_1_path || shop.image_2_path || shop.image_3_path)
+    .map(shop => {
     // Count approved providers from the roster once per shop
     const totalProvidersCount = rosterCounts?.filter(
       r => r.shop_id === shop.id
@@ -474,15 +494,23 @@ export const getShops = async (
     };
   });
 
-  // Apply location filter
-  if (params.location) {
-    const likeTerm = params.location.toLowerCase();
-    return shopsWithLocations.filter(shop =>
-      shop.locations.some(loc =>
-        loc.city.toLowerCase().includes(likeTerm) ||
-        loc.postcode.toLowerCase().includes(likeTerm)
-      )
-    );
+  // Apply search filter for name or location
+  if (params.location || params.treatment) {
+    const searchTerm = (params.location || params.treatment || '').toLowerCase();
+    return shopsWithLocations.filter(shop => {
+      // Search in shop name
+      const nameMatch = shop.name.toLowerCase().includes(searchTerm);
+      
+      // Search in locations
+      const locationMatch = shop.locations.some(loc =>
+        loc.city.toLowerCase().includes(searchTerm) ||
+        loc.postcode.toLowerCase().includes(searchTerm) ||
+        loc.line1.toLowerCase().includes(searchTerm) ||
+        (loc.line2 && loc.line2.toLowerCase().includes(searchTerm))
+      );
+      
+      return nameMatch || locationMatch;
+    });
   }
 
   return shopsWithLocations;
