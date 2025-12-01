@@ -33,9 +33,11 @@ export function Navigation() {
         <div className="flex justify-between items-center h-20">
           <div className="flex items-center">
             <Link to="/">
-              <h1 className="text-2xl font-bold text-gray-900 cursor-pointer">
-                Reservet
-              </h1>
+              <img 
+                src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/rsvtLogo.svg" 
+                alt="Reservet Logo" 
+                className="h-8 md:h-10 w-auto"
+              />
             </Link>
           </div>
           
