@@ -112,7 +112,7 @@ export default function SearchResults() {
             {businesses.length > 0 && (
               <div>
                 <h2 className="text-lg font-semibold text-foreground mb-4">
-                  Service Providers
+                  Businesses
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {businesses.map((business) => (
