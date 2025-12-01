@@ -34,6 +34,20 @@ export const BookingDateTime = ({
   const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([]);
   const [loading, setLoading] = useState(false);
   const [weekStart, setWeekStart] = useState<Date>(startOfWeek(new Date(), { weekStartsOn: 1 }));
+  const [selectedTime, setSelectedTime] = useState<string | null>(
+    selectedDateTime ? format(selectedDateTime, 'HH:mm') : null
+  );
+
+  // Listen for deselect event from conflict dialog
+  useEffect(() => {
+    const handleDeselect = () => {
+      setSelectedTime(null);
+      onDateTimeChange(null as any);
+    };
+
+    window.addEventListener('deselectTimeSlot', handleDeselect);
+    return () => window.removeEventListener('deselectTimeSlot', handleDeselect);
+  }, [onDateTimeChange]);
 
   // Calculate total duration of selected services
   const totalDuration = selectedServices.reduce((sum, service) => sum + service.duration_min, 0);
@@ -288,6 +302,7 @@ export const BookingDateTime = ({
     const [hours, minutes] = timeString.split(':').map(Number);
     const dateTime = new Date(selectedDate);
     dateTime.setHours(hours, minutes, 0, 0);
+    setSelectedTime(timeString);
     onDateTimeChange(dateTime, smartPricing);
   };
 
@@ -378,7 +393,7 @@ export const BookingDateTime = ({
                   onClick={() => slot.available && handleTimeSelect(slot.time, slot.smartPricing)}
                   disabled={!slot.available}
                   className={`p-3 rounded-lg text-sm font-medium transition-all relative ${
-                    selectedDateTime && format(selectedDateTime, 'HH:mm') === slot.time
+                    selectedTime === slot.time
                       ? 'bg-primary text-primary-foreground shadow-md'
                       : slot.available
                         ? `bg-muted hover:bg-muted/80 text-foreground border ${

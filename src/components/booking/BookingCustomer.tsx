@@ -39,10 +39,36 @@ export const BookingCustomer = ({
   const [bookingStep, setBookingStep] = useState<'details' | 'verify' | 'payment' | 'complete'>('details');
   const [slotConflict, setSlotConflict] = useState(false);
   const [showConflictDialog, setShowConflictDialog] = useState(false);
+  const [sessionToken, setSessionToken] = useState<string | null>(null);
 
-  // Real-time slot availability monitoring
+  // Create booking session when slot is selected
   useEffect(() => {
     if (!business?.id || !bookingData.selectedDateTime) return;
+
+    const createBookingSession = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('booking_sessions')
+          .insert({
+            business_id: business.id,
+            selected_datetime: bookingData.selectedDateTime,
+          })
+          .select('session_token')
+          .single();
+
+        if (error) throw error;
+        setSessionToken(data.session_token);
+      } catch (error) {
+        console.error('Error creating booking session:', error);
+      }
+    };
+
+    createBookingSession();
+  }, [business?.id, bookingData.selectedDateTime]);
+
+  // Real-time slot availability monitoring with session tracking
+  useEffect(() => {
+    if (!business?.id || !bookingData.selectedDateTime || !sessionToken) return;
 
     const checkSlotAvailability = async () => {
       try {
@@ -71,8 +97,23 @@ export const BookingCustomer = ({
             // Check if there's any overlap with our selected slot
             if (startDate < appointmentEnd && endDate > appointmentStart) {
               console.log('Slot conflict detected:', appointment);
-              setSlotConflict(true);
-              setShowConflictDialog(true);
+              
+              // Check if there's an older session for this time slot
+              const { data: olderSessions } = await supabase
+                .from('booking_sessions')
+                .select('session_token, created_at')
+                .eq('business_id', business.id)
+                .eq('selected_datetime', bookingData.selectedDateTime)
+                .is('completed_at', null)
+                .order('created_at', { ascending: true });
+
+              // Only show conflict if we're NOT the first session
+              if (olderSessions && olderSessions.length > 0 && olderSessions[0].session_token !== sessionToken) {
+                setSlotConflict(true);
+                setShowConflictDialog(true);
+                // Immediately deselect the slot
+                window.dispatchEvent(new CustomEvent('deselectTimeSlot'));
+              }
               return;
             }
           }
@@ -244,6 +285,14 @@ export const BookingCustomer = ({
       }
 
       setAppointmentId(data.appointmentId);
+
+      // Mark booking session as completed
+      if (sessionToken) {
+        await supabase
+          .from('booking_sessions')
+          .update({ completed_at: new Date().toISOString() })
+          .eq('session_token', sessionToken);
+      }
 
       // Send confirmation email
       await sendConfirmationEmail(data.appointmentId);
@@ -683,9 +732,9 @@ export const BookingCustomer = ({
 
       {/* Slot Conflict Dialog */}
       <Dialog open={showConflictDialog} onOpenChange={setShowConflictDialog}>
-        <DialogContent className="sm:max-w-md p-0 gap-0 rounded-2xl overflow-hidden">
+        <DialogContent className="sm:max-w-md p-0 gap-0 rounded-2xl overflow-hidden mx-4 sm:mx-0">
           {/* Header with business logo */}
-          <div className="bg-gradient-to-r from-red-50 to-orange-50 p-6 pb-4">
+          <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-accent/10 p-6 pb-4">
             <div className="flex items-center gap-3 mb-4">
               {business?.logo_url ? (
                 <div className="w-12 h-12 rounded-xl overflow-hidden bg-white shadow-sm">
@@ -708,7 +757,7 @@ export const BookingCustomer = ({
               </div>
             </div>
             
-            <div className="flex items-center gap-2 text-red-600">
+            <div className="flex items-center gap-2 text-destructive">
               <AlertCircle className="h-5 w-5" />
               <span className="font-medium">Time Slot No Longer Available</span>
             </div>
@@ -717,13 +766,13 @@ export const BookingCustomer = ({
           {/* Content */}
           <div className="p-6 pt-4">
             <div className="mb-6">
-              <p className="text-gray-700 mb-3">
+              <p className="text-foreground mb-3">
                 <span className="font-medium">
                   {format(new Date(bookingData.selectedDateTime), 'EEEE, do MMMM')} at {format(new Date(bookingData.selectedDateTime), 'h:mm a')}
                 </span>
                 {' '}has been booked by another customer.
               </p>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 Please select a different time slot to continue with your booking.
               </p>
             </div>
@@ -734,14 +783,14 @@ export const BookingCustomer = ({
                   setShowConflictDialog(false);
                   window.dispatchEvent(new CustomEvent('goToTimeSelection'));
                 }}
-                className="w-full bg-primary hover:bg-primary/90 text-white rounded-xl h-12 font-medium"
+                className="w-full rounded-xl h-12 font-medium"
               >
                 Choose New Time
               </Button>
               <Button 
                 variant="outline" 
                 onClick={() => setShowConflictDialog(false)}
-                className="w-full border-gray-200 text-gray-700 hover:bg-gray-50 rounded-xl h-12 font-medium"
+                className="w-full rounded-xl h-12 font-medium"
               >
                 Cancel Booking
               </Button>
