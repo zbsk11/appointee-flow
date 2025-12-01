@@ -103,14 +103,6 @@ export function MobileMenuSheet({ isOpen, onClose, variant }: MobileMenuSheetPro
               <ChevronRight className="h-5 w-5 text-gray-400" />
             </Link>
 
-            <Link
-              to="/faqs"
-              onClick={onClose}
-              className="flex items-center justify-between py-3 px-2 hover:bg-white rounded-lg transition-colors"
-            >
-              <span className="font-medium">FAQs</span>
-              <ChevronRight className="h-5 w-5 text-gray-400" />
-            </Link>
 
             <div className="flex items-center justify-between py-3 px-2">
               <div className="flex items-center gap-2">

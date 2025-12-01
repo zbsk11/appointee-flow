@@ -22,10 +22,10 @@ export function About() {
   const comparisonData = [
     {
       feature: "Pricing Model",
-      reservet: "Simple transparent pricing",
-      fresha: "Per staff + optional commissions",
-      booksy: "$29.99 + per staff fees",
-      acuity: "$20/month + separate payments",
+      reservet: "Free",
+      fresha: "£14.95 per month",
+      booksy: "£40 per month",
+      acuity: "£12 per month",
       isIcon: false,
     },
     {
@@ -128,6 +128,11 @@ export function About() {
                     <th className="text-left py-3 md:py-4 px-2 md:px-4 text-[#6A6A6A] font-medium text-[10px] md:text-sm">Feature</th>
                     <th className="text-center py-3 md:py-4 px-2 md:px-4 text-[#1A1A1A] font-semibold text-[10px] md:text-sm bg-blue-50 border-x border-blue-100">
                       <div className="flex flex-col items-center gap-1 md:gap-2">
+                        <img 
+                          src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/rsvtLogo.svg" 
+                          alt="Reservet logo" 
+                          className="h-4 md:h-6 w-auto object-contain"
+                        />
                         <span>Reservet</span>
                       </div>
                     </th>
@@ -173,7 +178,7 @@ export function About() {
                             {row.reservet ? <Check className="w-4 md:w-5 h-4 md:h-5 text-[#4CAF50]" /> : <X className="w-4 md:w-5 h-4 md:h-5 text-[#EF4444]" />}
                           </div>
                         ) : (
-                          <span className="text-[#1A1A1A]">{row.reservet}</span>
+                          <span className={row.feature === "Pricing Model" ? "text-[#4CAF50] font-semibold" : "text-[#1A1A1A]"}>{row.reservet}</span>
                         )}
                       </td>
                       <td className="py-3 md:py-4 px-2 md:px-4 text-[10px] md:text-sm text-center">
@@ -182,7 +187,7 @@ export function About() {
                             {row.fresha ? <Check className="w-4 md:w-5 h-4 md:h-5 text-[#4CAF50]" /> : <X className="w-4 md:w-5 h-4 md:h-5 text-[#EF4444]" />}
                           </div>
                         ) : (
-                          <span className="text-[#6A6A6A]">{row.fresha}</span>
+                          <span className={row.feature === "Pricing Model" ? "text-[#F97316] font-semibold" : "text-[#6A6A6A]"}>{row.fresha}</span>
                         )}
                       </td>
                       <td className="py-3 md:py-4 px-2 md:px-4 text-[10px] md:text-sm text-center">
@@ -191,7 +196,7 @@ export function About() {
                             {row.booksy ? <Check className="w-4 md:w-5 h-4 md:h-5 text-[#4CAF50]" /> : <X className="w-4 md:w-5 h-4 md:h-5 text-[#EF4444]" />}
                           </div>
                         ) : (
-                          <span className="text-[#6A6A6A]">{row.booksy}</span>
+                          <span className={row.feature === "Pricing Model" ? "text-[#EF4444] font-semibold" : "text-[#6A6A6A]"}>{row.booksy}</span>
                         )}
                       </td>
                       <td className="py-3 md:py-4 px-2 md:px-4 text-[10px] md:text-sm text-center">
@@ -200,7 +205,7 @@ export function About() {
                             {row.acuity ? <Check className="w-4 md:w-5 h-4 md:h-5 text-[#4CAF50]" /> : <X className="w-4 md:w-5 h-4 md:h-5 text-[#EF4444]" />}
                           </div>
                         ) : (
-                          <span className="text-[#6A6A6A]">{row.acuity}</span>
+                          <span className={row.feature === "Pricing Model" ? "text-[#F97316] font-semibold" : "text-[#6A6A6A]"}>{row.acuity}</span>
                         )}
                       </td>
                     </tr>

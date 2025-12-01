@@ -108,6 +108,20 @@ const BookingPage = () => {
     loadBusiness();
   }, [businessId, navigate, searchParams]);
 
+  useEffect(() => {
+    const handleGoToTimeSelection = () => {
+      setCurrentStep(3); // Go back to time selection step
+      // Clear the selected time to force user to pick a new one
+      setBookingData(prev => ({ ...prev, selectedDateTime: null }));
+    };
+
+    window.addEventListener('goToTimeSelection', handleGoToTimeSelection);
+    
+    return () => {
+      window.removeEventListener('goToTimeSelection', handleGoToTimeSelection);
+    };
+  }, []);
+
   const updateBookingData = (updates: Partial<BookingData>) => {
     setBookingData(prev => ({ ...prev, ...updates }));
   };

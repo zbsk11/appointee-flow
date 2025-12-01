@@ -31,7 +31,14 @@ export function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-8">
           {/* Brand */}
           <div className="col-span-2 md:col-span-1 space-y-4">
-            <h3 className="text-lg md:text-2xl font-bold text-brand-primary">Reservet</h3>
+            <div className="flex items-center gap-2">
+              <img 
+                src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/rsvtLogo.svg" 
+                alt="Reservet Logo" 
+                className="h-6 md:h-8 w-auto"
+              />
+              <h3 className="text-lg md:text-2xl font-bold text-brand-primary">Reservet</h3>
+            </div>
             <p className="text-[11px] md:text-sm text-muted-foreground font-light leading-relaxed max-w-xs">
               Your next appointment made easy. Book with top-rated professionals near you.
             </p>

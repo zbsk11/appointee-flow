@@ -162,7 +162,7 @@ export function Contact() {
               </Button>
             </div>
           ) : (
-            <div className="bg-white border border-[#E5E5E5] rounded-2xl p-5 md:p-8 lg:p-12">
+            <div className="bg-white md:border md:border-[#E5E5E5] md:rounded-2xl p-5 md:p-8 lg:p-12">
               <form onSubmit={handleSubmit} className="space-y-4 md:space-y-6">
                 {/* User Type */}
                 <div className="space-y-1.5 md:space-y-2">
@@ -211,7 +211,6 @@ export function Contact() {
                         id="name"
                         name="name"
                         type="text"
-                        placeholder="John Smith"
                         value={formData.name}
                         onChange={handleChange}
                         className={cn(
@@ -235,7 +234,6 @@ export function Contact() {
                         id="businessName"
                         name="businessName"
                         type="text"
-                        placeholder="Your Business"
                         value={formData.businessName}
                         onChange={handleChange}
                         className={cn(
@@ -262,7 +260,6 @@ export function Contact() {
                         id="email"
                         name="email"
                         type="email"
-                        placeholder="john@example.com"
                         value={formData.email}
                         onChange={handleChange}
                         className={cn(

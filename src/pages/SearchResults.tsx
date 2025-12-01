@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, MapPin, Clock, Star } from "lucide-react";
+import { ArrowLeft, MapPin, Clock, Star, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { searchBusinesses, getShops } from "@/lib/supabase-queries";
@@ -112,7 +112,7 @@ export default function SearchResults() {
             {businesses.length > 0 && (
               <div>
                 <h2 className="text-lg font-semibold text-foreground mb-4">
-                  Businesses
+                  Businesses ({businesses.length})
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {businesses.map((business) => (
@@ -192,7 +192,7 @@ export default function SearchResults() {
             {shops.length > 0 && (
               <div>
                 <h2 className="text-lg font-semibold text-foreground mb-4">
-                  Shops & Venues
+                  Shops & Venues ({shops.length})
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {shops.map((shop) => (

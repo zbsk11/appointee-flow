@@ -50,6 +50,33 @@ export const BookingDateTime = ({
     }
   }, [selectedDate, business?.id, totalDuration]);
 
+  // Real-time subscription for appointment changes
+  useEffect(() => {
+    if (!business?.id || !selectedDate) return;
+
+    const channel = supabase
+      .channel('appointments-realtime')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'appointments',
+          filter: `business_id=eq.${business.id}`
+        },
+        (payload) => {
+          console.log('Real-time appointment change:', payload);
+          // Regenerate time slots when appointments change
+          generateTimeSlots(selectedDate);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [business?.id, selectedDate]);
+
   const generateTimeSlots = async (date: Date) => {
     setLoading(true);
     

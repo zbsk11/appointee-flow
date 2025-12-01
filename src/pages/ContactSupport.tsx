@@ -150,10 +150,10 @@ export default function ContactSupport() {
     <div className="min-h-screen bg-background">
       <Navigation />
       
-      <main className="pt-32 pb-20">
-        <div className="max-w-3xl mx-auto px-6">
+      <main className="pt-24 md:pt-32 pb-12 md:pb-20">
+        <div className="max-w-3xl mx-auto px-5 md:px-6">
           {/* Breadcrumb */}
-          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-8">
+          <div className="flex items-center gap-2 text-xs md:text-sm text-muted-foreground mb-6 md:mb-8">
             <Link to="/help" className="hover:text-foreground transition-colors">
               Help center
             </Link>
@@ -165,17 +165,20 @@ export default function ContactSupport() {
             <span className="text-foreground">Email us</span>
           </div>
 
-          <h1 className="text-5xl font-bold mb-12">Email us</h1>
+          <h1 className="text-2xl md:text-5xl font-bold mb-6 md:mb-12">Email us</h1>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-4 md:space-y-6">
             {/* Topic Selection */}
             <div>
-              <Label htmlFor="topic" className="text-base font-semibold mb-2 block">
+              <Label htmlFor="topic" className="text-sm md:text-base font-semibold mb-2 block">
                 How can we help? <span className="text-destructive">*</span>
               </Label>
               <Select value={formData.topic} onValueChange={(value) => setFormData({ ...formData, topic: value, reason: "" })}>
-                <SelectTrigger className="w-full h-12">
+                <SelectTrigger className="w-full h-10 md:h-12 text-sm md:text-base flex justify-between items-center">
                   <SelectValue placeholder="Please select" />
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-muted-foreground" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 3a1 1 0 01.707.293l3 3a1 1 0 01-1.414 1.414L10 5.414 7.707 7.707a1 1 0 01-1.414-1.414l3-3A1 1 0 0110 3zm-3.707 9.293a1 1 0 011.414 0L10 14.586l2.293-2.293a1 1 0 011.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
+                  </svg>
                 </SelectTrigger>
                 <SelectContent className="bg-background">
                   {topics.map((topic) => (
@@ -189,7 +192,7 @@ export default function ContactSupport() {
 
             {/* Email */}
             <div>
-              <Label htmlFor="email" className="text-base font-semibold mb-2 block">
+              <Label htmlFor="email" className="text-sm md:text-base font-semibold mb-2 block">
                 Email <span className="text-destructive">*</span>
               </Label>
               <Input
@@ -197,10 +200,10 @@ export default function ContactSupport() {
                 type="email"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="h-12"
+                className="h-10 md:h-12 text-sm md:text-base"
                 placeholder="your.email@example.com"
               />
-              <p className="text-sm text-muted-foreground mt-2">
+              <p className="text-xs md:text-sm text-muted-foreground mt-2">
                 {isCustomer 
                   ? "If you have a Reservet account, enter the email address you log in with"
                   : "If you have a Reservet business account, enter the email address you log in with"}
@@ -210,11 +213,11 @@ export default function ContactSupport() {
             {/* Reason (shown only when topic is selected) */}
             {formData.topic && (
               <div>
-                <Label htmlFor="reason" className="text-base font-semibold mb-2 block">
+                <Label htmlFor="reason" className="text-sm md:text-base font-semibold mb-2 block">
                   Reason for contacting support <span className="text-destructive">*</span>
                 </Label>
                 <Select value={formData.reason} onValueChange={(value) => setFormData({ ...formData, reason: value })}>
-                  <SelectTrigger className="w-full h-12">
+                  <SelectTrigger className="w-full h-10 md:h-12 text-sm md:text-base">
                     <SelectValue placeholder="Please select" />
                   </SelectTrigger>
                   <SelectContent className="bg-background">
@@ -231,10 +234,10 @@ export default function ContactSupport() {
             {/* Description */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <Label htmlFor="description" className="text-base font-semibold">
+                <Label htmlFor="description" className="text-sm md:text-base font-semibold">
                   Describe what you need help with <span className="text-destructive">*</span>
                 </Label>
-                <span className="text-sm text-muted-foreground">
+                <span className="text-xs md:text-sm text-muted-foreground">
                   {formData.description.length}/2000
                 </span>
               </div>
@@ -246,14 +249,14 @@ export default function ContactSupport() {
                     setFormData({ ...formData, description: e.target.value });
                   }
                 }}
-                className="min-h-32 resize-y"
+                className="min-h-24 md:min-h-32 resize-y text-sm md:text-base"
                 placeholder="Please provide as much detail as possible..."
               />
             </div>
 
             {/* File Upload */}
             <div>
-              <Label className="text-base font-semibold mb-4 block">
+              <Label className="text-sm md:text-base font-semibold mb-3 md:mb-4 block">
                 Attach screenshots
               </Label>
               <div
@@ -263,13 +266,13 @@ export default function ContactSupport() {
                 }}
                 onDragLeave={() => setIsDragging(false)}
                 onDrop={handleDrop}
-                className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
+                className={`border-2 border-dashed rounded-lg p-4 md:p-8 text-center transition-colors ${
                   isDragging ? "border-primary bg-primary/5" : "border-border"
                 }`}
               >
-                <Upload className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                <p className="text-base font-semibold mb-2">Attach screenshots</p>
-                <p className="text-sm text-muted-foreground mb-4">Drop your files here</p>
+                <Upload className="w-8 md:w-12 h-8 md:h-12 mx-auto mb-3 md:mb-4 text-muted-foreground" />
+                <p className="text-sm md:text-base font-semibold mb-2">Attach screenshots</p>
+                <p className="text-xs md:text-sm text-muted-foreground mb-3 md:mb-4">Drop your files here</p>
                 <label htmlFor="file-upload">
                   <Button type="button" variant="outline" onClick={() => document.getElementById("file-upload")?.click()}>
                     Choose a file
@@ -284,7 +287,7 @@ export default function ContactSupport() {
                   className="hidden"
                 />
               </div>
-              <p className="text-sm text-muted-foreground mt-2">
+              <p className="text-xs md:text-sm text-muted-foreground mt-2">
                 File type .jpg, .png • max size 10mb
               </p>
 
@@ -309,7 +312,7 @@ export default function ContactSupport() {
             </div>
 
             {/* Submit Button */}
-            <Button type="submit" className="w-full h-12 text-base" size="lg">
+            <Button type="submit" className="w-full h-10 md:h-12 text-sm md:text-base" size="lg">
               Send email
             </Button>
           </form>

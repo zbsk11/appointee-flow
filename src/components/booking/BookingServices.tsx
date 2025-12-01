@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Check, Plus } from 'lucide-react';
+import { Check, Plus, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 
@@ -101,14 +101,21 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
     }
   };
 
-  // Group services by category
+  // Get selected service IDs for filtering
+  const selectedServiceIds = selectedServices.map(s => s.id);
+
+  // Group services by category, excluding selected services
   const servicesByCategory = categories.reduce((acc, category) => {
-    acc[category.id] = services.filter(service => service.category_id === category.id);
+    acc[category.id] = services.filter(service => 
+      service.category_id === category.id && !selectedServiceIds.includes(service.id)
+    );
     return acc;
   }, {} as Record<string, Service[]>);
 
-  // Services without category
-  const uncategorizedServices = services.filter(service => !service.category_id);
+  // Services without category, excluding selected services
+  const uncategorizedServices = services.filter(service => 
+    !service.category_id && !selectedServiceIds.includes(service.id)
+  );
 
   // Handle scroll for active category detection
   useEffect(() => {
@@ -214,6 +221,52 @@ export const BookingServices = ({ business, selectedServices, onServicesChange }
                 Other Services
               </Button>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Selected Services Section */}
+      {selectedServices.length > 0 && (
+        <div className="bg-primary/5 border border-primary/20 rounded-xl p-4">
+          <h3 className="text-sm font-semibold text-primary mb-3 uppercase tracking-wide">
+            Selected Services ({selectedServices.length})
+          </h3>
+          <div className="space-y-3">
+            {selectedServices.map(service => {
+              const fullService = services.find(s => s.id === service.id);
+              return (
+                <div
+                  key={service.id}
+                  className="bg-white p-3 border border-primary/30 rounded-lg"
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-base text-foreground mb-1">{service.name}</h4>
+                      <p className="text-sm text-muted-foreground mb-1">
+                        {service.duration_min} mins
+                      </p>
+                      <p className="text-base font-semibold text-foreground">£{service.price}</p>
+                      {fullService?.description && (
+                        <p className="text-sm text-muted-foreground mt-1">
+                          {fullService.description}
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => {
+                        const fullService = services.find(s => s.id === service.id);
+                        if (fullService) {
+                          handleServiceToggle(fullService);
+                        }
+                      }}
+                      className="ml-3 w-6 h-6 bg-primary/10 hover:bg-primary/20 rounded-full flex items-center justify-center transition-colors"
+                    >
+                      <X className="w-4 h-4 text-primary" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

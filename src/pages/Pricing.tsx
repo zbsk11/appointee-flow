@@ -138,7 +138,7 @@ export function Pricing() {
               <div 
                 className="absolute inset-0 pointer-events-none"
                 style={{
-                  background: 'radial-gradient(ellipse 120% 50% at 50% 110%, rgba(96, 165, 250, 0.4), rgba(59, 130, 246, 0.2) 30%, transparent 60%)'
+                  background: 'radial-gradient(ellipse 120% 80% at 50% 100%, rgba(96, 165, 250, 0.4), rgba(59, 130, 246, 0.2) 40%, transparent 70%)'
                 }}
               />
               

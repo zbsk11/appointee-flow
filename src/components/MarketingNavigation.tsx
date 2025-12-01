@@ -153,11 +153,6 @@ export function MarketingNavigation() {
                       </Link>
                     </DropdownMenuItem>
                     
-                    <DropdownMenuItem asChild className="cursor-pointer text-gray-900 hover:bg-gray-50 rounded-lg">
-                      <Link to="/faqs" className="w-full">
-                        FAQs
-                      </Link>
-                    </DropdownMenuItem>
                     
                     <div className="my-2 border-t border-gray-200"></div>
                     

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -6,7 +6,7 @@ import { Mail, Phone, User, Check, Loader2, AlertCircle, CheckCircle2, Clock, In
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { BookingPayment } from './BookingPayment';
-import { format } from 'date-fns';
+import { format, addMinutes, startOfDay, addDays } from 'date-fns';
 import {
   Dialog,
   DialogContent,
@@ -37,6 +37,79 @@ export const BookingCustomer = ({
   const [sendingCode, setSendingCode] = useState(false);
   const [appointmentId, setAppointmentId] = useState<string | null>(null);
   const [bookingStep, setBookingStep] = useState<'details' | 'verify' | 'payment' | 'complete'>('details');
+  const [slotConflict, setSlotConflict] = useState(false);
+  const [showConflictDialog, setShowConflictDialog] = useState(false);
+
+  // Real-time slot availability monitoring
+  useEffect(() => {
+    if (!business?.id || !bookingData.selectedDateTime) return;
+
+    const checkSlotAvailability = async () => {
+      try {
+        const totalDuration = bookingData.selectedServices.reduce(
+          (sum: number, service: any) => sum + Number(service.duration_min || 0),
+          0
+        );
+        
+        const startDate = new Date(bookingData.selectedDateTime);
+        const endDate = addMinutes(startDate, totalDuration);
+        
+        // Check for conflicting appointments
+        const { data: conflicts } = await supabase
+          .from('appointments')
+          .select('id, start_at, end_at, status')
+          .eq('business_id', business.id)
+          .gte('start_at', startOfDay(startDate).toISOString())
+          .lt('start_at', startOfDay(addDays(startDate, 1)).toISOString())
+          .in('status', ['confirmed', 'pending']);
+
+        if (conflicts && conflicts.length > 0) {
+          for (const appointment of conflicts) {
+            const appointmentStart = new Date(appointment.start_at);
+            const appointmentEnd = new Date(appointment.end_at);
+            
+            // Check if there's any overlap with our selected slot
+            if (startDate < appointmentEnd && endDate > appointmentStart) {
+              console.log('Slot conflict detected:', appointment);
+              setSlotConflict(true);
+              setShowConflictDialog(true);
+              return;
+            }
+          }
+        }
+        
+        // No conflicts found
+        setSlotConflict(false);
+      } catch (error) {
+        console.error('Error checking slot availability:', error);
+      }
+    };
+
+    // Initial check
+    checkSlotAvailability();
+
+    // Set up real-time subscription
+    const channel = supabase
+      .channel('appointment-conflicts')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'appointments',
+          filter: `business_id=eq.${business.id}`
+        },
+        (payload) => {
+          console.log('Real-time appointment change detected:', payload);
+          checkSlotAvailability();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [business?.id, bookingData.selectedDateTime, bookingData.selectedServices]);
 
   const handleInputChange = (field: string, value: string) => {
     onUpdateCustomer({
@@ -607,6 +680,45 @@ export const BookingCustomer = ({
           </div>
         </div>
       </div>
+
+      {/* Slot Conflict Dialog */}
+      <Dialog open={showConflictDialog} onOpenChange={setShowConflictDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <AlertCircle className="h-5 w-5 text-red-500" />
+              Time Slot No Longer Available
+            </DialogTitle>
+            <DialogDescription>
+              Sorry, the time slot you selected ({format(new Date(bookingData.selectedDateTime), 'EEEE, MMMM do \'at\' HH:mm')}) has been booked by another customer.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Please select a different time slot to continue with your booking.
+            </p>
+            <div className="flex gap-2">
+              <Button 
+                onClick={() => {
+                  setShowConflictDialog(false);
+                  // This will be handled by the parent component
+                  window.dispatchEvent(new CustomEvent('goToTimeSelection'));
+                }}
+                className="flex-1"
+              >
+                Choose New Time
+              </Button>
+              <Button 
+                variant="outline" 
+                onClick={() => setShowConflictDialog(false)}
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

@@ -13,7 +13,7 @@ serve(async (req) => {
   }
 
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseUrl = Deno.env.get('VITE_SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const resendApiKey = Deno.env.get('RESEND_API_KEY')!;
 
@@ -46,10 +46,9 @@ serve(async (req) => {
     }
 
     // Send email
-    // IMPORTANT: Replace 'bookings@yourdomain.com' with your verified domain email
-    // Go to https://resend.com/domains to verify your domain first
+    // Using verified domain for production
     const { error: emailError } = await resend.emails.send({
-      from: 'Reservet Bookings <bookings@yourdomain.com>',
+      from: 'Reservet Bookings <verify@reservet.co.uk>',
       to: [email],
       subject: `Your booking verification code for ${businessName || 'Reservet'}`,
       html: `

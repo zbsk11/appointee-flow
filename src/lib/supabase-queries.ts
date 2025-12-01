@@ -61,16 +61,45 @@ export const searchBusinesses = async (
       country,
       recommended_rank,
       created_at
-    `)
-    // Only show businesses with logo and cover image
-    .not('logo_url', 'is', null)
-    .not('cover_image_url', 'is', null);
+    `);
 
-  // Search by name, location, or address
+  // Search by name, location, or address with improved fuzzy matching
   if (params.location || params.treatment) {
-    const searchTerm = params.location || params.treatment || '';
-    const likeTerm = `%${searchTerm}%`;
-    query = query.or(`name.ilike.${likeTerm},city.ilike.${likeTerm},postcode.ilike.${likeTerm},line1.ilike.${likeTerm},line2.ilike.${likeTerm}`);
+    const searchTerm = (params.location || params.treatment || '').toLowerCase().trim();
+    
+    // Split search term into words and create multiple search patterns
+    const words = searchTerm.split(/\s+/).filter(word => word.length > 0);
+    
+    if (words.length > 0) {
+      // Create search patterns for each word
+      const searchPatterns = words.map(word => {
+        // Remove common punctuation and normalize
+        const cleanWord = word.replace(/[^\w]/g, '');
+        return `%${cleanWord}%`;
+      });
+      
+      // Build OR conditions for each field and each word
+      const orConditions = [];
+      
+      // For each search pattern, check against all relevant fields
+      searchPatterns.forEach(pattern => {
+        orConditions.push(`name.ilike.${pattern}`);
+        orConditions.push(`city.ilike.${pattern}`);
+        orConditions.push(`postcode.ilike.${pattern}`);
+        orConditions.push(`line1.ilike.${pattern}`);
+        orConditions.push(`line2.ilike.${pattern}`);
+      });
+      
+      // Also add the full search term for exact matches
+      const fullPattern = `%${searchTerm}%`;
+      orConditions.push(`name.ilike.${fullPattern}`);
+      orConditions.push(`city.ilike.${fullPattern}`);
+      orConditions.push(`postcode.ilike.${fullPattern}`);
+      orConditions.push(`line1.ilike.${fullPattern}`);
+      orConditions.push(`line2.ilike.${fullPattern}`);
+      
+      query = query.or(orConditions.join(','));
+    }
   }
 
   const { data: businesses, error } = await query
@@ -144,9 +173,8 @@ export const searchBusinesses = async (
     .in('business_id', businessIds)
     .eq('active', true);
 
-  // Process results - filter out businesses without at least one business_image
+  // Process results - include all businesses for search
   const businessesWithReviews: BusinessWithReviews[] = businesses
-    .filter(business => (imageCountMap.get(business.id) || 0) >= 1)
     .map(business => {
     // Calculate average rating and count
     const businessReviews = reviews?.filter(r => r.business_id === business.id) || [];
@@ -448,14 +476,20 @@ export const getShops = async (
     return [];
   }
 
-  // Get provider counts from v_shop_roster
+  // Get provider counts from shop_members table
   const shopIds = shops.map(shop => shop.id);
 
-  const { data: rosterCounts } = await supabase
-    .from('v_shop_roster')
+  const { data: rosterCounts, error: rosterError } = await supabase
+    .from('shop_members')
     .select('shop_id')
     .in('shop_id', shopIds)
     .eq('status', 'approved');
+
+  console.log('Shop provider count debug:', {
+    shopIds,
+    rosterCounts,
+    rosterError
+  });
 
   // Process results - filter out shops without at least one example image
   const shopsWithLocations: ShopWithLocations[] = shops
@@ -494,22 +528,43 @@ export const getShops = async (
     };
   });
 
-  // Apply search filter for name or location
+  // Apply search filter for name or location with improved fuzzy matching
   if (params.location || params.treatment) {
-    const searchTerm = (params.location || params.treatment || '').toLowerCase();
+    const searchTerm = (params.location || params.treatment || '').toLowerCase().trim();
+    
+    // Split search term into words for better matching
+    const words = searchTerm.split(/\s+/).filter(word => word.length > 0);
+    
     return shopsWithLocations.filter(shop => {
-      // Search in shop name
-      const nameMatch = shop.name.toLowerCase().includes(searchTerm);
+      // Check if any word matches shop name
+      const nameMatches = words.some(word => {
+        const cleanWord = word.replace(/[^\w]/g, '');
+        return shop.name.toLowerCase().includes(cleanWord);
+      });
       
-      // Search in locations
-      const locationMatch = shop.locations.some(loc =>
+      // Check if full search term matches shop name
+      const fullNameMatch = shop.name.toLowerCase().includes(searchTerm);
+      
+      // Check if any word matches location data
+      const locationMatches = words.some(word => {
+        const cleanWord = word.replace(/[^\w]/g, '');
+        return shop.locations.some(loc =>
+          loc.city.toLowerCase().includes(cleanWord) ||
+          loc.postcode.toLowerCase().includes(cleanWord) ||
+          loc.line1.toLowerCase().includes(cleanWord) ||
+          (loc.line2 && loc.line2.toLowerCase().includes(cleanWord))
+        );
+      });
+      
+      // Check if full search term matches location data
+      const fullLocationMatch = shop.locations.some(loc =>
         loc.city.toLowerCase().includes(searchTerm) ||
         loc.postcode.toLowerCase().includes(searchTerm) ||
         loc.line1.toLowerCase().includes(searchTerm) ||
         (loc.line2 && loc.line2.toLowerCase().includes(searchTerm))
       );
       
-      return nameMatch || locationMatch;
+      return nameMatches || fullNameMatch || locationMatches || fullLocationMatch;
     });
   }
 

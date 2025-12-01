@@ -80,9 +80,9 @@ export default function ContactEnquiry() {
       <MarketingNavigation />
       
       <main className="pt-24 md:pt-32 pb-12 md:pb-20">
-        <div className="max-w-3xl mx-auto px-4 md:px-6">
+        <div className="max-w-3xl mx-auto px-5 md:px-6">
           {/* Breadcrumb */}
-          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-8">
+          <div className="flex items-center gap-2 text-xs md:text-sm text-muted-foreground mb-6 md:mb-8">
             <Link to="/" className="hover:text-foreground transition-colors">
               Home
             </Link>
@@ -90,59 +90,57 @@ export default function ContactEnquiry() {
             <span className="text-foreground">Business Enquiry</span>
           </div>
 
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-3 md:mb-4">Get in Touch</h1>
-          <p className="text-sm md:text-base lg:text-lg text-muted-foreground mb-8 md:mb-12">
+          <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold mb-3 md:mb-4">Get in Touch</h1>
+          <p className="text-xs md:text-base lg:text-lg text-muted-foreground mb-6 md:mb-12">
             Fill out the form below and we'll get back to you shortly to discuss your booking needs
           </p>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-4 md:space-y-6">
             {/* Name */}
             <div>
-              <Label htmlFor="name" className="text-sm md:text-base font-semibold mb-2 block">
+              <Label htmlFor="name" className="text-xs md:text-base font-semibold mb-2 block">
                 Full Name <span className="text-destructive">*</span>
               </Label>
               <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <User className="absolute left-2.5 md:left-3 top-1/2 -translate-y-1/2 h-4 md:h-5 w-4 md:w-5 text-muted-foreground" />
                 <Input
                   id="name"
                   name="name"
                   type="text"
-                  placeholder="John Smith"
                   value={formData.name}
                   onChange={handleChange}
                   required
-                  className="pl-10 h-12"
+                  className="pl-8 md:pl-10 h-10 md:h-12 text-sm md:text-base"
                 />
               </div>
             </div>
 
             {/* Email */}
             <div>
-              <Label htmlFor="email" className="text-sm md:text-base font-semibold mb-2 block">
+              <Label htmlFor="email" className="text-xs md:text-base font-semibold mb-2 block">
                 Email Address <span className="text-destructive">*</span>
               </Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Mail className="absolute left-2.5 md:left-3 top-1/2 -translate-y-1/2 h-4 md:h-5 w-4 md:w-5 text-muted-foreground" />
                 <Input
                   id="email"
                   name="email"
                   type="email"
-                  placeholder="john@example.com"
                   value={formData.email}
                   onChange={handleChange}
                   required
-                  className="pl-10 h-12"
+                  className="pl-8 md:pl-10 h-10 md:h-12 text-sm md:text-base"
                 />
               </div>
             </div>
 
             {/* Phone */}
             <div>
-              <Label htmlFor="phone" className="text-sm md:text-base font-semibold mb-2 block">
+              <Label htmlFor="phone" className="text-xs md:text-base font-semibold mb-2 block">
                 Phone Number <span className="text-destructive">*</span>
               </Label>
               <div className="relative">
-                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Phone className="absolute left-2.5 md:left-3 top-1/2 -translate-y-1/2 h-4 md:h-5 w-4 md:w-5 text-muted-foreground" />
                 <Input
                   id="phone"
                   name="phone"
@@ -151,27 +149,26 @@ export default function ContactEnquiry() {
                   value={formData.phone}
                   onChange={handleChange}
                   required
-                  className="pl-10 h-12"
+                  className="pl-8 md:pl-10 h-10 md:h-12 text-sm md:text-base"
                 />
               </div>
             </div>
 
             {/* Business Name */}
             <div>
-              <Label htmlFor="businessName" className="text-sm md:text-base font-semibold mb-2 block">
+              <Label htmlFor="businessName" className="text-xs md:text-base font-semibold mb-2 block">
                 Business Name <span className="text-destructive">*</span>
               </Label>
               <div className="relative">
-                <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Building2 className="absolute left-2.5 md:left-3 top-1/2 -translate-y-1/2 h-4 md:h-5 w-4 md:w-5 text-muted-foreground" />
                 <Input
                   id="businessName"
                   name="businessName"
                   type="text"
-                  placeholder="Your Business Name"
                   value={formData.businessName}
                   onChange={handleChange}
                   required
-                  className="pl-10 h-12"
+                  className="pl-8 md:pl-10 h-10 md:h-12 text-sm md:text-base"
                 />
               </div>
             </div>
@@ -179,10 +176,10 @@ export default function ContactEnquiry() {
             {/* Message */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <Label htmlFor="message" className="text-sm md:text-base font-semibold">
+                <Label htmlFor="message" className="text-xs md:text-base font-semibold">
                   Tell us about your needs <span className="text-destructive">*</span>
                 </Label>
-                <span className="text-sm text-muted-foreground">
+                <span className="text-xs md:text-sm text-muted-foreground">
                   {formData.message.length}/1000
                 </span>
               </div>
@@ -193,7 +190,7 @@ export default function ContactEnquiry() {
                 value={formData.message}
                 onChange={handleChange}
                 required
-                className="min-h-32 resize-y"
+                className="min-h-24 md:min-h-32 resize-y text-sm md:text-base"
               />
             </div>
 
@@ -207,7 +204,7 @@ export default function ContactEnquiry() {
               {loading ? "Sending..." : "Send Enquiry"}
             </Button>
 
-            <p className="text-xs md:text-sm text-center text-muted-foreground">
+            <p className="text-[10px] md:text-sm text-center text-muted-foreground">
               We'll get back to you within 24 hours
             </p>
           </form>
