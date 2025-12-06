@@ -1,4 +1,4 @@
-import { X, Lightbulb, CheckCircle2 } from 'lucide-react';
+import { Lightbulb, CheckCircle2, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useOnboarding } from '@/hooks/useOnboarding';
@@ -16,7 +16,7 @@ export default function OnboardingGuide({
   children, 
   onComplete,
   showConfirmButton = false,
-  confirmButtonText = "I've completed this step"
+  confirmButtonText = "Confirm & Continue"
 }: OnboardingGuideProps) {
   const { steps, markStepComplete, isOnboardingComplete } = useOnboarding();
   
@@ -27,32 +27,33 @@ export default function OnboardingGuide({
     return null;
   }
 
-  const handleComplete = () => {
-    markStepComplete(stepId);
+  const handleComplete = async () => {
+    await markStepComplete(stepId);
     onComplete?.();
   };
 
   return (
-    <Card className="border-amber-200 dark:border-amber-800 bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-amber-950/30 dark:to-yellow-950/20 mb-4 shadow-md">
+    <Card className="border-l-4 border-l-primary border-t-0 border-r-0 border-b-0 bg-gradient-to-r from-primary/5 to-transparent mb-4 shadow-sm">
       <CardContent className="p-4">
         <div className="flex items-start gap-3">
-          <div className="p-2 bg-amber-100 dark:bg-amber-900/50 rounded-lg shrink-0">
-            <Lightbulb className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+          <div className="p-2 bg-primary/10 rounded-lg shrink-0">
+            <Lightbulb className="w-4 h-4 text-primary" />
           </div>
           <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h3 className="font-semibold text-amber-900 dark:text-amber-100">
-                  {step.title}
-                </h3>
-                <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
-                  {step.detailedInfo}
-                </p>
-              </div>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-[10px] font-semibold text-primary uppercase tracking-wide">
+                Setup Step {steps.findIndex(s => s.id === stepId) + 1} of {steps.length}
+              </span>
             </div>
+            <h3 className="font-semibold text-foreground text-sm">
+              {step.title}
+            </h3>
+            <p className="text-xs text-muted-foreground mt-1">
+              {step.detailedInfo}
+            </p>
             
             {children && (
-              <div className="mt-3 text-sm text-amber-800 dark:text-amber-200">
+              <div className="mt-2 text-xs text-muted-foreground">
                 {children}
               </div>
             )}
@@ -61,10 +62,11 @@ export default function OnboardingGuide({
               <Button
                 onClick={handleComplete}
                 size="sm"
-                className="mt-3 bg-amber-600 hover:bg-amber-700 text-white"
+                className="mt-3 gap-2"
               >
-                <CheckCircle2 className="w-4 h-4 mr-2" />
+                <CheckCircle2 className="w-4 h-4" />
                 {confirmButtonText}
+                <ArrowRight className="w-3 h-3" />
               </Button>
             )}
           </div>

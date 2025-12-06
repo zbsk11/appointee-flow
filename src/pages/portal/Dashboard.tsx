@@ -26,7 +26,7 @@ import { useOnboarding } from "@/hooks/useOnboarding";
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { markStepComplete, checkStepCompletion, steps, isOnboardingComplete } = useOnboarding();
+  const { markStepComplete, refreshStatus, steps, isOnboardingComplete } = useOnboarding();
   const [business, setBusiness] = useState<any>(null);
   const [stats, setStats] = useState<any>(null);
   const [recentBookings, setRecentBookings] = useState<any[]>([]);
@@ -61,12 +61,12 @@ export default function Dashboard() {
     loadDashboardData();
   }, []);
 
-  // Check onboarding completion when business loads
+  // Refresh onboarding status when business loads
   useEffect(() => {
     if (business?.id) {
-      checkStepCompletion(business.id);
+      refreshStatus();
     }
-  }, [business?.id]);
+  }, [business?.id, refreshStatus]);
 
   const handleRefresh = async () => {
     setIsRefreshing(true);

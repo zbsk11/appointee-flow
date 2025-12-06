@@ -856,6 +856,57 @@ export type Database = {
           },
         ]
       }
+      onboarding_status: {
+        Row: {
+          booking_link_copied: boolean
+          booking_settings_confirmed: boolean
+          business_id: string
+          completed_at: string | null
+          created_at: string
+          onboarding_completed: boolean
+          opening_hours_confirmed: boolean
+          profile_images_confirmed: boolean
+          updated_at: string
+        }
+        Insert: {
+          booking_link_copied?: boolean
+          booking_settings_confirmed?: boolean
+          business_id: string
+          completed_at?: string | null
+          created_at?: string
+          onboarding_completed?: boolean
+          opening_hours_confirmed?: boolean
+          profile_images_confirmed?: boolean
+          updated_at?: string
+        }
+        Update: {
+          booking_link_copied?: boolean
+          booking_settings_confirmed?: boolean
+          business_id?: string
+          completed_at?: string | null
+          created_at?: string
+          onboarding_completed?: boolean
+          opening_hours_confirmed?: boolean
+          profile_images_confirmed?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "onboarding_status_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: true
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "onboarding_status_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: true
+            referencedRelation: "v_public_businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payments: {
         Row: {
           amount: number
