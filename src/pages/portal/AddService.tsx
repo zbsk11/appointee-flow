@@ -194,12 +194,15 @@ export default function AddService() {
                 name="category_id"
                 control={control}
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
+                  <Select 
+                    value={field.value || "none"} 
+                    onValueChange={(val) => field.onChange(val === "none" ? "" : val)}
+                  >
                     <SelectTrigger className="h-11 border-border">
                       <SelectValue placeholder="Select category" />
                     </SelectTrigger>
                     <SelectContent className="bg-popover">
-                      <SelectItem value="">
+                      <SelectItem value="none">
                         <span className="text-muted-foreground">No category</span>
                       </SelectItem>
                       {categories.map((category) => (
