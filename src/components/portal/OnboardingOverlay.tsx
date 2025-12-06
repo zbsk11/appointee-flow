@@ -1,15 +1,9 @@
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ArrowRight, Check, X, Sparkles, MousePointer2 } from 'lucide-react';
+import { ArrowRight, Check, X, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useOnboarding } from '@/hooks/useOnboarding';
 import { cn } from '@/lib/utils';
-
-interface TooltipPosition {
-  top: number;
-  left: number;
-  arrowDirection: 'top' | 'bottom' | 'left' | 'right';
-}
 
 export default function OnboardingOverlay() {
   const navigate = useNavigate();
@@ -24,9 +18,6 @@ export default function OnboardingOverlay() {
   } = useOnboarding();
 
   const [isMinimized, setIsMinimized] = useState(false);
-  const [tooltipPosition, setTooltipPosition] = useState<TooltipPosition | null>(null);
-  const [showTooltip, setShowTooltip] = useState(false);
-  const tooltipRef = useRef<HTMLDivElement>(null);
 
   const currentStep = steps[currentStepIndex];
   const isOnCurrentStepPage = currentStep?.route === location.pathname;
@@ -36,68 +27,19 @@ export default function OnboardingOverlay() {
     refreshStatus();
   }, [location.pathname, refreshStatus]);
 
-  // Get tooltip instructions for each step
+  // Get instruction for each step
   const getStepInstruction = (stepId: string): string => {
     const instructions: Record<string, string> = {
-      'profile-images': 'Upload your logo and cover image',
-      'first-service': 'Add your first service',
-      'opening-hours': 'Confirm your business hours',
-      'booking-settings': 'Review your booking settings',
-      'copy-link': 'Copy your booking link',
+      'profile-images': 'Upload your logo and cover image to personalize your booking page',
+      'first-service': 'Add your first service so customers know what you offer',
+      'opening-hours': 'Confirm your business hours are correct',
+      'booking-settings': 'Review and confirm your booking settings',
+      'copy-link': 'Copy your booking link to share with customers',
     };
     return instructions[stepId] || 'Complete this step';
   };
 
-  // Position and show tooltip near target element
-  const positionTooltip = useCallback(() => {
-    if (!currentStep || !isOnCurrentStepPage || currentStep.isComplete) {
-      setShowTooltip(false);
-      return;
-    }
-
-    const highlightSelectors: Record<string, string> = {
-      'profile-images': '[data-onboarding="logo-upload"]',
-      'first-service': '[data-onboarding="add-service"]',
-      'opening-hours': '[data-onboarding="confirm-hours"]',
-      'booking-settings': '[data-onboarding="confirm-settings"]',
-      'copy-link': '[data-onboarding="copy-link"]',
-    };
-
-    const selector = highlightSelectors[currentStep.id];
-    if (!selector) return;
-
-    const el = document.querySelector(selector);
-    if (!el) {
-      setShowTooltip(false);
-      return;
-    }
-
-    const rect = el.getBoundingClientRect();
-    const tooltipWidth = 280;
-    const tooltipHeight = 80;
-    const padding = 16;
-
-    let top = rect.bottom + padding;
-    let left = rect.left + (rect.width / 2) - (tooltipWidth / 2);
-    let arrowDirection: 'top' | 'bottom' | 'left' | 'right' = 'top';
-
-    // Adjust if tooltip goes off screen
-    if (left < padding) left = padding;
-    if (left + tooltipWidth > window.innerWidth - padding) {
-      left = window.innerWidth - tooltipWidth - padding;
-    }
-
-    // If below viewport, show above
-    if (top + tooltipHeight > window.innerHeight - 100) {
-      top = rect.top - tooltipHeight - padding;
-      arrowDirection = 'bottom';
-    }
-
-    setTooltipPosition({ top, left, arrowDirection });
-    setShowTooltip(true);
-  }, [currentStep, isOnCurrentStepPage]);
-
-  // Add highlight and position tooltip
+  // Add highlight to target elements
   useEffect(() => {
     if (isOnboardingComplete || isMinimized || !currentStep) return;
 
@@ -106,12 +48,10 @@ export default function OnboardingOverlay() {
       el.classList.remove('onboarding-highlight', 'onboarding-pulse', 'onboarding-glow');
     });
 
-    if (!isOnCurrentStepPage) {
-      setShowTooltip(false);
+    if (!isOnCurrentStepPage || currentStep.isComplete) {
       return;
     }
 
-    // Add highlights based on current step
     const highlightSelectors: Record<string, string[]> = {
       'profile-images': ['[data-onboarding="logo-upload"]', '[data-onboarding="cover-upload"]', '[data-onboarding="image-upload"]'],
       'first-service': ['[data-onboarding="add-service"]'],
@@ -122,7 +62,6 @@ export default function OnboardingOverlay() {
 
     const selectors = highlightSelectors[currentStep.id] || [];
     
-    // Small delay to let page render
     const timeout = setTimeout(() => {
       selectors.forEach((selector, index) => {
         const el = document.querySelector(selector);
@@ -133,23 +72,15 @@ export default function OnboardingOverlay() {
           }
         }
       });
-      positionTooltip();
     }, 300);
-
-    // Reposition on scroll/resize
-    const handleReposition = () => positionTooltip();
-    window.addEventListener('scroll', handleReposition, true);
-    window.addEventListener('resize', handleReposition);
 
     return () => {
       clearTimeout(timeout);
-      window.removeEventListener('scroll', handleReposition, true);
-      window.removeEventListener('resize', handleReposition);
       document.querySelectorAll('.onboarding-highlight').forEach(el => {
         el.classList.remove('onboarding-highlight', 'onboarding-pulse', 'onboarding-glow');
       });
     };
-  }, [currentStep, isOnboardingComplete, isMinimized, location.pathname, isOnCurrentStepPage, positionTooltip]);
+  }, [currentStep, isOnboardingComplete, isMinimized, location.pathname, isOnCurrentStepPage]);
 
   const handleNext = useCallback(async () => {
     if (!currentStep) return;
@@ -176,9 +107,9 @@ export default function OnboardingOverlay() {
     return (
       <button
         onClick={() => setIsMinimized(false)}
-        className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-105"
+        className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 w-12 h-12 md:w-14 md:h-14 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-105"
       >
-        <Sparkles className="w-6 h-6" />
+        <Sparkles className="w-5 h-5 md:w-6 md:h-6" />
         <span className="absolute -top-1 -right-1 w-5 h-5 bg-card text-primary text-xs font-bold rounded-full flex items-center justify-center border border-border">
           {currentStepIndex + 1}
         </span>
@@ -227,61 +158,16 @@ export default function OnboardingOverlay() {
             box-shadow: 0 0 0 0 hsl(217 91% 60% / 0), 0 0 20px 4px hsl(217 91% 60% / 0.3);
           }
         }
-        
-        .tooltip-arrow-top::before {
-          content: '';
-          position: absolute;
-          top: -8px;
-          left: 50%;
-          transform: translateX(-50%);
-          border-width: 0 8px 8px 8px;
-          border-style: solid;
-          border-color: transparent transparent hsl(217 91% 60%) transparent;
-        }
-        .tooltip-arrow-bottom::before {
-          content: '';
-          position: absolute;
-          bottom: -8px;
-          left: 50%;
-          transform: translateX(-50%);
-          border-width: 8px 8px 0 8px;
-          border-style: solid;
-          border-color: hsl(217 91% 60%) transparent transparent transparent;
-        }
       `}</style>
 
-      {/* Floating instruction tooltip */}
-      {showTooltip && tooltipPosition && isOnCurrentStepPage && !currentStep.isComplete && (
-        <div
-          ref={tooltipRef}
-          className={cn(
-            "fixed z-[60] animate-fade-in",
-            tooltipPosition.arrowDirection === 'top' && 'tooltip-arrow-top',
-            tooltipPosition.arrowDirection === 'bottom' && 'tooltip-arrow-bottom'
-          )}
-          style={{ top: tooltipPosition.top, left: tooltipPosition.left, width: 280 }}
-        >
-          <div className="bg-primary text-primary-foreground rounded-xl p-4 shadow-2xl">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-primary-foreground/20 flex items-center justify-center flex-shrink-0">
-                <MousePointer2 className="w-5 h-5 animate-bounce" />
-              </div>
-              <p className="text-sm font-medium leading-snug">
-                {getStepInstruction(currentStep.id)}
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Bottom panel */}
-      <div className="fixed bottom-6 right-6 z-50 w-[320px] max-w-[calc(100vw-48px)] animate-fade-in">
+      {/* Setup Guide Panel - positioned above mobile nav */}
+      <div className="fixed bottom-20 md:bottom-6 right-4 md:right-6 left-4 md:left-auto z-50 md:w-[340px] animate-fade-in">
         <div className="bg-card border border-border shadow-2xl rounded-2xl overflow-hidden">
-          {/* Header with step indicators */}
-          <div className="bg-primary text-primary-foreground p-4">
+          {/* Header */}
+          <div className="bg-primary text-primary-foreground p-3 md:p-4">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5" />
+                <Sparkles className="w-4 h-4 md:w-5 md:h-5" />
                 <span className="font-semibold text-sm">Setup Guide</span>
               </div>
               <button
@@ -293,21 +179,21 @@ export default function OnboardingOverlay() {
             </div>
 
             {/* Step indicators */}
-            <div className="flex items-center justify-center gap-2">
+            <div className="flex items-center justify-center gap-1.5 md:gap-2">
               {steps.map((step, index) => (
                 <div
                   key={step.id}
                   className={cn(
-                    "w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold transition-all duration-300",
+                    "w-7 h-7 md:w-9 md:h-9 rounded-full flex items-center justify-center text-xs md:text-sm font-semibold transition-all duration-300",
                     step.isComplete
                       ? "bg-primary-foreground text-primary"
                       : index === currentStepIndex
-                      ? "bg-primary-foreground text-primary ring-2 ring-primary-foreground/50 ring-offset-2 ring-offset-primary scale-110"
+                      ? "bg-primary-foreground text-primary ring-2 ring-primary-foreground/50 ring-offset-1 md:ring-offset-2 ring-offset-primary scale-110"
                       : "bg-primary-foreground/30 text-primary-foreground/60"
                   )}
                 >
                   {step.isComplete ? (
-                    <Check className="w-4 h-4" />
+                    <Check className="w-3 h-3 md:w-4 md:h-4" />
                   ) : (
                     index + 1
                   )}
@@ -316,13 +202,21 @@ export default function OnboardingOverlay() {
             </div>
           </div>
 
-          {/* Action buttons */}
-          <div className="p-4">
+          {/* Content */}
+          <div className="p-3 md:p-4">
+            {/* Step instruction */}
+            <div className="mb-3 p-3 bg-muted/50 rounded-xl border border-border">
+              <p className="text-sm text-foreground leading-relaxed">
+                {getStepInstruction(currentStep.id)}
+              </p>
+            </div>
+
+            {/* Action buttons */}
             <div className="flex gap-2">
               {!isOnCurrentStepPage ? (
                 <Button
                   onClick={handleGoToStep}
-                  className="flex-1 gap-2 bg-primary hover:bg-primary/90 text-primary-foreground"
+                  className="flex-1 gap-2 bg-primary hover:bg-primary/90 text-primary-foreground h-10"
                 >
                   Go to Step {currentStepIndex + 1}
                   <ArrowRight className="w-4 h-4" />
@@ -330,7 +224,7 @@ export default function OnboardingOverlay() {
               ) : currentStep.isComplete ? (
                 <Button
                   onClick={handleNext}
-                  className="flex-1 gap-2 bg-primary hover:bg-primary/90 text-primary-foreground"
+                  className="flex-1 gap-2 bg-primary hover:bg-primary/90 text-primary-foreground h-10"
                 >
                   {currentStepIndex === steps.length - 1 ? 'Finish' : 'Next Step'}
                   <ArrowRight className="w-4 h-4" />
@@ -345,7 +239,7 @@ export default function OnboardingOverlay() {
 
             <button
               onClick={() => setIsMinimized(true)}
-              className="w-full mt-3 text-xs text-muted-foreground hover:text-foreground transition-colors text-center"
+              className="w-full mt-2 md:mt-3 text-xs text-muted-foreground hover:text-foreground transition-colors text-center py-1"
             >
               I'll do this later
             </button>
