@@ -13,6 +13,8 @@ import { useState, useEffect } from "react";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { PhoneInput } from "@/components/ui/phone-input";
+import { getDefaultsForCountry } from "@/lib/region-config";
 
 const schema = z.object({
   phone: z.string().min(1, "Phone number is required").regex(/^\+?[\d\s\-\(\)]+$/, "Please enter a valid phone number"),
@@ -42,11 +44,15 @@ export function StepContactBooking() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [emailExists, setEmailExists] = useState(false);
+  
+  // Get default phone code based on country
+  const defaults = getDefaultsForCountry(data.country);
+  const [phoneCountryCode, setPhoneCountryCode] = useState(defaults.phoneCode);
 
   const form = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: {
-      phone: data.phone,
+      phone: data.phone.replace(/^\+\d+/, ''), // Strip existing country code
       email: data.email,
       verificationCode: "",
       password: "",
@@ -147,8 +153,11 @@ export function StepContactBooking() {
 
       if (authError) throw authError;
 
+      // Store phone with country code prefix
+      const fullPhone = `${phoneCountryCode}${formData.phone.replace(/^0+/, '')}`;
+
       updateData({
-        phone: formData.phone,
+        phone: fullPhone,
         email: formData.email,
       });
       
@@ -194,10 +203,13 @@ export function StepContactBooking() {
                       Public Phone Number *
                     </FormLabel>
                     <FormControl>
-                      <Input 
-                        placeholder="+44 20 1234 5678" 
-                        className="h-10 md:h-14 text-sm md:text-base bg-background border-2 border-border/50 focus:border-brand-primary rounded-lg md:rounded-xl"
-                        {...field} 
+                      <PhoneInput
+                        value={field.value}
+                        onChange={field.onChange}
+                        countryCode={phoneCountryCode}
+                        onCountryCodeChange={setPhoneCountryCode}
+                        placeholder="7123456789"
+                        className="h-10 md:h-14 border-2 border-border/50 focus-within:border-brand-primary rounded-lg md:rounded-xl"
                       />
                     </FormControl>
                     <FormDescription className="text-[10px] md:text-sm">

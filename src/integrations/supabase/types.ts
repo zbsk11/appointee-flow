@@ -520,6 +520,7 @@ export type Database = {
           cover_image_path: string | null
           cover_image_url: string | null
           created_at: string
+          currency: string | null
           deposit_amount: number | null
           deposit_required: boolean
           description: string | null
@@ -545,6 +546,7 @@ export type Database = {
           subscription_plan: string | null
           subscription_status: string | null
           tiktok: string | null
+          timezone: string | null
           updated_at: string
           user_id: string
           verified: boolean
@@ -565,6 +567,7 @@ export type Database = {
           cover_image_path?: string | null
           cover_image_url?: string | null
           created_at?: string
+          currency?: string | null
           deposit_amount?: number | null
           deposit_required?: boolean
           description?: string | null
@@ -590,6 +593,7 @@ export type Database = {
           subscription_plan?: string | null
           subscription_status?: string | null
           tiktok?: string | null
+          timezone?: string | null
           updated_at?: string
           user_id: string
           verified?: boolean
@@ -610,6 +614,7 @@ export type Database = {
           cover_image_path?: string | null
           cover_image_url?: string | null
           created_at?: string
+          currency?: string | null
           deposit_amount?: number | null
           deposit_required?: boolean
           description?: string | null
@@ -635,6 +640,7 @@ export type Database = {
           subscription_plan?: string | null
           subscription_status?: string | null
           tiktok?: string | null
+          timezone?: string | null
           updated_at?: string
           user_id?: string
           verified?: boolean

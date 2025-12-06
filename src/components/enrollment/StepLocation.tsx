@@ -5,16 +5,17 @@ import { z } from "zod";
 import { useNavigate } from "react-router-dom";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MapPin, Navigation } from "lucide-react";
 import { useEnrollment } from "@/contexts/EnrollmentContext";
+import { SUPPORTED_COUNTRIES, getCountryByCode, getDefaultCoordinates } from "@/lib/region-config";
 
 const schema = z.object({
   line1: z.string().min(1, "Street address is required"),
   line2: z.string().optional(),
   city: z.string().min(1, "City is required"),
-  postcode: z.string().min(1, "Postcode is required"),
+  postcode: z.string().min(1, "Postcode/P.O. Box is required"),
   country: z.string().min(1, "Country is required"),
 });
 
@@ -36,7 +37,12 @@ export function StepLocation() {
     },
   });
 
+  const watchedCountry = form.watch("country");
+  const countryConfig = getCountryByCode(watchedCountry);
+
   const onSubmit = (formData: FormData) => {
+    const coords = getDefaultCoordinates(formData.country);
+    
     updateData({
       address: {
         line1: formData.line1,
@@ -44,8 +50,8 @@ export function StepLocation() {
         city: formData.city,
         postcode: formData.postcode,
         country: formData.country,
-        lat: 51.5074,
-        lng: -0.1278,
+        lat: coords.lat,
+        lng: coords.lng,
       },
     });
     
@@ -77,6 +83,32 @@ export function StepLocation() {
         <form id="enrollment-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 md:space-y-8">
           <Card className="p-4 md:p-8 rounded-xl md:rounded-2xl border-2 border-border/50 bg-background">
             <div className="space-y-3 md:space-y-5">
+              {/* Country Selection */}
+              <FormField
+                control={form.control}
+                name="country"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs md:text-base font-medium">Country *</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger className="h-10 md:h-14 bg-background border-2 border-border/50 focus:border-brand-primary text-sm md:text-base rounded-lg md:rounded-xl">
+                          <SelectValue placeholder="Select country" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {SUPPORTED_COUNTRIES.map((country) => (
+                          <SelectItem key={country.code} value={country.code} className="text-sm md:text-base">
+                            {country.code === "GB" ? "🇬🇧" : "🇦🇪"} {country.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage className="text-xs" />
+                  </FormItem>
+                )}
+              />
+
               <FormField
                 control={form.control}
                 name="line1"
@@ -85,7 +117,7 @@ export function StepLocation() {
                     <FormLabel className="text-xs md:text-base font-medium">Street Address *</FormLabel>
                     <FormControl>
                       <Input 
-                        placeholder="123 High Street" 
+                        placeholder={watchedCountry === "AE" ? "Sheikh Zayed Road" : "123 High Street"} 
                         {...field} 
                         className="h-10 md:h-14 text-sm md:text-base bg-background border-2 border-border/50 focus:border-brand-primary rounded-lg md:rounded-xl"
                         onChange={(e) => {
@@ -104,10 +136,12 @@ export function StepLocation() {
                 name="line2"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs md:text-base font-medium">Apartment, suite, etc. (optional)</FormLabel>
+                    <FormLabel className="text-xs md:text-base font-medium">
+                      {watchedCountry === "AE" ? "Building / Floor (optional)" : "Apartment, suite, etc. (optional)"}
+                    </FormLabel>
                     <FormControl>
                       <Input 
-                        placeholder="Suite 200" 
+                        placeholder={watchedCountry === "AE" ? "Tower B, Floor 5" : "Suite 200"} 
                         {...field} 
                         className="h-10 md:h-14 text-sm md:text-base bg-background border-2 border-border/50 focus:border-brand-primary rounded-lg md:rounded-xl" 
                       />
@@ -123,10 +157,12 @@ export function StepLocation() {
                   name="city"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs md:text-base font-medium">City *</FormLabel>
+                      <FormLabel className="text-xs md:text-base font-medium">
+                        {watchedCountry === "AE" ? "Emirate / City *" : "City *"}
+                      </FormLabel>
                       <FormControl>
                         <Input 
-                          placeholder="London" 
+                          placeholder={watchedCountry === "AE" ? "Dubai" : "London"} 
                           {...field} 
                           className="h-10 md:h-14 text-sm md:text-base bg-background border-2 border-border/50 focus:border-brand-primary rounded-lg md:rounded-xl"
                           onChange={(e) => {
@@ -145,10 +181,10 @@ export function StepLocation() {
                   name="postcode"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs md:text-base font-medium">Postcode *</FormLabel>
+                      <FormLabel className="text-xs md:text-base font-medium">{countryConfig.postalLabel} *</FormLabel>
                       <FormControl>
                         <Input 
-                          placeholder="SW1A 1AA" 
+                          placeholder={countryConfig.postalPlaceholder} 
                           {...field} 
                           className="h-10 md:h-14 text-sm md:text-base bg-background border-2 border-border/50 focus:border-brand-primary rounded-lg md:rounded-xl" 
                         />
@@ -158,24 +194,6 @@ export function StepLocation() {
                   )}
                 />
               </div>
-
-              <FormField
-                control={form.control}
-                name="country"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-xs md:text-base font-medium">Country *</FormLabel>
-                    <FormControl>
-                      <Input 
-                        placeholder="United Kingdom" 
-                        {...field} 
-                        className="h-10 md:h-14 text-sm md:text-base bg-background border-2 border-border/50 focus:border-brand-primary rounded-lg md:rounded-xl" 
-                      />
-                    </FormControl>
-                    <FormMessage className="text-xs" />
-                  </FormItem>
-                )}
-              />
             </div>
           </Card>
 

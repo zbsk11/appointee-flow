@@ -151,6 +151,8 @@ export function EnrollmentProvider({ children }: { children: ReactNode }) {
           name: data.businessName,
           slug: data.slug,
           country: data.country,
+          currency: data.currency,
+          timezone: data.timezone,
           category: data.categories[0] || null,
           user_id: user.user.id,
           stripe_customer_id: stripeCustomerId,
