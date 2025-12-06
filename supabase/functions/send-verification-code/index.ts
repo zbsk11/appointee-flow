@@ -27,36 +27,80 @@ serve(async (req) => {
       to: [email],
       subject: 'Verify your email address',
       html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center;">
-            <h1 style="color: white; margin: 0;">Verify Your Email</h1>
-          </div>
-          
-          <div style="padding: 30px; background: #f9fafb;">
-            <p style="font-size: 16px; color: #333;">Hi there,</p>
-            <p style="color: #666;">Please use the following code to verify your email address:</p>
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        </head>
+        <body style="margin: 0; padding: 0; background-color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto;">
+            <!-- Logo Header -->
+            <tr>
+              <td style="padding: 40px 40px 20px 40px;">
+                <table role="presentation" cellspacing="0" cellpadding="0">
+                  <tr>
+                    <td style="display: flex; align-items: center; gap: 8px;">
+                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="24" height="24" rx="6" fill="#2563eb"/>
+                        <path d="M7 12L10 15L17 8" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                      <span style="font-size: 22px; font-weight: 700; color: #2563eb; letter-spacing: -0.5px;">Reservet</span>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
             
-            <div style="background: white; border-radius: 8px; padding: 20px; margin: 20px 0; border: 1px solid #e5e7eb; text-align: center;">
-              <code style="font-size: 32px; letter-spacing: 8px; color: #000; font-weight: bold;">${code}</code>
-            </div>
+            <!-- Main Content -->
+            <tr>
+              <td style="padding: 20px 40px;">
+                <h1 style="margin: 0 0 24px 0; font-size: 28px; font-weight: 700; color: #1a1a1a; line-height: 1.3;">
+                  Verify your email address
+                </h1>
+                <p style="margin: 0 0 24px 0; font-size: 16px; color: #666666; line-height: 1.6;">
+                  Thanks for signing up! Please use the verification code below to complete your registration.
+                </p>
+                
+                <!-- Verification Code -->
+                <p style="margin: 0 0 8px 0; font-size: 14px; color: #666666;">
+                  Your verification code is:
+                </p>
+                <p style="margin: 0 0 24px 0; font-size: 32px; font-weight: 700; color: #2563eb; letter-spacing: 4px; font-family: 'Courier New', monospace;">
+                  ${code}
+                </p>
+                
+                <p style="margin: 0 0 24px 0; font-size: 14px; color: #999999;">
+                  This code will expire in 10 minutes.
+                </p>
+                
+                <p style="margin: 0; font-size: 14px; color: #666666; line-height: 1.6;">
+                  If you didn't create an account with Reservet, you can safely ignore this email.
+                </p>
+              </td>
+            </tr>
             
-            <div style="background: #fef3c7; border: 1px solid #fcd34d; border-radius: 8px; padding: 15px; margin: 20px 0;">
-              <p style="margin: 0; color: #92400e;">
-                <strong>Note:</strong> This code will expire in 10 minutes.
-              </p>
-            </div>
+            <!-- Divider -->
+            <tr>
+              <td style="padding: 20px 40px;">
+                <hr style="border: none; border-top: 1px solid #e5e5e5; margin: 0;">
+              </td>
+            </tr>
             
-            <p style="color: #666; font-size: 14px; margin-top: 30px;">
-              If you didn't request this code, you can safely ignore this email.
-            </p>
-          </div>
-          
-          <div style="background: #1f2937; padding: 20px; text-align: center;">
-            <p style="color: #9ca3af; margin: 0; font-size: 12px;">
-              This email was sent by Reservet
-            </p>
-          </div>
-        </div>
+            <!-- Footer -->
+            <tr>
+              <td style="padding: 20px 40px 40px 40px;">
+                <p style="margin: 0 0 8px 0; font-size: 12px; color: #999999;">
+                  This message was sent to ${email}.
+                </p>
+                <p style="margin: 0; font-size: 12px; color: #999999;">
+                  © ${new Date().getFullYear()} Reservet. All rights reserved.
+                </p>
+              </td>
+            </tr>
+          </table>
+        </body>
+        </html>
       `,
     });
 
