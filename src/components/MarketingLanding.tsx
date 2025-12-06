@@ -94,31 +94,29 @@ export function MarketingLanding() {
         {/* Text content - centered */}
         <div className="text-center mb-8">
           <h1 
-            className="text-[1.75rem] tracking-[-0.01em] mb-4 text-[#1A1A1A]"
+            className="text-[1.75rem] tracking-[-0.01em] mb-6 text-[#1A1A1A]"
             style={{
               fontFamily: "var(--font-twklausanne), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
               fontWeight: 450,
               lineHeight: '2.25rem'
             }}
           >
-            The booking platform<br />
-            built for beauty<br />
+            The booking<br />
+            platform built for<br />
             professionals.
           </h1>
 
           <p className="text-sm text-[#6A6A6A] leading-[1.8] mb-6 max-w-xs mx-auto">
-            Manage appointments, accept payments, and grow your business—all from one beautifully simple platform.
+            Accept payments and grow your business—all from one beautifully simple platform.
           </p>
 
-          {/* Email Input + CTA */}
-          <div className="max-w-xs mx-auto flex items-center gap-2 p-1.5 bg-[#F5F5F5] rounded-full">
-            <input 
-              type="email"
-              placeholder="Enter your email..."
-              className="flex-1 bg-transparent px-4 py-2.5 text-sm text-[#1A1A1A] placeholder-[#9A9A9A] outline-none"
-            />
-            <button className="bg-[#1A1A1A] text-white px-5 py-2.5 rounded-full text-sm font-medium hover:bg-[#333] transition-colors whitespace-nowrap">
-              Get Started
+          {/* Two buttons stacked */}
+          <div className="flex flex-col items-center gap-3">
+            <button className="bg-[#1A1A1A] text-white px-8 py-3.5 rounded-full text-sm font-medium hover:bg-[#333] transition-colors">
+              Get Started for Free
+            </button>
+            <button className="bg-white text-[#1A1A1A] px-8 py-3.5 rounded-full text-sm font-medium border border-[#E5E5E5] hover:bg-[#F5F5F5] transition-colors">
+              Explore All Features
             </button>
           </div>
         </div>
