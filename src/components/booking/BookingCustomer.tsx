@@ -7,6 +7,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { BookingPayment } from './BookingPayment';
 import { format, addMinutes, startOfDay, addDays } from 'date-fns';
+import { PhoneInput } from '@/components/ui/phone-input';
+import { getCurrencyByCode } from '@/lib/region-config';
 import {
   Dialog,
   DialogContent,
@@ -38,6 +40,10 @@ export const BookingCustomer = ({
   const [appointmentId, setAppointmentId] = useState<string | null>(null);
   const [bookingStep, setBookingStep] = useState<'details' | 'verify' | 'payment' | 'complete'>('details');
   const [sessionToken, setSessionToken] = useState<string | null>(null);
+  const [phoneCountryCode, setPhoneCountryCode] = useState(business?.country === 'AE' ? '+971' : '+44');
+  
+  // Get currency symbol based on business currency
+  const currencyConfig = getCurrencyByCode(business?.currency || 'GBP');
 
   // Create booking session when slot is selected
   useEffect(() => {
@@ -503,37 +509,23 @@ export const BookingCustomer = ({
 
           {/* Phone Number Field with Country Code */}
           <div className="relative">
-            <div className={`flex h-14 border-2 rounded-md overflow-hidden focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 ${
-              isPhonePartiallyEntered ? 'border-red-500 dark:border-red-600' : ''
-            }`}>
-              <select
-                className="w-20 px-2 bg-background border-r-2 text-sm font-medium focus:outline-none cursor-pointer"
-                defaultValue="+44"
-              >
-                <option value="+44">+44</option>
-                <option value="+1">+1</option>
-                <option value="+33">+33</option>
-                <option value="+49">+49</option>
-                <option value="+91">+91</option>
-                <option value="+61">+61</option>
-              </select>
-              <input
-                id="phone"
-                type="tel"
-                value={bookingData.customerDetails.phone}
-                onChange={(e) => handleInputChange('phone', e.target.value)}
-                placeholder="1234567890"
-                className="flex-1 px-4 text-base bg-background focus:outline-none placeholder:text-muted-foreground/40"
-              />
-            </div>
+            <PhoneInput
+              value={bookingData.customerDetails.phone}
+              onChange={(value) => handleInputChange('phone', value)}
+              countryCode={phoneCountryCode}
+              onCountryCodeChange={setPhoneCountryCode}
+              placeholder="1234567890"
+              error={isPhonePartiallyEntered}
+              className="h-14"
+            />
             <Label 
               htmlFor="phone" 
-              className="absolute left-24 top-0 -translate-y-1/2 z-10 bg-background px-2 h-5 flex items-center text-xs font-medium text-foreground pointer-events-none"
+              className="absolute left-28 top-0 -translate-y-1/2 z-10 bg-background px-2 h-5 flex items-center text-xs font-medium text-foreground pointer-events-none"
             >
               Telephone
             </Label>
             {isPhonePartiallyEntered && (
-              <p className="text-xs text-red-500 dark:text-red-400 mt-1">Please enter a valid phone number</p>
+              <p className="text-xs text-destructive mt-1">Please enter a valid phone number</p>
             )}
           </div>
         </div>

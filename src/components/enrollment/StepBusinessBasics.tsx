@@ -4,11 +4,11 @@ import { z } from "zod";
 import { useNavigate } from "react-router-dom";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Scissors, HandHeart, Sparkles, Eye, PaintBucket, Building, Globe } from "lucide-react";
 import { useEnrollment } from "@/contexts/EnrollmentContext";
+import { SUPPORTED_COUNTRIES, SUPPORTED_CURRENCIES, SUPPORTED_TIMEZONES, getDefaultsForCountry } from "@/lib/region-config";
 
 const schema = z.object({
   businessName: z.string().min(2, "Business name must be at least 2 characters").max(60, "Business name must be less than 60 characters"),
@@ -28,28 +28,6 @@ const CATEGORIES = [
   { value: "beauty", label: "Beauty", icon: PaintBucket, description: "General beauty services" },
 ];
 
-const COUNTRIES = [
-  { code: "GB", name: "United Kingdom" },
-  { code: "US", name: "United States" },
-  { code: "CA", name: "Canada" },
-  { code: "AU", name: "Australia" },
-];
-
-const CURRENCIES = [
-  { code: "GBP", symbol: "£" },
-  { code: "USD", symbol: "$" },
-  { code: "EUR", symbol: "€" },
-  { code: "CAD", symbol: "C$" },
-];
-
-const TIMEZONES = [
-  "Europe/London",
-  "America/New_York",
-  "America/Los_Angeles",
-  "America/Toronto",
-  "Australia/Sydney",
-];
-
 export function StepBusinessBasics() {
   const { data, updateData, saveProgress } = useEnrollment();
   const navigate = useNavigate();
@@ -64,6 +42,16 @@ export function StepBusinessBasics() {
       timezone: data.timezone,
     },
   });
+
+  const watchedCountry = form.watch("country");
+
+  // Auto-update currency and timezone when country changes
+  const handleCountryChange = (countryCode: string) => {
+    form.setValue("country", countryCode);
+    const defaults = getDefaultsForCountry(countryCode);
+    form.setValue("currency", defaults.currency);
+    form.setValue("timezone", defaults.timezone);
+  };
 
   const onSubmit = (formData: FormData) => {
     const categories = [formData.primaryCategory].filter(Boolean);
@@ -192,7 +180,7 @@ export function StepBusinessBasics() {
               <Globe className="h-5 w-5 md:h-7 md:w-7 text-foreground" />
               <div>
                 <h2 className="text-base md:text-xl lg:text-2xl font-semibold text-foreground">Regional Settings</h2>
-                <p className="text-[10px] md:text-sm text-muted-foreground">Configure your preferences</p>
+                <p className="text-[10px] md:text-sm text-muted-foreground">Configure your location and currency preferences</p>
               </div>
             </div>
 
@@ -203,16 +191,16 @@ export function StepBusinessBasics() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="text-xs md:text-base font-medium">Country *</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={handleCountryChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger className="h-10 md:h-14 bg-background border-2 border-border/50 focus:border-brand-primary text-sm md:text-base rounded-lg md:rounded-xl">
                           <SelectValue placeholder="Select country" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {COUNTRIES.map((country) => (
+                        {SUPPORTED_COUNTRIES.map((country) => (
                           <SelectItem key={country.code} value={country.code} className="text-sm md:text-base">
-                            {country.name}
+                            {country.code === "GB" ? "🇬🇧" : "🇦🇪"} {country.name}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -228,16 +216,16 @@ export function StepBusinessBasics() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="text-xs md:text-base font-medium">Currency *</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger className="h-10 md:h-14 bg-background border-2 border-border/50 focus:border-brand-primary text-sm md:text-base rounded-lg md:rounded-xl">
                           <SelectValue placeholder="Select currency" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {CURRENCIES.map((currency) => (
+                        {SUPPORTED_CURRENCIES.map((currency) => (
                           <SelectItem key={currency.code} value={currency.code} className="text-sm md:text-base">
-                            {currency.symbol} {currency.code}
+                            {currency.symbol} {currency.code} - {currency.name}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -253,16 +241,16 @@ export function StepBusinessBasics() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="text-xs md:text-base font-medium">Timezone *</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger className="h-10 md:h-14 bg-background border-2 border-border/50 focus:border-brand-primary text-sm md:text-base rounded-lg md:rounded-xl">
                           <SelectValue placeholder="Select timezone" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {TIMEZONES.map((tz) => (
-                          <SelectItem key={tz} value={tz} className="text-sm md:text-base">
-                            {tz}
+                        {SUPPORTED_TIMEZONES.map((tz) => (
+                          <SelectItem key={tz.value} value={tz.value} className="text-sm md:text-base">
+                            {tz.label}
                           </SelectItem>
                         ))}
                       </SelectContent>
