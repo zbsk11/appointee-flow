@@ -87,26 +87,34 @@ export function BusinessDetail() {
         const data = await getBusinessDetail(businessId || slug!);
         setBusiness(data);
 
-        const now = new Date().toISOString();
-        const { data: shoutouts } = await supabase
-          .from("shoutouts")
-          .select("*")
-          .eq("business_id", data.id)
-          .eq("enabled", true)
-          .lte("start_time", now)
-          .gte("end_time", now)
-          .order("created_at", { ascending: false })
-          .limit(1);
+        if (data?.id) {
+          const now = new Date().toISOString();
+          console.log("Fetching shoutouts for business:", data.id, "at time:", now);
+          
+          const { data: shoutouts, error: shoutoutError } = await supabase
+            .from("shoutouts")
+            .select("*")
+            .eq("business_id", data.id)
+            .eq("enabled", true)
+            .lte("start_time", now)
+            .gte("end_time", now)
+            .order("created_at", { ascending: false })
+            .limit(1);
 
-        if (shoutouts && shoutouts.length > 0) {
-          const shoutout = shoutouts[0];
-          setShoutoutData(shoutout);
-          const sessionKey = `shoutout_seen_${shoutout.id}`;
-          const seen = sessionStorage.getItem(sessionKey);
-          if (!seen || shoutout.auto_open_every_visit) {
-            setShoutoutOpen(true);
-            setIsReplay(false);
-            if (!seen) sessionStorage.setItem(sessionKey, "true");
+          console.log("Shoutout query result:", shoutouts, "Error:", shoutoutError);
+
+          if (shoutouts && shoutouts.length > 0) {
+            const shoutout = shoutouts[0];
+            console.log("Active shoutout found:", shoutout);
+            setShoutoutData(shoutout);
+            const sessionKey = `shoutout_seen_${shoutout.id}`;
+            const seen = sessionStorage.getItem(sessionKey);
+            console.log("Session key:", sessionKey, "Already seen:", seen, "Auto open every visit:", shoutout.auto_open_every_visit);
+            if (!seen || shoutout.auto_open_every_visit) {
+              setShoutoutOpen(true);
+              setIsReplay(false);
+              if (!seen) sessionStorage.setItem(sessionKey, "true");
+            }
           }
         }
       } catch (e) {
@@ -490,7 +498,7 @@ export function BusinessDetail() {
       <main className="bg-white">
         {/* Mobile contact card */}
         <section className="lg:hidden">
-          <div className="mx-4 px-6 py-4 space-y-2 -mt-4 bg-white rounded-t-3xl shadow-sm">
+          <div className="mx-4 px-6 py-4 space-y-3 -mt-4 bg-white rounded-t-3xl shadow-sm">
             {/* Address and Phone */}
             <div className="space-y-2 pt-1">
               <div className="flex items-start gap-2">
@@ -508,6 +516,28 @@ export function BusinessDetail() {
                     <p className="text-xs text-muted-foreground">{business.phone}</p>
                   </div>
                 </div>
+              )}
+            </div>
+            
+            {/* Mobile social buttons and replay shoutout */}
+            <div className="flex flex-wrap gap-2 pt-2">
+              {business.instagram && (
+                <a href={business.instagram} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs hover:from-purple-600 hover:to-pink-600 transition-all">
+                  <Instagram className="h-3.5 w-3.5" />
+                  <span className="font-medium">Instagram</span>
+                </a>
+              )}
+              {business.tiktok && (
+                <a href={business.tiktok} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-foreground text-background text-xs hover:bg-foreground/90 transition-all">
+                  <Music2 className="h-3.5 w-3.5" />
+                  <span className="font-medium">TikTok</span>
+                </a>
+              )}
+              {shoutoutData && shoutoutData.show_replay_button && (
+                <Button variant="outline" size="sm" onClick={() => { setIsReplay(true); setShoutoutOpen(true); }} className="flex items-center gap-1.5 px-3 py-1.5 h-auto text-xs">
+                  <Megaphone className="h-3.5 w-3.5" />
+                  <span className="font-medium">Replay Shoutout</span>
+                </Button>
               )}
             </div>
           </div>
