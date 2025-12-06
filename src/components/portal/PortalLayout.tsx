@@ -151,7 +151,7 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
                         asChild
                         isActive={isActive}
                         tooltip={isCollapsed ? item.label : undefined}
-                        className={isActive ? "bg-primary/5 border-r-4 border-primary text-primary hover:bg-primary/10" : ""}
+                        className={isActive ? "bg-blue-50 text-primary hover:bg-blue-100" : ""}
                       >
                         <button onClick={() => handleNavigation(item.path)} className="flex items-center justify-between w-full">
                           <div className="flex items-center gap-2">
