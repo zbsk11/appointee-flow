@@ -348,13 +348,13 @@ export default function Profile() {
           <h1 className="text-xl md:text-3xl font-bold text-brand-primary">Business Profile</h1>
           <p className="text-xs md:text-base text-muted-foreground">Manage your business information</p>
         </div>
-        <Badge className={
+        <Badge className={`w-fit ${
           business?.subscription_plan?.toLowerCase().includes('premium') 
             ? "bg-purple-100 text-purple-700 border-purple-200 hover:bg-purple-100"
             : business?.subscription_plan?.toLowerCase().includes('standard')
               ? "bg-orange-100 text-orange-700 border-orange-200 hover:bg-orange-100"
               : "bg-muted text-muted-foreground border-border"
-        }>
+        }`}>
           {business?.subscription_plan || "Basic"}
         </Badge>
       </div>
