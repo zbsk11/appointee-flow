@@ -17,7 +17,7 @@ export default function OnboardingTooltip({
   onDismiss,
   show,
 }: OnboardingTooltipProps) {
-  const [coords, setCoords] = useState<{ top: number; left: number; width: number } | null>(null);
+  const [coords, setCoords] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -27,10 +27,12 @@ export default function OnboardingTooltip({
       const target = document.querySelector(targetSelector);
       if (target) {
         const rect = target.getBoundingClientRect();
+        // Use viewport-relative coords (no scroll offset) so tooltip stays fixed to element
         setCoords({
-          top: rect.top + window.scrollY,
-          left: rect.left + window.scrollX,
+          top: rect.top,
+          left: rect.left,
           width: rect.width,
+          height: rect.height,
         });
       }
     };
@@ -38,43 +40,55 @@ export default function OnboardingTooltip({
     // Initial position
     const timeout = setTimeout(updatePosition, 100);
 
-    // Update on scroll/resize
-    window.addEventListener('scroll', updatePosition, true);
-    window.addEventListener('resize', updatePosition);
+    // Update on scroll/resize - use requestAnimationFrame for smooth updates
+    const handleUpdate = () => {
+      requestAnimationFrame(updatePosition);
+    };
+
+    window.addEventListener('scroll', handleUpdate, true);
+    window.addEventListener('resize', handleUpdate);
+
+    // Also use interval as backup for dynamic content
+    const interval = setInterval(updatePosition, 200);
 
     return () => {
       clearTimeout(timeout);
-      window.removeEventListener('scroll', updatePosition, true);
-      window.removeEventListener('resize', updatePosition);
+      clearInterval(interval);
+      window.removeEventListener('scroll', handleUpdate, true);
+      window.removeEventListener('resize', handleUpdate);
     };
   }, [targetSelector, show]);
 
   if (!show || !coords) return null;
 
-  const getPositionStyles = () => {
+  const getPositionStyles = (): React.CSSProperties => {
     const tooltipWidth = tooltipRef.current?.offsetWidth || 200;
+    const gap = 12;
     
     switch (position) {
       case 'top':
         return {
-          bottom: `calc(100vh - ${coords.top - 12}px)`,
-          left: coords.left + coords.width / 2,
-          transform: 'translateX(-50%)',
+          top: coords.top - gap,
+          left: Math.max(16, Math.min(coords.left + coords.width / 2, window.innerWidth - tooltipWidth / 2 - 16)),
+          transform: 'translateX(-50%) translateY(-100%)',
         };
       case 'bottom':
         return {
-          top: coords.top + 60,
-          left: Math.max(16, Math.min(coords.left + coords.width / 2 - tooltipWidth / 2, window.innerWidth - tooltipWidth - 16)),
+          top: coords.top + coords.height + gap,
+          left: Math.max(16, Math.min(coords.left + coords.width / 2, window.innerWidth - tooltipWidth / 2 - 16)),
+          transform: 'translateX(-50%)',
         };
       case 'left':
         return {
-          top: coords.top,
-          right: window.innerWidth - coords.left + 12,
+          top: coords.top + coords.height / 2,
+          left: coords.left - gap,
+          transform: 'translateX(-100%) translateY(-50%)',
         };
       case 'right':
         return {
-          top: coords.top,
-          left: coords.left + coords.width + 12,
+          top: coords.top + coords.height / 2,
+          left: coords.left + coords.width + gap,
+          transform: 'translateY(-50%)',
         };
       default:
         return {};
