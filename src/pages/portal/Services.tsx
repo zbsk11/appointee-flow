@@ -59,6 +59,7 @@ export default function Services() {
   const [itemToDelete, setItemToDelete] = useState<{ type: 'service' | 'category', id: string, name: string } | null>(null);
   const [createCategoryOpen, setCreateCategoryOpen] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
+  const [newCategoryColor, setNewCategoryColor] = useState<string | null>(null);
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState("all");
   const [submitting, setSubmitting] = useState(false);
@@ -66,6 +67,11 @@ export default function Services() {
   const [colorPickerOpen, setColorPickerOpen] = useState(false);
   const [selectedCategoryForColor, setSelectedCategoryForColor] = useState<any>(null);
   const categoryRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
+
+  // Get colors already used by existing categories
+  const usedColors = categories.map(c => c.color).filter(Boolean);
+  const isColorUsed = (color: string) => usedColors.includes(color);
+  const showServicesSection = newCategoryName.trim() && newCategoryColor;
 
   useEffect(() => {
     loadData();
@@ -164,6 +170,7 @@ export default function Services() {
 
   const handleCreateCategory = () => {
     setNewCategoryName("");
+    setNewCategoryColor(null);
     setSelectedServices([]);
     setActiveTab("all");
     setCreateCategoryOpen(true);
@@ -174,6 +181,10 @@ export default function Services() {
       toast.error("Please enter a category name");
       return;
     }
+    if (!newCategoryColor) {
+      toast.error("Please select a color");
+      return;
+    }
     if (selectedServices.length === 0) {
       toast.error("Please select at least one service");
       return;
@@ -182,6 +193,9 @@ export default function Services() {
     setSubmitting(true);
     try {
       const newCategory = await createCategory(business.id, newCategoryName);
+      
+      // Update color
+      await updateCategoryColor(newCategory.id, newCategoryColor);
       
       await Promise.all(
         selectedServices.map(serviceId => 
@@ -613,7 +627,7 @@ export default function Services() {
                 </div>
                 {!isMobile && (
                   <p className="text-sm text-muted-foreground px-4 pb-4">
-                    Name your category and select at least one service to add to it
+                    Name your category, choose a color, then select services to add
                   </p>
                 )}
               </div>
@@ -623,10 +637,11 @@ export default function Services() {
                 <div className={isMobile ? "p-4 space-y-6" : "p-6 max-w-3xl mx-auto space-y-6"}>
                   {isMobile && (
                     <p className="text-sm text-muted-foreground">
-                      Name your category and select at least one service to add to it
+                      Name your category, choose a color, then select services to add
                     </p>
                   )}
 
+                  {/* Category Name */}
                   <div className="space-y-2">
                     <Label htmlFor="categoryName" className={isMobile ? "text-base" : "text-base font-semibold"}>Category Name</Label>
                     <Input
@@ -638,86 +653,140 @@ export default function Services() {
                     />
                   </div>
 
+                  {/* Color Selection */}
                   <div className="space-y-3">
                     <div>
-                      <Label className={isMobile ? "text-base" : "text-base font-semibold"}>Select Services</Label>
+                      <Label className={isMobile ? "text-base" : "text-base font-semibold"}>Category Color</Label>
                       <p className={isMobile ? "text-xs text-muted-foreground mt-1" : "text-sm text-muted-foreground mt-1"}>
-                        Choose services to add to this category (minimum 1 required)
+                        Choose a unique color for this category
                       </p>
                     </div>
 
-                    <Tabs value={activeTab} onValueChange={setActiveTab}>
-                      <TabsList className={isMobile ? "w-full h-auto flex-wrap justify-start gap-1 p-1" : "w-full justify-start overflow-x-auto"}>
-                        <TabsTrigger value="all" className={isMobile ? "text-xs px-3 py-1.5 h-8" : ""}>All Services</TabsTrigger>
-                        {categories.map((category) => (
-                          <TabsTrigger key={category.id} value={category.id} className={isMobile ? "text-xs px-3 py-1.5 h-8" : ""}>
-                            {category.name}
-                          </TabsTrigger>
-                        ))}
-                      </TabsList>
+                    <div className="grid grid-cols-5 gap-3">
+                      {PASTEL_COLORS.map((color) => {
+                        const used = isColorUsed(color.value);
+                        return (
+                          <button
+                            key={color.value}
+                            onClick={() => !used && setNewCategoryColor(color.value)}
+                            disabled={used}
+                            className={`w-12 h-12 rounded-full transition-all focus:outline-none ${
+                              used 
+                                ? 'opacity-30 cursor-not-allowed' 
+                                : 'hover:scale-110 cursor-pointer'
+                            } ${
+                              newCategoryColor === color.value 
+                                ? 'ring-2 ring-offset-2 ring-primary scale-110' 
+                                : ''
+                            }`}
+                            style={{ backgroundColor: color.value }}
+                            title={used ? `${color.name} (in use)` : color.name}
+                          />
+                        );
+                      })}
+                    </div>
 
-                      <TabsContent value={activeTab} className="mt-4">
-                        {filteredServicesByTab.length > 0 ? (
-                          <div className="space-y-2">
-                            {filteredServicesByTab.map((service) => (
-                              <Card
-                                key={service.id}
-                                className={`cursor-pointer transition-all ${
-                                  selectedServices.includes(service.id)
-                                    ? "border-primary bg-primary/5 shadow-sm"
-                                    : "hover:border-primary/50 hover:shadow-sm"
-                                }`}
-                                onClick={() => toggleServiceSelection(service.id)}
-                              >
-                                <CardContent className={isMobile ? "p-3" : "p-4"}>
-                                  <div className="flex items-start gap-3">
-                                    <Checkbox
-                                      checked={selectedServices.includes(service.id)}
-                                      className="mt-1"
-                                    />
-                                    <div className="flex-1 min-w-0">
-                                      <h4 className={isMobile ? "font-medium text-sm mb-1" : "font-medium mb-1"}>{service.name}</h4>
-                                      <div className={isMobile ? "flex items-center gap-1.5 flex-wrap text-xs text-muted-foreground" : "flex items-center gap-2 text-sm text-muted-foreground"}>
-                                        <span>£{service.price}</span>
-                                        <span>•</span>
-                                        <span>{service.duration_min} min</span>
-                                        {service.service_categories && (
-                                          <>
-                                            <span>•</span>
-                                            <Badge variant="outline" className={isMobile ? "text-[10px] h-4" : "text-xs"}>
-                                              Current: {service.service_categories.name}
-                                            </Badge>
-                                          </>
-                                        )}
-                                      </div>
-                                    </div>
-                                  </div>
-                                </CardContent>
-                              </Card>
-                            ))}
-                          </div>
-                        ) : (
-                          <div className={isMobile ? "text-center py-8 text-xs text-muted-foreground" : "text-center py-12 text-muted-foreground"}>
-                            No services in this category
-                          </div>
-                        )}
-                      </TabsContent>
-                    </Tabs>
-
-                    {selectedServices.length > 0 && (
-                      <p className={isMobile ? "text-xs text-muted-foreground" : "text-sm text-muted-foreground"}>
-                        {selectedServices.length} service{selectedServices.length !== 1 ? 's' : ''} selected
-                      </p>
+                    {/* Legend - Existing categories */}
+                    {categories.length > 0 && (
+                      <div className="mt-4 p-3 bg-muted/50 rounded-lg">
+                        <p className="text-xs font-medium text-muted-foreground mb-2">Existing categories:</p>
+                        <div className="flex flex-wrap gap-2">
+                          {categories.map((cat) => (
+                            <div key={cat.id} className="flex items-center gap-1.5">
+                              <div 
+                                className="w-3 h-3 rounded-full" 
+                                style={{ backgroundColor: cat.color || '#a5b4fc' }}
+                              />
+                              <span className="text-xs text-muted-foreground">{cat.name}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
                     )}
                   </div>
+
+                  {/* Select Services - Only shown after name and color are set */}
+                  {showServicesSection && (
+                    <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
+                      <div>
+                        <Label className={isMobile ? "text-base" : "text-base font-semibold"}>Select Services</Label>
+                        <p className={isMobile ? "text-xs text-muted-foreground mt-1" : "text-sm text-muted-foreground mt-1"}>
+                          Choose services to add to this category (minimum 1 required)
+                        </p>
+                      </div>
+
+                      <Tabs value={activeTab} onValueChange={setActiveTab}>
+                        <TabsList className={isMobile ? "w-full h-auto flex-wrap justify-start gap-1 p-1" : "w-full justify-start overflow-x-auto"}>
+                          <TabsTrigger value="all" className={isMobile ? "text-xs px-3 py-1.5 h-8" : ""}>All Services</TabsTrigger>
+                          {categories.map((category) => (
+                            <TabsTrigger key={category.id} value={category.id} className={isMobile ? "text-xs px-3 py-1.5 h-8" : ""}>
+                              {category.name}
+                            </TabsTrigger>
+                          ))}
+                        </TabsList>
+
+                        <TabsContent value={activeTab} className="mt-4">
+                          {filteredServicesByTab.length > 0 ? (
+                            <div className="space-y-2">
+                              {filteredServicesByTab.map((service) => (
+                                <Card
+                                  key={service.id}
+                                  className={`cursor-pointer transition-all ${
+                                    selectedServices.includes(service.id)
+                                      ? "border-primary bg-primary/5 shadow-sm"
+                                      : "hover:border-primary/50 hover:shadow-sm"
+                                  }`}
+                                  onClick={() => toggleServiceSelection(service.id)}
+                                >
+                                  <CardContent className={isMobile ? "p-3" : "p-4"}>
+                                    <div className="flex items-start gap-3">
+                                      <Checkbox
+                                        checked={selectedServices.includes(service.id)}
+                                        className="mt-1"
+                                      />
+                                      <div className="flex-1 min-w-0">
+                                        <h4 className={isMobile ? "font-medium text-sm mb-1" : "font-medium mb-1"}>{service.name}</h4>
+                                        <div className={isMobile ? "flex items-center gap-1.5 flex-wrap text-xs text-muted-foreground" : "flex items-center gap-2 text-sm text-muted-foreground"}>
+                                          <span>£{service.price}</span>
+                                          <span>•</span>
+                                          <span>{service.duration_min} min</span>
+                                          {service.service_categories && (
+                                            <>
+                                              <span>•</span>
+                                              <Badge variant="outline" className={isMobile ? "text-[10px] h-4" : "text-xs"}>
+                                                Current: {service.service_categories.name}
+                                              </Badge>
+                                            </>
+                                          )}
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </CardContent>
+                                </Card>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className={isMobile ? "text-center py-8 text-xs text-muted-foreground" : "text-center py-12 text-muted-foreground"}>
+                              No services in this category
+                            </div>
+                          )}
+                        </TabsContent>
+                      </Tabs>
+
+                      {selectedServices.length > 0 && (
+                        <p className={isMobile ? "text-xs text-muted-foreground" : "text-sm text-muted-foreground"}>
+                          {selectedServices.length} service{selectedServices.length !== 1 ? 's' : ''} selected
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 
-              {/* Footer */}
               <div className="border-t p-4 space-y-2 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
                 <Button
                   onClick={handleSubmitCategory}
-                  disabled={submitting || !newCategoryName.trim() || selectedServices.length === 0}
+                  disabled={submitting || !newCategoryName.trim() || !newCategoryColor || selectedServices.length === 0}
                   className="w-full"
                   size="lg"
                 >
