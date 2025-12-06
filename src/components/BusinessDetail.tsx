@@ -754,6 +754,7 @@ export function BusinessDetail() {
           businessName={business?.name || ""}
           durationSeconds={shoutoutData.display_duration_seconds}
           isReplay={isReplay}
+          forceWaitTimer={(shoutoutData as any).force_wait_timer ?? true}
         />
       )}
 
