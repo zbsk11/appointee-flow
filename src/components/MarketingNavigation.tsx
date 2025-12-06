@@ -39,7 +39,7 @@ export function MarketingNavigation() {
           <div className="flex items-center gap-16">
             <Link to="/" className="flex items-center gap-2">
               <img 
-                src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/rsvtLogo.svg" 
+                src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/logo.svg" 
                 alt="Reservet Logo" 
                 className="h-8 md:h-10 w-auto"
               />

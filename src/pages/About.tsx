@@ -129,7 +129,7 @@ export function About() {
                     <th className="text-center py-3 md:py-4 px-2 md:px-4 text-[#1A1A1A] font-semibold text-[10px] md:text-sm bg-blue-50 border-x border-blue-100">
                       <div className="flex flex-col items-center gap-1 md:gap-2">
                         <img 
-                          src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/rsvtLogo.svg" 
+                          src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/logo.svg" 
                           alt="Reservet logo" 
                           className="h-4 md:h-6 w-auto object-contain"
                         />
