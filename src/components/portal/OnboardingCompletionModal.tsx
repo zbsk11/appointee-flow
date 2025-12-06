@@ -1,57 +1,56 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { CheckCircle2, Sparkles, Rocket, PartyPopper } from 'lucide-react';
 import { useOnboarding } from '@/hooks/useOnboarding';
 
 export default function OnboardingCompletionModal() {
   const { showCompletionModal, completeOnboarding } = useOnboarding();
 
+  if (!showCompletionModal) return null;
+
   return (
-    <Dialog open={showCompletionModal} onOpenChange={() => {}}>
-      <DialogContent className="sm:max-w-md" hideCloseButton>
-        <div className="flex flex-col items-center text-center py-4">
-          {/* Celebration Icon */}
-          <div className="relative mb-6">
-            <div className="w-20 h-20 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full flex items-center justify-center shadow-lg">
-              <CheckCircle2 className="w-10 h-10 text-white" />
-            </div>
-            <div className="absolute -top-2 -right-2 w-8 h-8 bg-amber-400 rounded-full flex items-center justify-center animate-bounce">
-              <PartyPopper className="w-4 h-4 text-amber-900" />
-            </div>
-            <div className="absolute -bottom-1 -left-2 w-6 h-6 bg-primary rounded-full flex items-center justify-center">
-              <Sparkles className="w-3 h-3 text-primary-foreground" />
+    <div className="fixed inset-0 z-[100] flex items-center justify-center animate-fade-in">
+      {/* Gradient background */}
+      <div className="absolute inset-0 bg-gradient-to-br from-blue-400 via-blue-500 to-cyan-400" />
+      
+      {/* Decorative elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute top-20 left-10 w-32 h-32 bg-white/10 rounded-full blur-2xl" />
+        <div className="absolute bottom-40 right-10 w-40 h-40 bg-cyan-300/20 rounded-full blur-3xl" />
+        <div className="absolute top-1/3 right-1/4 w-24 h-24 bg-white/5 rounded-full blur-xl" />
+      </div>
+
+      {/* Content */}
+      <div className="relative z-10 flex flex-col items-center justify-center px-8 text-center">
+        {/* Badge icon */}
+        <div className="mb-8 relative">
+          <div className="w-32 h-32 bg-gradient-to-br from-white/30 to-white/10 rounded-[2rem] rotate-45 flex items-center justify-center shadow-2xl border-4 border-white/40">
+            <div className="-rotate-45">
+              <Star className="w-14 h-14 text-white fill-white" />
             </div>
           </div>
-
-          <DialogHeader className="space-y-2">
-            <DialogTitle className="text-2xl font-bold text-foreground">
-              Congratulations! 🎉
-            </DialogTitle>
-            <DialogDescription className="text-base text-muted-foreground">
-              You've completed your business setup
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="mt-4 mb-6 p-4 bg-muted/50 rounded-lg">
-            <div className="flex items-center gap-3 text-left">
-              <Rocket className="w-8 h-8 text-primary shrink-0" />
-              <div>
-                <p className="font-medium text-foreground">You're ready to take bookings!</p>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Share your booking link with customers and start growing your business.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-2 w-full">
-            <Button onClick={completeOnboarding} className="w-full" size="lg">
-              <Sparkles className="w-4 h-4 mr-2" />
-              Let's Go!
-            </Button>
-          </div>
+          
+          {/* Glow effect */}
+          <div className="absolute inset-0 w-32 h-32 bg-white/20 rounded-[2rem] rotate-45 blur-xl -z-10" />
         </div>
-      </DialogContent>
-    </Dialog>
+
+        {/* Text */}
+        <h1 className="text-3xl md:text-4xl font-bold text-white mb-3">
+          Well done! You're now
+        </h1>
+        <h2 className="text-3xl md:text-4xl font-bold text-white mb-8">
+          a Setup Superstar
+        </h2>
+
+        {/* Continue button */}
+        <Button
+          onClick={completeOnboarding}
+          variant="outline"
+          size="lg"
+          className="bg-white hover:bg-white/90 text-blue-600 border-0 rounded-full px-10 py-6 text-lg font-semibold shadow-lg hover:shadow-xl transition-all"
+        >
+          Continue
+        </Button>
+      </div>
+    </div>
   );
 }

@@ -3,7 +3,9 @@ import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { OnboardingProvider } from "@/hooks/useOnboarding";
 import OnboardingCompletionModal from "./OnboardingCompletionModal";
-import OnboardingOverlay from "./OnboardingOverlay";
+import OnboardingBanner from "./OnboardingBanner";
+import OnboardingSetupMenu from "./OnboardingSetupMenu";
+import OnboardingTooltipManager from "./OnboardingTooltipManager";
 import {
   LayoutDashboard, 
   Calendar as CalendarIcon, 
@@ -210,6 +212,7 @@ export default function PortalLayout() {
   const [recentBookings, setRecentBookings] = useState<any[]>([]);
   const [pendingShopInvites, setPendingShopInvites] = useState<any[]>([]);
   const [showBookingDialog, setShowBookingDialog] = useState(false);
+  const [showSetupMenu, setShowSetupMenu] = useState(false);
   const [bookingDate, setBookingDate] = useState<Date>(new Date());
   const [bookingTime, setBookingTime] = useState<string>("09:00");
   const location = useLocation();
@@ -325,6 +328,9 @@ export default function PortalLayout() {
         <div className="min-h-screen bg-gradient-to-br from-[hsl(213_100%_98%)] via-background to-[hsl(220_91%_96%)] w-full flex">
           <AppSidebar business={business} onCreateBooking={handleCreateBooking} />
           <SidebarInset>
+            {/* Onboarding Banner */}
+            <OnboardingBanner onClick={() => setShowSetupMenu(true)} />
+            
             {/* Top Bar */}
           <header className="bg-background/80 backdrop-blur-md border-b border-border sticky top-0 z-40">
             <div className="flex items-center justify-between px-4 py-3">
@@ -443,8 +449,11 @@ export default function PortalLayout() {
           initialTime={bookingTime}
         />
         
-        {/* Onboarding Overlay */}
-        <OnboardingOverlay />
+        {/* Onboarding Setup Menu */}
+        <OnboardingSetupMenu open={showSetupMenu} onClose={() => setShowSetupMenu(false)} />
+        
+        {/* Onboarding Tooltips */}
+        <OnboardingTooltipManager />
         
         {/* Onboarding Completion Modal */}
         <OnboardingCompletionModal />
