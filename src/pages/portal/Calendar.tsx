@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { format, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, addDays, subDays, startOfMonth, endOfMonth, eachWeekOfInterval, addMonths, subMonths, addWeeks, subWeeks, addMinutes, isToday, isSameMonth, parseISO } from "date-fns";
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, Plus, Check, Edit, RefreshCw, Radio } from "lucide-react";
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, Plus, Check, Edit, RefreshCw, Radio, Eye, X, GripVertical } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -58,8 +58,17 @@ export default function Calendar() {
   const [dragOverSlot, setDragOverSlot] = useState<{ date: Date; time: string } | null>(null);
   const [isRescheduling, setIsRescheduling] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  
+  // Mobile touch handling with proper hold-to-drag
   const [touchStartPos, setTouchStartPos] = useState<{ x: number; y: number } | null>(null);
   const [isDraggingTouch, setIsDraggingTouch] = useState(false);
+  const touchHoldTimer = useRef<NodeJS.Timeout | null>(null);
+  const [isHolding, setIsHolding] = useState(false);
+  
+  // Reschedule popup state (for click-to-reschedule flow)
+  const [showReschedulePopup, setShowReschedulePopup] = useState(false);
+  const [reschedulePopupBooking, setReschedulePopupBooking] = useState<Appointment | null>(null);
+  const popupRef = useRef<HTMLDivElement>(null);
 
   // Helpers for week overlay lines
   const slotHeight = 64; // px per 30-min slot in week view
@@ -83,6 +92,7 @@ export default function Calendar() {
     const close = dayHours.reduce((max, h) => (h.end_time > max ? h.end_time : max), dayHours[0].end_time);
     return { open, close };
   };
+  
   useEffect(() => {
     loadAppointments();
   }, []);
@@ -112,6 +122,24 @@ export default function Calendar() {
       supabase.removeChannel(channel);
     };
   }, [businessId]);
+  
+  // Close popup when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (popupRef.current && !popupRef.current.contains(event.target as Node)) {
+        setShowReschedulePopup(false);
+        setReschedulePopupBooking(null);
+      }
+    };
+    
+    if (showReschedulePopup) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showReschedulePopup]);
 
   const loadAppointments = async () => {
     try {
@@ -256,14 +284,73 @@ export default function Calendar() {
     }
   };
 
+  // Check if booking can be rescheduled (pending or confirmed, no payments)
+  const canReschedule = (appointment: Appointment) => {
+    // Check if there's a payment - if paid (full or deposit), cannot reschedule
+    if (appointment.payments && appointment.payments.length > 0) {
+      const hasSuccessfulPayment = appointment.payments.some(p => p.status === 'succeeded');
+      if (hasSuccessfulPayment) return false;
+    }
+    
+    // Only pending or confirmed bookings without payments can be rescheduled
+    return appointment.status === 'pending' || appointment.status === 'confirmed';
+  };
+  
+  // Check if booking has any payment (deposit or full)
+  const hasPayment = (appointment: Appointment) => {
+    return appointment.payments?.some(p => p.status === 'succeeded') ?? false;
+  };
+
+  // Handle clicking on a booking - open reschedule popup or details based on status
+  const handleBookingClick = (booking: Appointment, event?: React.MouseEvent) => {
+    event?.stopPropagation();
+    
+    if (isDraggingTouch || isHolding) return;
+    
+    if (canReschedule(booking)) {
+      // Show reschedule popup for pending/confirmed without payment
+      setReschedulePopupBooking(booking);
+      setShowReschedulePopup(true);
+    } else {
+      // For paid bookings, show details directly
+      setSelectedBooking(booking);
+      setShowBookingDetails(true);
+    }
+  };
+
   const handleTimeSlotClick = (date: Date, time: string) => {
     const bookings = getBookingsForTimeSlot(date, time);
     if (bookings.length > 0) {
-      setSelectedBooking(bookings[0]);
-      setShowBookingDetails(true);
+      handleBookingClick(bookings[0]);
     } else {
       handleCreateBooking(date, time);
     }
+  };
+  
+  // Handle slot selection from reschedule popup
+  const handleSlotSelectForReschedule = async (date: Date, time: string) => {
+    if (!reschedulePopupBooking) return;
+    
+    // Check if same slot (no need to reschedule)
+    const currentStart = parseISO(reschedulePopupBooking.start_at);
+    const [h, m] = time.split(':').map(Number);
+    const newSlotStart = new Date(date);
+    newSlotStart.setHours(h, m, 0, 0);
+    
+    // Compare if it's the same slot
+    if (isSameDay(currentStart, newSlotStart) && 
+        currentStart.getHours() === newSlotStart.getHours() && 
+        currentStart.getMinutes() === newSlotStart.getMinutes()) {
+      toast.info("Same time slot selected - no changes made");
+      setShowReschedulePopup(false);
+      setReschedulePopupBooking(null);
+      return;
+    }
+    
+    // Perform reschedule
+    await performReschedule(reschedulePopupBooking, date, time);
+    setShowReschedulePopup(false);
+    setReschedulePopupBooking(null);
   };
 
   const handleCreateBooking = (date: Date, time?: string) => {
@@ -273,21 +360,8 @@ export default function Calendar() {
     toast.success("Opening booking dialog...");
   };
 
-  const canReschedule = (appointment: Appointment) => {
-    // Only pending bookings can be rescheduled
-    if (appointment.status !== 'pending') return false;
-    
-    // Check if there's a payment - if paid (full or deposit), cannot reschedule
-    if (appointment.payments && appointment.payments.length > 0) {
-      const hasSuccessfulPayment = appointment.payments.some(p => p.status === 'succeeded');
-      if (hasSuccessfulPayment) return false;
-    }
-    
-    return true;
-  };
-
+  // Desktop drag handlers
   const handleDragStart = (e: React.DragEvent, appointment: Appointment) => {
-    // Only allow dragging pending bookings without payments
     if (!canReschedule(appointment)) {
       e.preventDefault();
       return;
@@ -295,7 +369,6 @@ export default function Calendar() {
     
     setDraggedAppointment(appointment);
     e.dataTransfer.effectAllowed = "move";
-    // For mobile touch support
     if (e.currentTarget instanceof HTMLElement) {
       e.currentTarget.style.opacity = "0.5";
     }
@@ -319,7 +392,7 @@ export default function Calendar() {
     setDragOverSlot(null);
   };
 
-  // Touch event handlers for mobile drag support
+  // Mobile touch handlers with proper hold-to-drag
   const handleTouchStart = (e: React.TouchEvent, appointment: Appointment) => {
     if (!canReschedule(appointment)) return;
     
@@ -327,19 +400,41 @@ export default function Calendar() {
     setTouchStartPos({ x: touch.clientX, y: touch.clientY });
     setDraggedAppointment(appointment);
     
-    // Add slight delay to distinguish between tap and drag
-    setTimeout(() => {
-      if (draggedAppointment?.id === appointment.id) {
-        setIsDraggingTouch(true);
+    // Start hold timer - need to hold for 400ms to start dragging
+    touchHoldTimer.current = setTimeout(() => {
+      setIsHolding(true);
+      setIsDraggingTouch(true);
+      // Haptic feedback if available
+      if (navigator.vibrate) {
+        navigator.vibrate(50);
       }
-    }, 200);
+    }, 400);
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
     if (!draggedAppointment || !touchStartPos) return;
     
-    e.preventDefault(); // Prevent scrolling while dragging
     const touch = e.touches[0];
+    const moveDistance = Math.sqrt(
+      Math.pow(touch.clientX - touchStartPos.x, 2) + 
+      Math.pow(touch.clientY - touchStartPos.y, 2)
+    );
+    
+    // If moved too much before hold completes, cancel the hold
+    if (!isHolding && moveDistance > 10) {
+      if (touchHoldTimer.current) {
+        clearTimeout(touchHoldTimer.current);
+        touchHoldTimer.current = null;
+      }
+      setDraggedAppointment(null);
+      setTouchStartPos(null);
+      return;
+    }
+    
+    // Only allow dragging after hold is complete
+    if (!isHolding) return;
+    
+    e.preventDefault(); // Prevent scrolling while dragging
     
     // Find the element under the touch point
     const elementBelow = document.elementFromPoint(touch.clientX, touch.clientY);
@@ -355,11 +450,26 @@ export default function Calendar() {
   };
 
   const handleTouchEnd = async (e: React.TouchEvent) => {
-    if (!draggedAppointment || !dragOverSlot) {
+    // Clear hold timer
+    if (touchHoldTimer.current) {
+      clearTimeout(touchHoldTimer.current);
+      touchHoldTimer.current = null;
+    }
+    
+    // If not in holding/dragging state, treat as click
+    if (!isHolding && draggedAppointment) {
+      handleBookingClick(draggedAppointment);
+      setDraggedAppointment(null);
+      setTouchStartPos(null);
+      return;
+    }
+    
+    if (!draggedAppointment || !dragOverSlot || !isHolding) {
       setDraggedAppointment(null);
       setDragOverSlot(null);
       setTouchStartPos(null);
       setIsDraggingTouch(false);
+      setIsHolding(false);
       return;
     }
 
@@ -380,12 +490,22 @@ export default function Calendar() {
     setDragOverSlot(null);
     setTouchStartPos(null);
     setIsDraggingTouch(false);
+    setIsHolding(false);
   };
 
   const performReschedule = async (appointment: Appointment, date: Date, time: string) => {
     const [hours, minutes] = time.split(':').map(Number);
     const newStart = new Date(date);
     newStart.setHours(hours, minutes, 0, 0);
+    
+    // Check if same slot - don't reschedule
+    const currentStart = parseISO(appointment.start_at);
+    if (isSameDay(currentStart, newStart) && 
+        currentStart.getHours() === newStart.getHours() && 
+        currentStart.getMinutes() === newStart.getMinutes()) {
+      toast.info("Same time slot - no changes needed");
+      return;
+    }
     
     const duration = appointment.services.duration_min;
     const newEnd = new Date(newStart);
@@ -409,6 +529,7 @@ export default function Calendar() {
       return;
     }
 
+    setIsRescheduling(true);
     try {
       await rescheduleAppointment(
         appointment.id,
@@ -418,10 +539,18 @@ export default function Calendar() {
       );
 
       await loadAppointments();
-      toast.success("Booking rescheduled successfully");
+      
+      // Different message based on original status
+      if (appointment.status === 'confirmed') {
+        toast.success("Booking rescheduled - now pending customer confirmation");
+      } else {
+        toast.success("Booking rescheduled and customer notified");
+      }
     } catch (error) {
       console.error("Error rescheduling appointment:", error);
       toast.error("Failed to reschedule booking");
+    } finally {
+      setIsRescheduling(false);
     }
   };
 
@@ -431,32 +560,35 @@ export default function Calendar() {
     
     if (!draggedAppointment) return;
 
-    setIsRescheduling(true);
-    try {
-      const [hours, minutes] = time.split(':').map(Number);
-      const newStart = new Date(date);
-      newStart.setHours(hours, minutes, 0, 0);
+    await performReschedule(draggedAppointment, date, time);
+    setDraggedAppointment(null);
+  };
+  
+  // Get available slots for reschedule popup (for same day as booking)
+  const getAvailableSlotsForDay = (date: Date) => {
+    return timeSlots.map(time => {
+      const [h, m] = time.split(':').map(Number);
+      const slotStart = new Date(date);
+      slotStart.setHours(h, m, 0, 0);
+      const slotEnd = addMinutes(slotStart, 30);
       
-      const duration = draggedAppointment.services.duration_min;
-      const newEnd = new Date(newStart);
-      newEnd.setMinutes(newEnd.getMinutes() + duration);
-
-      await rescheduleAppointment(
-        draggedAppointment.id,
-        newStart.toISOString(),
-        newEnd.toISOString(),
-        businessId
-      );
-
-      await loadAppointments();
-      toast.success("Booking rescheduled and customer notified");
-    } catch (error) {
-      console.error("Error rescheduling appointment:", error);
-      toast.error("Failed to reschedule booking");
-    } finally {
-      setDraggedAppointment(null);
-      setIsRescheduling(false);
-    }
+      const bookingsInSlot = appointments.filter(apt => {
+        if (reschedulePopupBooking && apt.id === reschedulePopupBooking.id) return false;
+        const bookingStart = parseISO(apt.start_at);
+        const bookingEnd = parseISO(apt.end_at);
+        return isSameDay(bookingStart, date) &&
+               slotStart < bookingEnd &&
+               slotEnd > bookingStart;
+      });
+      
+      return {
+        time,
+        available: bookingsInSlot.length === 0,
+        isCurrent: reschedulePopupBooking ? 
+          isSameDay(parseISO(reschedulePopupBooking.start_at), date) && 
+          format(parseISO(reschedulePopupBooking.start_at), 'HH:mm') === time : false
+      };
+    });
   };
 
   const renderDayView = () => {
@@ -465,26 +597,12 @@ export default function Calendar() {
     // Track which appointment IDs have been rendered to avoid duplicates
     const renderedAppointments = new Set<string>();
     
-    console.log('=== DAY VIEW RENDER ===');
-    console.log('Current date:', format(currentDate, 'yyyy-MM-dd'));
-    console.log('All appointments for day:', getBookingsForDay(currentDate).map(b => ({
-      id: b.id,
-      start: format(parseISO(b.start_at), 'HH:mm'),
-      end: format(parseISO(b.end_at), 'HH:mm'),
-      customer: b.customers.full_name
-    })));
-    
     return (
       <div className="space-y-2 px-4 lg:px-0">
         {timeSlots.map((time) => {
           const bookings = getBookingsForTimeSlot(currentDate, time);
           const hasBooking = bookings.length > 0;
           const booking = bookings[0];
-          
-          if (hasBooking) {
-            console.log(`Slot ${time}:`, bookings.length, 'booking(s)', 
-              bookings.map(b => ({ id: b.id.substring(0, 8), start: format(parseISO(b.start_at), 'HH:mm') })));
-          }
           
           // Check if this is the start time of the booking
           const bookingStartDate = hasBooking ? parseISO(booking.start_at) : null;
@@ -496,9 +614,6 @@ export default function Calendar() {
           
           // If this slot is covered by a previously rendered booking, render empty slot
           if (hasBooking && renderedAppointments.has(booking.id) && !isBookingStart) {
-            console.log(`  -> Skipping ${time}, already rendered booking ${booking.id.substring(0, 8)}`);
-            // Don't render anything for slots covered by multi-slot bookings
-            // This keeps the grid intact while avoiding duplicate booking cards
             return (
               <div key={time} className="h-0" />
             );
@@ -506,20 +621,22 @@ export default function Calendar() {
           
           // If this is the start of a booking, mark it as rendered
           if (isBookingStart) {
-            console.log(`  -> Rendering booking ${booking.id.substring(0, 8)} at ${time}`);
             renderedAppointments.add(booking.id);
           }
           
           return (
             <div
               key={time}
+              data-timeslot="true"
+              data-date={currentDate.toISOString()}
+              data-time={time}
               className={cn(
                 "flex items-center p-2 lg:p-3 rounded-lg border transition-colors cursor-pointer",
                 hasBooking && !isBookingStart && "hidden", // Hide non-start slots
                 hasBooking && isBookingStart ? "border-primary/20 bg-primary/5 hover:bg-primary/10" : "border-muted hover:bg-muted/50",
                 !hasBooking && dragOverSlot?.time === time && isSameDay(dragOverSlot.date, currentDate) && "ring-2 ring-primary bg-primary/10"
               )}
-              onClick={() => handleTimeSlotClick(currentDate, time)}
+              onClick={() => !hasBooking && handleCreateBooking(currentDate, time)}
               onDragOver={(e) => handleDragOver(e, currentDate, time)}
               onDragLeave={handleDragLeave}
               onDrop={(e) => handleDrop(e, currentDate, time)}
@@ -533,14 +650,26 @@ export default function Calendar() {
                     draggable={canReschedule(booking)}
                     onDragStart={(e) => handleDragStart(e, booking)}
                     onDragEnd={handleDragEnd}
+                    onTouchStart={(e) => handleTouchStart(e, booking)}
+                    onTouchMove={handleTouchMove}
+                    onTouchEnd={handleTouchEnd}
+                    onClick={(e) => handleBookingClick(booking, e)}
                     className={cn(
                       "flex-1 p-3 lg:p-4 rounded-lg lg:rounded-xl shadow-sm lg:shadow-md transition-all hover:shadow-lg lg:hover:shadow-xl group relative border lg:border-2",
                       canReschedule(booking) ? "cursor-move" : "cursor-pointer",
                       getStatusColor(booking),
                       getStatusBorderStyle(booking),
-                      draggedAppointment?.id === booking.id && "opacity-50"
+                      draggedAppointment?.id === booking.id && "opacity-50",
+                      isHolding && draggedAppointment?.id === booking.id && "scale-105 shadow-2xl"
                     )}
                   >
+                    {/* Drag handle indicator for reschedulable bookings */}
+                    {canReschedule(booking) && (
+                      <div className="absolute top-1 right-1 opacity-40">
+                        <GripVertical className="w-3 h-3" />
+                      </div>
+                    )}
+                    
                     {/* Header with avatar and status */}
                     <div className="flex items-center justify-between mb-2 lg:mb-3">
                       <div className="flex items-center gap-1.5 lg:gap-2 min-w-0">
@@ -590,15 +719,6 @@ export default function Calendar() {
                         <div className="text-lg lg:text-2xl font-bold">£{booking.total_price}</div>
                       </div>
                     </div>
-
-                    {/* Hover tooltip - Desktop only */}
-                    <div className="absolute left-0 top-full mt-2 hidden lg:group-hover:block z-[100] bg-popover text-popover-foreground border rounded-lg shadow-xl p-3 min-w-[200px]">
-                      <div className="text-xs space-y-1">
-                        <div><span className="font-semibold">Email:</span> {booking.customers.email}</div>
-                        {booking.customers.phone && <div><span className="font-semibold">Phone:</span> {booking.customers.phone}</div>}
-                        <div><span className="font-semibold">Price:</span> £{booking.total_price}</div>
-                      </div>
-                    </div>
                   </div>
                 </div>
               ) : !hasBooking ? (
@@ -620,9 +740,6 @@ export default function Calendar() {
     const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 });
     const weekEnd = endOfWeek(currentDate, { weekStartsOn: 1 });
     const weekDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
-    
-    console.log('=== WEEK VIEW RENDER ===');
-    console.log('Week range:', format(weekStart, 'yyyy-MM-dd'), 'to', format(weekEnd, 'yyyy-MM-dd'));
 
     return (
       <div className="space-y-2 lg:space-y-4">
@@ -688,21 +805,28 @@ export default function Calendar() {
                         onTouchStart={(e) => handleTouchStart(e, booking)}
                         onTouchMove={handleTouchMove}
                         onTouchEnd={handleTouchEnd}
+                        onClick={(e) => !isDraggingTouch && !isHolding && handleBookingClick(booking, e)}
                         className={cn(
-                          "absolute inset-0 rounded-lg lg:rounded-xl transition-all flex flex-col p-1.5 lg:p-2.5 group bg-clip-padding border lg:border-2 overflow-visible justify-between touch-none",
+                          "absolute inset-0 rounded-lg lg:rounded-xl transition-all flex flex-col p-1.5 lg:p-2.5 group bg-clip-padding border lg:border-2 overflow-visible justify-between touch-none select-none",
                           canReschedule(booking) ? "cursor-move" : "cursor-pointer",
                           getStatusColor(booking),
                           getStatusBorderStyle(booking),
                           "shadow-sm lg:shadow-md hover:shadow-lg lg:hover:shadow-xl hover:scale-[1.02] hover:z-[100]",
                           draggedAppointment?.id === booking.id && "opacity-50",
-                          isDraggingTouch && draggedAppointment?.id === booking.id && "scale-105 shadow-2xl z-[200]"
+                          isHolding && draggedAppointment?.id === booking.id && "scale-105 shadow-2xl z-[200]"
                         )}
                         style={{
                           height: `${durationSlots * 48}px`,
-                          zIndex: isDraggingTouch && draggedAppointment?.id === booking.id ? 200 : 10
+                          zIndex: isHolding && draggedAppointment?.id === booking.id ? 200 : 10
                         }}
-                        onClick={() => !isDraggingTouch && handleTimeSlotClick(day, time)}
                       >
+                        {/* Drag handle for mobile */}
+                        {canReschedule(booking) && (
+                          <div className="absolute top-0.5 right-0.5 opacity-40 lg:hidden">
+                            <GripVertical className="w-2.5 h-2.5" />
+                          </div>
+                        )}
+                        
                         {/* Top section */}
                         <div className="space-y-1 lg:space-y-2">
                           {/* Header with avatar and status - Desktop only */}
@@ -810,98 +934,67 @@ export default function Calendar() {
 
     const monthStart = startOfMonth(currentDate);
     const monthEnd = endOfMonth(currentDate);
-    const weeks = eachWeekOfInterval(
-      { start: monthStart, end: monthEnd },
-      { weekStartsOn: 1 }
-    );
+    const weeks = eachWeekOfInterval({ start: monthStart, end: monthEnd }, { weekStartsOn: 1 });
 
     return (
-      <div className="space-y-2 lg:space-y-4 px-4 lg:px-0">
-        {/* Month header */}
-        <div className="grid grid-cols-7 gap-1 lg:gap-2 mb-2 lg:mb-4">
+      <div className="space-y-1 lg:space-y-2 px-4 lg:px-0">
+        {/* Day headers */}
+        <div className="grid grid-cols-7 gap-0.5 lg:gap-1">
           {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
-            <div key={day} className="text-[10px] lg:text-sm font-semibold text-muted-foreground text-center py-1 lg:py-2">
+            <div key={day} className="text-center text-[10px] lg:text-xs font-medium text-muted-foreground py-1 lg:py-2">
               {day}
             </div>
           ))}
         </div>
 
-        {/* Calendar grid */}
+        {/* Calendar weeks */}
         {weeks.map((weekStart) => {
           const weekDays = eachDayOfInterval({
             start: weekStart,
-            end: endOfWeek(weekStart, { weekStartsOn: 1 })
+            end: addDays(weekStart, 6)
           });
 
           return (
-            <div key={weekStart.toISOString()} className="grid grid-cols-7 gap-1 lg:gap-2">
+            <div key={weekStart.toISOString()} className="grid grid-cols-7 gap-0.5 lg:gap-1">
               {weekDays.map((day) => {
                 const dayBookings = getBookingsForDay(day);
-                const isCurrentMonth = isSameMonth(day, currentDate);
-                
+                const hasBookings = dayBookings.length > 0;
+
                 return (
                   <div
                     key={day.toISOString()}
                     className={cn(
-                      "p-1.5 lg:p-3 rounded-md lg:rounded-lg cursor-pointer transition-all min-h-[80px] lg:min-h-[110px] border",
-                      isCurrentMonth ? "hover:bg-muted/50 border-border hover:shadow-sm" : "opacity-40 border-transparent",
-                      isToday(day) && "bg-primary/10 border-primary/30 shadow-sm",
-                      dragOverSlot && isSameDay(dragOverSlot.date, day) && "ring-2 ring-primary bg-primary/10"
+                      "min-h-[60px] lg:min-h-[100px] p-1 lg:p-2 rounded-lg border transition-colors cursor-pointer",
+                      !isSameMonth(day, currentDate) && "opacity-40",
+                      isToday(day) && "border-primary bg-primary/5",
+                      hasBookings ? "border-muted bg-muted/30" : "border-muted/50 hover:bg-muted/20"
                     )}
                     onClick={() => handleCreateBooking(day)}
-                    onDragOver={(e) => {
-                      e.preventDefault();
-                      e.dataTransfer.dropEffect = "move";
-                      setDragOverSlot({ date: day, time: "09:00" });
-                    }}
-                    onDragLeave={handleDragLeave}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      if (!draggedAppointment) return;
-                      
-                      // Get the original time from the dragged appointment
-                      const originalTime = format(parseISO(draggedAppointment.start_at), "HH:mm");
-                      handleDrop(e, day, originalTime);
-                    }}
                   >
                     <div className={cn(
-                      "text-xs lg:text-sm font-semibold mb-1 lg:mb-2",
+                      "text-xs lg:text-sm font-medium mb-0.5 lg:mb-1",
                       isToday(day) && "text-primary"
                     )}>
                       {format(day, "d")}
                     </div>
-                    <div className="space-y-0.5 lg:space-y-1.5">
-                      {dayBookings.slice(0, 2).map((booking) => (
+                    <div className="space-y-0.5 lg:space-y-1">
+                      {dayBookings.slice(0, 3).map((booking) => (
                         <div
                           key={booking.id}
-                          draggable={canReschedule(booking)}
-                          onDragStart={(e) => handleDragStart(e, booking)}
-                          onDragEnd={handleDragEnd}
-                          className={cn(
-                            "text-[8px] lg:text-[10px] px-1 lg:px-2 py-1 lg:py-1.5 rounded-sm lg:rounded-lg shadow-sm font-medium transition-all hover:shadow-md hover:scale-105 relative group",
-                            canReschedule(booking) ? "cursor-move" : "cursor-pointer",
-                            getStatusColor(booking),
-                            getStatusBorderStyle(booking),
-                            draggedAppointment?.id === booking.id && "opacity-50"
-                          )}
                           onClick={(e) => {
                             e.stopPropagation();
-                            setSelectedBooking(booking);
-                            setShowBookingDetails(true);
+                            handleBookingClick(booking);
                           }}
+                          className={cn(
+                            "text-[9px] lg:text-xs p-0.5 lg:p-1 rounded truncate cursor-pointer hover:opacity-80",
+                            getStatusColor(booking)
+                          )}
                         >
-                          <div className="font-bold leading-tight">{booking.services.name}</div>
-                          <div className="opacity-80 text-[9px] mt-0.5">
-                            {format(parseISO(booking.start_at), "HH:mm")} • {booking.customers.full_name.split(' ')[0]}
+                          <div className="font-medium truncate hidden lg:block">
+                            {format(parseISO(booking.start_at), "HH:mm")} - {booking.services.name}
                           </div>
-                          {/* Hover tooltip */}
-                          <div className="absolute left-0 top-full mt-1 hidden group-hover:block z-[100] bg-popover text-popover-foreground border rounded-lg shadow-xl p-2 min-w-[180px]">
-                            <div className="text-[10px] space-y-0.5">
-                              <div className="font-bold">{booking.services.name}</div>
-                              <div>{booking.customers.full_name}</div>
-                              <div className="text-muted-foreground">{booking.customers.email}</div>
-                              <div className="font-semibold mt-1">£{booking.total_price} • {getStatusLabel(booking)}</div>
-                            </div>
+                          <div className="lg:hidden font-medium truncate">
+                            {format(parseISO(booking.start_at), "HH:mm")}
                           </div>
                         </div>
                       ))}
@@ -959,6 +1052,102 @@ export default function Calendar() {
               <p className="text-sm font-medium">Rescheduling booking...</p>
             </div>
           </Card>
+        </div>
+      )}
+      
+      {/* Reschedule Popup */}
+      {showReschedulePopup && reschedulePopupBooking && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div 
+            ref={popupRef}
+            className="bg-card border rounded-xl shadow-2xl w-full max-w-md max-h-[80vh] overflow-hidden"
+          >
+            {/* Header */}
+            <div className="p-4 border-b bg-muted/30">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="font-semibold text-lg">Reschedule Booking</h3>
+                  <p className="text-sm text-muted-foreground">
+                    {reschedulePopupBooking.customers.full_name} • {reschedulePopupBooking.services.name}
+                  </p>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => {
+                    setShowReschedulePopup(false);
+                    setReschedulePopupBooking(null);
+                  }}
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+              <div className="mt-2 flex items-center gap-2 text-sm">
+                <Badge variant="outline" className={cn(
+                  "text-xs",
+                  reschedulePopupBooking.status === 'pending' && "border-amber-500 text-amber-600",
+                  reschedulePopupBooking.status === 'confirmed' && "border-purple-500 text-purple-600"
+                )}>
+                  {getStatusLabel(reschedulePopupBooking)}
+                </Badge>
+                <span className="text-muted-foreground">
+                  Current: {format(parseISO(reschedulePopupBooking.start_at), "EEE, MMM d 'at' HH:mm")}
+                </span>
+              </div>
+            </div>
+            
+            {/* Slot Selection */}
+            <div className="p-4 overflow-y-auto max-h-[50vh]">
+              <p className="text-sm font-medium mb-3">Select a new time slot for {format(parseISO(reschedulePopupBooking.start_at), "EEEE, MMMM d")}:</p>
+              <div className="grid grid-cols-4 gap-2">
+                {getAvailableSlotsForDay(parseISO(reschedulePopupBooking.start_at)).map(({ time, available, isCurrent }) => (
+                  <button
+                    key={time}
+                    onClick={() => {
+                      if (available || isCurrent) {
+                        handleSlotSelectForReschedule(parseISO(reschedulePopupBooking.start_at), time);
+                      }
+                    }}
+                    disabled={!available && !isCurrent}
+                    className={cn(
+                      "p-2 text-sm rounded-lg border transition-all",
+                      isCurrent && "bg-primary text-primary-foreground border-primary",
+                      available && !isCurrent && "hover:bg-muted hover:border-primary cursor-pointer",
+                      !available && !isCurrent && "opacity-40 cursor-not-allowed bg-muted/50"
+                    )}
+                  >
+                    {time}
+                    {isCurrent && <div className="text-[10px] opacity-80">Current</div>}
+                  </button>
+                ))}
+              </div>
+              
+              {reschedulePopupBooking.status === 'confirmed' && (
+                <div className="mt-4 p-3 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg">
+                  <p className="text-sm text-amber-800 dark:text-amber-200">
+                    <strong>Note:</strong> Rescheduling a confirmed booking will change its status to pending and notify the customer.
+                  </p>
+                </div>
+              )}
+            </div>
+            
+            {/* Footer */}
+            <div className="p-4 border-t bg-muted/30">
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => {
+                  setShowReschedulePopup(false);
+                  setSelectedBooking(reschedulePopupBooking);
+                  setShowBookingDetails(true);
+                  setReschedulePopupBooking(null);
+                }}
+              >
+                <Eye className="w-4 h-4 mr-2" />
+                View Full Details
+              </Button>
+            </div>
+          </div>
         </div>
       )}
       
