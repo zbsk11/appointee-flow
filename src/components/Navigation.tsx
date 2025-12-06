@@ -32,13 +32,13 @@ export function Navigation() {
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="flex justify-between items-center h-20">
           <div className="flex items-center">
-            <Link to="/" className="flex items-center gap-1 md:gap-2">
+            <Link to="/" className="flex items-center gap-0">
               <img 
                 src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/logo.svg" 
                 alt="Reservet Logo" 
                 className="h-8 md:h-10 w-auto"
               />
-              <h1 className="text-xl md:text-2xl font-semibold text-[#1A1A1A]">
+              <h1 className="text-xl md:text-2xl font-semibold text-[#1A1A1A]" style={{ letterSpacing: '-0.05rem' }}>
                 Reservet
               </h1>
             </Link>
