@@ -23,7 +23,7 @@ const TOOLTIP_CONFIGS: TooltipConfig[] = [
         id: 'logo-upload',
         targetSelector: '[data-onboarding="logo-upload"]',
         message: 'Upload your logo here',
-        position: 'bottom',
+        position: 'right',
       },
       {
         id: 'cover-upload',
