@@ -119,12 +119,16 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border min-w-[60px] z-50">
       <SidebarHeader>
-        {!isCollapsed && (
-          <div>
-            <h2 className="font-bold text-sidebar-foreground text-lg">Reservet</h2>
-            <p className="text-xs text-muted-foreground">Business Portal</p>
-          </div>
-        )}
+        <div className="flex items-center gap-1.5">
+          <img 
+            src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/logo.svg" 
+            alt="Reservet Logo" 
+            className={isCollapsed ? "h-6 w-auto" : "h-7 w-auto"}
+          />
+          {!isCollapsed && (
+            <span className="font-semibold text-sidebar-foreground text-lg">Business</span>
+          )}
+        </div>
       </SidebarHeader>
       
       <SidebarContent>
