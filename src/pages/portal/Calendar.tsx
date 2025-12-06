@@ -292,8 +292,20 @@ export default function Calendar() {
       if (hasSuccessfulPayment) return false;
     }
     
-    // Only pending or confirmed bookings without payments can be rescheduled
-    return appointment.status === 'pending' || appointment.status === 'confirmed';
+    const appointmentDate = parseISO(appointment.start_at);
+    const now = new Date();
+    const isPast = appointmentDate < now;
+    
+    // Pending bookings can always be rescheduled (even in past - they weren't confirmed)
+    if (appointment.status === 'pending') return true;
+    
+    // Confirmed bookings in the past cannot be rescheduled (already happened)
+    if (appointment.status === 'confirmed' && isPast) return false;
+    
+    // Confirmed bookings in the future can be rescheduled
+    if (appointment.status === 'confirmed') return true;
+    
+    return false;
   };
   
   // Check if booking has any payment (deposit or full)
