@@ -144,7 +144,7 @@ export function EnrollmentProvider({ children }: { children: ReactNode }) {
         }
       }
 
-      // Create business with subscription info
+      // Create business with subscription info and address
       const { data: business, error: businessError } = await supabase
         .from('businesses')
         .insert({
@@ -159,6 +159,11 @@ export function EnrollmentProvider({ children }: { children: ReactNode }) {
           stripe_subscription_id: stripeSubscriptionId,
           subscription_plan: plan,
           subscription_status: subscriptionStatus,
+          // Add business address
+          line1: data.address?.line1 || null,
+          line2: data.address?.line2 || null,
+          city: data.address?.city || null,
+          postcode: data.address?.postcode || null,
         })
         .select()
         .single();
@@ -174,7 +179,23 @@ export function EnrollmentProvider({ children }: { children: ReactNode }) {
           role: 'owner',
         });
 
-      // Create shop if physical/mobile delivery
+      // Create opening hours for all delivery modes
+      const openingHoursData = data.openingHours
+        .filter(day => day.isOpen)
+        .map(day => ({
+          business_id: business.id,
+          weekday: day.day,
+          start_time: day.openTime,
+          end_time: day.closeTime,
+        }));
+
+      if (openingHoursData.length > 0) {
+        await supabase
+          .from('provider_opening_hours')
+          .insert(openingHoursData);
+      }
+
+      // Create shop and shop_location if physical/mobile delivery
       if (data.deliveryModes.includes('physical') || data.deliveryModes.includes('mobile')) {
         const { data: shop, error: shopError } = await supabase
           .from('shops')
@@ -183,31 +204,25 @@ export function EnrollmentProvider({ children }: { children: ReactNode }) {
             slug: data.slug,
             owner_business_id: business.id,
             created_by_business_id: business.id,
-            line1: data.address?.line1 || '',
-            line2: data.address?.line2,
-            city: data.address?.city || '',
-            postcode: data.address?.postcode || '',
-            country: data.address?.country || data.country,
           })
           .select()
           .single();
 
         if (shopError) throw shopError;
 
-        // Create opening hours
-        const openingHoursData = data.openingHours
-          .filter(day => day.isOpen)
-          .map(day => ({
-            business_id: business.id,
-            weekday: day.day,
-            start_time: day.openTime,
-            end_time: day.closeTime,
-          }));
-
-        if (openingHoursData.length > 0) {
+        // Create shop location with the address
+        if (data.address) {
           await supabase
-            .from('provider_opening_hours')
-            .insert(openingHoursData);
+            .from('shop_locations')
+            .insert({
+              shop_id: shop.id,
+              label: 'Main Location',
+              line1: data.address.line1,
+              line2: data.address.line2 || null,
+              city: data.address.city,
+              postcode: data.address.postcode,
+              country: data.address.country || data.country,
+            });
         }
       }
 
