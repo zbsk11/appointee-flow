@@ -112,12 +112,12 @@ export function MarketingLanding() {
 
           {/* Two buttons stacked */}
           <div className="flex flex-col items-center gap-3">
-            <button className="bg-[#1A1A1A] text-white px-8 py-3.5 rounded-full text-sm font-medium hover:bg-[#333] transition-colors">
+            <Link to="/enroll/basics" className="bg-[#1A1A1A] text-white px-8 py-3.5 rounded-full text-sm font-medium hover:bg-[#333] transition-colors">
               Get Started for Free
-            </button>
-            <button className="bg-white text-[#1A1A1A] px-8 py-3.5 rounded-full text-sm font-medium border border-[#E5E5E5] hover:bg-[#F5F5F5] transition-colors">
+            </Link>
+            <Link to="/features" className="bg-white text-[#1A1A1A] px-8 py-3.5 rounded-full text-sm font-medium border border-[#E5E5E5] hover:bg-[#F5F5F5] transition-colors">
               Explore All Features
-            </button>
+            </Link>
           </div>
         </div>
 
