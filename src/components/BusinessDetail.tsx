@@ -459,31 +459,37 @@ export function BusinessDetail() {
                   </CardContent>
                 </Card>
 
-                {business.description && (
+                {(business.description || business.instagram || business.tiktok || (shoutoutData && shoutoutData.show_replay_button)) && (
                   <Card className="bg-white border border-border">
                     <CardContent className="p-6">
-                      <h3 className="font-semibold text-primary mb-4">About</h3>
-                      <p className="text-muted-foreground leading-relaxed">{business.description}</p>
-                      <div className="flex gap-3 flex-wrap mt-6">
-                        {business.instagram && (
-                          <a href={business.instagram} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-600 hover:to-pink-600 transition-all">
-                            <Instagram className="h-4 w-4" />
-                            <span className="text-sm font-medium">Instagram</span>
-                          </a>
-                        )}
-                        {business.tiktok && (
-                          <a href={business.tiktok} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 rounded-lg bg-foreground text-background hover:bg-foreground/90 transition-all">
-                            <Music2 className="h-4 w-4" />
-                            <span className="text-sm font-medium">TikTok</span>
-                          </a>
-                        )}
-                        {shoutoutData && shoutoutData.show_replay_button && (
-                          <Button variant="outline" size="sm" onClick={() => { setIsReplay(true); setShoutoutOpen(true); }} className="flex items-center gap-2">
-                            <Megaphone className="h-4 w-4" />
-                            <span className="text-sm font-medium">Replay Shoutout</span>
-                          </Button>
-                        )}
-                      </div>
+                      {business.description && (
+                        <>
+                          <h3 className="font-semibold text-primary mb-4">About</h3>
+                          <p className="text-muted-foreground leading-relaxed">{business.description}</p>
+                        </>
+                      )}
+                      {(business.instagram || business.tiktok || (shoutoutData && shoutoutData.show_replay_button)) && (
+                        <div className={`flex gap-3 flex-wrap ${business.description ? 'mt-6' : ''}`}>
+                          {business.instagram && (
+                            <a href={business.instagram} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-600 hover:to-pink-600 transition-all">
+                              <Instagram className="h-4 w-4" />
+                              <span className="text-sm font-medium">Instagram</span>
+                            </a>
+                          )}
+                          {business.tiktok && (
+                            <a href={business.tiktok} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 rounded-lg bg-foreground text-background hover:bg-foreground/90 transition-all">
+                              <Music2 className="h-4 w-4" />
+                              <span className="text-sm font-medium">TikTok</span>
+                            </a>
+                          )}
+                          {shoutoutData && shoutoutData.show_replay_button && (
+                            <Button variant="outline" size="sm" onClick={() => { setIsReplay(true); setShoutoutOpen(true); }} className="flex items-center gap-2">
+                              <Megaphone className="h-4 w-4" />
+                              <span className="text-sm font-medium">Replay Shoutout</span>
+                            </Button>
+                          )}
+                        </div>
+                      )}
                     </CardContent>
                   </Card>
                 )}
@@ -520,26 +526,28 @@ export function BusinessDetail() {
             </div>
             
             {/* Mobile social buttons and replay shoutout */}
-            <div className="flex flex-wrap gap-2 pt-2">
-              {business.instagram && (
-                <a href={business.instagram} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs hover:from-purple-600 hover:to-pink-600 transition-all">
-                  <Instagram className="h-3.5 w-3.5" />
-                  <span className="font-medium">Instagram</span>
-                </a>
-              )}
-              {business.tiktok && (
-                <a href={business.tiktok} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-foreground text-background text-xs hover:bg-foreground/90 transition-all">
-                  <Music2 className="h-3.5 w-3.5" />
-                  <span className="font-medium">TikTok</span>
-                </a>
-              )}
-              {shoutoutData && shoutoutData.show_replay_button && (
-                <Button variant="outline" size="sm" onClick={() => { setIsReplay(true); setShoutoutOpen(true); }} className="flex items-center gap-1.5 px-3 py-1.5 h-auto text-xs">
-                  <Megaphone className="h-3.5 w-3.5" />
-                  <span className="font-medium">Replay Shoutout</span>
-                </Button>
-              )}
-            </div>
+            {(business.instagram || business.tiktok || (shoutoutData && shoutoutData.show_replay_button)) && (
+              <div className="flex flex-wrap gap-2 pt-2">
+                {business.instagram && (
+                  <a href={business.instagram} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs hover:from-purple-600 hover:to-pink-600 transition-all">
+                    <Instagram className="h-3.5 w-3.5" />
+                    <span className="font-medium">Instagram</span>
+                  </a>
+                )}
+                {business.tiktok && (
+                  <a href={business.tiktok} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-foreground text-background text-xs hover:bg-foreground/90 transition-all">
+                    <Music2 className="h-3.5 w-3.5" />
+                    <span className="font-medium">TikTok</span>
+                  </a>
+                )}
+                {shoutoutData && shoutoutData.show_replay_button && (
+                  <Button variant="outline" size="sm" onClick={() => { setIsReplay(true); setShoutoutOpen(true); }} className="flex items-center gap-1.5 px-3 py-1.5 h-auto text-xs">
+                    <Megaphone className="h-3.5 w-3.5" />
+                    <span className="font-medium">Replay Shoutout</span>
+                  </Button>
+                )}
+              </div>
+            )}
           </div>
         </section>
 
