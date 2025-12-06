@@ -1260,68 +1260,111 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                         No businesses found in this category.
                       </div>
                     ) : (
-                      filteredBusinesses.map((result) => (
-                        <Card key={result.id}>
-                          <CardContent className="pt-4 pb-4">
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-3">
-                                {result.logo_url ? (
-                                  <img
-                                    src={result.logo_url}
-                                    alt={result.name}
-                                    className="w-10 h-10 rounded-full object-cover border"
-                                  />
-                                ) : (
-                                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center">
-                                    <Building2 className="w-5 h-5 text-muted-foreground" />
-                                  </div>
-                                )}
-                                <div className="flex-1">
-                                  <h4 className="font-medium text-sm">{result.name}</h4>
-                                  <p className="text-xs text-muted-foreground">{result.email}</p>
-                                  {result.category && (
-                                    <Badge 
-                                      variant="category" 
-                                      className="mt-1 text-xs"
-                                      style={{
-                                        backgroundColor: getCategoryBgColor(result.category),
-                                        color: getCategoryTextColor(result.category),
-                                        borderColor: getCategoryBorderColor(result.category)
-                                      }}
-                                    >
-                                      {result.category}
-                                    </Badge>
-                                  )}
-                                </div>
+                      <>
+                        {/* Businesses in a shop */}
+                        {filteredBusinesses.filter(r => r.inShop).length > 0 && (
+                          <div className="space-y-3 mb-4">
+                            {Object.entries(
+                              filteredBusinesses
+                                .filter(r => r.inShop)
+                                .reduce((acc: Record<string, typeof filteredBusinesses>, result) => {
+                                  const shopName = result.shopName || 'Unknown Shop';
+                                  if (!acc[shopName]) acc[shopName] = [];
+                                  acc[shopName].push(result);
+                                  return acc;
+                                }, {})
+                            ).map(([shopName, businesses]) => (
+                              <div key={shopName} className="space-y-2">
+                                <p className="text-xs text-muted-foreground font-medium">In {shopName}</p>
+                                {(businesses as typeof filteredBusinesses).map((result) => (
+                                  <Card key={result.id} className="border-green-500">
+                                    <CardContent className="pt-4 pb-4">
+                                      <div className="flex items-center gap-3">
+                                        {result.logo_url ? (
+                                          <img
+                                            src={result.logo_url}
+                                            alt={result.name}
+                                            className="w-10 h-10 rounded-full object-cover border flex-shrink-0"
+                                          />
+                                        ) : (
+                                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center flex-shrink-0">
+                                            <Building2 className="w-5 h-5 text-muted-foreground" />
+                                          </div>
+                                        )}
+                                        <div className="min-w-0 flex-1">
+                                          <h4 className="font-medium text-sm truncate">{result.name}</h4>
+                                          <p className="text-xs text-muted-foreground truncate">{result.email}</p>
+                                          {result.category && (
+                                            <Badge 
+                                              variant="category" 
+                                              className="mt-1 text-xs"
+                                              style={{
+                                                backgroundColor: getCategoryBgColor(result.category),
+                                                color: getCategoryTextColor(result.category),
+                                                borderColor: getCategoryBorderColor(result.category)
+                                              }}
+                                            >
+                                              {result.category}
+                                            </Badge>
+                                          )}
+                                        </div>
+                                      </div>
+                                    </CardContent>
+                                  </Card>
+                                ))}
                               </div>
-                              {result.inShop ? (
-                                <div className="text-right">
-                                  <Button
-                                    type="button"
-                                    size="sm"
-                                    variant="outline"
-                                    disabled
-                                    className="opacity-50 cursor-not-allowed"
-                                  >
-                                    Invite
-                                  </Button>
-                                  <p className="text-xs text-muted-foreground mt-1">
-                                    In {result.shopName}
-                                  </p>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Available businesses */}
+                        {filteredBusinesses.filter(r => !r.inShop).map((result) => (
+                          <Card key={result.id}>
+                            <CardContent className="pt-4 pb-4">
+                              <div className="flex items-center justify-between gap-3">
+                                <div className="flex items-center gap-3 min-w-0 flex-1">
+                                  {result.logo_url ? (
+                                    <img
+                                      src={result.logo_url}
+                                      alt={result.name}
+                                      className="w-10 h-10 rounded-full object-cover border flex-shrink-0"
+                                    />
+                                  ) : (
+                                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center flex-shrink-0">
+                                      <Building2 className="w-5 h-5 text-muted-foreground" />
+                                    </div>
+                                  )}
+                                  <div className="min-w-0 flex-1">
+                                    <h4 className="font-medium text-sm truncate">{result.name}</h4>
+                                    <p className="text-xs text-muted-foreground truncate">{result.email}</p>
+                                    {result.category && (
+                                      <Badge 
+                                        variant="category" 
+                                        className="mt-1 text-xs"
+                                        style={{
+                                          backgroundColor: getCategoryBgColor(result.category),
+                                          color: getCategoryTextColor(result.category),
+                                          borderColor: getCategoryBorderColor(result.category)
+                                        }}
+                                      >
+                                        {result.category}
+                                      </Badge>
+                                    )}
+                                  </div>
                                 </div>
-                              ) : (
                                 <Button
                                   type="button"
                                   onClick={() => handleSendInvite(result.id)}
                                   size="sm"
+                                  className="flex-shrink-0"
                                 >
                                   Invite
                                 </Button>
-                              )}
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))}
+                      </>
                     )}
                   </div>
                 </>
