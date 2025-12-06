@@ -197,7 +197,7 @@ export default function Timings() {
     <div className={isMobile ? "w-full pb-32" : "p-6 w-full"}>
       <div className="max-w-3xl mx-auto space-y-4">
         {/* Onboarding Guide */}
-        <div className={`${isMobile ? 'px-4 pt-4' : ''}`}>
+        <div className={`${isMobile ? 'px-4 pt-4' : ''}`} data-onboarding="confirm-hours">
           <OnboardingGuide 
             stepId="opening-hours" 
             showConfirmButton 

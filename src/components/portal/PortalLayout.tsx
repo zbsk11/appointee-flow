@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { OnboardingProvider } from "@/hooks/useOnboarding";
 import OnboardingCompletionModal from "./OnboardingCompletionModal";
+import OnboardingOverlay from "./OnboardingOverlay";
 import {
   LayoutDashboard, 
   Calendar as CalendarIcon, 
@@ -441,6 +442,9 @@ export default function PortalLayout() {
           initialDate={bookingDate}
           initialTime={bookingTime}
         />
+        
+        {/* Onboarding Overlay */}
+        <OnboardingOverlay />
         
         {/* Onboarding Completion Modal */}
         <OnboardingCompletionModal />

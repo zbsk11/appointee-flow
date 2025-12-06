@@ -297,7 +297,7 @@ export default function Services() {
             <h1 className={isMobile ? "text-xl font-bold" : "text-3xl font-bold"}>Service menu</h1>
             {!isMobile && <p className="text-muted-foreground mt-1">View and manage the services offered by your business</p>}
           </div>
-          <Button onClick={() => navigate('/portal/services/add')} size={isMobile ? "sm" : "default"}>
+          <Button data-onboarding="add-service" onClick={() => navigate('/portal/services/add')} size={isMobile ? "sm" : "default"}>
             <Plus className="w-4 h-4 mr-2" />
             {isMobile ? "Add" : "Add Service"}
           </Button>

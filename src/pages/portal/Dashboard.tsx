@@ -20,8 +20,6 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getUserBusiness, getBusinessStats, getBusinessAppointments } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
-import OnboardingProgress from "@/components/portal/OnboardingProgress";
-import OnboardingGuide from "@/components/portal/OnboardingGuide";
 import { useOnboarding } from "@/hooks/useOnboarding";
 
 export default function Dashboard() {
@@ -223,16 +221,10 @@ export default function Dashboard() {
       </div>
 
       <div className="p-3 md:p-6 space-y-3 md:space-y-6 max-w-7xl mx-auto">
-        {/* Onboarding Progress Card */}
-        {!isOnboardingComplete && <OnboardingProgress />}
-
-        {/* Copy Link Onboarding Guide */}
-        <OnboardingGuide stepId="copy-link">
-          <p>Click the booking link banner above to copy your unique URL. Share it on your social media profiles, website, or send it directly to customers!</p>
-        </OnboardingGuide>
 
         {/* Booking Link Banner */}
         <div 
+          data-onboarding="copy-link"
           onClick={copyBookingLink}
           className="bg-gradient-to-br from-primary via-primary/80 to-primary/60 hover:from-primary/90 hover:via-primary/70 hover:to-primary/50 transition-all rounded-lg md:rounded-xl p-2.5 md:p-4 cursor-pointer border border-primary/20 shadow-lg hover:shadow-xl relative overflow-hidden group w-full"
         >

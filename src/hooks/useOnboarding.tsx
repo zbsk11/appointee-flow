@@ -145,8 +145,8 @@ export function OnboardingProvider({ children, businessId }: { children: React.R
 
         switch (step.id) {
           case 'profile-images':
-            // Complete if images exist AND user confirmed
-            isComplete = hasProfileImages && (currentStatus?.profile_images_confirmed || false);
+            // Complete if all required images exist
+            isComplete = hasProfileImages;
             break;
           case 'first-service':
             // Complete if at least one service exists
