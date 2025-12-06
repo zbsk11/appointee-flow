@@ -131,7 +131,7 @@ export default function AddService() {
 
   return (
     <div className={isMobile ? "flex flex-col min-h-full" : "p-6 w-full"}>
-      <div className={isMobile ? "flex-1 p-4 pb-32 space-y-6" : "max-w-2xl mx-auto space-y-8"}>
+      <div className={isMobile ? "flex-1 p-4 pb-44 space-y-6" : "max-w-2xl mx-auto space-y-8"}>
         {/* Header */}
         <div className="flex items-center gap-3">
           <Button
@@ -327,7 +327,7 @@ export default function AddService() {
 
       {/* Sticky Footer - Mobile only */}
       {isMobile && (
-        <div className="fixed bottom-0 left-0 right-0 p-4 bg-background border-t border-border space-y-2 z-40">
+        <div className="fixed bottom-14 left-0 right-0 p-4 bg-background border-t border-border space-y-2 z-40">
           <Button 
             type="submit"
             form="service-form"
