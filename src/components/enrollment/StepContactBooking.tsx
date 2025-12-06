@@ -159,6 +159,7 @@ export function StepContactBooking() {
       updateData({
         phone: fullPhone,
         email: formData.email,
+        password: formData.password,
       });
       
       saveProgress();
