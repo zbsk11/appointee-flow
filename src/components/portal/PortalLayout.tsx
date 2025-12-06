@@ -123,7 +123,7 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
           <img 
             src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/logo.svg" 
             alt="Reservet Logo" 
-            className={isCollapsed ? "h-6 w-auto" : "h-7 w-auto"}
+            className={isCollapsed ? "h-7 w-auto" : "h-9 w-auto"}
           />
           {!isCollapsed && (
             <span className="font-semibold text-sidebar-foreground text-lg">Business</span>
