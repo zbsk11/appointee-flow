@@ -229,8 +229,15 @@ export default function BusinessSignIn() {
 
           {/* Form Header */}
           {viewMode === "signin" ? (
-            <div className="space-y-2 text-center mb-4 lg:mb-0">
-              <h1 className="text-2xl lg:text-4xl font-bold text-foreground">Reservet for businesses</h1>
+            <div className="space-y-3 text-center mb-4 lg:mb-0">
+              <div className="flex items-center justify-center gap-2">
+                <img 
+                  src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/logo.svg" 
+                  alt="Reservet Logo" 
+                  className="h-10 lg:h-12 w-auto"
+                />
+                <h1 className="text-2xl lg:text-4xl font-bold text-foreground">Reservet</h1>
+              </div>
               <p className="text-xs lg:text-sm text-muted-foreground">Create an account or log in to manage your business</p>
             </div>
           ) : (

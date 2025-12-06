@@ -53,7 +53,12 @@ export function EnrollmentLayout({
         <div className="max-w-6xl mx-auto px-3 md:px-6 py-2.5 md:py-3">
           <div className="flex items-center justify-between">
             {/* Left: Branding - Silver */}
-            <Link to="/" className="flex items-baseline space-x-1">
+            <Link to="/" className="flex items-center gap-1.5">
+              <img 
+                src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/logo.svg" 
+                alt="Reservet Logo" 
+                className="h-5 md:h-6 w-auto brightness-0 invert"
+              />
               <span className="text-sm md:text-lg font-bold bg-gradient-to-b from-[#F5F5F5] via-[#E0E0E0] to-[#D0D0D0] bg-clip-text text-transparent">
                 Reservet
               </span>
