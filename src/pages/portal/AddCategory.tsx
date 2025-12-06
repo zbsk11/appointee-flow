@@ -8,12 +8,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-const CATEGORY_COLORS = [
-  '#ef4444', '#f97316', '#f59e0b', '#eab308',
-  '#84cc16', '#22c55e', '#10b981', '#14b8a6',
-  '#06b6d4', '#0ea5e9', '#3b82f6', '#6366f1',
-  '#8b5cf6', '#a855f7', '#d946ef', '#ec4899',
-  '#f43f5e', '#78716c', '#71717a', '#000000',
+const PASTEL_COLORS = [
+  { name: "Lavender", value: "#c4b5fd" },
+  { name: "Rose", value: "#fda4af" },
+  { name: "Peach", value: "#fdba74" },
+  { name: "Mint", value: "#86efac" },
+  { name: "Sky", value: "#7dd3fc" },
+  { name: "Lilac", value: "#d8b4fe" },
+  { name: "Blush", value: "#fbb6ce" },
+  { name: "Sage", value: "#a7f3d0" },
+  { name: "Periwinkle", value: "#a5b4fc" },
+  { name: "Coral", value: "#fca5a5" },
 ];
 
 export default function AddCategory() {
@@ -30,7 +35,7 @@ export default function AddCategory() {
   const [submitting, setSubmitting] = useState(false);
 
   const usedColors = existingCategories.map(cat => cat.color?.toLowerCase()).filter(Boolean);
-  const availableColors = CATEGORY_COLORS.filter(color => !usedColors.includes(color.toLowerCase()));
+  const availableColors = PASTEL_COLORS.filter(color => !usedColors.includes(color.value.toLowerCase()));
 
   useEffect(() => {
     loadData();
@@ -162,17 +167,18 @@ export default function AddCategory() {
               <div className="flex flex-wrap gap-2">
                 {availableColors.map((color) => (
                   <button
-                    key={color}
+                    key={color.value}
                     type="button"
-                    onClick={() => setSelectedColor(color)}
+                    onClick={() => setSelectedColor(color.value)}
                     className={`w-8 h-8 rounded-full transition-all flex items-center justify-center ${
-                      selectedColor === color 
+                      selectedColor === color.value 
                         ? 'ring-2 ring-offset-2 ring-primary scale-110' 
                         : 'hover:scale-105'
                     }`}
-                    style={{ backgroundColor: color }}
+                    style={{ backgroundColor: color.value }}
+                    title={color.name}
                   >
-                    {selectedColor === color && (
+                    {selectedColor === color.value && (
                       <Check className="w-4 h-4 text-white drop-shadow-md" />
                     )}
                   </button>
