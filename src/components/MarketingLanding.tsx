@@ -24,9 +24,10 @@ export function MarketingLanding() {
             {/* LEFT TEXT */}
             <div className="relative max-w-xl w-full lg:w-auto">
               <h1 
-                className="text-[1.75rem] sm:text-4xl lg:text-[3.25rem] font-normal leading-[1.3] tracking-[-0.01em] mb-6 text-[#1A1A1A]"
+                className="text-[1.75rem] sm:text-4xl lg:text-[3.25rem] leading-[1.45] tracking-[-0.01em] mb-6 text-[#1A1A1A]"
                 style={{
-                  fontFamily: "var(--font-twklausanne), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+                  fontFamily: "var(--font-twklausanne), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+                  fontWeight: 450
                 }}
               >
                 The booking platform<br />
@@ -58,32 +59,25 @@ export function MarketingLanding() {
 
             {/* RIGHT PHONE ASSET - with faded circle behind */}
             <div className="relative lg:translate-x-8 flex items-center justify-center">
-              {/* Faded circle behind phone */}
+              {/* Blue circle behind phone - solid top, fades to white at bottom */}
               <div 
-                className="absolute w-[420px] h-[420px] rounded-full pointer-events-none"
+                className="absolute w-[500px] h-[500px] rounded-full pointer-events-none"
                 style={{
-                  background: 'radial-gradient(circle at 50% 40%, hsl(210 80% 65% / 0.5), hsl(210 80% 75% / 0.3) 50%, transparent 70%)',
-                  filter: 'blur(20px)',
-                  transform: 'translateY(10%)'
-                }}
-              ></div>
-              
-              {/* Fade to white at bottom */}
-              <div 
-                className="absolute bottom-0 left-0 right-0 h-32 pointer-events-none z-10"
-                style={{
-                  background: 'linear-gradient(to bottom, transparent 0%, white 100%)'
+                  background: 'radial-gradient(circle at 50% 35%, hsl(210 80% 65% / 0.55), hsl(210 80% 70% / 0.4) 45%, hsl(210 80% 80% / 0.2) 65%, transparent 80%)',
+                  filter: 'blur(25px)',
+                  transform: 'translateY(5%)',
+                  maskImage: 'linear-gradient(to bottom, black 0%, black 50%, transparent 100%)',
+                  WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 50%, transparent 100%)'
                 }}
               ></div>
 
               <img
-                src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/phoneHero.png"
+                src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/phoneHero2.png"
                 alt="Reservet app preview"
-                className="relative w-[50vw] sm:w-[320px] lg:w-[400px] h-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.12)]"
+                className="relative w-[55vw] sm:w-[380px] lg:w-[480px] h-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.12)]"
                 style={{
-                  transform: 'scaleX(-1)',
-                  maskImage: 'linear-gradient(to bottom, black 75%, transparent 100%)',
-                  WebkitMaskImage: 'linear-gradient(to bottom, black 75%, transparent 100%)'
+                  maskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
+                  WebkitMaskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)'
                 }}
               />
             </div>
