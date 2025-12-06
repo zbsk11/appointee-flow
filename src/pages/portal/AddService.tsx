@@ -130,8 +130,8 @@ export default function AddService() {
   }
 
   return (
-    <div className={isMobile ? "p-4 w-full" : "p-6 w-full"}>
-      <div className={isMobile ? "space-y-6" : "max-w-2xl mx-auto space-y-8"}>
+    <div className={isMobile ? "flex flex-col min-h-full" : "p-6 w-full"}>
+      <div className={isMobile ? "flex-1 p-4 pb-32 space-y-6" : "max-w-2xl mx-auto space-y-8"}>
         {/* Header */}
         <div className="flex items-center gap-3">
           <Button
@@ -147,7 +147,7 @@ export default function AddService() {
           </h1>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+        <form id="service-form" onSubmit={handleSubmit(onSubmit)} className="space-y-8">
           {/* Basic Details Section */}
           <div className="space-y-5">
             <h2 className="text-lg font-semibold text-foreground">Basic details</h2>
@@ -307,25 +307,44 @@ export default function AddService() {
             </div>
           </div>
 
-          {/* Form Actions */}
-          <div className={isMobile ? "flex flex-col gap-3 pt-4 border-t border-border" : "flex justify-end gap-3 pt-6 border-t border-border"}>
-            <Button 
-              type="button" 
-              variant="outline" 
-              onClick={() => navigate('/portal/services')}
-              className={isMobile ? "w-full order-2" : ""}
-            >
-              Cancel
-            </Button>
-            <Button 
-              type="submit" 
-              className={isMobile ? "w-full order-1" : ""}
-            >
-              {serviceId ? 'Save Changes' : 'Create Service'}
-            </Button>
-          </div>
+          {/* Form Actions - Desktop only */}
+          {!isMobile && (
+            <div className="flex justify-end gap-3 pt-6 border-t border-border">
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={() => navigate('/portal/services')}
+              >
+                Cancel
+              </Button>
+              <Button type="submit">
+                {serviceId ? 'Save Changes' : 'Create Service'}
+              </Button>
+            </div>
+          )}
         </form>
       </div>
+
+      {/* Sticky Footer - Mobile only */}
+      {isMobile && (
+        <div className="fixed bottom-0 left-0 right-0 p-4 bg-background border-t border-border space-y-2 z-40">
+          <Button 
+            type="submit"
+            form="service-form"
+            className="w-full"
+          >
+            {serviceId ? 'Save Changes' : 'Create Service'}
+          </Button>
+          <Button 
+            type="button" 
+            variant="outline" 
+            onClick={() => navigate('/portal/services')}
+            className="w-full"
+          >
+            Cancel
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
