@@ -7,6 +7,43 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+const LOGO_URL = 'https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/logo.svg';
+
+const getEmailTemplate = (content: string) => `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin: 0; padding: 0; background-color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto;">
+    <!-- Logo Header -->
+    <tr>
+      <td style="padding: 40px 40px 32px 40px; border-bottom: 1px solid #e5e7eb;">
+        <img src="${LOGO_URL}" alt="Reservet" style="height: 32px; width: auto;" />
+      </td>
+    </tr>
+    
+    <!-- Main Content -->
+    ${content}
+    
+    <!-- Footer -->
+    <tr>
+      <td style="padding: 32px 40px; border-top: 1px solid #e5e7eb;">
+        <p style="margin: 0 0 8px 0; font-size: 12px; color: #6b7280; line-height: 1.5;">
+          This email was sent by Reservet. If you have questions, visit our help center.
+        </p>
+        <p style="margin: 0; font-size: 12px; color: #9ca3af;">
+          © ${new Date().getFullYear()} Reservet Ltd. All rights reserved.
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+`;
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -36,153 +73,117 @@ serve(async (req) => {
     const formattedTime = format(new Date(dateTime), 'h:mm a');
     const isPaidBooking = depositAmount && depositAmount > 0;
 
-    // Email subject based on payment status
     const subject = isPaidBooking 
       ? `Booking Confirmed - ${businessName}`
       : `Booking Request Received - ${businessName}`;
 
-    // Header text and color based on payment status
-    const headerText = isPaidBooking ? 'Booking Confirmed!' : 'Booking Request Received';
+    const headerText = isPaidBooking ? 'Booking confirmed' : 'Booking request received';
+    
     const statusBadge = isPaidBooking
-      ? '<div style="display: inline-block; background: #10b981; color: white; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; margin-bottom: 20px;">✓ Confirmed</div>'
-      : '<div style="display: inline-block; background: #3b82f6; color: white; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; margin-bottom: 20px;">⏱ Pending Confirmation</div>';
+      ? '<span style="display: inline-block; background-color: #dcfce7; color: #166534; padding: 4px 12px; border-radius: 16px; font-size: 13px; font-weight: 500;">Confirmed</span>'
+      : '<span style="display: inline-block; background-color: #dbeafe; color: #1e40af; padding: 4px 12px; border-radius: 16px; font-size: 13px; font-weight: 500;">Pending confirmation</span>';
 
-    // Status message based on payment
     const statusMessage = isPaidBooking
-      ? `<p style="color: #4b5563; font-size: 15px; line-height: 1.6;">Your appointment has been confirmed and ${depositAmount ? 'your deposit has been processed' : 'payment has been completed'}. We look forward to seeing you!</p>`
-      : `<p style="color: #4b5563; font-size: 15px; line-height: 1.6;">Your booking request has been submitted to <strong>${businessName}</strong>. The business will review and confirm your appointment shortly. You'll receive another email once your booking is confirmed.</p>`;
+      ? `Your appointment with <strong>${businessName}</strong> has been confirmed. We look forward to seeing you!`
+      : `Your booking request has been submitted to <strong>${businessName}</strong>. You'll receive an email once your appointment is confirmed.`;
 
-    // Send confirmation email with Reservet branding
+    const emailContent = `
+    <tr>
+      <td style="padding: 40px 40px 24px 40px;">
+        <div style="margin-bottom: 16px;">
+          ${statusBadge}
+        </div>
+        <h1 style="margin: 0 0 16px 0; font-size: 24px; font-weight: 600; color: #111827; line-height: 1.3;">
+          ${headerText}
+        </h1>
+        <p style="margin: 0; font-size: 16px; color: #4b5563; line-height: 1.6;">
+          Hi ${customerName}, ${statusMessage}
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding: 0 40px 32px 40px;">
+        <div style="background-color: #f9fafb; border-radius: 8px; padding: 24px;">
+          <table style="width: 100%; border-collapse: collapse;">
+            <tr>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280;">Business</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #111827; font-weight: 500; text-align: right;">${businessName}</td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280; border-top: 1px solid #e5e7eb;">Service</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #111827; font-weight: 500; text-align: right; border-top: 1px solid #e5e7eb;">${serviceName}</td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280; border-top: 1px solid #e5e7eb;">Date</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #111827; font-weight: 500; text-align: right; border-top: 1px solid #e5e7eb;">${formattedDate}</td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280; border-top: 1px solid #e5e7eb;">Time</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #111827; font-weight: 500; text-align: right; border-top: 1px solid #e5e7eb;">${formattedTime}</td>
+            </tr>
+            ${address ? `
+            <tr>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280; border-top: 1px solid #e5e7eb;">Location</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #111827; text-align: right; border-top: 1px solid #e5e7eb;">${address}</td>
+            </tr>
+            ` : ''}
+            <tr>
+              <td style="padding: 12px 0 0 0; font-size: 16px; color: #111827; font-weight: 600; border-top: 1px solid #e5e7eb;">Total</td>
+              <td style="padding: 12px 0 0 0; font-size: 18px; color: #2563eb; font-weight: 700; text-align: right; border-top: 1px solid #e5e7eb;">£${totalPrice.toFixed(2)}</td>
+            </tr>
+            ${depositAmount ? `
+            <tr>
+              <td style="padding: 4px 0; font-size: 13px; color: #166534;">Deposit paid</td>
+              <td style="padding: 4px 0; font-size: 13px; color: #166534; font-weight: 600; text-align: right;">£${depositAmount.toFixed(2)}</td>
+            </tr>
+            <tr>
+              <td style="padding: 4px 0; font-size: 13px; color: #6b7280;">Remaining balance</td>
+              <td style="padding: 4px 0; font-size: 13px; color: #111827; font-weight: 500; text-align: right;">£${(totalPrice - depositAmount).toFixed(2)}</td>
+            </tr>
+            ` : ''}
+          </table>
+        </div>
+      </td>
+    </tr>
+    ${depositAmount ? `
+    <tr>
+      <td style="padding: 0 40px 24px 40px;">
+        <div style="background-color: #dcfce7; border-radius: 6px; padding: 12px 16px;">
+          <p style="margin: 0; font-size: 13px; color: #166534; line-height: 1.5;">
+            Your deposit of <strong>£${depositAmount.toFixed(2)}</strong> has been processed. Please bring the remaining balance of <strong>£${(totalPrice - depositAmount).toFixed(2)}</strong> with you.
+          </p>
+        </div>
+      </td>
+    </tr>
+    ` : ''}
+    ${!isPaidBooking ? `
+    <tr>
+      <td style="padding: 0 40px 24px 40px;">
+        <div style="background-color: #dbeafe; border-radius: 6px; padding: 12px 16px;">
+          <p style="margin: 0; font-size: 13px; color: #1e40af; line-height: 1.5;">
+            This booking is pending confirmation. You'll receive an email notification once your appointment is confirmed.
+          </p>
+        </div>
+      </td>
+    </tr>
+    ` : ''}
+    <tr>
+      <td style="padding: 0 40px 40px 40px;">
+        <p style="margin: 0 0 8px 0; font-size: 14px; color: #6b7280; line-height: 1.6;">
+          Please arrive 5 minutes early for your appointment.
+        </p>
+        <p style="margin: 0; font-size: 14px; color: #6b7280; line-height: 1.6;">
+          Need to reschedule or cancel? Contact <strong style="color: #111827;">${businessName}</strong> directly.
+        </p>
+      </td>
+    </tr>
+    `;
+
     const { error: emailError } = await resend.emails.send({
-      from: 'Reservet <bookings@resend.dev>',
+      from: 'Reservet <bookings@reservet.co.uk>',
       to: [email],
       subject: subject,
-      html: `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <link rel="preconnect" href="https://fonts.googleapis.com">
-          <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-          <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-        </head>
-        <body style="margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; background-color: #f9fafb;">
-          <div style="max-width: 600px; margin: 0 auto; background-color: white;">
-            
-            <!-- Header with Reservet Branding -->
-            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px 30px; text-align: center;">
-              <div style="background: white; width: 60px; height: 60px; border-radius: 12px; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-                <span style="font-size: 32px; font-weight: 700; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">R</span>
-              </div>
-              <h1 style="color: white; margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px;">Reservet</h1>
-              <p style="color: rgba(255,255,255,0.9); margin: 8px 0 0 0; font-size: 14px; font-weight: 500;">Your Booking Platform</p>
-            </div>
-            
-            <!-- Content -->
-            <div style="padding: 40px 30px; background: #ffffff;">
-              
-              <!-- Status Badge -->
-              <div style="text-align: center; margin-bottom: 30px;">
-                ${statusBadge}
-                <h2 style="margin: 16px 0 8px 0; color: #111827; font-size: 24px; font-weight: 700;">${headerText}</h2>
-              </div>
-              
-              <p style="font-size: 16px; color: #111827; margin-bottom: 8px; font-weight: 600;">Hi ${customerName},</p>
-              ${statusMessage}
-              
-              <!-- Appointment Details Card -->
-              <div style="background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%); border-radius: 12px; padding: 24px; margin: 30px 0; border: 1px solid #e5e7eb;">
-                <h3 style="margin: 0 0 20px 0; color: #111827; font-size: 18px; font-weight: 700;">Appointment Details</h3>
-                
-                <table style="width: 100%; border-collapse: collapse;">
-                  <tr>
-                    <td style="padding: 12px 0; color: #6b7280; font-size: 14px; font-weight: 500; border-bottom: 1px solid #e5e7eb;">Business</td>
-                    <td style="padding: 12px 0; text-align: right; font-weight: 600; color: #111827; font-size: 14px; border-bottom: 1px solid #e5e7eb;">${businessName}</td>
-                  </tr>
-                  <tr>
-                    <td style="padding: 12px 0; color: #6b7280; font-size: 14px; font-weight: 500; border-bottom: 1px solid #e5e7eb;">Service</td>
-                    <td style="padding: 12px 0; text-align: right; font-weight: 600; color: #111827; font-size: 14px; border-bottom: 1px solid #e5e7eb;">${serviceName}</td>
-                  </tr>
-                  <tr>
-                    <td style="padding: 12px 0; color: #6b7280; font-size: 14px; font-weight: 500; border-bottom: 1px solid #e5e7eb;">Date</td>
-                    <td style="padding: 12px 0; text-align: right; font-weight: 600; color: #111827; font-size: 14px; border-bottom: 1px solid #e5e7eb;">${formattedDate}</td>
-                  </tr>
-                  <tr>
-                    <td style="padding: 12px 0; color: #6b7280; font-size: 14px; font-weight: 500; border-bottom: 1px solid #e5e7eb;">Time</td>
-                    <td style="padding: 12px 0; text-align: right; font-weight: 600; color: #111827; font-size: 14px; border-bottom: 1px solid #e5e7eb;">${formattedTime}</td>
-                  </tr>
-                  ${address ? `
-                  <tr>
-                    <td style="padding: 12px 0; color: #6b7280; font-size: 14px; font-weight: 500; border-bottom: 1px solid #e5e7eb;">Location</td>
-                    <td style="padding: 12px 0; text-align: right; color: #111827; font-size: 14px; border-bottom: 1px solid #e5e7eb;">${address}</td>
-                  </tr>
-                  ` : ''}
-                  <tr>
-                    <td style="padding: 16px 0 0 0; color: #111827; font-size: 16px; font-weight: 700;">Total</td>
-                    <td style="padding: 16px 0 0 0; text-align: right; font-size: 20px; font-weight: 700; color: #667eea;">£${totalPrice.toFixed(2)}</td>
-                  </tr>
-                  ${depositAmount ? `
-                  <tr>
-                    <td style="padding: 8px 0; color: #10b981; font-size: 14px; font-weight: 600;">Deposit Paid</td>
-                    <td style="padding: 8px 0; text-align: right; color: #10b981; font-weight: 700; font-size: 14px;">£${depositAmount.toFixed(2)}</td>
-                  </tr>
-                  <tr>
-                    <td style="padding: 8px 0 0 0; color: #6b7280; font-size: 14px; font-weight: 500;">Remaining Balance</td>
-                    <td style="padding: 8px 0 0 0; text-align: right; font-weight: 600; color: #111827; font-size: 14px;">£${(totalPrice - depositAmount).toFixed(2)}</td>
-                  </tr>
-                  ` : ''}
-                </table>
-              </div>
-              
-              ${depositAmount ? `
-              <!-- Deposit Info -->
-              <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 16px; margin: 20px 0;">
-                <p style="margin: 0; color: #065f46; font-size: 14px; line-height: 1.6;">
-                  ✓ Your deposit of <strong>£${depositAmount.toFixed(2)}</strong> has been processed successfully. 
-                  Please bring the remaining balance of <strong>£${(totalPrice - depositAmount).toFixed(2)}</strong> with you.
-                </p>
-              </div>
-              ` : ''}
-              
-              ${!isPaidBooking ? `
-              <!-- Pending Info -->
-              <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 16px; margin: 20px 0;">
-                <p style="margin: 0; color: #1e40af; font-size: 14px; line-height: 1.6;">
-                  ℹ️ This booking is pending confirmation from <strong>${businessName}</strong>. You'll receive an email notification once your appointment is confirmed.
-                </p>
-              </div>
-              ` : ''}
-              
-              <!-- Important Notice -->
-              <div style="background: #fef3c7; border: 1px solid #fcd34d; border-radius: 8px; padding: 16px; margin: 20px 0;">
-                <p style="margin: 0; color: #92400e; font-size: 14px; line-height: 1.6;">
-                  <strong>Important:</strong> Please arrive 5 minutes early for your appointment.
-                </p>
-              </div>
-              
-              <p style="color: #6b7280; font-size: 14px; margin-top: 30px; line-height: 1.6;">
-                Need to reschedule or cancel? Please contact <strong>${businessName}</strong> directly.
-              </p>
-            </div>
-            
-            <!-- Footer -->
-            <div style="background: #111827; padding: 30px; text-align: center;">
-              <div style="margin-bottom: 16px;">
-                <span style="font-size: 20px; font-weight: 700; color: white; letter-spacing: -0.5px;">Reservet</span>
-              </div>
-              <p style="color: #9ca3af; margin: 0; font-size: 12px; line-height: 1.6;">
-                This email was sent by Reservet on behalf of ${businessName}
-              </p>
-              <p style="color: #6b7280; margin: 8px 0 0 0; font-size: 11px;">
-                © ${new Date().getFullYear()} Reservet. All rights reserved.
-              </p>
-            </div>
-            
-          </div>
-        </body>
-        </html>
-      `,
+      html: getEmailTemplate(emailContent),
     });
 
     if (emailError) {
