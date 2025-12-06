@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, ChevronRight, Sparkles, Image, ListPlus, Clock, Settings, Link2, ArrowRight } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Image, ListPlus, Clock, Settings, Link2, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
+import { Card, CardContent } from '@/components/ui/card';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useOnboarding } from '@/hooks/useOnboarding';
+import { cn } from '@/lib/utils';
 
 const stepIcons: Record<string, React.ComponentType<{ className?: string }>> = {
   'profile-images': Image,
@@ -16,110 +18,139 @@ const stepIcons: Record<string, React.ComponentType<{ className?: string }>> = {
 export default function OnboardingProgress() {
   const navigate = useNavigate();
   const { steps, currentStepIndex, isOnboardingComplete, isLoading } = useOnboarding();
+  const [expandedStep, setExpandedStep] = useState<string | null>(
+    steps[currentStepIndex]?.id || null
+  );
 
   if (isLoading || isOnboardingComplete) {
     return null;
   }
 
   const completedCount = steps.filter(s => s.isComplete).length;
-  const progressPercent = (completedCount / steps.length) * 100;
-  const currentStep = steps[currentStepIndex];
 
   return (
-    <Card className="border-primary/20 bg-gradient-to-br from-primary/5 via-background to-primary/10 shadow-lg overflow-hidden">
-      <CardHeader className="pb-2">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-primary/15 rounded-xl">
-              <Sparkles className="w-5 h-5 text-primary" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold">Getting Started</h3>
-              <p className="text-xs text-muted-foreground">
-                {completedCount} of {steps.length} steps completed
-              </p>
-            </div>
-          </div>
-          {currentStep && (
-            <Button
-              size="sm"
-              onClick={() => navigate(currentStep.route)}
-              className="gap-1.5 shrink-0"
+    <Card className="border border-border/60 shadow-sm bg-card overflow-hidden">
+      <CardContent className="p-0">
+        {steps.map((step, index) => {
+          const Icon = stepIcons[step.id] || Image;
+          const isActive = index === currentStepIndex;
+          const isCompleted = step.isComplete;
+          const isExpanded = expandedStep === step.id;
+          const isPending = index > currentStepIndex;
+
+          return (
+            <Collapsible
+              key={step.id}
+              open={isExpanded && !isCompleted}
+              onOpenChange={(open) => setExpandedStep(open ? step.id : null)}
             >
-              Continue
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-          )}
-        </div>
-        <Progress value={progressPercent} className="h-1.5 mt-3" />
-      </CardHeader>
-      
-      <CardContent className="pt-2 pb-4">
-        <div className="grid grid-cols-5 gap-1">
-          {steps.map((step, index) => {
-            const Icon = stepIcons[step.id] || Sparkles;
-            const isActive = index === currentStepIndex;
-            const isCompleted = step.isComplete;
-            const isPending = index > currentStepIndex;
+              <div className={cn(
+                "border-b border-border/40 last:border-b-0",
+                isCompleted && "bg-muted/30"
+              )}>
+                <CollapsibleTrigger 
+                  className="w-full"
+                  disabled={isCompleted}
+                >
+                  <div className={cn(
+                    "flex items-center gap-4 p-4 hover:bg-muted/50 transition-colors cursor-pointer",
+                    isCompleted && "hover:bg-muted/30"
+                  )}>
+                    {/* Icon */}
+                    <div className={cn(
+                      "w-10 h-10 rounded-xl flex items-center justify-center shrink-0",
+                      isCompleted 
+                        ? "bg-green-100 dark:bg-green-900/30" 
+                        : isActive
+                        ? "bg-blue-100 dark:bg-blue-900/30"
+                        : "bg-muted"
+                    )}>
+                      {isCompleted ? (
+                        <Check className="w-5 h-5 text-green-600 dark:text-green-400" />
+                      ) : (
+                        <Icon className={cn(
+                          "w-5 h-5",
+                          isActive ? "text-blue-600 dark:text-blue-400" : "text-muted-foreground"
+                        )} />
+                      )}
+                    </div>
 
-            return (
-              <button
-                key={step.id}
-                onClick={() => !isPending && navigate(step.route)}
-                disabled={isPending}
-                className={`group relative flex flex-col items-center p-2 rounded-lg transition-all ${
-                  isActive
-                    ? 'bg-primary/10'
-                    : isCompleted
-                    ? 'hover:bg-muted/50 cursor-pointer'
-                    : 'opacity-50 cursor-not-allowed'
-                }`}
-              >
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center mb-1 transition-all ${
-                  isCompleted
-                    ? 'bg-green-500 text-white'
-                    : isActive
-                    ? 'bg-primary text-primary-foreground ring-2 ring-primary/30'
-                    : 'bg-muted text-muted-foreground'
-                }`}>
-                  {isCompleted ? (
-                    <Check className="w-4 h-4" />
-                  ) : (
-                    <Icon className="w-4 h-4" />
+                    {/* Text */}
+                    <div className="flex-1 text-left min-w-0">
+                      <h4 className={cn(
+                        "font-medium text-sm",
+                        isCompleted && "text-muted-foreground"
+                      )}>
+                        {step.title}
+                      </h4>
+                      <p className="text-xs text-muted-foreground mt-0.5 truncate">
+                        {step.description}
+                      </p>
+                    </div>
+
+                    {/* Status / Chevron */}
+                    <div className="shrink-0 flex items-center gap-2">
+                      {isCompleted ? (
+                        <span className="text-xs text-green-600 dark:text-green-400 font-medium">
+                          Completed
+                        </span>
+                      ) : (
+                        <ChevronDown className={cn(
+                          "w-5 h-5 text-muted-foreground transition-transform",
+                          isExpanded && "rotate-180"
+                        )} />
+                      )}
+                    </div>
+                  </div>
+                </CollapsibleTrigger>
+
+                <CollapsibleContent>
+                  <div className="px-4 pb-4 pt-0">
+                    <div className="ml-14 pl-0 border-l-2 border-blue-200 dark:border-blue-800">
+                      <div className="pl-4">
+                        <p className="text-sm text-muted-foreground mb-4">
+                          {step.detailedInfo}
+                        </p>
+                        <Button
+                          onClick={() => navigate(step.route)}
+                          className="gap-2 bg-blue-600 hover:bg-blue-700 text-white"
+                          size="sm"
+                        >
+                          {isActive ? "Get Started" : "Continue"}
+                          <ArrowRight className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </CollapsibleContent>
+              </div>
+            </Collapsible>
+          );
+        })}
+
+        {/* Progress footer */}
+        <div className="p-3 bg-muted/30 border-t border-border/40">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-muted-foreground">
+              {completedCount} of {steps.length} steps completed
+            </span>
+            <div className="flex gap-1">
+              {steps.map((step, i) => (
+                <div
+                  key={step.id}
+                  className={cn(
+                    "w-2 h-2 rounded-full transition-colors",
+                    step.isComplete
+                      ? "bg-green-500"
+                      : i === currentStepIndex
+                      ? "bg-blue-500"
+                      : "bg-muted-foreground/30"
                   )}
-                </div>
-                <span className={`text-[10px] font-medium text-center leading-tight ${
-                  isActive ? 'text-primary' : isCompleted ? 'text-foreground' : 'text-muted-foreground'
-                }`}>
-                  {step.title.split(' ').slice(0, 2).join(' ')}
-                </span>
-                
-                {/* Active indicator */}
-                {isActive && (
-                  <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-primary rounded-full" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Current step description */}
-        {currentStep && (
-          <div className="mt-3 p-3 bg-muted/50 rounded-lg border border-border/50">
-            <div className="flex items-start gap-2">
-              <div className="p-1.5 bg-primary/10 rounded">
-                {(() => {
-                  const Icon = stepIcons[currentStep.id] || Sparkles;
-                  return <Icon className="w-4 h-4 text-primary" />;
-                })()}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium">{currentStep.title}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{currentStep.description}</p>
-              </div>
+                />
+              ))}
             </div>
           </div>
-        )}
+        </div>
       </CardContent>
     </Card>
   );
