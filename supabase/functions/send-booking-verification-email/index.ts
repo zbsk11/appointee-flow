@@ -7,6 +7,43 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+const LOGO_URL = 'https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/logo.svg';
+
+const getEmailTemplate = (content: string) => `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin: 0; padding: 0; background-color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto;">
+    <!-- Logo Header -->
+    <tr>
+      <td style="padding: 40px 40px 32px 40px; border-bottom: 1px solid #e5e7eb;">
+        <img src="${LOGO_URL}" alt="Reservet" style="height: 32px; width: auto;" />
+      </td>
+    </tr>
+    
+    <!-- Main Content -->
+    ${content}
+    
+    <!-- Footer -->
+    <tr>
+      <td style="padding: 32px 40px; border-top: 1px solid #e5e7eb;">
+        <p style="margin: 0 0 8px 0; font-size: 12px; color: #6b7280; line-height: 1.5;">
+          This email was sent by Reservet. If you have questions, visit our help center.
+        </p>
+        <p style="margin: 0; font-size: 12px; color: #9ca3af;">
+          © ${new Date().getFullYear()} Reservet Ltd. All rights reserved.
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+`;
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -26,11 +63,9 @@ serve(async (req) => {
       throw new Error('Email is required');
     }
 
-    // Generate 6-digit verification code
     const code = Math.floor(100000 + Math.random() * 900000).toString();
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
-    // Store verification attempt
     const { error: insertError } = await supabase
       .from('booking_verifications')
       .insert({
@@ -45,26 +80,46 @@ serve(async (req) => {
       throw insertError;
     }
 
-    // Send email
-    // Using verified domain for production
-    const { error: emailError } = await resend.emails.send({
-      from: 'Reservet Bookings <verify@reservet.co.uk>',
-      to: [email],
-      subject: `Your booking verification code for ${businessName || 'Reservet'}`,
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <h1 style="color: #333;">Verify your email</h1>
-          <p>You're booking an appointment with ${businessName || 'a business on Reservet'}.</p>
-          <p>Your verification code is:</p>
-          <div style="background: #f4f4f4; padding: 20px; text-align: center; font-size: 32px; font-weight: bold; letter-spacing: 8px; margin: 20px 0;">
+    const emailContent = `
+    <tr>
+      <td style="padding: 40px 40px 24px 40px;">
+        <h1 style="margin: 0 0 16px 0; font-size: 24px; font-weight: 600; color: #111827; line-height: 1.3;">
+          Verify your email
+        </h1>
+        <p style="margin: 0; font-size: 16px; color: #4b5563; line-height: 1.6;">
+          You're booking an appointment with <strong>${businessName || 'a business on Reservet'}</strong>.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding: 0 40px 32px 40px;">
+        <div style="background-color: #f3f4f6; border-radius: 8px; padding: 24px; text-align: center;">
+          <p style="margin: 0 0 8px 0; font-size: 13px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px;">
+            Verification code
+          </p>
+          <p style="margin: 0; font-size: 32px; font-weight: 700; color: #2563eb; letter-spacing: 6px; font-family: 'SF Mono', Monaco, 'Courier New', monospace;">
             ${code}
-          </div>
-          <p style="color: #666; font-size: 14px;">This code will expire in 10 minutes.</p>
-          <p style="color: #999; font-size: 12px; margin-top: 40px;">
-            If you didn't request this code, you can safely ignore this email.
           </p>
         </div>
-      `,
+      </td>
+    </tr>
+    <tr>
+      <td style="padding: 0 40px 40px 40px;">
+        <p style="margin: 0 0 16px 0; font-size: 14px; color: #6b7280; line-height: 1.6;">
+          This code will expire in <strong style="color: #111827;">10 minutes</strong>.
+        </p>
+        <p style="margin: 0; font-size: 14px; color: #6b7280; line-height: 1.6;">
+          If you didn't request this code, you can safely ignore this email.
+        </p>
+      </td>
+    </tr>
+    `;
+
+    const { error: emailError } = await resend.emails.send({
+      from: 'Reservet <verify@reservet.co.uk>',
+      to: [email],
+      subject: `Your verification code for ${businessName || 'Reservet'}`,
+      html: getEmailTemplate(emailContent),
     });
 
     if (emailError) {

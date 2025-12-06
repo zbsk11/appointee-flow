@@ -7,6 +7,43 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+const LOGO_URL = 'https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/logo.svg';
+
+const getEmailTemplate = (content: string) => `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin: 0; padding: 0; background-color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto;">
+    <!-- Logo Header -->
+    <tr>
+      <td style="padding: 40px 40px 32px 40px; border-bottom: 1px solid #e5e7eb;">
+        <img src="${LOGO_URL}" alt="Reservet" style="height: 32px; width: auto;" />
+      </td>
+    </tr>
+    
+    <!-- Main Content -->
+    ${content}
+    
+    <!-- Footer -->
+    <tr>
+      <td style="padding: 32px 40px; border-top: 1px solid #e5e7eb;">
+        <p style="margin: 0 0 8px 0; font-size: 12px; color: #6b7280; line-height: 1.5;">
+          This email was sent by Reservet. If you have questions, visit our help center.
+        </p>
+        <p style="margin: 0; font-size: 12px; color: #9ca3af;">
+          © ${new Date().getFullYear()} Reservet Ltd. All rights reserved.
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+`;
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -30,66 +67,61 @@ serve(async (req) => {
     const formattedDate = format(new Date(dateTime), 'EEEE, MMMM d, yyyy');
     const formattedTime = format(new Date(dateTime), 'h:mm a');
 
+    const emailContent = `
+    <tr>
+      <td style="padding: 40px 40px 24px 40px;">
+        <div style="margin-bottom: 16px;">
+          <span style="display: inline-block; background-color: #fee2e2; color: #991b1b; padding: 4px 12px; border-radius: 16px; font-size: 13px; font-weight: 500;">Cancelled</span>
+        </div>
+        <h1 style="margin: 0 0 16px 0; font-size: 24px; font-weight: 600; color: #111827; line-height: 1.3;">
+          Booking cancelled
+        </h1>
+        <p style="margin: 0; font-size: 16px; color: #4b5563; line-height: 1.6;">
+          Hi ${customerName}, your booking with <strong>${businessName}</strong> has been cancelled.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding: 0 40px 32px 40px;">
+        <div style="background-color: #f9fafb; border-radius: 8px; padding: 24px; border-left: 3px solid #ef4444;">
+          <p style="margin: 0 0 16px 0; font-size: 14px; font-weight: 600; color: #111827;">Cancelled booking details</p>
+          <table style="width: 100%; border-collapse: collapse;">
+            <tr>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280;">Service</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #111827; font-weight: 500; text-align: right;">${serviceName}</td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280; border-top: 1px solid #e5e7eb;">Date</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #111827; font-weight: 500; text-align: right; border-top: 1px solid #e5e7eb;">${formattedDate}</td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280; border-top: 1px solid #e5e7eb;">Time</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #111827; font-weight: 500; text-align: right; border-top: 1px solid #e5e7eb;">${formattedTime}</td>
+            </tr>
+            ${reason ? `
+            <tr>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280; border-top: 1px solid #e5e7eb;">Reason</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #111827; text-align: right; border-top: 1px solid #e5e7eb;">${reason}</td>
+            </tr>
+            ` : ''}
+          </table>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding: 0 40px 40px 40px;">
+        <p style="margin: 0; font-size: 14px; color: #6b7280; line-height: 1.6;">
+          If you have any questions, please contact <strong style="color: #111827;">${businessName}</strong> directly.
+        </p>
+      </td>
+    </tr>
+    `;
+
     const { error: emailError } = await resend.emails.send({
-      from: 'Reservet <bookings@resend.dev>',
+      from: 'Reservet <bookings@reservet.co.uk>',
       to: [email],
       subject: `Booking Cancelled - ${businessName}`,
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; color: white;">
-            <h1 style="margin: 0; font-size: 28px;">Booking Cancelled</h1>
-          </div>
-          
-          <div style="padding: 30px; background-color: #f9fafb;">
-            <p style="font-size: 16px; color: #374151; margin-bottom: 20px;">
-              Dear ${customerName},
-            </p>
-            
-            <p style="font-size: 16px; color: #374151; margin-bottom: 20px;">
-              Your booking with <strong>${businessName}</strong> has been cancelled.
-            </p>
-
-            <div style="background-color: white; border-radius: 8px; padding: 20px; margin: 20px 0; border-left: 4px solid #ef4444;">
-              <h2 style="margin-top: 0; color: #1f2937; font-size: 18px;">Cancelled Booking Details</h2>
-              <table style="width: 100%; border-collapse: collapse;">
-                <tr>
-                  <td style="padding: 8px 0; color: #6b7280; font-weight: 500;">Service:</td>
-                  <td style="padding: 8px 0; color: #1f2937; text-align: right;">${serviceName}</td>
-                </tr>
-                <tr>
-                  <td style="padding: 8px 0; color: #6b7280; font-weight: 500;">Date:</td>
-                  <td style="padding: 8px 0; color: #1f2937; text-align: right;">${formattedDate}</td>
-                </tr>
-                <tr>
-                  <td style="padding: 8px 0; color: #6b7280; font-weight: 500;">Time:</td>
-                  <td style="padding: 8px 0; color: #1f2937; text-align: right;">${formattedTime}</td>
-                </tr>
-                ${reason ? `
-                <tr>
-                  <td style="padding: 8px 0; color: #6b7280; font-weight: 500;">Reason:</td>
-                  <td style="padding: 8px 0; color: #1f2937; text-align: right;">${reason}</td>
-                </tr>
-                ` : ''}
-              </table>
-            </div>
-
-            <p style="font-size: 16px; color: #374151; margin-bottom: 20px;">
-              If you have any questions, please don't hesitate to contact us.
-            </p>
-
-            <p style="font-size: 14px; color: #6b7280; margin-top: 30px;">
-              Best regards,<br>
-              <strong style="color: #1f2937;">${businessName}</strong>
-            </p>
-          </div>
-
-          <div style="background-color: #1f2937; padding: 20px; text-align: center;">
-            <p style="color: #9ca3af; font-size: 12px; margin: 0;">
-              This is an automated message from Reservet
-            </p>
-          </div>
-        </div>
-      `,
+      html: getEmailTemplate(emailContent),
     });
 
     if (emailError) {

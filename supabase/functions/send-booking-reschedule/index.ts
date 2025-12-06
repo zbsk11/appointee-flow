@@ -7,6 +7,43 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+const LOGO_URL = 'https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/logo.svg';
+
+const getEmailTemplate = (content: string) => `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin: 0; padding: 0; background-color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto;">
+    <!-- Logo Header -->
+    <tr>
+      <td style="padding: 40px 40px 32px 40px; border-bottom: 1px solid #e5e7eb;">
+        <img src="${LOGO_URL}" alt="Reservet" style="height: 32px; width: auto;" />
+      </td>
+    </tr>
+    
+    <!-- Main Content -->
+    ${content}
+    
+    <!-- Footer -->
+    <tr>
+      <td style="padding: 32px 40px; border-top: 1px solid #e5e7eb;">
+        <p style="margin: 0 0 8px 0; font-size: 12px; color: #6b7280; line-height: 1.5;">
+          This email was sent by Reservet. If you have questions, visit our help center.
+        </p>
+        <p style="margin: 0; font-size: 12px; color: #9ca3af;">
+          © ${new Date().getFullYear()} Reservet Ltd. All rights reserved.
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+`;
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -33,99 +70,85 @@ serve(async (req) => {
     const formattedNewDate = format(new Date(newDateTime), 'EEEE, MMMM d, yyyy');
     const formattedNewTime = format(new Date(newDateTime), 'h:mm a');
     
-    // Use the app's frontend URL for the approval link
-    const appUrl = Deno.env.get('APP_URL') || 'https://ucmbfzvvhpvffvpnjwxv.supabase.co';
+    const appUrl = Deno.env.get('APP_URL') || 'https://reservet.co.uk';
     const approvalUrl = `${appUrl}/reschedule-approve/${changeId}`;
 
-    const { error: emailError } = await resend.emails.send({
-      from: 'Reservet <bookings@resend.dev>',
-      to: [email],
-      subject: `Booking Rescheduled - ${businessName}`,
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <div style="background: #ffffff; padding: 30px; text-align: center; border-bottom: 1px solid #e5e7eb;">
-            <h1 style="margin: 0; font-size: 28px; font-weight: 700; color: #000000;">Reservet</h1>
-          </div>
-          
-          <div style="padding: 30px; background-color: #f9fafb;">
-            <p style="font-size: 16px; color: #374151; margin-bottom: 20px;">
-              Dear ${customerName},
-            </p>
-            
-            <p style="font-size: 16px; color: #374151; margin-bottom: 20px;">
-              <strong>${businessName}</strong> has requested to reschedule your booking to a new date and time.
-            </p>
-
-            <div style="background-color: #fef3c7; border-left: 4px solid #f59e0b; border-radius: 8px; padding: 20px; margin: 20px 0;">
-              <p style="margin: 0; font-size: 14px; color: #92400e; font-weight: 600;">
-                ⚠️ Action Required: This reschedule requires your confirmation
-              </p>
-            </div>
-
-            <div style="background-color: white; border-radius: 8px; padding: 20px; margin: 20px 0; border-left: 4px solid #f59e0b;">
-              <h2 style="margin-top: 0; color: #1f2937; font-size: 18px;">Previous Booking</h2>
-              <table style="width: 100%; border-collapse: collapse;">
-                <tr>
-                  <td style="padding: 8px 0; color: #6b7280; font-weight: 500;">Date:</td>
-                  <td style="padding: 8px 0; color: #1f2937; text-align: right; text-decoration: line-through;">${formattedOldDate}</td>
-                </tr>
-                <tr>
-                  <td style="padding: 8px 0; color: #6b7280; font-weight: 500;">Time:</td>
-                  <td style="padding: 8px 0; color: #1f2937; text-align: right; text-decoration: line-through;">${formattedOldTime}</td>
-                </tr>
-              </table>
-            </div>
-
-            <div style="background-color: white; border-radius: 8px; padding: 20px; margin: 20px 0; border-left: 4px solid #10b981;">
-              <h2 style="margin-top: 0; color: #1f2937; font-size: 18px;">Proposed New Time</h2>
-              <table style="width: 100%; border-collapse: collapse;">
-                <tr>
-                  <td style="padding: 8px 0; color: #6b7280; font-weight: 500;">Service:</td>
-                  <td style="padding: 8px 0; color: #1f2937; text-align: right;">${serviceName}</td>
-                </tr>
-                <tr>
-                  <td style="padding: 8px 0; color: #6b7280; font-weight: 500;">New Date:</td>
-                  <td style="padding: 8px 0; color: #10b981; text-align: right; font-weight: 600;">${formattedNewDate}</td>
-                </tr>
-                <tr>
-                  <td style="padding: 8px 0; color: #6b7280; font-weight: 500;">New Time:</td>
-                  <td style="padding: 8px 0; color: #10b981; text-align: right; font-weight: 600;">${formattedNewTime}</td>
-                </tr>
-              </table>
-            </div>
-
-            <p style="font-size: 16px; color: #374151; margin-bottom: 20px;">
-              <strong>To confirm this reschedule:</strong> Click the button below to approve the new time. Your booking will remain pending until confirmation.
-            </p>
-
-            <div style="text-align: center; margin: 30px 0;">
-              <a href="${approvalUrl}" style="display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 16px 40px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
-                Approve Reschedule
-              </a>
-            </div>
-
-            <p style="font-size: 14px; color: #6b7280; margin-top: 20px; text-align: center;">
-              Or copy and paste this link in your browser:<br>
-              <a href="${approvalUrl}" style="color: #667eea; word-break: break-all;">${approvalUrl}</a>
-            </p>
-
-            <p style="font-size: 14px; color: #6b7280; margin-top: 30px;">
-              If you cannot make the new time, you can decline the reschedule using the same link above.
-            </p>
-
-            <p style="font-size: 14px; color: #6b7280; margin-top: 30px;">
-              Best regards,<br>
-              <strong style="color: #1f2937;">${businessName}</strong>
-            </p>
-          </div>
-
-          <div style="background-color: #1f2937; padding: 20px; text-align: center;">
-            <p style="color: #9ca3af; font-size: 12px; margin: 0;">
-              This is an automated message from Reservet
-            </p>
-          </div>
+    const emailContent = `
+    <tr>
+      <td style="padding: 40px 40px 24px 40px;">
+        <div style="margin-bottom: 16px;">
+          <span style="display: inline-block; background-color: #fef3c7; color: #92400e; padding: 4px 12px; border-radius: 16px; font-size: 13px; font-weight: 500;">Action required</span>
         </div>
-      `,
+        <h1 style="margin: 0 0 16px 0; font-size: 24px; font-weight: 600; color: #111827; line-height: 1.3;">
+          Reschedule request
+        </h1>
+        <p style="margin: 0; font-size: 16px; color: #4b5563; line-height: 1.6;">
+          Hi ${customerName}, <strong>${businessName}</strong> has requested to reschedule your booking.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding: 0 40px 24px 40px;">
+        <div style="background-color: #f9fafb; border-radius: 8px; padding: 24px; border-left: 3px solid #9ca3af;">
+          <p style="margin: 0 0 16px 0; font-size: 14px; font-weight: 600; color: #6b7280;">Previous booking</p>
+          <table style="width: 100%; border-collapse: collapse;">
+            <tr>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280;">Date</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #9ca3af; font-weight: 500; text-align: right; text-decoration: line-through;">${formattedOldDate}</td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280; border-top: 1px solid #e5e7eb;">Time</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #9ca3af; font-weight: 500; text-align: right; border-top: 1px solid #e5e7eb; text-decoration: line-through;">${formattedOldTime}</td>
+            </tr>
+          </table>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding: 0 40px 32px 40px;">
+        <div style="background-color: #f0fdf4; border-radius: 8px; padding: 24px; border-left: 3px solid #22c55e;">
+          <p style="margin: 0 0 16px 0; font-size: 14px; font-weight: 600; color: #166534;">Proposed new time</p>
+          <table style="width: 100%; border-collapse: collapse;">
+            <tr>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280;">Service</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #111827; font-weight: 500; text-align: right;">${serviceName}</td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280; border-top: 1px solid #dcfce7;">Date</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #166534; font-weight: 600; text-align: right; border-top: 1px solid #dcfce7;">${formattedNewDate}</td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280; border-top: 1px solid #dcfce7;">Time</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #166534; font-weight: 600; text-align: right; border-top: 1px solid #dcfce7;">${formattedNewTime}</td>
+            </tr>
+          </table>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding: 0 40px 32px 40px; text-align: center;">
+        <a href="${approvalUrl}" style="display: inline-block; background-color: #2563eb; color: #ffffff; padding: 14px 32px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 15px;">
+          Review reschedule request
+        </a>
+        <p style="margin: 16px 0 0 0; font-size: 13px; color: #6b7280;">
+          Or copy this link: <a href="${approvalUrl}" style="color: #2563eb;">${approvalUrl}</a>
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding: 0 40px 40px 40px;">
+        <p style="margin: 0; font-size: 14px; color: #6b7280; line-height: 1.6;">
+          If you cannot make the new time, you can decline the reschedule using the link above.
+        </p>
+      </td>
+    </tr>
+    `;
+
+    const { error: emailError } = await resend.emails.send({
+      from: 'Reservet <bookings@reservet.co.uk>',
+      to: [email],
+      subject: `Reschedule Request - ${businessName}`,
+      html: getEmailTemplate(emailContent),
     });
 
     if (emailError) {

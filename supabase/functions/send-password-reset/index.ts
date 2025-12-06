@@ -8,10 +8,47 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const LOGO_URL = 'https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/logo.svg';
+
 interface PasswordResetRequest {
   email: string;
   code: string;
 }
+
+const getEmailTemplate = (content: string) => `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin: 0; padding: 0; background-color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto;">
+    <!-- Logo Header -->
+    <tr>
+      <td style="padding: 40px 40px 32px 40px; border-bottom: 1px solid #e5e7eb;">
+        <img src="${LOGO_URL}" alt="Reservet" style="height: 32px; width: auto;" />
+      </td>
+    </tr>
+    
+    <!-- Main Content -->
+    ${content}
+    
+    <!-- Footer -->
+    <tr>
+      <td style="padding: 32px 40px; border-top: 1px solid #e5e7eb;">
+        <p style="margin: 0 0 8px 0; font-size: 12px; color: #6b7280; line-height: 1.5;">
+          This email was sent by Reservet. If you have questions, visit our help center.
+        </p>
+        <p style="margin: 0; font-size: 12px; color: #9ca3af;">
+          © ${new Date().getFullYear()} Reservet Ltd. All rights reserved.
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+`;
 
 const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
@@ -23,57 +60,51 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log(`Sending password reset code to: ${email}`);
 
+    const emailContent = `
+    <tr>
+      <td style="padding: 40px 40px 24px 40px;">
+        <h1 style="margin: 0 0 16px 0; font-size: 24px; font-weight: 600; color: #111827; line-height: 1.3;">
+          Reset your password
+        </h1>
+        <p style="margin: 0; font-size: 16px; color: #4b5563; line-height: 1.6;">
+          We received a request to reset your password. Enter this code to continue.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding: 0 40px 32px 40px;">
+        <div style="background-color: #f3f4f6; border-radius: 8px; padding: 24px; text-align: center;">
+          <p style="margin: 0 0 8px 0; font-size: 13px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px;">
+            Reset code
+          </p>
+          <p style="margin: 0; font-size: 32px; font-weight: 700; color: #2563eb; letter-spacing: 6px; font-family: 'SF Mono', Monaco, 'Courier New', monospace;">
+            ${code}
+          </p>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding: 0 40px 40px 40px;">
+        <p style="margin: 0 0 16px 0; font-size: 14px; color: #6b7280; line-height: 1.6;">
+          This code will expire in <strong style="color: #111827;">10 minutes</strong>.
+        </p>
+        <p style="margin: 0 0 24px 0; font-size: 14px; color: #6b7280; line-height: 1.6;">
+          If you didn't request a password reset, you can safely ignore this email. Your password will remain unchanged.
+        </p>
+        <div style="background-color: #fef3c7; border-radius: 6px; padding: 12px 16px;">
+          <p style="margin: 0; font-size: 13px; color: #92400e; line-height: 1.5;">
+            <strong>Security tip:</strong> Never share this code with anyone. Reservet will never ask you for your verification code.
+          </p>
+        </div>
+      </td>
+    </tr>
+    `;
+
     const emailResponse = await resend.emails.send({
-      from: "Reservet <onboarding@resend.dev>",
+      from: "Reservet <no-reply@reservet.co.uk>",
       to: [email],
-      subject: "Reset Your Password - Verification Code",
-      html: `
-        <!DOCTYPE html>
-        <html>
-          <head>
-            <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <style>
-              body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; margin: 0; padding: 0; background-color: #f5f5f5; }
-              .container { max-width: 600px; margin: 40px auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-              .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px 30px; text-align: center; }
-              .header h1 { color: #ffffff; margin: 0; font-size: 28px; font-weight: 600; }
-              .content { padding: 40px 30px; }
-              .code-container { background-color: #f8f9fa; border: 2px dashed #667eea; border-radius: 8px; padding: 24px; margin: 30px 0; text-align: center; }
-              .code { font-size: 32px; font-weight: bold; color: #667eea; letter-spacing: 8px; font-family: 'Courier New', monospace; }
-              .message { color: #333333; line-height: 1.6; font-size: 16px; margin-bottom: 20px; }
-              .warning { color: #666666; font-size: 14px; margin-top: 30px; padding-top: 30px; border-top: 1px solid #e5e5e5; }
-              .footer { background-color: #f8f9fa; padding: 20px 30px; text-align: center; color: #666666; font-size: 14px; }
-            </style>
-          </head>
-          <body>
-            <div class="container">
-              <div class="header">
-                <h1>🔒 Password Reset</h1>
-              </div>
-              <div class="content">
-                <p class="message">Hi there,</p>
-                <p class="message">We received a request to reset your password for your Reservet Business account. Use the verification code below to proceed:</p>
-                
-                <div class="code-container">
-                  <div class="code">${code}</div>
-                </div>
-                
-                <p class="message">This code will expire in <strong>10 minutes</strong>.</p>
-                <p class="message">If you didn't request a password reset, you can safely ignore this email. Your password will remain unchanged.</p>
-                
-                <p class="warning">
-                  <strong>Security tip:</strong> Never share this code with anyone. Reservet will never ask you for your verification code via phone or email.
-                </p>
-              </div>
-              <div class="footer">
-                <p>© ${new Date().getFullYear()} Reservet. All rights reserved.</p>
-                <p>This is an automated email, please do not reply.</p>
-              </div>
-            </div>
-          </body>
-        </html>
-      `,
+      subject: "Reset your password",
+      html: getEmailTemplate(emailContent),
     });
 
     console.log("Password reset email sent successfully:", emailResponse);

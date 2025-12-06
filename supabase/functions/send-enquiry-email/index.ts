@@ -13,6 +13,8 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const LOGO_URL = 'https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/logo.svg';
+
 interface EnquiryEmailRequest {
   name: string;
   email: string;
@@ -21,8 +23,42 @@ interface EnquiryEmailRequest {
   message: string;
 }
 
+const getEmailTemplate = (content: string) => `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin: 0; padding: 0; background-color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto;">
+    <!-- Logo Header -->
+    <tr>
+      <td style="padding: 40px 40px 32px 40px; border-bottom: 1px solid #e5e7eb;">
+        <img src="${LOGO_URL}" alt="Reservet" style="height: 32px; width: auto;" />
+      </td>
+    </tr>
+    
+    <!-- Main Content -->
+    ${content}
+    
+    <!-- Footer -->
+    <tr>
+      <td style="padding: 32px 40px; border-top: 1px solid #e5e7eb;">
+        <p style="margin: 0 0 8px 0; font-size: 12px; color: #6b7280; line-height: 1.5;">
+          This email was sent by Reservet. If you have questions, visit our help center.
+        </p>
+        <p style="margin: 0; font-size: 12px; color: #9ca3af;">
+          © ${new Date().getFullYear()} Reservet Ltd. All rights reserved.
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+`;
+
 const handler = async (req: Request): Promise<Response> => {
-  // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -32,7 +68,6 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log("Sending enquiry email for:", { name, email, businessName });
 
-    // Save to database
     const { error: dbError } = await supabase
       .from("landing_page_enquiries")
       .insert({
@@ -52,79 +87,98 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log("Enquiry saved to database successfully");
 
-    // Send notification email to you (replace with your email)
+    // Send notification email to admin
+    const adminEmailContent = `
+    <tr>
+      <td style="padding: 40px 40px 24px 40px;">
+        <div style="margin-bottom: 16px;">
+          <span style="display: inline-block; background-color: #dbeafe; color: #1e40af; padding: 4px 12px; border-radius: 16px; font-size: 13px; font-weight: 500;">New enquiry</span>
+        </div>
+        <h1 style="margin: 0 0 16px 0; font-size: 24px; font-weight: 600; color: #111827; line-height: 1.3;">
+          New business enquiry
+        </h1>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding: 0 40px 32px 40px;">
+        <div style="background-color: #f9fafb; border-radius: 8px; padding: 24px;">
+          <table style="width: 100%; border-collapse: collapse;">
+            <tr>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280;">Name</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #111827; font-weight: 500; text-align: right;">${name}</td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280; border-top: 1px solid #e5e7eb;">Email</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #111827; font-weight: 500; text-align: right;"><a href="mailto:${email}" style="color: #2563eb;">${email}</a></td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280; border-top: 1px solid #e5e7eb;">Phone</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #111827; font-weight: 500; text-align: right;"><a href="tel:${phone}" style="color: #2563eb;">${phone}</a></td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280; border-top: 1px solid #e5e7eb;">Business</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #111827; font-weight: 500; text-align: right;">${businessName}</td>
+            </tr>
+          </table>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding: 0 40px 40px 40px;">
+        <p style="margin: 0 0 8px 0; font-size: 14px; font-weight: 600; color: #111827;">Message:</p>
+        <div style="background-color: #f9fafb; border-left: 3px solid #2563eb; padding: 16px; border-radius: 4px;">
+          <p style="margin: 0; font-size: 14px; color: #4b5563; line-height: 1.6;">${message}</p>
+        </div>
+      </td>
+    </tr>
+    `;
+
     const emailResponse = await resend.emails.send({
-      from: "Reservet Enquiries <onboarding@resend.dev>",
-      to: ["zbedits1@gmail.com"], // Replace with your actual email
+      from: "Reservet <enquiries@reservet.co.uk>",
+      to: ["zbedits1@gmail.com"],
       replyTo: email,
       subject: `New Enquiry from ${name} - ${businessName}`,
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <h2 style="color: #dc2626; border-bottom: 2px solid #dc2626; padding-bottom: 10px;">
-            New Business Enquiry
-          </h2>
-          
-          <div style="background-color: #f3f4f6; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <p style="margin: 10px 0;"><strong>Name:</strong> ${name}</p>
-            <p style="margin: 10px 0;"><strong>Email:</strong> <a href="mailto:${email}">${email}</a></p>
-            <p style="margin: 10px 0;"><strong>Phone:</strong> <a href="tel:${phone}">${phone}</a></p>
-            <p style="margin: 10px 0;"><strong>Business:</strong> ${businessName}</p>
-          </div>
-          
-          <div style="margin: 20px 0;">
-            <h3 style="color: #374151;">Message:</h3>
-            <p style="background-color: #ffffff; border-left: 4px solid #dc2626; padding: 15px; line-height: 1.6;">
-              ${message}
-            </p>
-          </div>
-          
-          <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 30px 0;" />
-          
-          <p style="color: #6b7280; font-size: 14px; text-align: center;">
-            This is an automated enquiry notification from Reservet
-          </p>
-        </div>
-      `,
+      html: getEmailTemplate(adminEmailContent),
     });
 
     console.log("Enquiry email sent successfully:", emailResponse);
 
     // Send confirmation email to customer
-    await resend.emails.send({
-      from: "Reservet <onboarding@resend.dev>",
-      to: [email],
-      subject: "We received your enquiry!",
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <h2 style="color: #dc2626;">Thank you for your enquiry, ${name}!</h2>
-          
-          <p style="line-height: 1.6; color: #374151;">
-            We've received your enquiry about booking management solutions for <strong>${businessName}</strong>.
-          </p>
-          
-          <p style="line-height: 1.6; color: #374151;">
-            Our team will review your requirements and get back to you within 24 hours to discuss how Reservet can help streamline your booking operations.
-          </p>
-          
-          <div style="background-color: #fef2f2; border-left: 4px solid #dc2626; padding: 15px; margin: 20px 0;">
-            <p style="margin: 0; color: #374151;">
-              <strong>What happens next?</strong><br/>
-              We'll call you on <strong>${phone}</strong> to understand your specific needs and demonstrate how Reservet can benefit your business.
-            </p>
-          </div>
-          
-          <p style="line-height: 1.6; color: #374151;">
-            Best regards,<br/>
-            <strong>The Reservet Team</strong>
-          </p>
-          
-          <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 30px 0;" />
-          
-          <p style="color: #6b7280; font-size: 12px; text-align: center;">
-            If you have any urgent questions, feel free to reply to this email.
+    const customerEmailContent = `
+    <tr>
+      <td style="padding: 40px 40px 24px 40px;">
+        <h1 style="margin: 0 0 16px 0; font-size: 24px; font-weight: 600; color: #111827; line-height: 1.3;">
+          Thanks for your enquiry, ${name}!
+        </h1>
+        <p style="margin: 0; font-size: 16px; color: #4b5563; line-height: 1.6;">
+          We've received your enquiry about booking management solutions for <strong>${businessName}</strong>.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding: 0 40px 32px 40px;">
+        <p style="margin: 0; font-size: 16px; color: #4b5563; line-height: 1.6;">
+          Our team will review your requirements and get back to you within 24 hours to discuss how Reservet can help streamline your booking operations.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding: 0 40px 40px 40px;">
+        <div style="background-color: #dbeafe; border-radius: 6px; padding: 16px;">
+          <p style="margin: 0 0 8px 0; font-size: 14px; font-weight: 600; color: #1e40af;">What happens next?</p>
+          <p style="margin: 0; font-size: 14px; color: #1e40af; line-height: 1.5;">
+            We'll call you on <strong>${phone}</strong> to understand your specific needs and demonstrate how Reservet can benefit your business.
           </p>
         </div>
-      `,
+      </td>
+    </tr>
+    `;
+
+    await resend.emails.send({
+      from: "Reservet <hello@reservet.co.uk>",
+      to: [email],
+      subject: "We received your enquiry!",
+      html: getEmailTemplate(customerEmailContent),
     });
 
     console.log("Confirmation email sent to customer");
