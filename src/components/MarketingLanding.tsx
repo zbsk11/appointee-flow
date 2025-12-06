@@ -90,55 +90,63 @@ export function MarketingLanding() {
       </section>
 
       {/* Mobile Hero Section - Visible only on mobile */}
-      <section className="relative overflow-hidden pt-24 pb-6 px-5 md:hidden">
-        {/* Light blue container with phone and floating badges */}
-        <div
-          className="relative w-full rounded-[24px] overflow-hidden"
-          style={{
-            background: 'linear-gradient(180deg, hsl(210 95% 90%) 0%, hsl(210 90% 92%) 85%, rgba(255,255,255,0.6) 100%)',
-            minHeight: '340px'
-          }}
-        >
-          {/* Floating badges on the left side */}
-          <div className="absolute left-3 top-8 z-10">
-            {/* Badge 1 - Top left */}
-            <div className="bg-white rounded-full px-3 py-1.5 shadow-md flex items-center gap-2 mb-3">
-              <div className="w-5 h-5 rounded-full bg-gray-100 flex items-center justify-center">
-                <Calendar className="w-3 h-3 text-gray-600" />
-              </div>
-              <span className="text-[9px] text-[#1A1A1A] font-medium">Book online</span>
-            </div>
-          </div>
+      <section className="relative overflow-hidden pt-24 pb-0 px-5 md:hidden min-h-screen flex flex-col">
+        {/* Text content - centered */}
+        <div className="text-center mb-8">
+          <h1 
+            className="text-[1.75rem] tracking-[-0.01em] mb-4 text-[#1A1A1A]"
+            style={{
+              fontFamily: "var(--font-twklausanne), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+              fontWeight: 450,
+              lineHeight: '2.25rem'
+            }}
+          >
+            The booking platform<br />
+            built for beauty<br />
+            professionals.
+          </h1>
 
+          <p className="text-sm text-[#6A6A6A] leading-[1.8] mb-6 max-w-xs mx-auto">
+            Manage appointments, accept payments, and grow your business—all from one beautifully simple platform.
+          </p>
 
-          {/* Right side badge */}
-          <div className="absolute right-3 top-16 z-20">
-            <div className="bg-white rounded-lg px-2.5 py-1.5 shadow-md flex items-center gap-1.5">
-              <TrendingUp className="w-3 h-3 text-gray-600" />
-              <span className="text-[8px] text-[#6A6A6A]">Grow with ease</span>
-            </div>
-          </div>
-
-          {/* Bottom right badge with amount */}
-          <div className="absolute right-3 bottom-12 z-20">
-            <div className="bg-white rounded-xl px-3 py-2 shadow-lg flex items-center gap-2">
-              <div className="w-7 h-7 rounded-full bg-blue-500 flex items-center justify-center">
-                <BarChart3 className="w-4 h-4 text-white" />
-              </div>
-              <div>
-                <div className="text-[10px] font-semibold text-[#1A1A1A]">$1,235</div>
-                <div className="text-[8px] text-[#6A6A6A]">Revenue</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Phone Image - positioned on the right */}
-          <div className="absolute right-0 bottom-0 h-full flex items-end justify-end">
-            <img
-              src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/phoneHero.png"
-              alt="Reservet app preview"
-              className="h-[95%] w-auto object-contain drop-shadow-[0_10px_30px_rgba(0,0,0,0.15)]"
+          {/* Email Input + CTA */}
+          <div className="max-w-xs mx-auto flex items-center gap-2 p-1.5 bg-[#F5F5F5] rounded-full">
+            <input 
+              type="email"
+              placeholder="Enter your email..."
+              className="flex-1 bg-transparent px-4 py-2.5 text-sm text-[#1A1A1A] placeholder-[#9A9A9A] outline-none"
             />
+            <button className="bg-[#1A1A1A] text-white px-5 py-2.5 rounded-full text-sm font-medium hover:bg-[#333] transition-colors whitespace-nowrap">
+              Get Started
+            </button>
+          </div>
+        </div>
+
+        {/* Phone with blue circle - fills remaining space */}
+        <div className="relative flex-1 flex items-end justify-center overflow-hidden">
+          {/* Blue circle behind phone */}
+          <div 
+            className="absolute w-[320px] h-[320px] rounded-full pointer-events-none left-1/2 -translate-x-1/2 bottom-[-60px]"
+            style={{
+              background: 'linear-gradient(to bottom, hsl(210 70% 55%) 0%, hsl(210 70% 70%) 30%, hsl(210 60% 85%) 55%, white 70%)'
+            }}
+          ></div>
+
+          {/* Phone image */}
+          <div className="relative z-10">
+            <img
+              src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/phoneHero2.png"
+              alt="Reservet app preview"
+              className="w-[280px] h-auto"
+            />
+            {/* White fade overlay at bottom */}
+            <div 
+              className="absolute bottom-0 left-0 right-0 h-[25%] pointer-events-none"
+              style={{
+                background: 'linear-gradient(to bottom, transparent 0%, white 100%)'
+              }}
+            ></div>
           </div>
         </div>
       </section>
