@@ -1219,7 +1219,9 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                                 )}
                                 <div className="min-w-0 flex-1">
                                   <h4 className="font-medium text-sm truncate">{invite.businesses?.name}</h4>
-                                  <p className="text-xs text-muted-foreground truncate">{invite.businesses?.email}</p>
+                                  <p className="text-xs text-muted-foreground" title={invite.businesses?.email}>
+                                    {invite.businesses?.email?.length > 21 ? `${invite.businesses.email.slice(0, 21)}...` : invite.businesses?.email}
+                                  </p>
                                   {invite.businesses?.category && (
                                     <Badge 
                                       variant="category" 
@@ -1293,7 +1295,9 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                                         )}
                                         <div className="min-w-0 flex-1">
                                           <h4 className="font-medium text-sm truncate">{result.name}</h4>
-                                          <p className="text-xs text-muted-foreground truncate">{result.email}</p>
+                                        <p className="text-xs text-muted-foreground" title={result.email}>
+                                          {result.email?.length > 21 ? `${result.email.slice(0, 21)}...` : result.email}
+                                        </p>
                                           {result.category && (
                                             <Badge 
                                               variant="category" 
@@ -1336,7 +1340,9 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
                                   )}
                                   <div className="min-w-0 flex-1">
                                     <h4 className="font-medium text-sm truncate">{result.name}</h4>
-                                    <p className="text-xs text-muted-foreground truncate">{result.email}</p>
+                                  <p className="text-xs text-muted-foreground" title={result.email}>
+                                    {result.email?.length > 21 ? `${result.email.slice(0, 21)}...` : result.email}
+                                  </p>
                                     {result.category && (
                                       <Badge 
                                         variant="category" 
