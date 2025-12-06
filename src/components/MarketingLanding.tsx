@@ -64,7 +64,7 @@ export function MarketingLanding() {
               <div 
                 className="absolute w-[520px] h-[520px] rounded-full pointer-events-none"
                 style={{
-                  background: 'linear-gradient(to bottom, hsl(210 70% 70%) 0%, hsl(210 70% 70%) 40%, hsl(210 60% 85%) 55%, white 70%)',
+                  background: 'linear-gradient(to bottom, hsl(210 70% 55%) 0%, hsl(210 70% 70%) 30%, hsl(210 60% 85%) 55%, white 70%)',
                   transform: 'translateY(5%)'
                 }}
               ></div>
