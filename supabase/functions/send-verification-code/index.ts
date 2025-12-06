@@ -23,7 +23,7 @@ serve(async (req) => {
 
     // Send verification email
     const { error: emailError } = await resend.emails.send({
-      from: 'Reservet <noreply@resend.dev>',
+      from: 'Reservet <no-reply@reservet.co.uk>',
       to: [email],
       subject: 'Verify your email address',
       html: `
