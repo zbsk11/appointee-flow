@@ -1,11 +1,10 @@
 import { useState, useEffect } from "react";
-import { Plus, Trash2, Clock, Calendar, Zap, TrendingDown, TrendingUp, AlertCircle, Edit, PoundSterling } from "lucide-react";
+import { Plus, Trash2, Clock, Calendar, Zap, TrendingDown, TrendingUp, AlertCircle, Edit } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,6 +19,7 @@ import { getUserBusiness } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface PricingRule {
   id: string;
@@ -37,40 +37,36 @@ interface PricingRule {
 }
 
 const DAYS_OF_WEEK = [
-  { value: 0, label: 'Sunday' },
-  { value: 1, label: 'Monday' },
-  { value: 2, label: 'Tuesday' },
-  { value: 3, label: 'Wednesday' },
-  { value: 4, label: 'Thursday' },
-  { value: 5, label: 'Friday' },
-  { value: 6, label: 'Saturday' },
+  { value: 0, label: 'Sunday', short: 'Sun' },
+  { value: 1, label: 'Monday', short: 'Mon' },
+  { value: 2, label: 'Tuesday', short: 'Tue' },
+  { value: 3, label: 'Wednesday', short: 'Wed' },
+  { value: 4, label: 'Thursday', short: 'Thu' },
+  { value: 5, label: 'Friday', short: 'Fri' },
+  { value: 6, label: 'Saturday', short: 'Sat' },
 ];
 
 const formatTime = (time: string): string => {
   const [hours, minutes] = time.split(':').map(Number);
   const period = hours >= 12 ? 'pm' : 'am';
   const displayHours = hours % 12 || 12;
-  return `${displayHours}:${minutes.toString().padStart(2, '0')} ${period}`;
+  return `${displayHours}:${minutes.toString().padStart(2, '0')}${period}`;
 };
 
 const generateDemoSlots = (rule: PricingRule) => {
   const slots = [];
   const basePrice = 50;
   
-  // Determine the time range to show
   let startHour = 9;
   let endHour = 17;
   
-  // If rule has specific times, center the preview around those times
   if (rule.start_time && rule.end_time) {
     const ruleStartHour = parseInt(rule.start_time.split(':')[0]);
     const ruleEndHour = parseInt(rule.end_time.split(':')[0]);
     
-    // Show 1 hour before rule starts and 1 hour after it ends
     startHour = Math.max(9, ruleStartHour - 1);
     endHour = Math.min(17, ruleEndHour + 1);
     
-    // Ensure we show at least a 4-hour window
     if (endHour - startHour < 4) {
       endHour = Math.min(17, startHour + 4);
     }
@@ -121,6 +117,7 @@ const generateDemoSlots = (rule: PricingRule) => {
 
 export default function SmartPricing() {
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const [business, setBusiness] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [rules, setRules] = useState<PricingRule[]>([]);
@@ -147,7 +144,6 @@ export default function SmartPricing() {
         return;
       }
 
-      // Load services for display
       const { data: servicesData } = await supabase
         .from('services')
         .select('id, name')
@@ -256,12 +252,12 @@ export default function SmartPricing() {
 
   if (loading) {
     return (
-      <div className="p-6 space-y-6">
+      <div className={isMobile ? "p-4 space-y-4" : "p-6 space-y-6"}>
         <div className="animate-pulse space-y-4">
           <div className="h-8 bg-muted rounded w-1/3"></div>
-          <div className="space-y-6">
+          <div className="space-y-4">
             {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="h-32 bg-muted rounded"></div>
+              <div key={i} className="h-24 bg-muted rounded"></div>
             ))}
           </div>
         </div>
@@ -270,279 +266,254 @@ export default function SmartPricing() {
   }
 
   const plan = business?.subscription_plan?.toLowerCase() || 'basic';
-  const hasAccess = plan.includes('premium'); // Only Premium plan has access
+  const hasAccess = plan.includes('premium');
   const hasActiveRules = rules.some(rule => rule.active);
 
-  // Show upgrade message if they don't have access (regardless of whether they have rules)
   if (!hasAccess) {
     return (
-      <div className="p-6 md:p-8 space-y-6 max-w-4xl mx-auto">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-foreground">Smart Pricing</h1>
-            <p className="text-muted-foreground">Dynamic pricing rules for your services</p>
-          </div>
-          <Badge variant="outline" className="bg-green-100 text-green-800 border-green-200 font-medium">
-            Beta
-          </Badge>
-        </div>
-
-        <Card className="bg-gradient-to-br from-orange-50 to-amber-50 border-2 border-orange-200">
-          <CardContent className="pt-6">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center flex-shrink-0">
-                <AlertCircle className="w-6 h-6 text-orange-600" />
+      <div className={isMobile ? "w-full pb-8" : "p-6 w-full"}>
+        <div className="max-w-3xl mx-auto space-y-4">
+          <div className={`flex items-center justify-between ${isMobile ? 'px-4 pt-4' : ''}`}>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className={isMobile ? "text-xl font-bold" : "text-2xl font-bold"}>Smart Pricing</h1>
+                <Badge variant="secondary" className="text-[10px] h-5">Beta</Badge>
               </div>
-              <div className="flex-1">
-                <h3 className="font-semibold text-orange-900 mb-2">Premium Feature</h3>
-                <p className="text-sm text-orange-800 mb-4">
-                  Smart Pricing is available on Premium plans. Upgrade your plan to access dynamic pricing features and optimize your revenue with time-based pricing, day-of-week surcharges, and more.
-                </p>
-                {hasActiveRules && (
-                  <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md">
-                    <p className="text-sm text-red-800 font-medium">
-                      ⚠️ You have existing pricing rules that are currently inactive. Upgrade to reactivate them.
-                    </p>
-                  </div>
-                )}
-                <Button 
-                  variant="outline"
-                  className="bg-background border-2 border-orange-500 text-orange-600 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-600"
-                  onClick={() => navigate('/portal/upgrade')}
-                >
-                  Upgrade to Premium
-                </Button>
-              </div>
+              <p className="text-sm text-muted-foreground mt-0.5">Dynamic pricing rules</p>
             </div>
-          </CardContent>
-        </Card>
+          </div>
 
-      <Card className="border border-border rounded-2xl hover:shadow-lg transition-shadow">
-          <CardHeader>
-            <CardTitle className="text-lg font-semibold">What is Smart Pricing?</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4 text-sm text-muted-foreground">
-            <p>Smart Pricing allows you to automatically adjust service prices based on various factors:</p>
-            <ul className="space-y-2 ml-4">
-              <li className="flex items-start gap-2">
-                <Clock className="w-4 h-4 mt-0.5 text-foreground" />
-                <span><strong className="text-foreground">Time-Based:</strong> Charge more during peak hours</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Calendar className="w-4 h-4 mt-0.5 text-foreground" />
-                <span><strong className="text-foreground">Day-of-Week:</strong> Weekend surcharges or weekday discounts</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Zap className="w-4 h-4 mt-0.5 text-foreground" />
-                <span><strong className="text-foreground">Last-Minute:</strong> Discounts to fill empty slots</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <TrendingUp className="w-4 h-4 mt-0.5 text-foreground" />
-                <span><strong className="text-foreground">Demand-Based:</strong> Auto surge pricing when busy</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <TrendingDown className="w-4 h-4 mt-0.5 text-foreground" />
-                <span><strong className="text-foreground">Off-Peak:</strong> Attract customers during quiet times</span>
-              </li>
-            </ul>
-          </CardContent>
-        </Card>
+          <div className={isMobile ? 'px-4 space-y-4' : 'space-y-4'}>
+            <Card className="border-border bg-muted/30">
+              <CardContent className="p-4">
+                <div className="flex gap-3">
+                  <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center shrink-0">
+                    <AlertCircle className="w-5 h-5 text-primary" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-medium text-sm mb-1">Premium Feature</h3>
+                    <p className="text-xs text-muted-foreground mb-3">
+                      Upgrade to Premium to access dynamic pricing and optimize your revenue.
+                    </p>
+                    <Button size="sm" onClick={() => navigate('/portal/upgrade')}>
+                      Upgrade to Premium
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-border">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-medium">What is Smart Pricing?</CardTitle>
+              </CardHeader>
+              <CardContent className="pt-0 space-y-2">
+                {[
+                  { icon: Clock, label: 'Time-Based', desc: 'Peak hour pricing' },
+                  { icon: Calendar, label: 'Day-of-Week', desc: 'Weekend surcharges' },
+                  { icon: Zap, label: 'Last-Minute', desc: 'Fill empty slots' },
+                  { icon: TrendingUp, label: 'Demand-Based', desc: 'Auto surge pricing' },
+                  { icon: TrendingDown, label: 'Off-Peak', desc: 'Quiet time discounts' },
+                ].map(({ icon: Icon, label, desc }) => (
+                  <div key={label} className="flex items-center gap-2.5 text-xs">
+                    <Icon className="w-3.5 h-3.5 text-muted-foreground" />
+                    <span className="font-medium">{label}:</span>
+                    <span className="text-muted-foreground">{desc}</span>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Smart Pricing</h1>
-            <Badge variant="outline" className="bg-green-100 text-green-800 border-green-200 font-medium">
-              Beta
-            </Badge>
+    <div className={isMobile ? "w-full pb-8" : "p-6 w-full"}>
+      <div className="max-w-3xl mx-auto space-y-4">
+        {/* Header */}
+        <div className={`flex items-center justify-between gap-2 ${isMobile ? 'px-4 pt-4' : ''}`}>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h1 className={isMobile ? "text-xl font-bold" : "text-2xl font-bold"}>Smart Pricing</h1>
+              <Badge variant="secondary" className="text-[10px] h-5">Beta</Badge>
+            </div>
+            <p className="text-sm text-muted-foreground mt-0.5">Manage dynamic pricing rules</p>
           </div>
-          <p className="text-sm sm:text-base text-muted-foreground mt-1">Manage dynamic pricing rules for your services</p>
+          <Button size={isMobile ? "sm" : "default"} onClick={() => navigate('/portal/pricing/add')}>
+            <Plus className="w-4 h-4 mr-1.5" />
+            Add
+          </Button>
         </div>
-        <Button onClick={() => navigate('/portal/pricing/add')}>
-          <Plus className="w-4 h-4 mr-2" />
-          Add Rule
-        </Button>
-      </div>
 
-      <Card className="border border-border rounded-2xl hover:shadow-lg transition-shadow">
-        <CardContent className="pt-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <Label className="text-sm sm:text-base font-semibold text-foreground">Enable Smart Pricing</Label>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                Apply dynamic pricing rules to your services
-              </p>
-            </div>
-            <Switch checked={smartPricingEnabled} onCheckedChange={toggleGlobalSmartPricing} />
-          </div>
-        </CardContent>
-      </Card>
+        <div className={`space-y-3 ${isMobile ? 'px-4' : ''}`}>
+          {/* Global Toggle */}
+          <Card className="border-border">
+            <CardContent className="p-3">
+              <div className="flex items-center justify-between">
+                <div className="min-w-0">
+                  <Label className="text-sm font-medium">Enable Smart Pricing</Label>
+                  <p className="text-xs text-muted-foreground">Apply rules to your services</p>
+                </div>
+                <Switch checked={smartPricingEnabled} onCheckedChange={toggleGlobalSmartPricing} />
+              </div>
+            </CardContent>
+          </Card>
 
-      {rules.length === 0 ? (
-        <Card className="border border-border rounded-2xl hover:shadow-lg transition-shadow bg-muted/30">
-          <CardContent className="py-16 text-center">
-            <div className="w-20 h-20 rounded-full bg-muted mx-auto mb-4 flex items-center justify-center">
-              <Zap className="w-10 h-10 text-muted-foreground" />
-            </div>
-            <h3 className="text-xl font-bold text-foreground mb-2">No pricing rules yet</h3>
-            <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-              Create your first dynamic pricing rule to optimize revenue. Set up time-based pricing, day-of-week surcharges, last-minute discounts, and more.
-            </p>
-            <Button onClick={() => navigate('/portal/pricing/add')}>
-              <Plus className="w-4 h-4 mr-2" />
-              Create Your First Rule
-            </Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="space-y-6">
-          <h2 className="text-lg sm:text-xl font-bold text-foreground mb-2">Active Rules</h2>
-          {rules.map((rule) => {
-            const Icon = getRuleIcon(rule);
-            const demoSlots = generateDemoSlots(rule);
-            const { modifier, direction } = getRuleDescription(rule);
-            const isExpanded = expandedRules.has(rule.id);
-            const visibleSlots = isExpanded ? demoSlots : demoSlots.slice(0, 16);
-            const hasMoreSlots = demoSlots.length > 16;
-            
-            return (
-              <Card key={rule.id} className="border border-border rounded-2xl hover:shadow-lg transition-shadow">
-                <CardContent className="p-6 md:p-8">
-                  <div className="space-y-6">
-                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6">
-                      <div className="flex items-start gap-5 flex-1">
-                        <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
-                          <Icon className="w-5 h-5 text-primary" />
-                        </div>
-                        <div className="flex-1 min-w-0 space-y-4">
-                          <div>
-                            <div className="flex items-center gap-2 flex-wrap mb-3">
-                              <Badge 
-                                variant={rule.active ? "default" : "outline"} 
-                                className="text-xs font-semibold"
-                              >
-                                {rule.active ? 'Active' : 'Inactive'}
-                              </Badge>
-                              <Badge 
-                                variant="outline" 
-                                className={`text-xs font-semibold ${
-                                  direction === 'increase' 
-                                    ? 'border-green-200 bg-green-50 text-green-700' 
-                                    : 'border-orange-200 bg-orange-50 text-orange-700'
-                                }`}
-                              >
-                                {direction === 'increase' ? '↑' : '↓'} {modifier}
-                              </Badge>
+          {/* Rules List */}
+          {rules.length === 0 ? (
+            <Card className="border-dashed">
+              <CardContent className="py-10 text-center">
+                <div className="w-12 h-12 mx-auto mb-3 bg-muted rounded-full flex items-center justify-center">
+                  <Zap className="w-6 h-6 text-muted-foreground" />
+                </div>
+                <h3 className="text-base font-medium mb-1">No pricing rules yet</h3>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Create your first dynamic pricing rule
+                </p>
+                <Button size="sm" onClick={() => navigate('/portal/pricing/add')}>
+                  <Plus className="w-4 h-4 mr-1.5" />
+                  Create Rule
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-2">
+              <h2 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                Rules ({rules.length})
+              </h2>
+              {rules.map((rule) => {
+                const Icon = getRuleIcon(rule);
+                const demoSlots = generateDemoSlots(rule);
+                const { modifier, direction } = getRuleDescription(rule);
+                const isExpanded = expandedRules.has(rule.id);
+                const visibleSlots = isExpanded ? demoSlots : demoSlots.slice(0, isMobile ? 8 : 16);
+                const hasMoreSlots = demoSlots.length > (isMobile ? 8 : 16);
+                
+                return (
+                  <Card key={rule.id} className="border-border">
+                    <CardContent className={isMobile ? "p-3" : "p-4"}>
+                      <div className="space-y-3">
+                        {/* Rule Header */}
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-start gap-2.5 flex-1 min-w-0">
+                            <div className={`${isMobile ? 'w-8 h-8' : 'w-9 h-9'} rounded-lg bg-primary/10 flex items-center justify-center shrink-0`}>
+                              <Icon className={`${isMobile ? 'w-4 h-4' : 'w-4.5 h-4.5'} text-primary`} />
                             </div>
-                            <p className="text-sm sm:text-base font-bold text-foreground">
-                              {getServiceName(rule.service_id)}
-                            </p>
-                          </div>
-                          
-                          {rule.start_time && rule.end_time && (
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs sm:text-sm">
-                              <div className="flex items-center gap-1.5 text-muted-foreground">
-                                <Clock className="w-4 h-4" />
-                                <span className="font-medium">
-                                  {formatTime(rule.start_time)} - {formatTime(rule.end_time)}
-                                </span>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap mb-1">
+                                <Badge 
+                                  variant={rule.active ? "default" : "outline"} 
+                                  className="text-[10px] h-5"
+                                >
+                                  {rule.active ? 'Active' : 'Off'}
+                                </Badge>
+                                <Badge 
+                                  variant="outline" 
+                                  className={`text-[10px] h-5 ${
+                                    direction === 'increase' 
+                                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700' 
+                                      : 'border-amber-200 bg-amber-50 text-amber-700'
+                                  }`}
+                                >
+                                  {direction === 'increase' ? '↑' : '↓'} {modifier}
+                                </Badge>
                               </div>
-                              {rule.day_of_week !== null && (
-                                <div className="flex items-center gap-1.5 text-muted-foreground">
-                                  <Calendar className="w-4 h-4" />
-                                  <span className="font-medium">
-                                    {DAYS_OF_WEEK.find(d => d.value === rule.day_of_week)?.label}
+                              <p className="text-sm font-medium truncate">
+                                {getServiceName(rule.service_id)}
+                              </p>
+                              {rule.start_time && rule.end_time && (
+                                <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
+                                  <span>{formatTime(rule.start_time)} - {formatTime(rule.end_time)}</span>
+                                  <span>•</span>
+                                  <span>
+                                    {rule.day_of_week !== null 
+                                      ? DAYS_OF_WEEK.find(d => d.value === rule.day_of_week)?.short
+                                      : 'All days'
+                                    }
                                   </span>
                                 </div>
                               )}
-                              {rule.day_of_week === null && (
-                                <div className="flex items-center gap-1.5 text-muted-foreground">
-                                  <Calendar className="w-4 h-4" />
-                                  <span className="font-medium">All days</span>
-                                </div>
-                              )}
                             </div>
-                          )}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3 flex-shrink-0">
-                        <Switch
-                          checked={rule.active}
-                          onCheckedChange={() => toggleRuleActive(rule.id, rule.active)}
-                        />
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => navigate(`/portal/pricing/add?id=${rule.id}`)}
-                        >
-                          <Edit className="w-4 h-4 text-muted-foreground" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleDeleteClick(rule.id)}
-                        >
-                          <Trash2 className="w-4 h-4 text-muted-foreground" />
-                        </Button>
-                      </div>
-                    </div>
-
-                    {rule.start_time && rule.end_time && (
-                      <div className="bg-gradient-to-br from-muted/30 to-muted/50 rounded-xl p-3 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
-                          <div className="flex items-center gap-2">
-                            <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                            <p className="text-sm font-semibold text-foreground">Live Preview</p>
                           </div>
-                          {hasMoreSlots && (
+                          
+                          <div className="flex items-center gap-1 shrink-0">
+                            <Switch
+                              checked={rule.active}
+                              onCheckedChange={() => toggleRuleActive(rule.id, rule.active)}
+                            />
                             <Button
                               variant="ghost"
-                              size="sm"
-                              onClick={() => toggleExpandRule(rule.id)}
-                              className="text-xs"
+                              size="icon"
+                              onClick={() => navigate(`/portal/pricing/add?id=${rule.id}`)}
+                              className="h-8 w-8"
                             >
-                              {isExpanded ? 'Show Less' : `Show All ${demoSlots.length} Slots`}
+                              <Edit className="w-3.5 h-3.5" />
                             </Button>
-                          )}
-                        </div>
-                        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2 sm:gap-3">
-                          {visibleSlots.map((slot, idx) => (
-                            <div
-                              key={idx}
-                              className={`relative text-center p-2 sm:p-2.5 rounded-lg transition-all ${
-                                slot.isAffected
-                                  ? 'bg-background border-2 border-orange-500 shadow-sm'
-                                  : 'bg-muted border border-border'
-                              }`}
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleDeleteClick(rule.id)}
+                              className="h-8 w-8 text-muted-foreground hover:text-destructive"
                             >
-                              <div className="text-[10px] sm:text-xs font-semibold text-foreground">
-                                {formatTime(slot.time)}
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </Button>
+                          </div>
+                        </div>
+
+                        {/* Preview Grid */}
+                        {rule.start_time && rule.end_time && (
+                          <div className="bg-muted/50 rounded-lg p-2.5">
+                            <div className="flex items-center justify-between mb-2">
+                              <div className="flex items-center gap-1.5">
+                                <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                                <span className="text-[10px] font-medium text-muted-foreground">Preview</span>
                               </div>
-                              {slot.isAffected && slot.adjustment && (
-                                <div className="absolute -top-1.5 -right-1.5 bg-orange-500 text-white text-[8px] sm:text-[10px] font-bold px-1 sm:px-1.5 py-0.5 rounded-full shadow-md">
-                                  {slot.adjustment}
-                                </div>
+                              {hasMoreSlots && (
+                                <button
+                                  onClick={() => toggleExpandRule(rule.id)}
+                                  className="text-[10px] text-primary hover:underline"
+                                >
+                                  {isExpanded ? 'Less' : `All ${demoSlots.length}`}
+                                </button>
                               )}
                             </div>
-                          ))}
-                        </div>
-                        <p className="text-[10px] sm:text-xs text-muted-foreground mt-2 sm:mt-3 text-center">
-                          {demoSlots.filter(s => s.isAffected).length} slot(s) affected • Base price: £50
-                        </p>
+                            <div className={`grid gap-1.5 ${isMobile ? 'grid-cols-4' : 'grid-cols-8'}`}>
+                              {visibleSlots.map((slot, idx) => (
+                                <div
+                                  key={idx}
+                                  className={`relative text-center py-1.5 px-1 rounded transition-all ${
+                                    slot.isAffected
+                                      ? 'bg-background border border-primary/50'
+                                      : 'bg-background/50 border border-transparent'
+                                  }`}
+                                >
+                                  <div className="text-[10px] font-medium">
+                                    {formatTime(slot.time)}
+                                  </div>
+                                  {slot.isAffected && slot.adjustment && (
+                                    <div className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[8px] font-bold px-1 rounded-full">
+                                      {slot.adjustment}
+                                    </div>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                            <p className="text-[10px] text-muted-foreground mt-2 text-center">
+                              {demoSlots.filter(s => s.isAffected).length} slots affected
+                            </p>
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
         </div>
-      )}
+      </div>
 
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
