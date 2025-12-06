@@ -84,9 +84,10 @@ export const ShoutoutModal = ({
   return (
     <Dialog open={isOpen} onOpenChange={canClose ? handleClose : undefined}>
       <DialogContent 
-        className="sm:max-w-md p-0 overflow-hidden border-0 shadow-2xl"
+        className="sm:max-w-md p-0 overflow-hidden border-0 shadow-2xl rounded-2xl"
         onPointerDownOutside={handlePointerDownOutside}
         onEscapeKeyDown={handleEscapeKeyDown}
+        hideCloseButton
       >
         {/* Header with gradient */}
         <div className="relative bg-gradient-to-br from-primary/10 via-primary/5 to-background pt-8 pb-6 px-6">
