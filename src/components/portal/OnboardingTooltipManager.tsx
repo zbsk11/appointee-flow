@@ -9,6 +9,7 @@ interface TooltipConfig {
   targetSelector: string;
   message: string;
   position?: 'top' | 'bottom' | 'left' | 'right';
+  order: number; // Order in sequence
 }
 
 interface StepTooltipConfig {
@@ -27,12 +28,21 @@ const TOOLTIP_CONFIGS: StepTooltipConfig[] = [
         targetSelector: '[data-onboarding="logo-upload"]',
         message: 'Upload your logo here',
         position: 'right',
+        order: 1,
       },
       {
         id: 'cover-upload',
         targetSelector: '[data-onboarding="cover-upload"]',
         message: 'Add a cover image for your booking page',
         position: 'bottom',
+        order: 2,
+      },
+      {
+        id: 'image-upload',
+        targetSelector: '[data-onboarding="image-upload"]',
+        message: 'Add at least one image of your business',
+        position: 'bottom',
+        order: 3,
       },
     ],
   },
@@ -45,6 +55,7 @@ const TOOLTIP_CONFIGS: StepTooltipConfig[] = [
         targetSelector: '[data-onboarding="add-service"]',
         message: 'Create a new service',
         position: 'bottom',
+        order: 1,
       },
     ],
   },
@@ -57,6 +68,7 @@ const TOOLTIP_CONFIGS: StepTooltipConfig[] = [
         targetSelector: '[data-onboarding="confirm-hours"]',
         message: 'Confirm your opening hours are correct',
         position: 'top',
+        order: 1,
       },
     ],
   },
@@ -69,6 +81,7 @@ const TOOLTIP_CONFIGS: StepTooltipConfig[] = [
         targetSelector: '[data-onboarding="confirm-settings"]',
         message: 'Review and confirm your booking settings',
         position: 'top',
+        order: 1,
       },
     ],
   },
@@ -81,6 +94,7 @@ const TOOLTIP_CONFIGS: StepTooltipConfig[] = [
         targetSelector: '[data-onboarding="copy-link"]',
         message: 'Copy your booking link to share with customers',
         position: 'bottom',
+        order: 1,
       },
     ],
   },
@@ -126,6 +140,12 @@ export default function OnboardingTooltipManager() {
 
         if (!business) return;
 
+        // Check for business images
+        const { data: images } = await supabase
+          .from('business_images')
+          .select('id')
+          .eq('business_id', business.id);
+
         const completed = new Set<string>();
 
         // Check if logo exists
@@ -136,6 +156,11 @@ export default function OnboardingTooltipManager() {
         // Check if cover image exists
         if (business.cover_image_url) {
           completed.add('cover-upload');
+        }
+
+        // Check if at least one business image exists
+        if (images && images.length > 0) {
+          completed.add('image-upload');
         }
 
         setCompletedItems(completed);
@@ -169,23 +194,26 @@ export default function OnboardingTooltipManager() {
     setDismissedTooltips(prev => new Set([...prev, tooltipId]));
   };
 
-  // Filter out tooltips for items that are already completed
-  const activeTooltips = config.tooltips.filter(
-    tooltip => !completedItems.has(tooltip.id) && !dismissedTooltips.has(tooltip.id)
-  );
+  // Filter out completed and dismissed tooltips, then sort by order
+  const remainingTooltips = config.tooltips
+    .filter(tooltip => !completedItems.has(tooltip.id) && !dismissedTooltips.has(tooltip.id))
+    .sort((a, b) => a.order - b.order);
+
+  // Only show the first remaining tooltip (one at a time)
+  const activeTooltip = remainingTooltips[0];
+
+  if (!activeTooltip) {
+    return null;
+  }
 
   return (
-    <>
-      {activeTooltips.map(tooltip => (
-        <OnboardingTooltip
-          key={tooltip.id}
-          targetSelector={tooltip.targetSelector}
-          message={tooltip.message}
-          position={tooltip.position}
-          show={true}
-          onDismiss={() => handleDismiss(tooltip.id)}
-        />
-      ))}
-    </>
+    <OnboardingTooltip
+      key={activeTooltip.id}
+      targetSelector={activeTooltip.targetSelector}
+      message={activeTooltip.message}
+      position={activeTooltip.position}
+      show={true}
+      onDismiss={() => handleDismiss(activeTooltip.id)}
+    />
   );
 }
