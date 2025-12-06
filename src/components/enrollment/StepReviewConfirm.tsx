@@ -89,7 +89,7 @@ export function StepReviewConfirm() {
       
       const { error: signInError } = await supabase.auth.signInWithPassword({
         email: businessData.email || data.email,
-        password: "password"
+        password: data.password || businessData.password
       });
 
       if (signInError) {
