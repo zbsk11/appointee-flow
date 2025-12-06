@@ -18,32 +18,24 @@ export function MarketingLanding() {
       <MarketingNavigation />
 
       {/* Desktop Hero Section - Hidden on mobile */}
-      <section className="relative overflow-hidden pt-20 md:pt-24 pb-0 px-6 md:px-8 hidden md:block">
-        {/* Freeform light blue gradient - shifted right, stretched from bottom */}
-        <div 
-          className="absolute left-[60%] bottom-0 -translate-x-1/2 w-[70%] h-full pointer-events-none opacity-85 blur-[80px] z-10"
-          style={{
-            background: 'radial-gradient(ellipse 60% 50% at 45% 80%, #a8d5ff, #c5e4ff 40%, transparent 70%)',
-            transform: 'translateX(-50%) rotate(-15deg)'
-          }}
-        ></div>
-
+      <section className="relative overflow-hidden pt-28 md:pt-36 pb-16 md:pb-24 px-6 md:px-8 hidden md:block min-h-[85vh]">
         <div className="relative max-w-7xl mx-auto z-20">
-          <div className="flex flex-col lg:flex-row items-end justify-between gap-8 lg:gap-16">
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-16">
             {/* LEFT TEXT */}
-            <div className="relative max-w-xl w-full lg:w-auto pb-8 lg:pb-12">
+            <div className="relative max-w-xl w-full lg:w-auto">
               <h1 
-                className="text-[1.75rem] sm:text-5xl lg:text-6xl font-semibold leading-[1.15] mb-6"
+                className="text-[1.75rem] sm:text-4xl lg:text-[3.25rem] font-normal leading-[1.3] tracking-[-0.01em] mb-6 text-[#1A1A1A]"
                 style={{
                   fontFamily: "var(--font-twklausanne), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
                 }}
               >
-                Beautifully Designed <br />
-                Powerfully Built
+                The booking platform<br />
+                built for beauty<br />
+                professionals.
               </h1>
 
-              <p className="text-sm md:text-base text-[#6A6A6A] leading-relaxed mb-8">
-                Everything your current tools leave out crafted together in one platform.
+              <p className="text-sm md:text-base text-[#6A6A6A] leading-[1.8] mb-10 max-w-md">
+                Manage appointments, accept payments, and grow your business—all from one beautifully simple platform.
               </p>
 
               {/* Email Input + CTA Container */}
@@ -64,20 +56,35 @@ export function MarketingLanding() {
               </div>
             </div>
 
-            {/* RIGHT PHONE ASSET - anchored to bottom */}
-            <div className="relative lg:translate-x-8 self-end">
-              {/* Local radial glow behind phone only */}
+            {/* RIGHT PHONE ASSET - with faded circle behind */}
+            <div className="relative lg:translate-x-8 flex items-center justify-center">
+              {/* Faded circle behind phone */}
               <div 
-                className="absolute inset-[-15%] opacity-70 blur-2xl pointer-events-none"
+                className="absolute w-[420px] h-[420px] rounded-full pointer-events-none"
                 style={{
-                  background: 'radial-gradient(circle, #c8ffe8, transparent 60%)'
+                  background: 'radial-gradient(circle at 50% 40%, hsl(210 80% 65% / 0.5), hsl(210 80% 75% / 0.3) 50%, transparent 70%)',
+                  filter: 'blur(20px)',
+                  transform: 'translateY(10%)'
+                }}
+              ></div>
+              
+              {/* Fade to white at bottom */}
+              <div 
+                className="absolute bottom-0 left-0 right-0 h-32 pointer-events-none z-10"
+                style={{
+                  background: 'linear-gradient(to bottom, transparent 0%, white 100%)'
                 }}
               ></div>
 
               <img
                 src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/phoneHero.png"
                 alt="Reservet app preview"
-                className="relative w-[50vw] sm:w-[320px] lg:w-[380px] h-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.12)]"
+                className="relative w-[50vw] sm:w-[320px] lg:w-[400px] h-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.12)]"
+                style={{
+                  transform: 'scaleX(-1)',
+                  maskImage: 'linear-gradient(to bottom, black 75%, transparent 100%)',
+                  WebkitMaskImage: 'linear-gradient(to bottom, black 75%, transparent 100%)'
+                }}
               />
             </div>
           </div>
