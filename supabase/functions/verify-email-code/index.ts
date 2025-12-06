@@ -80,15 +80,14 @@ const handler = async (req: Request): Promise<Response> => {
     let authUser;
     if (existingUser) {
       console.log("User already exists:", existingUser.id);
-      // Update existing user metadata
+      // Just confirm email for existing users - don't touch password
       const { data: updatedUser, error: updateError } = await supabase.auth.admin.updateUserById(
         existingUser.id,
         {
-          password: "password", // Reset to default password
           email_confirm: true, // Confirm email for existing users
           user_metadata: {
+            ...existingUser.user_metadata,
             full_name: businessData.businessName,
-            needs_password_change: true
           }
         }
       );
@@ -99,16 +98,16 @@ const handler = async (req: Request): Promise<Response> => {
       }
 
       authUser = { user: updatedUser.user };
-      console.log("Existing user updated successfully:", authUser.user.id);
+      console.log("Existing user email confirmed:", authUser.user.id);
     } else {
-      // Create new user account with default password
+      // Create new user account - this shouldn't happen in normal flow
+      // as user should be created in StepContactBooking with their password
       const { data: newUser, error: authError } = await supabase.auth.admin.createUser({
         email: businessData.email,
-        password: "password", // Default password
+        password: businessData.password || "TemporaryPassword123!", // Use provided password or temp
         email_confirm: true,
         user_metadata: {
           full_name: businessData.businessName,
-          needs_password_change: true
         }
       });
 
