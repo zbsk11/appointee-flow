@@ -107,7 +107,7 @@ export default function OnboardingTooltipManager() {
     setDismissedTooltips(new Set());
   }, [currentStepIndex]);
 
-  // Check which profile items are already completed
+  // Check which profile items are already completed - with real-time updates
   useEffect(() => {
     const checkCompletedItems = async () => {
       if (currentStep?.id !== 'profile-images') return;
@@ -145,6 +145,11 @@ export default function OnboardingTooltipManager() {
     };
 
     checkCompletedItems();
+
+    // Poll for changes to detect uploads in real-time
+    const interval = setInterval(checkCompletedItems, 1000);
+
+    return () => clearInterval(interval);
   }, [currentStep?.id, location.pathname]);
 
   if (isLoading || isOnboardingComplete || !currentStep || !isReady) {
