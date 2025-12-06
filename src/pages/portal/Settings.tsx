@@ -12,9 +12,12 @@ import { getUserBusiness } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+import OnboardingGuide from "@/components/portal/OnboardingGuide";
+import { useOnboarding } from "@/hooks/useOnboarding";
 
 export default function Settings() {
   const navigate = useNavigate();
+  const { markStepComplete } = useOnboarding();
   const [business, setBusiness] = useState<any>(null);
   const [shop, setShop] = useState<any>(null);
   const [shopMembersCount, setShopMembersCount] = useState(0);
@@ -224,6 +227,15 @@ export default function Settings() {
 
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-4 md:space-y-6 max-w-7xl mx-auto">
+      {/* Onboarding Guide */}
+      <OnboardingGuide 
+        stepId="booking-settings" 
+        showConfirmButton 
+        confirmButtonText="Confirm Settings"
+      >
+        <p>Review your booking settings below: minimum notice period, time slot intervals, and cancellation/reschedule deadlines. These are set to sensible defaults. Adjust if needed, then confirm to proceed.</p>
+      </OnboardingGuide>
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

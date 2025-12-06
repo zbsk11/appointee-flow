@@ -12,9 +12,12 @@ import { getUserBusiness, uploadBusinessLogo, uploadBusinessCoverImage, uploadBu
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import ShopManagement from "@/components/portal/ShopManagement";
+import OnboardingGuide from "@/components/portal/OnboardingGuide";
+import { useOnboarding } from "@/hooks/useOnboarding";
 
 export default function Profile() {
   const navigate = useNavigate();
+  const { markStepComplete, steps } = useOnboarding();
   const [business, setBusiness] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -130,6 +133,11 @@ export default function Profile() {
         // Load business images
         const images = await getBusinessImages(businessData.id);
         setBusinessImages(images);
+        
+        // Check if profile images onboarding step is complete
+        if (businessData.logo_url && businessData.cover_image_url && images.length > 0) {
+          markStepComplete('profile-images');
+        }
       }
     } catch (error) {
       console.error('Error loading business profile:', error);
@@ -267,6 +275,11 @@ export default function Profile() {
       const images = await getBusinessImages(business.id);
       setBusinessImages(images);
       toast.success("Image uploaded successfully");
+      
+      // Check if onboarding step is now complete
+      if (business.logo_url && business.cover_image_url && images.length > 0) {
+        markStepComplete('profile-images');
+      }
     } catch (error) {
       console.error('Error uploading image:', error);
       toast.error("Failed to upload image");
@@ -342,6 +355,18 @@ export default function Profile() {
 
   return (
     <div className="p-4 sm:p-6 md:p-6 space-y-6 md:space-y-6 max-w-5xl mx-auto w-full overflow-x-hidden">
+      {/* Onboarding Guide */}
+      <OnboardingGuide stepId="profile-images">
+        <div className="space-y-2">
+          <p><strong>Required:</strong></p>
+          <ul className="list-disc list-inside space-y-1 text-sm">
+            <li>Upload your <strong>business logo</strong> - this appears next to your business name</li>
+            <li>Add a <strong>cover image</strong> - displayed on your booking page header</li>
+            <li>Upload at least <strong>one business image</strong> - showcases your work or space</li>
+          </ul>
+        </div>
+      </OnboardingGuide>
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>

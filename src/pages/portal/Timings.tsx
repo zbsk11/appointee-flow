@@ -8,6 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { UnsavedChangesPopup } from "@/components/ui/unsaved-changes-popup";
 import { getUserBusiness, getBusinessOpeningHours, updateOpeningHours } from "@/lib/portal-queries";
 import { toast } from "sonner";
+import OnboardingGuide from "@/components/portal/OnboardingGuide";
+import { useOnboarding } from "@/hooks/useOnboarding";
 
 const DAYS = [
   { value: 1, label: "Monday" },
@@ -37,6 +39,7 @@ interface DaySchedule {
 
 export default function Timings() {
   const isMobile = useIsMobile();
+  const { markStepComplete } = useOnboarding();
   const [business, setBusiness] = useState<any>(null);
   const [schedule, setSchedule] = useState<DaySchedule[]>(
     DAYS.map(day => ({
@@ -193,8 +196,19 @@ export default function Timings() {
   return (
     <div className={isMobile ? "w-full pb-32" : "p-6 w-full"}>
       <div className="max-w-3xl mx-auto space-y-4">
-        {/* Header */}
+        {/* Onboarding Guide */}
         <div className={`${isMobile ? 'px-4 pt-4' : ''}`}>
+          <OnboardingGuide 
+            stepId="opening-hours" 
+            showConfirmButton 
+            confirmButtonText="Confirm Opening Hours"
+          >
+            <p>Review your opening hours below. Toggle days on/off and adjust times as needed. When you're happy with your schedule, click confirm to proceed.</p>
+          </OnboardingGuide>
+        </div>
+
+        {/* Header */}
+        <div className={`${isMobile ? 'px-4' : 'pt-0'}`}>
           <h1 className={isMobile ? "text-xl font-bold" : "text-2xl font-bold"}>Opening Hours</h1>
           <p className="text-muted-foreground text-sm mt-1">Set your weekly availability</p>
         </div>
