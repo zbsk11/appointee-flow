@@ -13,6 +13,7 @@ interface ShoutoutModalProps {
   businessName: string;
   durationSeconds: number;
   isReplay?: boolean;
+  forceWaitTimer?: boolean;
 }
 
 export const ShoutoutModal = ({
@@ -24,26 +25,28 @@ export const ShoutoutModal = ({
   businessName,
   durationSeconds,
   isReplay = false,
+  forceWaitTimer = true,
 }: ShoutoutModalProps) => {
   const [timeLeft, setTimeLeft] = useState(durationSeconds);
-  const [canClose, setCanClose] = useState(isReplay);
+  // If forceWaitTimer is false, allow closing immediately
+  const [canClose, setCanClose] = useState(isReplay || !forceWaitTimer);
 
   // Reset state when modal opens
   useEffect(() => {
     if (!isOpen) return;
     
-    if (isReplay) {
+    if (isReplay || !forceWaitTimer) {
       setCanClose(true);
-      setTimeLeft(0);
+      setTimeLeft(forceWaitTimer ? 0 : durationSeconds);
     } else {
       setTimeLeft(durationSeconds);
       setCanClose(false);
     }
-  }, [isOpen, durationSeconds, isReplay]);
+  }, [isOpen, durationSeconds, isReplay, forceWaitTimer]);
 
-  // Countdown timer
+  // Countdown timer - only run if forceWaitTimer is true
   useEffect(() => {
-    if (!isOpen || isReplay || canClose) return;
+    if (!isOpen || isReplay || canClose || !forceWaitTimer) return;
 
     const interval = setInterval(() => {
       setTimeLeft((prev) => {
@@ -57,9 +60,9 @@ export const ShoutoutModal = ({
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [isOpen, isReplay, canClose]);
+  }, [isOpen, isReplay, canClose, forceWaitTimer]);
 
-  const progressValue = isReplay || canClose ? 100 : ((durationSeconds - timeLeft) / durationSeconds) * 100;
+  const progressValue = isReplay || canClose || !forceWaitTimer ? 100 : ((durationSeconds - timeLeft) / durationSeconds) * 100;
 
   const handleClose = useCallback(() => {
     if (canClose) {
@@ -153,7 +156,7 @@ export const ShoutoutModal = ({
 
         {/* Footer with timer or close button */}
         <div className="px-6 pb-6 space-y-3">
-          {!isReplay && !canClose && (
+          {!isReplay && !canClose && forceWaitTimer && (
             <div className="space-y-2">
               <Progress value={progressValue} className="w-full h-2" />
               <p className="text-xs text-muted-foreground text-center">

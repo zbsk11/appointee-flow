@@ -1588,6 +1588,7 @@ export type Database = {
           display_duration_seconds: number
           enabled: boolean
           end_time: string
+          force_wait_timer: boolean
           id: string
           message: string
           show_replay_button: boolean
@@ -1602,6 +1603,7 @@ export type Database = {
           display_duration_seconds?: number
           enabled?: boolean
           end_time: string
+          force_wait_timer?: boolean
           id?: string
           message: string
           show_replay_button?: boolean
@@ -1616,6 +1618,7 @@ export type Database = {
           display_duration_seconds?: number
           enabled?: boolean
           end_time?: string
+          force_wait_timer?: boolean
           id?: string
           message?: string
           show_replay_button?: boolean

@@ -29,6 +29,7 @@ export default function Shoutouts() {
     displayDuration: 10,
     showReplayButton: true,
     autoOpenEveryVisit: false,
+    forceWaitTimer: true,
   });
   
   const [originalShoutout, setOriginalShoutout] = useState({
@@ -41,6 +42,7 @@ export default function Shoutouts() {
     displayDuration: 10,
     showReplayButton: true,
     autoOpenEveryVisit: false,
+    forceWaitTimer: true,
   });
 
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
@@ -84,6 +86,7 @@ export default function Shoutouts() {
           displayDuration: data.display_duration_seconds,
           showReplayButton: data.show_replay_button,
           autoOpenEveryVisit: data.auto_open_every_visit,
+          forceWaitTimer: (data as any).force_wait_timer ?? true,
         };
         setShoutout(loadedShoutout);
         setOriginalShoutout(loadedShoutout);
@@ -152,6 +155,7 @@ export default function Shoutouts() {
         display_duration_seconds: shoutout.displayDuration,
         show_replay_button: shoutout.showReplayButton,
         auto_open_every_visit: shoutout.autoOpenEveryVisit,
+        force_wait_timer: shoutout.forceWaitTimer,
       };
 
       if (shoutout.id) {
@@ -367,6 +371,22 @@ export default function Shoutouts() {
                     checked={shoutout.autoOpenEveryVisit}
                     onCheckedChange={(checked) =>
                       setShoutout({ ...shoutout, autoOpenEveryVisit: checked })
+                    }
+                  />
+                </div>
+
+                <div className="flex items-center justify-between gap-4">
+                  <div className="space-y-0.5 flex-1 min-w-0">
+                    <Label htmlFor="forceWaitTimer" className="text-xs md:text-sm font-medium">Require Full Timer</Label>
+                    <p className="text-[10px] md:text-xs text-muted-foreground">
+                      Customers must wait for the timer to finish before they can close the message
+                    </p>
+                  </div>
+                  <Switch
+                    id="forceWaitTimer"
+                    checked={shoutout.forceWaitTimer}
+                    onCheckedChange={(checked) =>
+                      setShoutout({ ...shoutout, forceWaitTimer: checked })
                     }
                   />
                 </div>
