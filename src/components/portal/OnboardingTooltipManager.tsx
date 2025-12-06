@@ -1,20 +1,23 @@
 import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useOnboarding } from '@/hooks/useOnboarding';
+import { supabase } from '@/integrations/supabase/client';
 import OnboardingTooltip from './OnboardingTooltip';
 
 interface TooltipConfig {
-  stepId: string;
-  route: string;
-  tooltips: {
-    id: string;
-    targetSelector: string;
-    message: string;
-    position?: 'top' | 'bottom' | 'left' | 'right';
-  }[];
+  id: string;
+  targetSelector: string;
+  message: string;
+  position?: 'top' | 'bottom' | 'left' | 'right';
 }
 
-const TOOLTIP_CONFIGS: TooltipConfig[] = [
+interface StepTooltipConfig {
+  stepId: string;
+  route: string;
+  tooltips: TooltipConfig[];
+}
+
+const TOOLTIP_CONFIGS: StepTooltipConfig[] = [
   {
     stepId: 'profile-images',
     route: '/portal/profile',
@@ -88,6 +91,7 @@ export default function OnboardingTooltipManager() {
   const { steps, currentStepIndex, isOnboardingComplete, isLoading } = useOnboarding();
   const [dismissedTooltips, setDismissedTooltips] = useState<Set<string>>(new Set());
   const [isReady, setIsReady] = useState(false);
+  const [completedItems, setCompletedItems] = useState<Set<string>>(new Set());
 
   const currentStep = steps[currentStepIndex];
 
@@ -102,6 +106,46 @@ export default function OnboardingTooltipManager() {
   useEffect(() => {
     setDismissedTooltips(new Set());
   }, [currentStepIndex]);
+
+  // Check which profile items are already completed
+  useEffect(() => {
+    const checkCompletedItems = async () => {
+      if (currentStep?.id !== 'profile-images') return;
+
+      try {
+        // Get current user
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+
+        // Get business data
+        const { data: business } = await supabase
+          .from('businesses')
+          .select('id, logo_url, cover_image_url')
+          .eq('user_id', user.id)
+          .single();
+
+        if (!business) return;
+
+        const completed = new Set<string>();
+
+        // Check if logo exists
+        if (business.logo_url) {
+          completed.add('logo-upload');
+        }
+
+        // Check if cover image exists
+        if (business.cover_image_url) {
+          completed.add('cover-upload');
+        }
+
+        setCompletedItems(completed);
+      } catch (error) {
+        console.error('Error checking completed items:', error);
+      }
+    };
+
+    checkCompletedItems();
+  }, [currentStep?.id, location.pathname]);
 
   if (isLoading || isOnboardingComplete || !currentStep || !isReady) {
     return null;
@@ -120,15 +164,20 @@ export default function OnboardingTooltipManager() {
     setDismissedTooltips(prev => new Set([...prev, tooltipId]));
   };
 
+  // Filter out tooltips for items that are already completed
+  const activeTooltips = config.tooltips.filter(
+    tooltip => !completedItems.has(tooltip.id) && !dismissedTooltips.has(tooltip.id)
+  );
+
   return (
     <>
-      {config.tooltips.map(tooltip => (
+      {activeTooltips.map(tooltip => (
         <OnboardingTooltip
           key={tooltip.id}
           targetSelector={tooltip.targetSelector}
           message={tooltip.message}
           position={tooltip.position}
-          show={!dismissedTooltips.has(tooltip.id)}
+          show={true}
           onDismiss={() => handleDismiss(tooltip.id)}
         />
       ))}
