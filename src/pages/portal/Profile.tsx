@@ -349,10 +349,18 @@ export default function Profile() {
           <p className="text-xs md:text-base text-muted-foreground">Manage your business information</p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant={business?.verified ? "default" : "secondary"}>
-            {business?.verified ? "Verified" : "Unverified"}
-          </Badge>
-          <Badge variant="outline">
+          {business?.verified && (
+            <Badge className="bg-purple-100 text-purple-700 border-purple-200 hover:bg-purple-100">
+              Verified
+            </Badge>
+          )}
+          <Badge className={
+            business?.subscription_plan?.toLowerCase().includes('premium') 
+              ? "bg-purple-100 text-purple-700 border-purple-200 hover:bg-purple-100"
+              : business?.subscription_plan?.toLowerCase().includes('standard')
+                ? "bg-orange-100 text-orange-700 border-orange-200 hover:bg-orange-100"
+                : "bg-muted text-muted-foreground border-border"
+          }>
             {business?.subscription_plan || "Basic"}
           </Badge>
         </div>
@@ -408,7 +416,8 @@ export default function Profile() {
 
               {/* Cover Image - Click to upload */}
               <div>
-                <h3 className="text-xs font-medium mb-2">Cover</h3>
+                <h3 className="text-xs font-medium mb-1">Cover</h3>
+                <p className="text-[10px] text-muted-foreground mb-2">This image appears on your business profile on the Reservet homepage</p>
                 <input
                   ref={coverInputRef}
                   type="file"
@@ -491,7 +500,10 @@ export default function Profile() {
 
               {/* Cover Image */}
               <div className="space-y-4">
-                <h3 className="text-sm font-medium">Cover Image</h3>
+                <div>
+                  <h3 className="text-sm font-medium">Cover Image</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">This image appears on your business profile on the Reservet homepage</p>
+                </div>
                 <div className="space-y-3">
                   {business?.cover_image_url && (
                     <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-border">
@@ -662,27 +674,16 @@ export default function Profile() {
         </Card>
 
         {/* Address */}
-        <Card className="bg-card border border-border rounded-xl shadow-sm">
+        <Card className={`bg-card border rounded-xl shadow-sm ${isShopMember && userShop ? 'border-green-500' : 'border-border'}`}>
           <CardHeader className="pb-3 px-4 md:px-6">
-            <CardTitle className="text-sm md:text-lg">Address</CardTitle>
-            {isShopMember && userShop && (
-              <div className="mt-2 p-3 sm:p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                <p className="text-xs sm:text-sm text-blue-800 leading-relaxed">
-                  <strong>Note:</strong> Your business is part of <strong>{userShop.name}</strong>. The shop&apos;s address is being used for your business profile.
-                </p>
-                {userShop.shop_locations?.[0] && (
-                  <div className="mt-3 pt-3 border-t border-blue-200">
-                    <p className="text-xs sm:text-sm text-blue-700 font-medium">
-                      {userShop.shop_locations[0].line1}
-                      {userShop.shop_locations[0].line2 && `, ${userShop.shop_locations[0].line2}`}
-                    </p>
-                    <p className="text-xs sm:text-sm text-blue-600 mt-1">
-                      {userShop.shop_locations[0].city}, {userShop.shop_locations[0].postcode}
-                    </p>
-                  </div>
-                )}
-              </div>
-            )}
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-sm md:text-lg">Address</CardTitle>
+              {isShopMember && userShop && (
+                <Badge className="bg-green-100 text-green-700 border-green-200 hover:bg-green-100">
+                  {userShop.name}
+                </Badge>
+              )}
+            </div>
           </CardHeader>
           <CardContent className="space-y-4 px-4 md:px-6">
             <div>
@@ -769,34 +770,27 @@ export default function Profile() {
                 return (
                   <div 
                     key={invite.shop_id} 
-                    className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between p-5 border border-orange-100 bg-orange-50/30 rounded-lg transition-all hover:shadow-sm gap-4"
+                    className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 border border-orange-200 bg-orange-50/30 rounded-lg transition-all hover:shadow-sm gap-3"
                   >
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 sm:gap-3 mb-2 flex-wrap">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 sm:gap-3 mb-1.5 flex-wrap">
                         <h4 className="font-semibold text-sm sm:text-base">{invite.shops?.name}</h4>
-                        <Badge className="bg-orange-100 text-orange-700 border-orange-200 hover:bg-orange-100 text-xs px-2 sm:px-2.5 py-0.5">
-                          <span className="hidden sm:inline">Awaiting Response</span>
-                          <span className="sm:hidden">Pending</span>
+                        <Badge className="bg-orange-100 text-orange-700 border-orange-200 hover:bg-orange-100 text-xs px-2 py-0.5">
+                          Pending
                         </Badge>
                       </div>
                       {invite.shops?.shop_locations?.[0] && (
-                        <p className="text-xs sm:text-sm text-muted-foreground mb-2">
+                        <p className="text-xs sm:text-sm text-muted-foreground truncate">
                           {invite.shops.shop_locations[0].line1}, {invite.shops.shop_locations[0].city}
                         </p>
                       )}
                       {!isPremium && (
-                        <div className="flex items-start gap-2 p-3 bg-amber-50 border border-amber-200 rounded-md">
-                          <div className="text-amber-600 mt-0.5">
-                            <Building2 className="w-4 h-4" />
-                          </div>
-                          <p className="text-xs text-amber-800">
-                            <strong>Premium Feature:</strong> Owning or joining a shop requires a Premium subscription. 
-                            Upgrade your plan to accept this invitation and collaborate with other providers.
-                          </p>
-                        </div>
+                        <p className="text-xs text-amber-700 mt-2">
+                          Premium subscription required to join shops
+                        </p>
                       )}
                     </div>
-                    <div className="flex gap-2 sm:ml-4">
+                    <div className="flex gap-2 flex-shrink-0">
                       {isPremium ? (
                         <>
                           <Button
@@ -819,9 +813,9 @@ export default function Profile() {
                           onClick={() => navigate('/portal/upgrade')}
                           size="sm"
                           variant="outline"
-                          className="bg-background border-2 border-orange-500 text-orange-600 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-600 w-full sm:w-auto"
+                          className="bg-background border-2 border-orange-500 text-orange-600 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-600"
                         >
-                          Upgrade to Accept
+                          Upgrade
                         </Button>
                       )}
                     </div>
