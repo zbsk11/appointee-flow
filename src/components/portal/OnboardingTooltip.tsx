@@ -113,7 +113,7 @@ export default function OnboardingTooltip({
   return (
     <div
       ref={tooltipRef}
-      className="fixed z-[100] animate-scale-in"
+      className="fixed z-30 animate-scale-in"
       style={getPositionStyles()}
     >
       <div className="relative bg-blue-500 text-white rounded-2xl shadow-xl max-w-[250px]">
