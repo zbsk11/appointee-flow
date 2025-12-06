@@ -20,14 +20,15 @@ export function MarketingLanding() {
       {/* Desktop Hero Section - Hidden on mobile */}
       <section className="relative overflow-hidden pt-28 md:pt-36 pb-16 md:pb-24 px-6 md:px-8 hidden md:block min-h-[85vh]">
         <div className="relative max-w-7xl mx-auto z-20">
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-16">
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
             {/* LEFT TEXT */}
             <div className="relative max-w-xl w-full lg:w-auto">
               <h1 
-                className="text-[1.75rem] sm:text-4xl lg:text-[3.25rem] leading-[1.45] tracking-[-0.01em] mb-6 text-[#1A1A1A]"
+                className="text-[1.75rem] sm:text-4xl lg:text-[3.25rem] tracking-[-0.01em] mb-6 text-[#1A1A1A]"
                 style={{
                   fontFamily: "var(--font-twklausanne), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
-                  fontWeight: 450
+                  fontWeight: 450,
+                  lineHeight: '4rem'
                 }}
               >
                 The booking platform<br />
@@ -58,16 +59,13 @@ export function MarketingLanding() {
             </div>
 
             {/* RIGHT PHONE ASSET - with faded circle behind */}
-            <div className="relative lg:translate-x-8 flex items-center justify-center">
-              {/* Blue circle behind phone - solid top, fades to white at bottom */}
+            <div className="relative flex items-center justify-center">
+              {/* Blue circle behind phone - solid top 75%, fades to white at bottom */}
               <div 
                 className="absolute w-[500px] h-[500px] rounded-full pointer-events-none"
                 style={{
-                  background: 'radial-gradient(circle at 50% 35%, hsl(210 80% 65% / 0.55), hsl(210 80% 70% / 0.4) 45%, hsl(210 80% 80% / 0.2) 65%, transparent 80%)',
-                  filter: 'blur(25px)',
-                  transform: 'translateY(5%)',
-                  maskImage: 'linear-gradient(to bottom, black 0%, black 50%, transparent 100%)',
-                  WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 50%, transparent 100%)'
+                  background: 'linear-gradient(to bottom, hsl(210 70% 65%) 0%, hsl(210 70% 65%) 60%, hsl(210 70% 80%) 75%, white 100%)',
+                  transform: 'translateY(5%)'
                 }}
               ></div>
 
