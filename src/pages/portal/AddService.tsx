@@ -1,13 +1,17 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Plus, Clock, PoundSterling, Tag, List, FileText } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowLeft, Plus, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
-import { useForm } from "react-hook-form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useForm, Controller } from "react-hook-form";
 import { getUserBusiness, getBusinessServices, getBusinessServiceCategories, createService, updateService } from "@/lib/portal-queries";
 import { toast } from "sonner";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -20,9 +24,19 @@ interface ServiceForm {
   category_id: string;
 }
 
-interface CategoryForm {
-  name: string;
-}
+const DURATION_OPTIONS = [
+  { value: "15", label: "15min" },
+  { value: "30", label: "30min" },
+  { value: "45", label: "45min" },
+  { value: "60", label: "1h" },
+  { value: "75", label: "1h 15min" },
+  { value: "90", label: "1h 30min" },
+  { value: "105", label: "1h 45min" },
+  { value: "120", label: "2h" },
+  { value: "150", label: "2h 30min" },
+  { value: "180", label: "3h" },
+  { value: "240", label: "4h" },
+];
 
 export default function AddService() {
   const navigate = useNavigate();
@@ -32,13 +46,20 @@ export default function AddService() {
   
   const [business, setBusiness] = useState<any>(null);
   const [categories, setCategories] = useState<any[]>([]);
-  const [services, setServices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
-  const [activeTab, setActiveTab] = useState<string>("all");
 
-  const { register, handleSubmit, setValue, formState: { errors } } = useForm<ServiceForm>();
-  const { register: registerCategory, handleSubmit: handleCategorySubmit, reset: resetCategory, formState: { errors: categoryErrors } } = useForm<CategoryForm>();
+  const { register, handleSubmit, setValue, control, watch, formState: { errors } } = useForm<ServiceForm>({
+    defaultValues: {
+      name: "",
+      description: "",
+      price: 0,
+      duration_min: 60,
+      category_id: "",
+    }
+  });
+
+  const nameValue = watch("name");
+  const descriptionValue = watch("description");
 
   useEffect(() => {
     loadData();
@@ -53,12 +74,8 @@ export default function AddService() {
         const categoriesData = await getBusinessServiceCategories(businessData.id);
         setCategories(categoriesData);
 
-        // Load all services for the preview panel
-        const servicesData = await getBusinessServices(businessData.id);
-        setServices(servicesData);
-
-        // If editing, load service data
         if (serviceId) {
+          const servicesData = await getBusinessServices(businessData.id);
           const service = servicesData.find((s: any) => s.id === serviceId);
           
           if (service) {
@@ -68,7 +85,6 @@ export default function AddService() {
             setValue('duration_min', service.duration_min);
             if (service.service_categories) {
               setValue('category_id', service.service_categories.id);
-              setSelectedCategoryId(service.service_categories.id);
             }
           }
         }
@@ -83,11 +99,16 @@ export default function AddService() {
 
   const onSubmit = async (data: ServiceForm) => {
     try {
+      const submitData = {
+        ...data,
+        category_id: data.category_id || null,
+      };
+      
       if (serviceId) {
-        await updateService(serviceId, data);
+        await updateService(serviceId, submitData);
         toast.success("Service updated successfully");
       } else {
-        await createService(business.id, data);
+        await createService(business.id, submitData);
         toast.success("Service created successfully");
       }
       navigate('/portal/services');
@@ -96,10 +117,6 @@ export default function AddService() {
       toast.error("Failed to save service");
     }
   };
-
-  const filteredServices = activeTab === "all" 
-    ? services 
-    : services.filter(s => s.service_categories?.id === activeTab);
 
   if (loading) {
     return (
@@ -113,8 +130,8 @@ export default function AddService() {
   }
 
   return (
-    <div className={isMobile ? "p-3 w-full" : "p-6 w-full"}>
-      <div className="max-w-7xl mx-auto space-y-4">
+    <div className={isMobile ? "p-4 w-full" : "p-6 w-full"}>
+      <div className={isMobile ? "space-y-6" : "max-w-2xl mx-auto space-y-8"}>
         {/* Header */}
         <div className="flex items-center gap-3">
           <Button
@@ -123,239 +140,188 @@ export default function AddService() {
             onClick={() => navigate('/portal/services')}
             className="shrink-0"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-5 h-5" />
           </Button>
-          <div className="min-w-0">
-            <h1 className={isMobile ? "text-xl font-bold" : "text-3xl font-bold"}>
-              {serviceId ? 'Edit Service' : 'Add New Service'}
-            </h1>
-            {!isMobile && (
-              <p className="text-muted-foreground mt-1">
-                {serviceId ? 'Update service details' : 'Create a new service for your business'}
-              </p>
-            )}
-          </div>
+          <h1 className={isMobile ? "text-xl font-semibold" : "text-2xl font-semibold"}>
+            {serviceId ? 'Edit Service' : 'Add New Service'}
+          </h1>
         </div>
 
-        {/* Two Column Layout */}
-        <div className={isMobile ? "space-y-4" : "grid grid-cols-1 lg:grid-cols-3 gap-6"}>
-          {/* Left: Form */}
-          <Card className="border-border hover:shadow-md transition-shadow lg:col-span-2">
-            <CardHeader className={isMobile ? "px-4 py-4" : "p-5"}>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <FileText className="w-5 h-5" />
-                Service Details
-              </CardTitle>
-            </CardHeader>
-            <CardContent className={isMobile ? "p-4 pt-0" : "p-5 pt-0"}>
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-                <div>
-                  <label htmlFor="name" className="text-sm font-semibold mb-2 block">Service Name *</label>
-                  <div className="relative">
-                    <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      id="name"
-                      {...register("name", { required: "Service name is required" })}
-                      placeholder="Enter service name"
-                      className={isMobile ? "h-11 pl-10" : "h-11 pl-10"}
-                    />
-                  </div>
-                  {errors.name && (
-                    <p className="text-sm text-destructive mt-1.5">{errors.name.message}</p>
-                  )}
-                </div>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+          {/* Basic Details Section */}
+          <div className="space-y-5">
+            <h2 className="text-lg font-semibold text-foreground">Basic details</h2>
+            
+            {/* Service Name */}
+            <div className="space-y-1.5">
+              <div className="flex justify-between items-center">
+                <label htmlFor="name" className="text-sm font-medium text-foreground">
+                  Service name
+                </label>
+                <span className="text-xs text-muted-foreground">
+                  {nameValue?.length || 0}/255
+                </span>
+              </div>
+              <Input
+                id="name"
+                {...register("name", { required: "Service name is required", maxLength: 255 })}
+                placeholder="e.g. Haircut / Manicure"
+                className="h-11 border-border"
+              />
+              {errors.name && (
+                <p className="text-sm text-destructive">{errors.name.message}</p>
+              )}
+            </div>
 
-                <div>
-                  <label htmlFor="description" className="text-sm font-semibold mb-2 block">Description (Optional)</label>
-                  <Textarea
-                    id="description"
-                    {...register("description")}
-                    placeholder="Describe the service..."
-                    rows={isMobile ? 3 : 4}
-                    className="resize-none"
+            {/* Category */}
+            <div className="space-y-1.5">
+              <div className="flex justify-between items-center">
+                <label className="text-sm font-medium text-foreground">
+                  Service category
+                </label>
+                <Button 
+                  type="button" 
+                  variant="link" 
+                  size="sm"
+                  className="h-auto p-0 text-primary"
+                  onClick={() => navigate('/portal/services/add-category?returnTo=/portal/services/add')}
+                >
+                  <Plus className="w-3 h-3 mr-1" />
+                  Add category
+                </Button>
+              </div>
+              <Controller
+                name="category_id"
+                control={control}
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger className="h-11 border-border">
+                      <SelectValue placeholder="Select category" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-popover">
+                      <SelectItem value="">
+                        <span className="text-muted-foreground">No category</span>
+                      </SelectItem>
+                      {categories.map((category) => (
+                        <SelectItem key={category.id} value={category.id}>
+                          <div className="flex items-center gap-2">
+                            <div 
+                              className="w-3 h-3 rounded-full shrink-0" 
+                              style={{ backgroundColor: category.color || '#a5b4fc' }}
+                            />
+                            {category.name}
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              <p className="text-xs text-muted-foreground">
+                The category displayed to you, and to clients online
+              </p>
+            </div>
+
+            {/* Description */}
+            <div className="space-y-1.5">
+              <div className="flex justify-between items-center">
+                <label htmlFor="description" className="text-sm font-medium text-foreground">
+                  Description <span className="text-muted-foreground font-normal">(Optional)</span>
+                </label>
+                <span className="text-xs text-muted-foreground">
+                  {descriptionValue?.length || 0}/1000
+                </span>
+              </div>
+              <Textarea
+                id="description"
+                {...register("description", { maxLength: 1000 })}
+                placeholder="Add a short description"
+                rows={3}
+                className="resize-none border-border"
+              />
+            </div>
+          </div>
+
+          {/* Pricing and Duration Section */}
+          <div className="space-y-5">
+            <h2 className="text-lg font-semibold text-foreground">Pricing and duration</h2>
+            
+            <div className={isMobile ? "space-y-4" : "grid grid-cols-2 gap-6"}>
+              {/* Price */}
+              <div className="space-y-1.5">
+                <label htmlFor="price" className="text-sm font-medium text-foreground">
+                  Price
+                </label>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
+                    £
+                  </span>
+                  <Input
+                    id="price"
+                    type="number"
+                    step="0.01"
+                    {...register("price", { required: "Price is required", min: 0 })}
+                    placeholder="0.00"
+                    className="h-11 pl-7 border-border"
                   />
                 </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="price" className="text-sm font-semibold mb-2 block">Price (£) *</label>
-                    <div className="relative">
-                      <PoundSterling className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                      <Input
-                        id="price"
-                        type="number"
-                        step="0.01"
-                        {...register("price", { required: "Price is required", min: 0 })}
-                        placeholder="0.00"
-                        className={isMobile ? "h-11 pl-10" : "h-11 pl-10"}
-                      />
-                    </div>
-                    {errors.price && (
-                      <p className="text-sm text-destructive mt-1.5">{errors.price.message}</p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label htmlFor="duration_min" className="text-sm font-semibold mb-2 block">Duration (mins) *</label>
-                    <div className="relative">
-                      <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                      <Input
-                        id="duration_min"
-                        type="number"
-                        {...register("duration_min", { required: "Duration is required", min: 1 })}
-                        placeholder="30"
-                        className={isMobile ? "h-11 pl-10" : "h-11 pl-10"}
-                      />
-                    </div>
-                    {errors.duration_min && (
-                      <p className="text-sm text-destructive mt-1.5">{errors.duration_min.message}</p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <label className="text-sm font-semibold">Category (Optional)</label>
-                    <Button 
-                      type="button" 
-                      variant="outline" 
-                      size="sm"
-                      onClick={() => navigate('/portal/services/add-category')}
-                    >
-                      <Plus className="w-3 h-3 mr-1.5" />
-                      New
-                    </Button>
-                  </div>
-                
-                  {categories.length === 0 ? (
-                    <div className="p-4 border-2 border-dashed border-border rounded-lg text-center">
-                      <p className="text-sm text-muted-foreground">
-                        No categories yet. Create one to organize services.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        variant={!selectedCategoryId ? "default" : "outline"}
-                        onClick={() => {
-                          setSelectedCategoryId("");
-                          setValue("category_id", "");
-                        }}
-                        size="sm"
-                      >
-                        None
-                      </Button>
-                      {categories.map((category) => (
-                        <Button
-                          key={category.id}
-                          type="button"
-                          variant={selectedCategoryId === category.id ? "default" : "outline"}
-                          onClick={() => {
-                            setSelectedCategoryId(category.id);
-                            setValue("category_id", category.id);
-                          }}
-                          size="sm"
-                        >
-                          {category.name}
-                        </Button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div className={isMobile ? "flex flex-col gap-3 pt-4 border-t" : "flex justify-end gap-3 pt-4 border-t"}>
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    onClick={() => navigate('/portal/services')}
-                    className={isMobile ? "w-full" : ""}
-                  >
-                    Cancel
-                  </Button>
-                  <Button 
-                    type="submit" 
-                    className={isMobile ? "w-full" : ""}
-                  >
-                    {serviceId ? 'Update Service' : 'Save Service'}
-                  </Button>
-                </div>
-              </form>
-            </CardContent>
-          </Card>
-
-          {/* Right: Existing Services Preview */}
-          <Card className="border-border hover:shadow-md transition-shadow lg:col-span-1 lg:h-fit lg:sticky lg:top-6">
-            <CardHeader className={isMobile ? "px-4 py-4" : "p-5"}>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <List className="w-5 h-5" />
-                Existing Services
-                <Badge variant="secondary" className="ml-auto text-xs">{services.length}</Badge>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className={isMobile ? "p-0" : "p-5 pt-0"}>
-              {categories.length > 0 && (
-                <div className={isMobile ? "mb-3 overflow-x-auto pb-2 px-4" : "mb-3 overflow-x-auto pb-2"}>
-                  <div className="flex gap-2">
-                    <Button
-                      variant={activeTab === "all" ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setActiveTab("all")}
-                      className="whitespace-nowrap"
-                    >
-                      All
-                    </Button>
-                    {categories.map((cat) => (
-                      <Button
-                        key={cat.id}
-                        variant={activeTab === cat.id ? "default" : "outline"}
-                        size="sm"
-                        onClick={() => setActiveTab(cat.id)}
-                        className="whitespace-nowrap"
-                      >
-                        {cat.name}
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className={isMobile ? "px-4 pb-4 space-y-3" : "space-y-3 max-h-[500px] overflow-y-auto"}>
-                {filteredServices.length === 0 ? (
-                  <div className="text-center py-8">
-                    <List className="w-10 h-10 mx-auto mb-3 text-muted-foreground/30" />
-                    <p className="text-sm text-muted-foreground">No services found</p>
-                  </div>
-                ) : (
-                  filteredServices.map((service) => (
-                    <div
-                      key={service.id}
-                      className="p-3 border border-border rounded-lg hover:shadow-sm transition-all space-y-2"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <h4 className="font-semibold text-sm">{service.name}</h4>
-                        {service.service_categories && (
-                          <Badge variant="outline" className="text-xs shrink-0">
-                            {service.service_categories.name}
-                          </Badge>
-                        )}
-                      </div>
-                      {service.description && (
-                        <p className="text-xs text-muted-foreground line-clamp-2">
-                          {service.description}
-                        </p>
-                      )}
-                      <div className="flex items-center gap-3 pt-1">
-                        <span className="text-sm font-bold">£{service.price}</span>
-                        <span className="text-xs text-muted-foreground">{service.duration_min} min</span>
-                      </div>
-                    </div>
-                  ))
+                {errors.price && (
+                  <p className="text-sm text-destructive">{errors.price.message}</p>
                 )}
               </div>
-            </CardContent>
-          </Card>
-        </div>
+
+              {/* Duration */}
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-foreground">
+                  Duration
+                </label>
+                <Controller
+                  name="duration_min"
+                  control={control}
+                  rules={{ required: "Duration is required" }}
+                  render={({ field }) => (
+                    <Select 
+                      value={String(field.value)} 
+                      onValueChange={(val) => field.onChange(Number(val))}
+                    >
+                      <SelectTrigger className="h-11 border-border">
+                        <SelectValue placeholder="Select duration" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-popover">
+                        {DURATION_OPTIONS.map((option) => (
+                          <SelectItem key={option.value} value={option.value}>
+                            {option.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+                {errors.duration_min && (
+                  <p className="text-sm text-destructive">{errors.duration_min.message}</p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Form Actions */}
+          <div className={isMobile ? "flex flex-col gap-3 pt-4 border-t border-border" : "flex justify-end gap-3 pt-6 border-t border-border"}>
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={() => navigate('/portal/services')}
+              className={isMobile ? "w-full order-2" : ""}
+            >
+              Cancel
+            </Button>
+            <Button 
+              type="submit" 
+              className={isMobile ? "w-full order-1" : ""}
+            >
+              {serviceId ? 'Save Changes' : 'Create Service'}
+            </Button>
+          </div>
+        </form>
       </div>
     </div>
   );
