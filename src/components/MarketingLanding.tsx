@@ -94,11 +94,11 @@ export function MarketingLanding() {
         {/* Text content - centered */}
         <div className="text-center mb-8">
           <h1 
-            className="text-[1.75rem] tracking-[-0.01em] mb-6 text-[#1A1A1A]"
+            className="text-[2.1rem] tracking-[-0.01em] mb-6 text-[#1A1A1A]"
             style={{
               fontFamily: "var(--font-twklausanne), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
-              fontWeight: 450,
-              lineHeight: '2.25rem'
+              fontWeight: 500,
+              lineHeight: '2.5rem'
             }}
           >
             The booking<br />
@@ -106,7 +106,7 @@ export function MarketingLanding() {
             professionals.
           </h1>
 
-          <p className="text-sm text-[#6A6A6A] leading-[1.8] mb-6 max-w-xs mx-auto">
+          <p className="text-[1rem] text-[#6A6A6A] leading-[1.8] mb-6 max-w-xs mx-auto">
             Accept payments and grow your business—all from one beautifully simple platform.
           </p>
 
@@ -122,25 +122,25 @@ export function MarketingLanding() {
         </div>
 
         {/* Phone with blue circle - fills remaining space */}
-        <div className="relative flex-1 flex items-end justify-center overflow-hidden">
-          {/* Blue circle behind phone */}
+        <div className="relative flex-1 flex items-center justify-center overflow-visible">
+          {/* Blue circle - positioned at vertical center of phone */}
           <div 
-            className="absolute w-[320px] h-[320px] rounded-full pointer-events-none left-1/2 -translate-x-1/2 bottom-[-60px]"
+            className="absolute w-[280px] h-[280px] rounded-full pointer-events-none left-1/2 -translate-x-1/2 top-[15%]"
             style={{
-              background: 'linear-gradient(to bottom, hsl(210 70% 55%) 0%, hsl(210 70% 70%) 30%, hsl(210 60% 85%) 55%, white 70%)'
+              background: 'linear-gradient(to bottom, hsl(210 70% 55%) 0%, hsl(210 70% 70%) 35%, hsl(210 60% 85%) 60%, white 85%)'
             }}
           ></div>
 
-          {/* Phone image */}
-          <div className="relative z-10">
+          {/* Phone image - extends below the circle */}
+          <div className="relative z-10 mt-[-20px]">
             <img
               src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/phoneHero2.png"
               alt="Reservet app preview"
-              className="w-[280px] h-auto"
+              className="w-[260px] h-auto"
             />
-            {/* White fade overlay at bottom */}
+            {/* White fade overlay at bottom of phone only */}
             <div 
-              className="absolute bottom-0 left-0 right-0 h-[25%] pointer-events-none"
+              className="absolute bottom-0 left-0 right-0 h-[15%] pointer-events-none z-20"
               style={{
                 background: 'linear-gradient(to bottom, transparent 0%, white 100%)'
               }}
