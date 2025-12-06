@@ -228,13 +228,15 @@ export default function Settings() {
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-4 md:space-y-6 max-w-7xl mx-auto">
       {/* Onboarding Guide */}
-      <OnboardingGuide 
-        stepId="booking-settings" 
-        showConfirmButton 
-        confirmButtonText="Confirm Settings"
-      >
-        <p>Review your booking settings below: minimum notice period, time slot intervals, and cancellation/reschedule deadlines. These are set to sensible defaults. Adjust if needed, then confirm to proceed.</p>
-      </OnboardingGuide>
+      <div data-onboarding="confirm-settings">
+        <OnboardingGuide 
+          stepId="booking-settings" 
+          showConfirmButton 
+          confirmButtonText="Confirm Settings"
+        >
+          <p>Review your booking settings below: minimum notice period, time slot intervals, and cancellation/reschedule deadlines. These are set to sensible defaults. Adjust if needed, then confirm to proceed.</p>
+        </OnboardingGuide>
+      </div>
 
       {/* Header */}
       <div className="flex items-center justify-between">

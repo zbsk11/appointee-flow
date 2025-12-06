@@ -405,6 +405,7 @@ export default function Profile() {
                 />
                 <button
                   type="button"
+                  data-onboarding="logo-upload"
                   onClick={() => logoInputRef.current?.click()}
                   disabled={uploadingLogo}
                   className="relative group"
@@ -445,6 +446,7 @@ export default function Profile() {
                 />
                 <button
                   type="button"
+                  data-onboarding="cover-upload"
                   onClick={() => coverInputRef.current?.click()}
                   disabled={uploadingCover}
                   className="relative w-full group"
@@ -601,6 +603,7 @@ export default function Profile() {
                   />
                   <button
                     type="button"
+                    data-onboarding="image-upload"
                     onClick={() => imageInputRef.current?.click()}
                     disabled={uploadingImage}
                     className="w-full h-28 sm:h-40 lg:h-48 border-2 border-dashed border-border rounded-lg flex flex-col items-center justify-center gap-1 sm:gap-2 hover:border-primary hover:bg-accent/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
