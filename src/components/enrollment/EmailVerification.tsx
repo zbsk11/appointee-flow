@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -6,7 +6,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Mail, ArrowLeft, AlertCircle } from "lucide-react";
+import { Mail, ArrowLeft, AlertCircle, RefreshCw } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -23,11 +23,27 @@ interface EmailVerificationProps {
   businessData: any;
 }
 
+const RESEND_COOLDOWN_SECONDS = 60;
+
 export function EmailVerification({ email, onVerified, onBack, businessData }: EmailVerificationProps) {
   const [isVerifying, setIsVerifying] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [resendCountdown, setResendCountdown] = useState(RESEND_COOLDOWN_SECONDS);
+  const [canResend, setCanResend] = useState(false);
+
+  // Countdown timer for resend button
+  useEffect(() => {
+    if (resendCountdown > 0) {
+      const timer = setTimeout(() => {
+        setResendCountdown(resendCountdown - 1);
+      }, 1000);
+      return () => clearTimeout(timer);
+    } else {
+      setCanResend(true);
+    }
+  }, [resendCountdown]);
 
   const form = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -81,6 +97,9 @@ export function EmailVerification({ email, onVerified, onBack, businessData }: E
       if (data.success) {
         setSuccessMessage("Verification code sent! Please check your email.");
         form.reset();
+        // Reset countdown
+        setResendCountdown(RESEND_COOLDOWN_SECONDS);
+        setCanResend(false);
       } else {
         setError(data.error || "Failed to resend code");
       }
@@ -165,20 +184,40 @@ export function EmailVerification({ email, onVerified, onBack, businessData }: E
                 {isVerifying ? "Verifying..." : "Verify Code"}
               </Button>
 
-              <div className="text-center">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={handleResendCode}
-                  disabled={isResending}
-                  className="text-sm text-muted-foreground hover:text-foreground"
-                >
-                  {isResending ? "Sending..." : "Didn't receive the code? Resend"}
-                </Button>
+              {/* Resend section with countdown */}
+              <div className="text-center space-y-2">
+                {canResend ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={handleResendCode}
+                    disabled={isResending}
+                    className="text-sm text-primary hover:text-primary/80"
+                  >
+                    <RefreshCw className={`h-3 w-3 mr-2 ${isResending ? 'animate-spin' : ''}`} />
+                    {isResending ? "Sending..." : "Resend verification code"}
+                  </Button>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    Resend code in <span className="font-medium">{resendCountdown}s</span>
+                  </p>
+                )}
               </div>
             </div>
           </form>
         </Form>
+
+        {/* Spam folder notice */}
+        <div className="bg-muted/50 rounded-lg p-4 space-y-2">
+          <p className="text-sm text-muted-foreground">
+            <span className="font-medium text-foreground">Can't find the email?</span>
+          </p>
+          <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside">
+            <li>Check your spam or junk folder</li>
+            <li>Make sure {email} is spelled correctly</li>
+            <li>The email may take a few minutes to arrive</li>
+          </ul>
+        </div>
 
         <div className="text-xs text-muted-foreground text-center">
           The verification code will expire in 10 minutes.
