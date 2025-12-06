@@ -6,8 +6,6 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-const LOGO_URL = 'https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/logo.svg';
-
 const getEmailTemplate = (content: string) => `
 <!DOCTYPE html>
 <html>
@@ -20,7 +18,7 @@ const getEmailTemplate = (content: string) => `
     <!-- Logo Header -->
     <tr>
       <td style="padding: 40px 40px 32px 40px; border-bottom: 1px solid #e5e7eb;">
-        <img src="${LOGO_URL}" alt="Reservet" style="height: 32px; width: auto;" />
+        <span style="font-size: 24px; font-weight: 700; color: #2563eb; letter-spacing: -0.5px;">Reservet</span>
       </td>
     </tr>
     
