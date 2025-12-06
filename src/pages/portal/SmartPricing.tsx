@@ -392,44 +392,37 @@ export default function SmartPricing() {
                 const hasMoreSlots = demoSlots.length > (isMobile ? 8 : 16);
                 
                 return (
-                  <Card key={rule.id} className="border-border">
+                  <Card key={rule.id} className="border-amber-200 dark:border-amber-800">
                     <CardContent className={isMobile ? "p-3" : "p-4"}>
                       <div className="space-y-3">
                         {/* Rule Header */}
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-start gap-2.5 flex-1 min-w-0">
-                            <div className={`${isMobile ? 'w-8 h-8' : 'w-9 h-9'} rounded-lg bg-primary/10 flex items-center justify-center shrink-0`}>
-                              <Icon className={`${isMobile ? 'w-4 h-4' : 'w-4.5 h-4.5'} text-primary`} />
+                            <div className={`${isMobile ? 'w-8 h-8' : 'w-9 h-9'} rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center shrink-0`}>
+                              <Icon className={`${isMobile ? 'w-4 h-4' : 'w-4.5 h-4.5'} text-amber-600 dark:text-amber-400`} />
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-1.5 flex-wrap mb-1">
                                 <Badge 
-                                  variant={rule.active ? "default" : "outline"} 
-                                  className="text-[10px] h-5"
-                                >
-                                  {rule.active ? 'Active' : 'Off'}
-                                </Badge>
-                                <Badge 
                                   variant="outline" 
                                   className={`text-[10px] h-5 ${
                                     direction === 'increase' 
-                                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700' 
-                                      : 'border-amber-200 bg-amber-50 text-amber-700'
+                                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400' 
+                                      : 'border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-400'
                                   }`}
                                 >
-                                  {direction === 'increase' ? '↑' : '↓'} {modifier}
+                                  {modifier}
                                 </Badge>
                               </div>
                               <p className="text-sm font-medium truncate">
                                 {getServiceName(rule.service_id)}
                               </p>
                               {rule.start_time && rule.end_time && (
-                                <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
+                                <div className="flex items-center justify-between mt-1.5 text-xs text-muted-foreground w-full">
                                   <span>{formatTime(rule.start_time)} - {formatTime(rule.end_time)}</span>
-                                  <span>•</span>
                                   <span>
                                     {rule.day_of_week !== null 
-                                      ? DAYS_OF_WEEK.find(d => d.value === rule.day_of_week)?.short
+                                      ? DAYS_OF_WEEK.find(d => d.value === rule.day_of_week)?.label
                                       : 'All days'
                                     }
                                   </span>
@@ -438,28 +431,10 @@ export default function SmartPricing() {
                             </div>
                           </div>
                           
-                          <div className="flex items-center gap-1 shrink-0">
-                            <Switch
-                              checked={rule.active}
-                              onCheckedChange={() => toggleRuleActive(rule.id, rule.active)}
-                            />
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => navigate(`/portal/pricing/add?id=${rule.id}`)}
-                              className="h-8 w-8"
-                            >
-                              <Edit className="w-3.5 h-3.5" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => handleDeleteClick(rule.id)}
-                              className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </Button>
-                          </div>
+                          <Switch
+                            checked={rule.active}
+                            onCheckedChange={() => toggleRuleActive(rule.id, rule.active)}
+                          />
                         </div>
 
                         {/* Preview Grid */}
@@ -505,6 +480,28 @@ export default function SmartPricing() {
                             </p>
                           </div>
                         )}
+
+                        {/* Actions */}
+                        <div className="flex items-center justify-end gap-1 pt-1 border-t border-border">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => navigate(`/portal/pricing/add?id=${rule.id}`)}
+                            className="h-8 text-xs text-muted-foreground"
+                          >
+                            <Edit className="w-3.5 h-3.5 mr-1" />
+                            Edit
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleDeleteClick(rule.id)}
+                            className="h-8 text-xs text-muted-foreground hover:text-destructive"
+                          >
+                            <Trash2 className="w-3.5 h-3.5 mr-1" />
+                            Delete
+                          </Button>
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
