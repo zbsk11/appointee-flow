@@ -20,9 +20,13 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getUserBusiness, getBusinessStats, getBusinessAppointments } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
+import OnboardingProgress from "@/components/portal/OnboardingProgress";
+import OnboardingGuide from "@/components/portal/OnboardingGuide";
+import { useOnboarding } from "@/hooks/useOnboarding";
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const { markStepComplete, checkStepCompletion, steps, isOnboardingComplete } = useOnboarding();
   const [business, setBusiness] = useState<any>(null);
   const [stats, setStats] = useState<any>(null);
   const [recentBookings, setRecentBookings] = useState<any[]>([]);
@@ -56,6 +60,13 @@ export default function Dashboard() {
   useEffect(() => {
     loadDashboardData();
   }, []);
+
+  // Check onboarding completion when business loads
+  useEffect(() => {
+    if (business?.id) {
+      checkStepCompletion(business.id);
+    }
+  }, [business?.id]);
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
@@ -99,6 +110,9 @@ export default function Dashboard() {
     await navigator.clipboard.writeText(bookingUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+    
+    // Mark copy-link step as complete
+    markStepComplete('copy-link');
   };
 
   // Get today's date range
@@ -209,6 +223,14 @@ export default function Dashboard() {
       </div>
 
       <div className="p-3 md:p-6 space-y-3 md:space-y-6 max-w-7xl mx-auto">
+        {/* Onboarding Progress Card */}
+        {!isOnboardingComplete && <OnboardingProgress />}
+
+        {/* Copy Link Onboarding Guide */}
+        <OnboardingGuide stepId="copy-link">
+          <p>Click the booking link banner above to copy your unique URL. Share it on your social media profiles, website, or send it directly to customers!</p>
+        </OnboardingGuide>
+
         {/* Booking Link Banner */}
         <div 
           onClick={copyBookingLink}

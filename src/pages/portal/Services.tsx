@@ -33,6 +33,8 @@ import {
 } from "@/components/ui/dialog";
 import { getUserBusiness, getBusinessServices, getBusinessServiceCategories, updateService, deleteService, deleteCategory, createCategory, updateCategoryColor } from "@/lib/portal-queries";
 import { toast } from "sonner";
+import OnboardingGuide from "@/components/portal/OnboardingGuide";
+import { useOnboarding } from "@/hooks/useOnboarding";
 
 const PASTEL_COLORS = [
   { name: "Lavender", value: "#c4b5fd" },
@@ -50,6 +52,7 @@ const PASTEL_COLORS = [
 export default function Services() {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
+  const { markStepComplete } = useOnboarding();
   const [business, setBusiness] = useState<any>(null);
   const [services, setServices] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
@@ -89,6 +92,11 @@ export default function Services() {
         ]);
         setServices(servicesData);
         setCategories(categoriesData);
+        
+        // Mark onboarding step complete if has services
+        if (servicesData.length > 0) {
+          markStepComplete('first-service');
+        }
       }
     } catch (error) {
       console.error('Error loading services:', error);
@@ -278,6 +286,11 @@ export default function Services() {
   return (
     <div className={isMobile ? "p-3 w-full" : "p-6 w-full"}>
       <div className="max-w-7xl mx-auto space-y-4">
+        {/* Onboarding Guide */}
+        <OnboardingGuide stepId="first-service">
+          <p>Click the <strong>"Add Service"</strong> button to create your first bookable service. Include the name, duration, price, and a description to help customers understand what you offer.</p>
+        </OnboardingGuide>
+
         {/* Header */}
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">

@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { 
+import { OnboardingProvider } from "@/hooks/useOnboarding";
+import OnboardingCompletionModal from "./OnboardingCompletionModal";
+import {
   LayoutDashboard, 
   Calendar as CalendarIcon, 
   Wrench,
@@ -317,11 +319,12 @@ export default function PortalLayout() {
   ];
 
   return (
-    <SidebarProvider defaultOpen={true}>
-      <div className="min-h-screen bg-gradient-to-br from-[hsl(213_100%_98%)] via-background to-[hsl(220_91%_96%)] w-full flex">
-        <AppSidebar business={business} onCreateBooking={handleCreateBooking} />
-        <SidebarInset>
-          {/* Top Bar */}
+    <OnboardingProvider businessId={business?.id || null}>
+      <SidebarProvider defaultOpen={true}>
+        <div className="min-h-screen bg-gradient-to-br from-[hsl(213_100%_98%)] via-background to-[hsl(220_91%_96%)] w-full flex">
+          <AppSidebar business={business} onCreateBooking={handleCreateBooking} />
+          <SidebarInset>
+            {/* Top Bar */}
           <header className="bg-background/80 backdrop-blur-md border-b border-border sticky top-0 z-40">
             <div className="flex items-center justify-between px-4 py-3">
               <div className="flex items-center space-x-2">
@@ -431,13 +434,17 @@ export default function PortalLayout() {
         </SidebarInset>
       </div>
 
-      {/* Quick Booking Dialog */}
-      <QuickBookingDialog
-        open={showBookingDialog}
-        onOpenChange={setShowBookingDialog}
-        initialDate={bookingDate}
-        initialTime={bookingTime}
-      />
-    </SidebarProvider>
+        {/* Quick Booking Dialog */}
+        <QuickBookingDialog
+          open={showBookingDialog}
+          onOpenChange={setShowBookingDialog}
+          initialDate={bookingDate}
+          initialTime={bookingTime}
+        />
+        
+        {/* Onboarding Completion Modal */}
+        <OnboardingCompletionModal />
+      </SidebarProvider>
+    </OnboardingProvider>
   );
 }
