@@ -85,6 +85,7 @@ const handler = async (req: Request): Promise<Response> => {
         existingUser.id,
         {
           password: "password", // Reset to default password
+          email_confirm: true, // Confirm email for existing users
           user_metadata: {
             full_name: businessData.businessName,
             needs_password_change: true
