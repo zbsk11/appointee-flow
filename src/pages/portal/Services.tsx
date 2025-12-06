@@ -658,43 +658,43 @@ export default function Services() {
                     <div>
                       <Label className={isMobile ? "text-base" : "text-base font-semibold"}>Category Color</Label>
                       <p className={isMobile ? "text-xs text-muted-foreground mt-1" : "text-sm text-muted-foreground mt-1"}>
-                        Choose a unique color for this category
+                        Choose a color for this category
                       </p>
                     </div>
 
-                    <div className="grid grid-cols-5 gap-3">
-                      {PASTEL_COLORS.map((color) => {
-                        const used = isColorUsed(color.value);
-                        return (
-                          <button
-                            key={color.value}
-                            onClick={() => !used && setNewCategoryColor(color.value)}
-                            disabled={used}
-                            className={`w-12 h-12 rounded-full transition-all focus:outline-none ${
-                              used 
-                                ? 'opacity-30 cursor-not-allowed' 
-                                : 'hover:scale-110 cursor-pointer'
-                            } ${
-                              newCategoryColor === color.value 
-                                ? 'ring-2 ring-offset-2 ring-primary scale-110' 
-                                : ''
-                            }`}
-                            style={{ backgroundColor: color.value }}
-                            title={used ? `${color.name} (in use)` : color.name}
-                          />
-                        );
-                      })}
-                    </div>
+                    {/* Available colors - filter out used ones */}
+                    {(() => {
+                      const availableColors = PASTEL_COLORS.filter(c => !isColorUsed(c.value));
+                      return availableColors.length > 0 ? (
+                        <div className={isMobile ? "flex flex-wrap gap-3" : "flex flex-wrap gap-2"}>
+                          {availableColors.map((color) => (
+                            <button
+                              key={color.value}
+                              onClick={() => setNewCategoryColor(color.value)}
+                              className={`${isMobile ? 'w-11 h-11' : 'w-10 h-10'} rounded-full transition-all focus:outline-none hover:scale-110 ${
+                                newCategoryColor === color.value 
+                                  ? 'ring-2 ring-offset-2 ring-primary scale-110' 
+                                  : ''
+                              }`}
+                              style={{ backgroundColor: color.value }}
+                              title={color.name}
+                            />
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-sm text-muted-foreground">All colors are in use. Delete a category to free up a color.</p>
+                      );
+                    })()}
 
                     {/* Legend - Existing categories */}
                     {categories.length > 0 && (
-                      <div className="mt-4 p-3 bg-muted/50 rounded-lg">
+                      <div className="p-3 bg-muted/50 rounded-lg">
                         <p className="text-xs font-medium text-muted-foreground mb-2">Existing categories:</p>
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-x-4 gap-y-1">
                           {categories.map((cat) => (
                             <div key={cat.id} className="flex items-center gap-1.5">
                               <div 
-                                className="w-3 h-3 rounded-full" 
+                                className="w-3 h-3 rounded-full shrink-0" 
                                 style={{ backgroundColor: cat.color || '#a5b4fc' }}
                               />
                               <span className="text-xs text-muted-foreground">{cat.name}</span>
@@ -783,23 +783,25 @@ export default function Services() {
                 </div>
               </div>
 
-              <div className="border-t p-4 space-y-2 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-                <Button
-                  onClick={handleSubmitCategory}
-                  disabled={submitting || !newCategoryName.trim() || !newCategoryColor || selectedServices.length === 0}
-                  className="w-full"
-                  size="lg"
-                >
-                  {submitting ? "Creating..." : "Create Category"}
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => setCreateCategoryOpen(false)}
-                  disabled={submitting}
-                  className="w-full"
-                >
-                  Cancel
-                </Button>
+              {/* Footer */}
+              <div className="border-t p-4 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+                <div className={isMobile ? "space-y-2" : "flex gap-3 justify-end max-w-3xl mx-auto"}>
+                  <Button
+                    variant="outline"
+                    onClick={() => setCreateCategoryOpen(false)}
+                    disabled={submitting}
+                    className={isMobile ? "w-full" : ""}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={handleSubmitCategory}
+                    disabled={submitting || !newCategoryName.trim() || !newCategoryColor || selectedServices.length === 0}
+                    className={isMobile ? "w-full" : ""}
+                  >
+                    {submitting ? "Creating..." : "Create Category"}
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
