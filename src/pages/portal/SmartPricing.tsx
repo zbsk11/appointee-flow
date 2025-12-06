@@ -337,7 +337,7 @@ export default function SmartPricing() {
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h1 className={isMobile ? "text-xl font-bold" : "text-2xl font-bold"}>Smart Pricing</h1>
-              <Badge variant="secondary" className="text-[10px] h-5">Beta</Badge>
+              <Badge className="text-[10px] h-5 bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800">Beta</Badge>
             </div>
             <p className="text-sm text-muted-foreground mt-0.5">Manage dynamic pricing rules</p>
           </div>
@@ -460,7 +460,7 @@ export default function SmartPricing() {
                                   key={idx}
                                   className={`relative text-center py-1.5 px-1 rounded transition-all ${
                                     slot.isAffected
-                                      ? 'bg-background border border-primary/50'
+                                      ? 'bg-background border border-amber-400 dark:border-amber-500'
                                       : 'bg-background/50 border border-transparent'
                                   }`}
                                 >
@@ -468,7 +468,7 @@ export default function SmartPricing() {
                                     {formatTime(slot.time)}
                                   </div>
                                   {slot.isAffected && slot.adjustment && (
-                                    <div className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[8px] font-bold px-1 rounded-full">
+                                    <div className="absolute -top-1 -right-1 bg-amber-500 text-white text-[8px] font-bold px-1 rounded-full">
                                       {slot.adjustment}
                                     </div>
                                   )}
