@@ -41,7 +41,7 @@ const TOOLTIP_CONFIGS: StepTooltipConfig[] = [
         id: 'image-upload',
         targetSelector: '[data-onboarding="image-upload"]',
         message: 'Add at least one image of your business',
-        position: 'bottom',
+        position: 'right',
         order: 3,
       },
     ],
