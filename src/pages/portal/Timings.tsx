@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
-import { Clock, Save, Plus, Trash2, X, Info } from "lucide-react";
+import { Plus, Trash2, Info } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { UnsavedChangesPopup } from "@/components/ui/unsaved-changes-popup";
 import { getUserBusiness, getBusinessOpeningHours, updateOpeningHours } from "@/lib/portal-queries";
 import { toast } from "sonner";
 
@@ -338,39 +338,13 @@ export default function Timings() {
           })}
         </div>
 
-        {/* Save Changes Dialog - Floating */}
+        {/* Save Changes Dialog */}
         {showSaveDialog && (
-          <div className={`fixed ${isMobile ? 'bottom-20' : 'bottom-6'} left-1/2 -translate-x-1/2 z-50 w-full max-w-lg px-4`}>
-            <div className="bg-background rounded-xl shadow-xl border border-border p-3 animate-in slide-in-from-bottom-5">
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-sm">Unsaved changes</h3>
-                  <p className="text-muted-foreground text-xs">Save or discard your changes</p>
-                </div>
-                <div className="flex gap-2 shrink-0">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleDiscardChanges}
-                    disabled={saving}
-                    className="h-8 px-3 text-xs"
-                  >
-                    <X className="w-3.5 h-3.5 mr-1" />
-                    Discard
-                  </Button>
-                  <Button
-                    size="sm"
-                    onClick={handleSave}
-                    disabled={saving}
-                    className="h-8 px-3 text-xs"
-                  >
-                    <Save className="w-3.5 h-3.5 mr-1" />
-                    {saving ? "Saving..." : "Save"}
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <UnsavedChangesPopup
+            onSave={handleSave}
+            onDiscard={handleDiscardChanges}
+            saving={saving}
+          />
         )}
       </div>
     </div>
