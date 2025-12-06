@@ -1203,16 +1203,19 @@ export type Database = {
       service_categories: {
         Row: {
           business_id: string
+          color: string | null
           id: string
           name: string
         }
         Insert: {
           business_id: string
+          color?: string | null
           id?: string
           name: string
         }
         Update: {
           business_id?: string
+          color?: string | null
           id?: string
           name?: string
         }

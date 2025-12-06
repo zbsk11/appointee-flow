@@ -274,11 +274,21 @@ export const getBusinessServices = async (businessId: string) => {
 export const getBusinessServiceCategories = async (businessId: string) => {
   const { data } = await supabase
     .from('service_categories')
-    .select('id, name')
+    .select('id, name, color')
     .eq('business_id', businessId)
     .order('name');
 
   return data || [];
+};
+
+// Update category color
+export const updateCategoryColor = async (categoryId: string, color: string) => {
+  const { error } = await supabase
+    .from('service_categories')
+    .update({ color })
+    .eq('id', categoryId);
+
+  if (error) throw error;
 };
 
 // Get business addons
