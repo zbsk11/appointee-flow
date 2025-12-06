@@ -60,24 +60,30 @@ export function MarketingLanding() {
 
             {/* RIGHT PHONE ASSET - with faded circle behind */}
             <div className="relative flex items-center justify-center">
-              {/* Blue circle behind phone - solid top 75%, fades to white at bottom */}
+              {/* Blue circle behind phone - solid top, fades to white earlier */}
               <div 
-                className="absolute w-[500px] h-[500px] rounded-full pointer-events-none"
+                className="absolute w-[520px] h-[520px] rounded-full pointer-events-none"
                 style={{
-                  background: 'linear-gradient(to bottom, hsl(210 70% 65%) 0%, hsl(210 70% 65%) 60%, hsl(210 70% 80%) 75%, white 100%)',
+                  background: 'linear-gradient(to bottom, hsl(210 70% 70%) 0%, hsl(210 70% 70%) 40%, hsl(210 60% 85%) 55%, white 70%)',
                   transform: 'translateY(5%)'
                 }}
               ></div>
 
-              <img
-                src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/phoneHero2.png"
-                alt="Reservet app preview"
-                className="relative w-[55vw] sm:w-[380px] lg:w-[480px] h-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.12)]"
-                style={{
-                  maskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
-                  WebkitMaskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)'
-                }}
-              />
+              {/* Phone image container with white fade overlay */}
+              <div className="relative">
+                <img
+                  src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/phoneHero2.png"
+                  alt="Reservet app preview"
+                  className="relative w-[60vw] sm:w-[420px] lg:w-[520px] h-auto"
+                />
+                {/* White fade overlay at bottom */}
+                <div 
+                  className="absolute bottom-0 left-0 right-0 h-[25%] pointer-events-none"
+                  style={{
+                    background: 'linear-gradient(to bottom, transparent 0%, white 100%)'
+                  }}
+                ></div>
+              </div>
             </div>
           </div>
         </div>
