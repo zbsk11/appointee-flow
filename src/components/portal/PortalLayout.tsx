@@ -286,7 +286,7 @@ export default function PortalLayout() {
   // Redirect to login if not authenticated
   useEffect(() => {
     if (!loading && !user) {
-      navigate("/");
+      navigate("/business/sign-in");
     }
   }, [loading, user, navigate]);
 

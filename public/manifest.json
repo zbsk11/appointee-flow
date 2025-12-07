@@ -3,7 +3,7 @@
   "short_name": "Reservet",
   "description": "Manage your business bookings and appointments",
   "start_url": "/portal/dashboard",
-  "scope": "/portal/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#ffffff",
