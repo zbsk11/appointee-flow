@@ -116,7 +116,7 @@ const handler = async (req: Request): Promise<Response> => {
     // 3. VALIDATE BUSINESS EXISTS AND GET PAYMENT SETTINGS
     const { data: business, error: businessError } = await supabase
       .from("businesses")
-      .select("payment_method, deposit_required, deposit_amount")
+      .select("payment_method, deposit_required, deposit_amount, user_id, name")
       .eq("id", businessId)
       .single();
 
@@ -127,6 +127,13 @@ const handler = async (req: Request): Promise<Response> => {
         { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+
+    // Get service name for notification
+    const { data: service } = await supabase
+      .from("services")
+      .select("name")
+      .eq("id", serviceId)
+      .single();
 
     // 4. CREATE APPOINTMENT (using service role, bypasses RLS)
     // Status is 'confirmed' if payment succeeded, otherwise 'pending'
@@ -228,7 +235,39 @@ const handler = async (req: Request): Promise<Response> => {
       }
     }
 
-    // 7. DETERMINE IF PAYMENT IS REQUIRED
+    // 7. CREATE NOTIFICATION FOR BUSINESS OWNER
+    const appointmentDate = new Date(startAt);
+    const formattedDate = appointmentDate.toLocaleDateString('en-GB', { 
+      weekday: 'short', 
+      day: 'numeric', 
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+    
+    const { error: notificationError } = await supabase
+      .from("notifications")
+      .insert({
+        user_id: business.user_id,
+        business_id: businessId,
+        type: "new_booking",
+        title: "New Booking",
+        message: `${fullName} booked ${service?.name || 'a service'} for ${formattedDate}`,
+        metadata: {
+          appointment_id: appointment.id,
+          customer_name: fullName,
+          service_name: service?.name,
+          start_at: startAt,
+        }
+      });
+
+    if (notificationError) {
+      console.error("Failed to create notification:", notificationError);
+    } else {
+      console.log("Created notification for new booking");
+    }
+
+    // 8. DETERMINE IF PAYMENT IS REQUIRED
     const requiresPayment =
       business.payment_method === "full_payment" ||
       business.payment_method === "deposit";
