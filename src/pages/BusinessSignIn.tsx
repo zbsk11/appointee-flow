@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,11 +10,13 @@ import { ArrowLeft, Eye, EyeOff, Globe } from "lucide-react";
 import beautyProfessionalsImage from "@/assets/beauty-professionals.jpg";
 import { isUserAdmin } from "@/lib/admin-queries";
 import { Separator } from "@/components/ui/separator";
+import { useAuth } from "@/hooks/useAuth";
 
 type ViewMode = "signin" | "forgot-email" | "forgot-verify" | "forgot-reset";
 
 export default function BusinessSignIn() {
   const navigate = useNavigate();
+  const { user, loading } = useAuth();
   const [viewMode, setViewMode] = useState<ViewMode>("signin");
   const [formData, setFormData] = useState({
     email: "",
@@ -30,6 +32,27 @@ export default function BusinessSignIn() {
   // Check for redirect parameter in URL
   const searchParams = new URLSearchParams(window.location.search);
   const redirectTo = searchParams.get('redirect') || '/portal/dashboard';
+
+  // Redirect already logged-in users to dashboard
+  useEffect(() => {
+    if (!loading && user) {
+      navigate(redirectTo, { replace: true });
+    }
+  }, [loading, user, navigate, redirectTo]);
+
+  // Show loading while checking auth
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
+  // Don't render sign-in form if user is already logged in
+  if (user) {
+    return null;
+  }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
