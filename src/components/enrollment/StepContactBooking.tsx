@@ -85,11 +85,14 @@ export function StepContactBooking() {
     setIsVerifying(true);
     setEmailExists(false);
 
+    // Normalize email to lowercase
+    const normalizedEmail = email.toLowerCase().trim();
+    
     // Check if email already exists in businesses table
     const { data: existingBusiness } = await supabase
       .from("businesses")
       .select("id")
-      .eq("email", email)
+      .ilike("email", normalizedEmail)
       .maybeSingle();
 
     if (existingBusiness) {
@@ -146,9 +149,19 @@ export function StepContactBooking() {
 
     setIsSubmitting(true);
     try {
+      // Normalize email to lowercase
+      const normalizedEmail = formData.email.toLowerCase().trim();
+      
+      // Sign up with email confirmation disabled - we use our own 4-digit verification
       const { error: authError } = await supabase.auth.signUp({
-        email: formData.email,
+        email: normalizedEmail,
         password: formData.password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/business/sign-in`,
+          data: {
+            email_confirmed: true, // Mark as confirmed since we did our own verification
+          }
+        }
       });
 
       if (authError) throw authError;
@@ -158,7 +171,7 @@ export function StepContactBooking() {
 
       updateData({
         phone: fullPhone,
-        email: formData.email,
+        email: normalizedEmail,
         password: formData.password,
       });
       
