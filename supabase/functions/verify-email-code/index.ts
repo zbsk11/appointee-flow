@@ -19,7 +19,10 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const { email, code }: VerifyCodeRequest = await req.json();
+    const { email: rawEmail, code }: VerifyCodeRequest = await req.json();
+    
+    // Normalize email to lowercase to prevent case-sensitivity issues
+    const email = rawEmail.toLowerCase().trim();
 
     console.log("Verification attempt for email:", email, "with code:", code);
 

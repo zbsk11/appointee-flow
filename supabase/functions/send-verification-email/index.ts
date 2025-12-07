@@ -60,7 +60,10 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const { email, businessData }: VerificationRequest = await req.json();
+    const { email: rawEmail, businessData }: VerificationRequest = await req.json();
+    
+    // Normalize email to lowercase to prevent case-sensitivity issues
+    const email = rawEmail.toLowerCase().trim();
 
     console.log("Verification request for email:", email);
 

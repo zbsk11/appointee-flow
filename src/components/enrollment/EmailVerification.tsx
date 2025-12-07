@@ -57,9 +57,12 @@ export function EmailVerification({ email, onVerified, onBack, businessData }: E
     setError(null);
 
     try {
+      // Normalize email to lowercase for consistency
+      const normalizedEmail = email.toLowerCase().trim();
+      
       const { data, error } = await supabase.functions.invoke('verify-email-code', {
         body: {
-          email,
+          email: normalizedEmail,
           code: formData.code,
         },
       });
@@ -85,9 +88,12 @@ export function EmailVerification({ email, onVerified, onBack, businessData }: E
     setSuccessMessage(null);
 
     try {
+      // Normalize email to lowercase for consistency
+      const normalizedEmail = email.toLowerCase().trim();
+      
       const { data, error } = await supabase.functions.invoke('send-verification-email', {
         body: {
-          email,
+          email: normalizedEmail,
           businessData,
         },
       });
