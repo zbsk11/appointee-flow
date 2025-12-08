@@ -328,10 +328,18 @@ export default function PortalLayout() {
         <div className="min-h-screen bg-gradient-to-br from-[hsl(213_100%_98%)] via-background to-[hsl(220_91%_96%)] w-full flex">
           <AppSidebar business={business} onCreateBooking={handleCreateBooking} />
           <SidebarInset>
+            {/* Safe area spacer for iOS PWA - matches header background */}
+            <div 
+              className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md"
+              style={{ height: 'env(safe-area-inset-top, 0px)' }}
+            />
             {/* Top Bar with Onboarding Banner */}
-          <header className="bg-background/80 backdrop-blur-md border-b border-border sticky top-0 z-40 pt-[env(safe-area-inset-top)]">
-            {/* Onboarding Banner - inside sticky header */}
-            <OnboardingBanner onClick={() => setShowSetupMenu(true)} />
+            <header 
+              className="bg-background/80 backdrop-blur-md border-b border-border sticky z-40"
+              style={{ top: 'env(safe-area-inset-top, 0px)' }}
+            >
+              {/* Onboarding Banner - inside sticky header */}
+              <OnboardingBanner onClick={() => setShowSetupMenu(true)} />
             
             <div className="flex items-center justify-between px-4 py-3">
               <div className="flex items-center space-x-2">
