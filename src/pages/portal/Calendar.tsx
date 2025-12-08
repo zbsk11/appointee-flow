@@ -944,29 +944,29 @@ export default function Calendar() {
 
       {/* Booking Details Dialog - Professional with color coding */}
       <Dialog open={showBookingDetails} onOpenChange={setShowBookingDetails}>
-        <DialogContent className="max-w-lg p-0 overflow-hidden [&>button]:hidden lg:[&>button]:flex">
+        <DialogContent className="max-w-md p-0 overflow-hidden [&>button]:hidden lg:[&>button]:flex">
           {selectedBooking && (
             <>
               {/* Color-coded header */}
-              <div className={cn("p-4 lg:p-6", getDialogHeaderColor(selectedBooking))}>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center space-x-3 lg:space-x-4 min-w-0">
-                    <Avatar className="w-12 h-12 lg:w-14 lg:h-14 ring-2 ring-background shadow-md flex-shrink-0">
+              <div className={cn("p-3 lg:p-5", getDialogHeaderColor(selectedBooking))}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center space-x-2.5 lg:space-x-3 min-w-0">
+                    <Avatar className="w-10 h-10 lg:w-12 lg:h-12 ring-2 ring-background shadow-md flex-shrink-0">
                       <AvatarImage src="" />
-                      <AvatarFallback className="bg-background text-foreground font-bold text-base lg:text-lg">
+                      <AvatarFallback className="bg-background text-foreground font-bold text-sm lg:text-base">
                         {selectedBooking.customers.full_name.split(' ').map((n: string) => n[0]).join('')}
                       </AvatarFallback>
                     </Avatar>
                     <div className="min-w-0">
-                      <h3 className="font-bold text-base lg:text-lg truncate">{selectedBooking.customers.full_name}</h3>
-                      <p className="text-xs lg:text-sm text-muted-foreground truncate">{selectedBooking.customers.email}</p>
+                      <h3 className="font-bold text-sm lg:text-base truncate">{selectedBooking.customers.full_name}</h3>
+                      <p className="text-[11px] lg:text-xs text-muted-foreground truncate">{selectedBooking.customers.email}</p>
                       {selectedBooking.customers.phone && (
-                        <p className="text-xs lg:text-sm text-muted-foreground">{selectedBooking.customers.phone}</p>
+                        <p className="text-[11px] lg:text-xs text-muted-foreground">{selectedBooking.customers.phone}</p>
                       )}
                     </div>
                   </div>
                   <Badge className={cn(
-                    "font-semibold text-xs lg:text-sm px-2 lg:px-3 py-1 flex-shrink-0",
+                    "font-semibold text-[10px] lg:text-xs px-1.5 lg:px-2 py-0.5 flex-shrink-0",
                     hasPayment(selectedBooking) ? "bg-emerald-500 hover:bg-emerald-600" : 
                     selectedBooking.status === "confirmed" ? "bg-purple-500 hover:bg-purple-600" : 
                     "bg-amber-500 hover:bg-amber-600"
@@ -977,37 +977,37 @@ export default function Calendar() {
               </div>
 
               {/* Content */}
-              <div className="p-4 lg:p-6 space-y-4 lg:space-y-6">
-                <div className="space-y-4">
+              <div className="p-3 lg:p-5 space-y-3 lg:space-y-4">
+                <div className="space-y-3">
                   <div>
-                    <Label className="text-muted-foreground text-xs uppercase tracking-wide">Service</Label>
-                    <p className="font-bold text-lg lg:text-xl mt-1">{selectedBooking.services.name}</p>
+                    <Label className="text-muted-foreground text-[10px] lg:text-xs uppercase tracking-wide">Service</Label>
+                    <p className="font-bold text-base lg:text-lg mt-0.5">{selectedBooking.services.name}</p>
                   </div>
 
                   {/* Mobile: Stack rows, Desktop: Grid */}
-                  <div className="space-y-3 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-4 p-3 lg:p-4 bg-muted/30 rounded-lg">
+                  <div className="space-y-2 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-3 p-2.5 lg:p-3 bg-muted/30 rounded-lg">
                     <div>
-                      <Label className="text-muted-foreground text-xs uppercase tracking-wide">Date & Time</Label>
-                      <div className="flex items-center gap-2 mt-2">
-                        <div className="p-2 bg-primary/10 rounded-lg">
-                          <Clock className="w-4 h-4 text-primary" />
+                      <Label className="text-muted-foreground text-[10px] lg:text-xs uppercase tracking-wide">Date & Time</Label>
+                      <div className="flex items-center gap-1.5 mt-1.5">
+                        <div className="p-1.5 bg-primary/10 rounded-md">
+                          <Clock className="w-3.5 h-3.5 text-primary" />
                         </div>
                         <div>
-                          <p className="font-semibold text-sm">
+                          <p className="font-semibold text-xs lg:text-sm">
                             {format(parseISO(selectedBooking.start_at), "EEEE, MMM d")}
                           </p>
-                          <p className="text-sm text-muted-foreground">
+                          <p className="text-xs text-muted-foreground">
                             {format(parseISO(selectedBooking.start_at), "h:mm a")} - {format(parseISO(selectedBooking.end_at), "h:mm a")}
                           </p>
                         </div>
                       </div>
                     </div>
 
-                    <div className="border-t lg:border-t-0 pt-3 lg:pt-0">
-                      <Label className="text-muted-foreground text-xs uppercase tracking-wide">Duration & Price</Label>
-                      <div className="mt-2 flex items-center justify-between lg:block">
-                        <p className="font-semibold text-sm">{selectedBooking.services.duration_min} minutes</p>
-                        <p className="font-bold text-xl text-primary">£{selectedBooking.total_price}</p>
+                    <div className="border-t lg:border-t-0 pt-2 lg:pt-0">
+                      <Label className="text-muted-foreground text-[10px] lg:text-xs uppercase tracking-wide">Duration & Price</Label>
+                      <div className="mt-1.5 flex items-center justify-between lg:block">
+                        <p className="font-semibold text-xs lg:text-sm">{selectedBooking.services.duration_min} minutes</p>
+                        <p className="font-bold text-lg lg:text-xl text-primary">£{selectedBooking.total_price}</p>
                       </div>
                     </div>
                   </div>
@@ -1016,28 +1016,27 @@ export default function Calendar() {
                 <Separator />
 
                 {/* Action Buttons */}
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {/* Approve button for pending bookings - only if not in the past */}
                   {selectedBooking.status === 'pending' && !hasPayment(selectedBooking) && parseISO(selectedBooking.start_at) > new Date() && (
                     <Button 
                       onClick={() => handleApprove(selectedBooking.id)}
-                      className="w-full border border-[hsl(142_76%_80%)] bg-[hsl(142_76%_96%)] text-[hsl(142_76%_20%)] hover:bg-[hsl(142_76%_92%)]"
-                      size="lg"
+                      className="w-full h-9 text-sm border border-[hsl(142_76%_80%)] bg-[hsl(142_76%_96%)] text-[hsl(142_76%_20%)] hover:bg-[hsl(142_76%_92%)]"
                     >
-                      <Check className="w-4 h-4 mr-2" />
+                      <Check className="w-3.5 h-3.5 mr-1.5" />
                       Approve Booking
                     </Button>
                   )}
                   
                   {/* Show message for past pending bookings */}
                   {selectedBooking.status === 'pending' && !hasPayment(selectedBooking) && parseISO(selectedBooking.start_at) <= new Date() && (
-                    <p className="text-xs text-muted-foreground text-center py-2">
+                    <p className="text-[11px] text-muted-foreground text-center py-1">
                       This pending booking is in the past and cannot be approved
                     </p>
                   )}
                   
                   {/* Reschedule and Contact buttons */}
-                  <div className="flex gap-3">
+                  <div className="flex gap-2">
                     <Button 
                       onClick={() => {
                         if (canReschedule(selectedBooking)) {
@@ -1045,28 +1044,26 @@ export default function Calendar() {
                           setShowReschedule(true);
                         }
                       }}
-                      className="flex-1"
+                      className="flex-1 h-9 text-sm"
                       variant="outline"
-                      size="lg"
                       disabled={!canReschedule(selectedBooking)}
                     >
-                      <Edit className="w-4 h-4 mr-2" />
+                      <Edit className="w-3.5 h-3.5 mr-1.5" />
                       Reschedule
                     </Button>
                     <Button 
                       onClick={() => handleContactCustomer(selectedBooking.customers.phone)}
-                      className="flex-1"
+                      className="flex-1 h-9 text-sm"
                       variant="outline"
-                      size="lg"
                     >
-                      <Phone className="w-4 h-4 mr-2" />
+                      <Phone className="w-3.5 h-3.5 mr-1.5" />
                       Contact
                     </Button>
                   </div>
                   
                   {/* Helper text for disabled reschedule */}
                   {!canReschedule(selectedBooking) && (
-                    <p className="text-xs text-muted-foreground text-center">
+                    <p className="text-[11px] text-muted-foreground text-center">
                       {hasPayment(selectedBooking) 
                         ? "Paid bookings cannot be rescheduled" 
                         : "This booking cannot be rescheduled"}
