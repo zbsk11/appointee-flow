@@ -123,7 +123,7 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border min-w-[60px] z-50">
-      <SidebarHeader>
+      <SidebarHeader className="pt-[calc(env(safe-area-inset-top,0px)+8px)]">
         <div className="flex items-center gap-1.5">
           <img 
             src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/logo.svg" 
