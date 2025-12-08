@@ -36,7 +36,12 @@ export default function Settings() {
     deposit_required: false,
     deposit_amount: 10,
     booking_slot_min: 15,
-    business_email_notifications: true
+    business_email_notifications: true,
+    booking_window_type: 'rolling' as 'rolling' | 'slot_release',
+    booking_window_days: 30,
+    slot_release_frequency: 'weekly' as 'weekly' | 'monthly',
+    slot_release_day: 1,
+    slot_release_weeks: 4
   });
 
   const [originalSettings, setOriginalSettings] = useState({
@@ -49,7 +54,12 @@ export default function Settings() {
     deposit_required: false,
     deposit_amount: 10,
     booking_slot_min: 15,
-    business_email_notifications: true
+    business_email_notifications: true,
+    booking_window_type: 'rolling' as 'rolling' | 'slot_release',
+    booking_window_days: 30,
+    slot_release_frequency: 'weekly' as 'weekly' | 'monthly',
+    slot_release_day: 1,
+    slot_release_weeks: 4
   });
 
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
@@ -82,7 +92,12 @@ export default function Settings() {
           deposit_required: businessData.deposit_required || false,
           deposit_amount: (businessData as any).deposit_amount || 10,
           booking_slot_min: businessData.booking_slot_min || 15,
-          business_email_notifications: (businessData as any).business_email_notifications ?? true
+          business_email_notifications: (businessData as any).business_email_notifications ?? true,
+          booking_window_type: ((businessData as any).booking_window_type || 'rolling') as 'rolling' | 'slot_release',
+          booking_window_days: (businessData as any).booking_window_days ?? 30,
+          slot_release_frequency: ((businessData as any).slot_release_frequency || 'weekly') as 'weekly' | 'monthly',
+          slot_release_day: (businessData as any).slot_release_day ?? 1,
+          slot_release_weeks: (businessData as any).slot_release_weeks ?? 4
         };
         setSettings(loadedSettings);
         setOriginalSettings(loadedSettings);
@@ -381,6 +396,160 @@ export default function Settings() {
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* Booking Window Section */}
+          <div className="border-t border-border pt-4 md:pt-6 space-y-4">
+            <div>
+              <Label className="text-xs md:text-sm font-medium">Advance Booking Window</Label>
+              <p className="text-[10px] md:text-xs text-muted-foreground mt-1">
+                Control how far in advance customers can book appointments. Choose between a rolling window (always X days ahead) or scheduled slot releases.
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3">
+              <button
+                type="button"
+                onClick={() => updateSetting("booking_window_type", "rolling")}
+                className={`flex-1 p-3 rounded-lg border-2 text-left transition-all ${
+                  settings.booking_window_type === 'rolling'
+                    ? 'border-primary bg-primary/5'
+                    : 'border-border hover:border-muted-foreground/30'
+                }`}
+              >
+                <div className="font-medium text-xs md:text-sm">Rolling Window</div>
+                <p className="text-[10px] md:text-xs text-muted-foreground mt-1">
+                  Customers can always book up to X days in advance
+                </p>
+              </button>
+              <button
+                type="button"
+                onClick={() => updateSetting("booking_window_type", "slot_release")}
+                className={`flex-1 p-3 rounded-lg border-2 text-left transition-all ${
+                  settings.booking_window_type === 'slot_release'
+                    ? 'border-primary bg-primary/5'
+                    : 'border-border hover:border-muted-foreground/30'
+                }`}
+              >
+                <div className="font-medium text-xs md:text-sm">Scheduled Release</div>
+                <p className="text-[10px] md:text-xs text-muted-foreground mt-1">
+                  New slots open on a specific day each week/month
+                </p>
+              </button>
+            </div>
+
+            {settings.booking_window_type === 'rolling' ? (
+              <div className="bg-muted/30 rounded-lg p-4 space-y-3">
+                <Label className="text-xs md:text-sm">Maximum Days in Advance</Label>
+                <p className="text-[10px] md:text-xs text-muted-foreground">
+                  Customers can book appointments up to this many days from today.
+                </p>
+                <div className="relative w-32">
+                  <Input
+                    type="number"
+                    value={settings.booking_window_days}
+                    onChange={(e) => updateSetting("booking_window_days", Math.min(90, Math.max(1, parseInt(e.target.value) || 1)))}
+                    min="1"
+                    max="90"
+                    className="h-9 pr-12"
+                  />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">days</span>
+                </div>
+              </div>
+            ) : (
+              <div className="bg-muted/30 rounded-lg p-4 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-xs md:text-sm">Release Frequency</Label>
+                    <p className="text-[10px] md:text-xs text-muted-foreground">
+                      How often new slots become available.
+                    </p>
+                    <Select
+                      value={settings.slot_release_frequency}
+                      onValueChange={(value: 'weekly' | 'monthly') => {
+                        updateSetting("slot_release_frequency", value);
+                        // Reset day to valid value when switching
+                        if (value === 'weekly' && settings.slot_release_day > 6) {
+                          updateSetting("slot_release_day", 1);
+                        }
+                      }}
+                    >
+                      <SelectTrigger className="h-9">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="weekly">Weekly</SelectItem>
+                        <SelectItem value="monthly">Monthly</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-xs md:text-sm">
+                      {settings.slot_release_frequency === 'weekly' ? 'Release Day' : 'Release Date'}
+                    </Label>
+                    <p className="text-[10px] md:text-xs text-muted-foreground">
+                      {settings.slot_release_frequency === 'weekly' 
+                        ? 'Which day of the week slots are released.' 
+                        : 'Which day of the month slots are released.'}
+                    </p>
+                    {settings.slot_release_frequency === 'weekly' ? (
+                      <Select
+                        value={settings.slot_release_day.toString()}
+                        onValueChange={(value) => updateSetting("slot_release_day", parseInt(value))}
+                      >
+                        <SelectTrigger className="h-9">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="0">Sunday</SelectItem>
+                          <SelectItem value="1">Monday</SelectItem>
+                          <SelectItem value="2">Tuesday</SelectItem>
+                          <SelectItem value="3">Wednesday</SelectItem>
+                          <SelectItem value="4">Thursday</SelectItem>
+                          <SelectItem value="5">Friday</SelectItem>
+                          <SelectItem value="6">Saturday</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <Select
+                        value={settings.slot_release_day.toString()}
+                        onValueChange={(value) => updateSetting("slot_release_day", parseInt(value))}
+                      >
+                        <SelectTrigger className="h-9">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Array.from({ length: 28 }, (_, i) => (
+                            <SelectItem key={i + 1} value={(i + 1).toString()}>
+                              {i + 1}{i === 0 ? 'st' : i === 1 ? 'nd' : i === 2 ? 'rd' : 'th'}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs md:text-sm">Weeks to Release</Label>
+                  <p className="text-[10px] md:text-xs text-muted-foreground">
+                    How many weeks of availability to open when slots are released.
+                  </p>
+                  <div className="relative w-32">
+                    <Input
+                      type="number"
+                      value={settings.slot_release_weeks}
+                      onChange={(e) => updateSetting("slot_release_weeks", Math.min(12, Math.max(1, parseInt(e.target.value) || 1)))}
+                      min="1"
+                      max="12"
+                      className="h-9 pr-14"
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">weeks</span>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
