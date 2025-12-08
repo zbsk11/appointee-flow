@@ -59,6 +59,7 @@ export default function Calendar() {
   const [dragOverSlot, setDragOverSlot] = useState<{ date: Date; time: string } | null>(null);
   const [isRescheduling, setIsRescheduling] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [currentTime, setCurrentTime] = useState(new Date());
   
   // Mobile touch handling with proper hold-to-drag
   const [touchStartPos, setTouchStartPos] = useState<{ x: number; y: number } | null>(null);
@@ -96,6 +97,15 @@ export default function Calendar() {
   
   useEffect(() => {
     loadAppointments();
+  }, []);
+
+  // Update current time every minute for the time indicator
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 60000); // Update every minute
+    
+    return () => clearInterval(interval);
   }, []);
 
   // Real-time updates for appointments
@@ -167,8 +177,37 @@ export default function Calendar() {
     toast.success("Calendar refreshed");
   };
 
-  const timeSlots = Array.from({ length: 48 }, (_, i) => {
-    const hour = Math.floor(i / 2); // Start at midnight (00:00)
+  // Calculate dynamic time range based on opening hours
+  const getTimeRange = () => {
+    if (openingHours.length === 0) {
+      return { startHour: 9, endHour: 18 }; // Default 9am-6pm
+    }
+    
+    let earliestStart = 24;
+    let latestEnd = 0;
+    
+    openingHours.forEach(h => {
+      const startHour = parseInt(h.start_time.split(':')[0]);
+      const endHour = parseInt(h.end_time.split(':')[0]);
+      const endMinutes = parseInt(h.end_time.split(':')[1] || '0');
+      
+      if (startHour < earliestStart) earliestStart = startHour;
+      // Round up end hour if there are minutes
+      const adjustedEnd = endMinutes > 0 ? endHour + 1 : endHour;
+      if (adjustedEnd > latestEnd) latestEnd = adjustedEnd;
+    });
+    
+    // Add 1 hour buffer before and after
+    return { 
+      startHour: Math.max(0, earliestStart - 1), 
+      endHour: Math.min(24, latestEnd + 1) 
+    };
+  };
+
+  const { startHour, endHour } = getTimeRange();
+  
+  const timeSlots = Array.from({ length: (endHour - startHour) * 2 }, (_, i) => {
+    const hour = startHour + Math.floor(i / 2);
     const minute = i % 2 === 0 ? "00" : "30";
     return `${hour.toString().padStart(2, '0')}:${minute}`;
   });
@@ -776,6 +815,35 @@ export default function Calendar() {
 
         {/* Time slots */}
         <div className="space-y-0 max-h-[500px] lg:max-h-[600px] overflow-y-auto relative">
+          {/* Current time indicator */}
+          {(() => {
+            const currentHour = currentTime.getHours();
+            const currentMinute = currentTime.getMinutes();
+            const currentTimeInMinutes = currentHour * 60 + currentMinute;
+            const gridStartMinutes = startHour * 60;
+            const gridEndMinutes = endHour * 60;
+            
+            // Only show if current time is within the grid
+            if (currentTimeInMinutes >= gridStartMinutes && currentTimeInMinutes <= gridEndMinutes) {
+              const offsetFromStart = currentTimeInMinutes - gridStartMinutes;
+              const topPosition = (offsetFromStart / 30) * 48; // 48px per 30-min slot
+              
+              return (
+                <div 
+                  className="absolute left-0 right-0 z-50 pointer-events-none flex items-center"
+                  style={{ top: `${topPosition}px` }}
+                >
+                  {/* Circle indicator on the left */}
+                  <div className="w-10 lg:w-16 flex justify-end pr-1">
+                    <div className="w-2.5 h-2.5 rounded-full bg-red-500 shadow-md" />
+                  </div>
+                  {/* Red line across all days */}
+                  <div className="flex-1 h-0.5 bg-red-500 shadow-sm" />
+                </div>
+              );
+            }
+            return null;
+          })()}
           {timeSlots.map((time, slotIndex) => (
             <div key={time} className="grid grid-cols-8 gap-0.5 lg:gap-2 items-start relative px-4 lg:px-0" style={{ minHeight: '48px' }}>
               <div className="w-10 lg:w-16 text-[10px] lg:text-xs text-muted-foreground font-medium text-right pr-1 lg:pr-2 pt-1">
