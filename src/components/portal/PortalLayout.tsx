@@ -415,8 +415,8 @@ export default function PortalLayout() {
             </div>
           </header>
 
-          {/* Content Area */}
-          <main className="flex-1 overflow-auto pb-20 lg:pb-0">
+          {/* Content Area - pt accounts for safe area + header height */}
+          <main className="flex-1 overflow-auto pb-20 lg:pb-0 pt-[calc(env(safe-area-inset-top,0px)+12px)]">
             <Outlet />
           </main>
 
