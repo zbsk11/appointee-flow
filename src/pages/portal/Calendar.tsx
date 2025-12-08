@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import QuickBookingDialog from "@/components/portal/QuickBookingDialog";
+import { CalendarLoadingSkeleton } from "@/components/portal/CalendarLoadingSkeleton";
 import { toast } from "sonner";
 import { getBusinessAppointments, approveAppointment, rescheduleAppointment, getUserBusiness, getBusinessOpeningHours } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
@@ -604,7 +605,7 @@ export default function Calendar() {
   };
 
   const renderDayView = () => {
-    if (loading) return <div className="text-center py-8">Loading appointments...</div>;
+    if (loading) return <CalendarLoadingSkeleton view="day" />;
     
     // Track which appointment IDs have been rendered to avoid duplicates
     const renderedAppointments = new Set<string>();
@@ -747,7 +748,7 @@ export default function Calendar() {
   };
 
   const renderWeekView = () => {
-    if (loading) return <div className="text-center py-8">Loading appointments...</div>;
+    if (loading) return <CalendarLoadingSkeleton view="week" />;
 
     const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 });
     const weekEnd = endOfWeek(currentDate, { weekStartsOn: 1 });
@@ -942,7 +943,7 @@ export default function Calendar() {
   };
 
   const renderMonthView = () => {
-    if (loading) return <div className="text-center py-8">Loading appointments...</div>;
+    if (loading) return <CalendarLoadingSkeleton view="month" />;
 
     const monthStart = startOfMonth(currentDate);
     const monthEnd = endOfMonth(currentDate);
