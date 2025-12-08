@@ -71,6 +71,8 @@ export default function Calendar() {
   const [showReschedulePopup, setShowReschedulePopup] = useState(false);
   const [reschedulePopupBooking, setReschedulePopupBooking] = useState<Appointment | null>(null);
   const popupRef = useRef<HTMLDivElement>(null);
+  const weekScrollRef = useRef<HTMLDivElement>(null);
+  const dayScrollRef = useRef<HTMLDivElement>(null);
 
   // Helpers for week overlay lines
   const slotHeight = 64; // px per 30-min slot in week view
@@ -211,6 +213,38 @@ export default function Calendar() {
     const minute = i % 2 === 0 ? "00" : "30";
     return `${hour.toString().padStart(2, '0')}:${minute}`;
   });
+
+  // Auto-scroll to center current time when calendar loads
+  useEffect(() => {
+    if (loading || openingHours.length === 0) return;
+    
+    const scrollToCurrentTime = () => {
+      const now = new Date();
+      const currentHour = now.getHours();
+      const currentMinute = now.getMinutes();
+      const currentTimeInMinutes = currentHour * 60 + currentMinute;
+      const gridStartMinutes = startHour * 60;
+      const gridEndMinutes = endHour * 60;
+      
+      // Only scroll if current time is within the grid
+      if (currentTimeInMinutes >= gridStartMinutes && currentTimeInMinutes <= gridEndMinutes) {
+        const offsetFromStart = currentTimeInMinutes - gridStartMinutes;
+        const topPosition = (offsetFromStart / 30) * 48; // 48px per 30-min slot
+        
+        const scrollContainer = view === 'week' ? weekScrollRef.current : dayScrollRef.current;
+        if (scrollContainer) {
+          const containerHeight = scrollContainer.clientHeight;
+          // Center the current time in the viewport
+          const scrollPosition = topPosition - (containerHeight / 2);
+          scrollContainer.scrollTo({ top: Math.max(0, scrollPosition), behavior: 'smooth' });
+        }
+      }
+    };
+    
+    // Small delay to ensure DOM is ready
+    const timer = setTimeout(scrollToCurrentTime, 100);
+    return () => clearTimeout(timer);
+  }, [loading, openingHours, view, startHour, endHour]);
 
   const getBookingsForDay = (date: Date) => {
     return appointments.filter(appointment => 
@@ -650,7 +684,7 @@ export default function Calendar() {
     const renderedAppointments = new Set<string>();
     
     return (
-      <div className="space-y-2 px-4 lg:px-0">
+      <div ref={dayScrollRef} className="space-y-2 px-4 lg:px-0 max-h-[500px] lg:max-h-[600px] overflow-y-auto">
         {timeSlots.map((time) => {
           const bookings = getBookingsForTimeSlot(currentDate, time);
           const hasBooking = bookings.length > 0;
@@ -814,7 +848,7 @@ export default function Calendar() {
         </div>
 
         {/* Time slots */}
-        <div className="space-y-0 max-h-[500px] lg:max-h-[600px] overflow-y-auto relative">
+        <div ref={weekScrollRef} className="space-y-0 max-h-[500px] lg:max-h-[600px] overflow-y-auto relative">
           {/* Current time indicator */}
           {(() => {
             const currentHour = currentTime.getHours();
