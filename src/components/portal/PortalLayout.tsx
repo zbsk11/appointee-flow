@@ -325,11 +325,11 @@ export default function PortalLayout() {
   return (
     <OnboardingProvider businessId={business?.id || null}>
       <SidebarProvider defaultOpen={true}>
-        <div className="min-h-screen bg-gradient-to-br from-[hsl(213_100%_98%)] via-background to-[hsl(220_91%_96%)] w-full flex pt-[env(safe-area-inset-top)]">
+        <div className="min-h-screen bg-gradient-to-br from-[hsl(213_100%_98%)] via-background to-[hsl(220_91%_96%)] w-full flex">
           <AppSidebar business={business} onCreateBooking={handleCreateBooking} />
           <SidebarInset>
             {/* Top Bar with Onboarding Banner */}
-          <header className="bg-background/80 backdrop-blur-md border-b border-border sticky top-0 z-40">
+          <header className="bg-background/80 backdrop-blur-md border-b border-border sticky top-0 z-40 pt-[env(safe-area-inset-top)]">
             {/* Onboarding Banner - inside sticky header */}
             <OnboardingBanner onClick={() => setShowSetupMenu(true)} />
             
