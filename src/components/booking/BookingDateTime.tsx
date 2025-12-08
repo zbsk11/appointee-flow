@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { format, addDays, addMinutes, startOfDay, isBefore, isAfter, startOfToday, addWeeks, subWeeks, startOfWeek, endOfWeek } from 'date-fns';
+import { format, addDays, addMinutes, startOfDay, isBefore, isAfter, startOfToday, addWeeks, subWeeks, startOfWeek, endOfWeek, getDay, setDay, addMonths } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface TimeSlot {
@@ -298,6 +298,50 @@ export const BookingDateTime = ({
     setWeekStart(direction === 'prev' ? subWeeks(weekStart, 1) : addWeeks(weekStart, 1));
   };
 
+  // Calculate the maximum bookable date based on business settings
+  const getMaxBookableDate = (): Date => {
+    const today = startOfToday();
+    const windowType = business?.booking_window_type || 'rolling';
+    
+    if (windowType === 'rolling') {
+      // Rolling window: simply add the number of days
+      const windowDays = business?.booking_window_days || 30;
+      return addDays(today, windowDays);
+    } else {
+      // Slot release: calculate based on release schedule
+      const releaseFrequency = business?.slot_release_frequency || 'weekly';
+      const releaseDay = business?.slot_release_day ?? 1; // 1=Monday for weekly, 1-28 for monthly
+      const releaseWeeks = business?.slot_release_weeks || 4;
+      
+      // Find the most recent release date
+      let lastReleaseDate: Date;
+      
+      if (releaseFrequency === 'weekly') {
+        // Find the most recent occurrence of the release day (0=Sunday, 1=Monday, etc.)
+        const todayDayOfWeek = getDay(today);
+        const daysDiff = todayDayOfWeek >= releaseDay 
+          ? todayDayOfWeek - releaseDay 
+          : 7 - (releaseDay - todayDayOfWeek);
+        lastReleaseDate = addDays(today, -daysDiff);
+      } else {
+        // Monthly: find the most recent occurrence of the release day of month
+        const currentDayOfMonth = today.getDate();
+        if (currentDayOfMonth >= releaseDay) {
+          // Release happened this month
+          lastReleaseDate = new Date(today.getFullYear(), today.getMonth(), releaseDay);
+        } else {
+          // Release was last month
+          lastReleaseDate = new Date(today.getFullYear(), today.getMonth() - 1, releaseDay);
+        }
+      }
+      
+      // Calculate max date: release date + releaseWeeks weeks
+      return addWeeks(lastReleaseDate, releaseWeeks);
+    }
+  };
+
+  const maxBookableDate = getMaxBookableDate();
+
   const generateWeekDays = () => {
     const days = [];
     const today = startOfToday();
@@ -306,6 +350,7 @@ export const BookingDateTime = ({
       const day = addDays(weekStart, i);
       const isToday = format(day, 'yyyy-MM-dd') === format(today, 'yyyy-MM-dd');
       const isPast = isBefore(day, today);
+      const isBeyondWindow = isAfter(day, maxBookableDate);
       const isSelected = format(day, 'yyyy-MM-dd') === format(selectedDate, 'yyyy-MM-dd');
       
       days.push({
@@ -314,6 +359,7 @@ export const BookingDateTime = ({
         dayName: format(day, 'EEE'),
         isToday,
         isPast,
+        isBeyondWindow,
         isSelected
       });
     }
@@ -372,15 +418,15 @@ export const BookingDateTime = ({
             {generateWeekDays().map((day, index) => (
               <button
                 key={index}
-                onClick={() => !day.isPast && handleDateSelect(day.date)}
-                disabled={day.isPast}
+                onClick={() => !day.isPast && !day.isBeyondWindow && handleDateSelect(day.date)}
+                disabled={day.isPast || day.isBeyondWindow}
                 className={`
                   flex flex-col items-center p-3 rounded-xl transition-all duration-200
                   ${day.isSelected
                     ? 'bg-primary text-primary-foreground shadow-lg scale-105'
                     : day.isToday && !day.isSelected
                       ? 'bg-primary/10 text-primary border-2 border-primary/20'
-                      : day.isPast
+                      : day.isPast || day.isBeyondWindow
                         ? 'text-muted-foreground opacity-50 cursor-not-allowed'
                         : 'hover:bg-muted text-foreground'
                   }
