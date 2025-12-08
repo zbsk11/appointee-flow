@@ -510,6 +510,8 @@ export type Database = {
           booking_notice_min: number | null
           booking_notice_minutes: number | null
           booking_slot_min: number
+          booking_window_days: number | null
+          booking_window_type: string | null
           business_email_notifications: boolean | null
           cancel_deadline_hours: number | null
           cancel_deadline_min: number | null
@@ -540,6 +542,9 @@ export type Database = {
           reschedule_deadline_hours: number | null
           reschedule_deadline_min: number | null
           reschedule_deadline_minutes: number | null
+          slot_release_day: number | null
+          slot_release_frequency: string | null
+          slot_release_weeks: number | null
           slug: string | null
           stripe_customer_id: string | null
           stripe_subscription_id: string | null
@@ -557,6 +562,8 @@ export type Database = {
           booking_notice_min?: number | null
           booking_notice_minutes?: number | null
           booking_slot_min?: number
+          booking_window_days?: number | null
+          booking_window_type?: string | null
           business_email_notifications?: boolean | null
           cancel_deadline_hours?: number | null
           cancel_deadline_min?: number | null
@@ -587,6 +594,9 @@ export type Database = {
           reschedule_deadline_hours?: number | null
           reschedule_deadline_min?: number | null
           reschedule_deadline_minutes?: number | null
+          slot_release_day?: number | null
+          slot_release_frequency?: string | null
+          slot_release_weeks?: number | null
           slug?: string | null
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
@@ -604,6 +614,8 @@ export type Database = {
           booking_notice_min?: number | null
           booking_notice_minutes?: number | null
           booking_slot_min?: number
+          booking_window_days?: number | null
+          booking_window_type?: string | null
           business_email_notifications?: boolean | null
           cancel_deadline_hours?: number | null
           cancel_deadline_min?: number | null
@@ -634,6 +646,9 @@ export type Database = {
           reschedule_deadline_hours?: number | null
           reschedule_deadline_min?: number | null
           reschedule_deadline_minutes?: number | null
+          slot_release_day?: number | null
+          slot_release_frequency?: string | null
+          slot_release_weeks?: number | null
           slug?: string | null
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
