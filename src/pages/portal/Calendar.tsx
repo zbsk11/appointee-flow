@@ -683,32 +683,6 @@ export default function Calendar() {
                           </div>
                         </div>
 
-                        {/* Overlay hours lines (opening and closing) */}
-                        {(() => {
-                          const times = getOpenCloseForDate(day);
-                          if (!times) return null;
-                          const openOffset = minutesFromGridStart(times.open);
-                          const closeOffset = minutesFromGridStart(times.close);
-                          const topOpen = (openOffset / 30) * 48;
-                          const topClose = (closeOffset / 30) * 48;
-                          const currentSlotTop = slotIndex * 48;
-                          return (
-                            <>
-                              {topOpen > currentSlotTop && topOpen < currentSlotTop + (durationSlots * 48) && (
-                                <div 
-                                  className="absolute left-0 right-0 border-t-2 border-green-600 z-20 pointer-events-none"
-                                  style={{ top: `${topOpen - currentSlotTop}px` }}
-                                />
-                              )}
-                              {topClose > currentSlotTop && topClose < currentSlotTop + (durationSlots * 48) && (
-                                <div 
-                                  className="absolute left-0 right-0 border-t-2 border-red-600 z-20 pointer-events-none"
-                                  style={{ top: `${topClose - currentSlotTop}px` }}
-                                />
-                              )}
-                            </>
-                          );
-                        })()}
                       </div>
                     ) : (
                       <div
@@ -970,29 +944,29 @@ export default function Calendar() {
 
       {/* Booking Details Dialog - Professional with color coding */}
       <Dialog open={showBookingDetails} onOpenChange={setShowBookingDetails}>
-        <DialogContent className="max-w-lg p-0 overflow-hidden">
+        <DialogContent className="max-w-lg p-0 overflow-hidden [&>button]:hidden lg:[&>button]:flex">
           {selectedBooking && (
             <>
               {/* Color-coded header */}
-              <div className={cn("p-6", getDialogHeaderColor(selectedBooking))}>
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center space-x-4">
-                    <Avatar className="w-14 h-14 ring-2 ring-background shadow-md">
+              <div className={cn("p-4 lg:p-6", getDialogHeaderColor(selectedBooking))}>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center space-x-3 lg:space-x-4 min-w-0">
+                    <Avatar className="w-12 h-12 lg:w-14 lg:h-14 ring-2 ring-background shadow-md flex-shrink-0">
                       <AvatarImage src="" />
-                      <AvatarFallback className="bg-background text-foreground font-bold text-lg">
+                      <AvatarFallback className="bg-background text-foreground font-bold text-base lg:text-lg">
                         {selectedBooking.customers.full_name.split(' ').map((n: string) => n[0]).join('')}
                       </AvatarFallback>
                     </Avatar>
-                    <div>
-                      <h3 className="font-bold text-lg">{selectedBooking.customers.full_name}</h3>
-                      <p className="text-sm text-muted-foreground">{selectedBooking.customers.email}</p>
+                    <div className="min-w-0">
+                      <h3 className="font-bold text-base lg:text-lg truncate">{selectedBooking.customers.full_name}</h3>
+                      <p className="text-xs lg:text-sm text-muted-foreground truncate">{selectedBooking.customers.email}</p>
                       {selectedBooking.customers.phone && (
-                        <p className="text-sm text-muted-foreground">{selectedBooking.customers.phone}</p>
+                        <p className="text-xs lg:text-sm text-muted-foreground">{selectedBooking.customers.phone}</p>
                       )}
                     </div>
                   </div>
                   <Badge className={cn(
-                    "font-semibold text-sm px-3 py-1",
+                    "font-semibold text-xs lg:text-sm px-2 lg:px-3 py-1 flex-shrink-0",
                     hasPayment(selectedBooking) ? "bg-emerald-500 hover:bg-emerald-600" : 
                     selectedBooking.status === "confirmed" ? "bg-purple-500 hover:bg-purple-600" : 
                     "bg-amber-500 hover:bg-amber-600"
@@ -1003,14 +977,15 @@ export default function Calendar() {
               </div>
 
               {/* Content */}
-              <div className="p-6 space-y-6">
+              <div className="p-4 lg:p-6 space-y-4 lg:space-y-6">
                 <div className="space-y-4">
                   <div>
                     <Label className="text-muted-foreground text-xs uppercase tracking-wide">Service</Label>
-                    <p className="font-bold text-xl mt-1">{selectedBooking.services.name}</p>
+                    <p className="font-bold text-lg lg:text-xl mt-1">{selectedBooking.services.name}</p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4 p-4 bg-muted/30 rounded-lg">
+                  {/* Mobile: Stack rows, Desktop: Grid */}
+                  <div className="space-y-3 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-4 p-3 lg:p-4 bg-muted/30 rounded-lg">
                     <div>
                       <Label className="text-muted-foreground text-xs uppercase tracking-wide">Date & Time</Label>
                       <div className="flex items-center gap-2 mt-2">
@@ -1028,9 +1003,9 @@ export default function Calendar() {
                       </div>
                     </div>
 
-                    <div>
+                    <div className="border-t lg:border-t-0 pt-3 lg:pt-0">
                       <Label className="text-muted-foreground text-xs uppercase tracking-wide">Duration & Price</Label>
-                      <div className="mt-2">
+                      <div className="mt-2 flex items-center justify-between lg:block">
                         <p className="font-semibold text-sm">{selectedBooking.services.duration_min} minutes</p>
                         <p className="font-bold text-xl text-primary">£{selectedBooking.total_price}</p>
                       </div>
@@ -1042,16 +1017,23 @@ export default function Calendar() {
 
                 {/* Action Buttons */}
                 <div className="space-y-3">
-                  {/* Approve button for pending bookings */}
-                  {selectedBooking.status === 'pending' && !hasPayment(selectedBooking) && (
+                  {/* Approve button for pending bookings - only if not in the past */}
+                  {selectedBooking.status === 'pending' && !hasPayment(selectedBooking) && parseISO(selectedBooking.start_at) > new Date() && (
                     <Button 
                       onClick={() => handleApprove(selectedBooking.id)}
-                      className="w-full bg-emerald-600 hover:bg-emerald-700"
+                      className="w-full border border-[hsl(142_76%_80%)] bg-[hsl(142_76%_96%)] text-[hsl(142_76%_20%)] hover:bg-[hsl(142_76%_92%)]"
                       size="lg"
                     >
                       <Check className="w-4 h-4 mr-2" />
                       Approve Booking
                     </Button>
+                  )}
+                  
+                  {/* Show message for past pending bookings */}
+                  {selectedBooking.status === 'pending' && !hasPayment(selectedBooking) && parseISO(selectedBooking.start_at) <= new Date() && (
+                    <p className="text-xs text-muted-foreground text-center py-2">
+                      This pending booking is in the past and cannot be approved
+                    </p>
                   )}
                   
                   {/* Reschedule and Contact buttons */}
@@ -1119,7 +1101,8 @@ export default function Calendar() {
                   type="time"
                   value={rescheduleTime}
                   onChange={(e) => setRescheduleTime(e.target.value)}
-                  className="w-full"
+                  className="w-full text-left [&::-webkit-calendar-picker-indicator]:opacity-100"
+                  style={{ textAlign: 'left' }}
                 />
               </div>
 
