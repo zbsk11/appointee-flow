@@ -256,38 +256,45 @@ export default function Settings() {
         </CardHeader>
         <CardContent className="space-y-4 md:space-y-6 px-4 md:px-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-            <div>
+            <div className="space-y-2">
               <Label className="text-xs md:text-sm">Minimum Booking Notice</Label>
+              <p className="text-[10px] md:text-xs text-muted-foreground">
+                Set how far in advance customers must book an appointment. This prevents last-minute bookings.
+              </p>
               <div className="flex gap-2">
                 <div className="flex-1">
-                  <Input
-                    type="number"
-                    value={settings.booking_notice_hours}
-                    onChange={(e) => updateSetting("booking_notice_hours", parseInt(e.target.value) || 0)}
-                    min="0"
-                    className="h-9"
-                    placeholder="Hours"
-                  />
+                  <div className="relative">
+                    <Input
+                      type="number"
+                      value={settings.booking_notice_hours}
+                      onChange={(e) => updateSetting("booking_notice_hours", parseInt(e.target.value) || 0)}
+                      min="0"
+                      className="h-9 pr-14"
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">hours</span>
+                  </div>
                 </div>
                 <div className="flex-1">
-                  <Input
-                    type="number"
-                    value={settings.booking_notice_minutes}
-                    onChange={(e) => updateSetting("booking_notice_minutes", parseInt(e.target.value) || 0)}
-                    min="0"
-                    max="59"
-                    className="h-9"
-                    placeholder="Minutes"
-                  />
+                  <div className="relative">
+                    <Input
+                      type="number"
+                      value={settings.booking_notice_minutes}
+                      onChange={(e) => updateSetting("booking_notice_minutes", parseInt(e.target.value) || 0)}
+                      min="0"
+                      max="59"
+                      className="h-9 pr-12"
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">mins</span>
+                  </div>
                 </div>
               </div>
-              <p className="text-[10px] md:text-xs text-muted-foreground mt-1">
-                How far in advance customers must book
-              </p>
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="booking_slot_min" className="text-xs md:text-sm">Booking Time Slot</Label>
+              <p className="text-[10px] md:text-xs text-muted-foreground">
+                Choose the time intervals shown in your booking calendar for available slots.
+              </p>
               <Select 
                 value={settings.booking_slot_min.toString()} 
                 onValueChange={(value) => updateSetting("booking_slot_min", parseInt(value))}
@@ -303,71 +310,76 @@ export default function Settings() {
                   <SelectItem value="120">2 hours</SelectItem>
                 </SelectContent>
               </Select>
-              <p className="text-[10px] md:text-xs text-muted-foreground mt-1">
-                Time intervals for booking slots
-              </p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-            <div>
+            <div className="space-y-2">
               <Label className="text-xs md:text-sm">Cancellation Deadline</Label>
+              <p className="text-[10px] md:text-xs text-muted-foreground">
+                Set the minimum time before an appointment that customers can cancel without penalty.
+              </p>
               <div className="flex gap-2">
                 <div className="flex-1">
-                  <Input
-                    type="number"
-                    value={settings.cancel_deadline_hours}
-                    onChange={(e) => updateSetting("cancel_deadline_hours", parseInt(e.target.value) || 0)}
-                    min="0"
-                    className="h-9"
-                    placeholder="Hours"
-                  />
+                  <div className="relative">
+                    <Input
+                      type="number"
+                      value={settings.cancel_deadline_hours}
+                      onChange={(e) => updateSetting("cancel_deadline_hours", parseInt(e.target.value) || 0)}
+                      min="0"
+                      className="h-9 pr-14"
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">hours</span>
+                  </div>
                 </div>
                 <div className="flex-1">
-                  <Input
-                    type="number"
-                    value={settings.cancel_deadline_minutes}
-                    onChange={(e) => updateSetting("cancel_deadline_minutes", parseInt(e.target.value) || 0)}
-                    min="0"
-                    max="59"
-                    className="h-9"
-                    placeholder="Minutes"
-                  />
+                  <div className="relative">
+                    <Input
+                      type="number"
+                      value={settings.cancel_deadline_minutes}
+                      onChange={(e) => updateSetting("cancel_deadline_minutes", parseInt(e.target.value) || 0)}
+                      min="0"
+                      max="59"
+                      className="h-9 pr-12"
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">mins</span>
+                  </div>
                 </div>
               </div>
-              <p className="text-[10px] md:text-xs text-muted-foreground mt-1">
-                How far in advance customers can cancel
-              </p>
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label className="text-xs md:text-sm">Reschedule Deadline</Label>
+              <p className="text-[10px] md:text-xs text-muted-foreground">
+                Set the minimum time before an appointment that customers can request to reschedule.
+              </p>
               <div className="flex gap-2">
                 <div className="flex-1">
-                  <Input
-                    type="number"
-                    value={settings.reschedule_deadline_hours}
-                    onChange={(e) => updateSetting("reschedule_deadline_hours", parseInt(e.target.value) || 0)}
-                    min="0"
-                    className="h-9"
-                    placeholder="Hours"
-                  />
+                  <div className="relative">
+                    <Input
+                      type="number"
+                      value={settings.reschedule_deadline_hours}
+                      onChange={(e) => updateSetting("reschedule_deadline_hours", parseInt(e.target.value) || 0)}
+                      min="0"
+                      className="h-9 pr-14"
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">hours</span>
+                  </div>
                 </div>
                 <div className="flex-1">
-                  <Input
-                    type="number"
-                    value={settings.reschedule_deadline_minutes}
-                    onChange={(e) => updateSetting("reschedule_deadline_minutes", parseInt(e.target.value) || 0)}
-                    min="0"
-                    max="59"
-                    className="h-9"
-                    placeholder="Minutes"
-                  />
+                  <div className="relative">
+                    <Input
+                      type="number"
+                      value={settings.reschedule_deadline_minutes}
+                      onChange={(e) => updateSetting("reschedule_deadline_minutes", parseInt(e.target.value) || 0)}
+                      min="0"
+                      max="59"
+                      className="h-9 pr-12"
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">mins</span>
+                  </div>
                 </div>
               </div>
-              <p className="text-[10px] md:text-xs text-muted-foreground mt-1">
-                How far in advance customers can reschedule
-              </p>
             </div>
           </div>
         </CardContent>
