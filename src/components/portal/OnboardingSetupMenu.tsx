@@ -32,7 +32,7 @@ export default function OnboardingSetupMenu({ open, onClose }: OnboardingSetupMe
     <div className="fixed inset-0 z-50 flex flex-col animate-fade-in">
       {/* Blue gradient header */}
       <div className="bg-gradient-to-br from-blue-500 via-blue-600 to-cyan-500 text-white">
-        <div className="relative px-4 pt-4 pb-8">
+        <div className="relative px-4 pb-8 pt-[calc(env(safe-area-inset-top,0px)+16px)]">
           <button
             onClick={onClose}
             className="absolute top-4 right-4 p-2 hover:bg-white/20 rounded-full transition-colors"
