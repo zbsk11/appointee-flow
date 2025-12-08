@@ -217,7 +217,7 @@ export default function PortalLayout() {
   const [bookingTime, setBookingTime] = useState<string>("09:00");
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, loading, needsPasswordChange } = useAuth();
+  const { user, loading, needsPasswordChange, initialized } = useAuth();
 
   const currentPath = location.pathname;
   const totalNotifications = recentBookings.length + pendingShopInvites.length;
@@ -283,15 +283,15 @@ export default function PortalLayout() {
     }
   }, [loading, needsPasswordChange, currentPath, navigate]);
 
-  // Redirect to login if not authenticated
+  // Redirect to login if not authenticated (only after initialization)
   useEffect(() => {
-    if (!loading && !user) {
+    if (initialized && !loading && !user) {
       navigate("/business/sign-in");
     }
-  }, [loading, user, navigate]);
+  }, [initialized, loading, user, navigate]);
 
-  // Show loading while checking auth
-  if (loading) {
+  // Show loading while checking auth (wait for initialization)
+  if (loading || !initialized) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[hsl(213_100%_98%)] via-background to-[hsl(220_91%_96%)] flex items-center justify-center">
         <div className="text-center">
@@ -325,7 +325,7 @@ export default function PortalLayout() {
   return (
     <OnboardingProvider businessId={business?.id || null}>
       <SidebarProvider defaultOpen={true}>
-        <div className="min-h-screen bg-gradient-to-br from-[hsl(213_100%_98%)] via-background to-[hsl(220_91%_96%)] w-full flex">
+        <div className="min-h-screen bg-gradient-to-br from-[hsl(213_100%_98%)] via-background to-[hsl(220_91%_96%)] w-full flex pt-[env(safe-area-inset-top)]">
           <AppSidebar business={business} onCreateBooking={handleCreateBooking} />
           <SidebarInset>
             {/* Top Bar with Onboarding Banner */}
@@ -413,7 +413,7 @@ export default function PortalLayout() {
           </main>
 
           {/* Mobile Bottom Tab Bar - Only visible on mobile */}
-          <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur-md border-t border-border">
+          <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur-md border-t border-border pb-[env(safe-area-inset-bottom)]">
             <div className="flex items-center justify-around px-2 py-2">
               {mobileNavItems.map((item) => {
                 const Icon = item.icon;

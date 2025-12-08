@@ -14,22 +14,51 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Reservet" />
-    <link rel="apple-touch-icon" href="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/logo.svg" />
+    <link rel="apple-touch-icon" href="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/app-icon-180.png" />
+    <link rel="apple-touch-icon" sizes="152x152" href="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/app-icon-152.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/app-icon-180.png" />
+    <link rel="apple-touch-icon" sizes="167x167" href="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/app-icon-167.png" />
     <meta name="theme-color" content="#000000" />
 
+    <!-- Open Graph / Social Share - Use Reservet branded image -->
     <meta property="og:title" content="Reservet | Book Appointments Online" />
     <meta property="og:description" content="Book with top-rated professionals near you in minutes. Find beauty salons, barbers, nail technicians, and more on Reservet." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/logo.svg" />
+    <meta property="og:url" content="https://www.reservet.co.uk" />
+    <meta property="og:image" content="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/og-share-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="Reservet" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@reservet" />
-    <meta name="twitter:image" content="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/logo.svg" />
+    <meta name="twitter:title" content="Reservet | Book Appointments Online" />
+    <meta name="twitter:description" content="Book with top-rated professionals near you in minutes." />
+    <meta name="twitter:image" content="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/og-share-image.png" />
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- PWA Safe Area Styles -->
+    <style>
+      /* Support for iPhone notch/dynamic island */
+      html {
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+      }
+      
+      /* Ensure body fills viewport in standalone mode */
+      @media all and (display-mode: standalone) {
+        body {
+          min-height: 100vh;
+          min-height: -webkit-fill-available;
+        }
+      }
+    </style>
   </head>
 
   <body>

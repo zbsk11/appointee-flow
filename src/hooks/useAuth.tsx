@@ -7,6 +7,7 @@ interface AuthContextType {
   session: Session | null;
   loading: boolean;
   needsPasswordChange: boolean;
+  initialized: boolean;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -14,6 +15,7 @@ const AuthContext = createContext<AuthContextType>({
   session: null,
   loading: true,
   needsPasswordChange: false,
+  initialized: false,
 });
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
@@ -21,39 +23,65 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [needsPasswordChange, setNeedsPasswordChange] = useState(false);
+  const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
-    // Set up auth state listener FIRST
+    let mounted = true;
+
+    // FIRST check for existing session (important for PWA cold start)
+    const initializeAuth = async () => {
+      try {
+        const { data: { session: existingSession } } = await supabase.auth.getSession();
+        
+        if (mounted) {
+          setSession(existingSession);
+          setUser(existingSession?.user ?? null);
+          
+          // Check if user needs to change password
+          const needsChange = existingSession?.user?.user_metadata?.needs_password_change === true;
+          setNeedsPasswordChange(needsChange);
+          
+          setLoading(false);
+          setInitialized(true);
+        }
+      } catch (error) {
+        console.error("Error initializing auth:", error);
+        if (mounted) {
+          setLoading(false);
+          setInitialized(true);
+        }
+      }
+    };
+
+    initializeAuth();
+
+    // THEN set up auth state listener for future changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        
-        // Check if user needs to change password
-        const needsChange = session?.user?.user_metadata?.needs_password_change === true;
-        setNeedsPasswordChange(needsChange);
-        
-        setLoading(false);
+        if (mounted) {
+          setSession(session);
+          setUser(session?.user ?? null);
+          
+          // Check if user needs to change password
+          const needsChange = session?.user?.user_metadata?.needs_password_change === true;
+          setNeedsPasswordChange(needsChange);
+          
+          // Only update loading after initial check
+          if (initialized) {
+            setLoading(false);
+          }
+        }
       }
     );
 
-    // THEN check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      
-      // Check if user needs to change password
-      const needsChange = session?.user?.user_metadata?.needs_password_change === true;
-      setNeedsPasswordChange(needsChange);
-      
-      setLoading(false);
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, [initialized]);
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, needsPasswordChange }}>
+    <AuthContext.Provider value={{ user, session, loading, needsPasswordChange, initialized }}>
       {children}
     </AuthContext.Provider>
   );
