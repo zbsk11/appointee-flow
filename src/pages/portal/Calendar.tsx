@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { format, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, addDays, subDays, startOfMonth, endOfMonth, eachWeekOfInterval, addMonths, subMonths, addWeeks, subWeeks, addMinutes, isToday, isSameMonth, parseISO } from "date-fns";
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, Plus, Check, Edit, RefreshCw, Radio, Eye, X, GripVertical } from "lucide-react";
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, Plus, Check, Edit, RefreshCw, Radio, X, Phone } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -55,22 +55,10 @@ export default function Calendar() {
   const [showReschedule, setShowReschedule] = useState(false);
   const [rescheduleTime, setRescheduleTime] = useState("");
   const [openingHours, setOpeningHours] = useState<Array<{ weekday: number; start_time: string; end_time: string }>>([]);
-  const [draggedAppointment, setDraggedAppointment] = useState<Appointment | null>(null);
-  const [dragOverSlot, setDragOverSlot] = useState<{ date: Date; time: string } | null>(null);
   const [isRescheduling, setIsRescheduling] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
   
-  // Mobile touch handling with proper hold-to-drag
-  const [touchStartPos, setTouchStartPos] = useState<{ x: number; y: number } | null>(null);
-  const [isDraggingTouch, setIsDraggingTouch] = useState(false);
-  const touchHoldTimer = useRef<NodeJS.Timeout | null>(null);
-  const [isHolding, setIsHolding] = useState(false);
-  
-  // Reschedule popup state (for click-to-reschedule flow)
-  const [showReschedulePopup, setShowReschedulePopup] = useState(false);
-  const [reschedulePopupBooking, setReschedulePopupBooking] = useState<Appointment | null>(null);
-  const popupRef = useRef<HTMLDivElement>(null);
   const weekScrollRef = useRef<HTMLDivElement>(null);
   const dayScrollRef = useRef<HTMLDivElement>(null);
 
@@ -135,24 +123,6 @@ export default function Calendar() {
       supabase.removeChannel(channel);
     };
   }, [businessId]);
-  
-  // Close popup when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (popupRef.current && !popupRef.current.contains(event.target as Node)) {
-        setShowReschedulePopup(false);
-        setReschedulePopupBooking(null);
-      }
-    };
-    
-    if (showReschedulePopup) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-    
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [showReschedulePopup]);
 
   const loadAppointments = async () => {
     try {
@@ -294,6 +264,18 @@ export default function Calendar() {
     return appointment.status;
   };
 
+  // Get color for dialog header based on booking status
+  const getDialogHeaderColor = (appointment: Appointment) => {
+    const hasFullPayment = appointment.payments?.some(p => p.status === 'succeeded' && p.kind === 'full');
+    const hasDepositPayment = appointment.payments?.some(p => p.status === 'succeeded' && p.kind === 'deposit');
+    
+    if (hasFullPayment) return "bg-emerald-50 dark:bg-emerald-950 border-b border-emerald-200 dark:border-emerald-800";
+    if (hasDepositPayment) return "bg-blue-50 dark:bg-blue-950 border-b border-blue-200 dark:border-blue-800";
+    if (appointment.status === "pending") return "bg-amber-50 dark:bg-amber-950 border-b border-amber-200 dark:border-amber-800";
+    if (appointment.status === "confirmed") return "bg-purple-50 dark:bg-purple-950 border-b border-purple-200 dark:border-purple-800";
+    return "bg-muted/30 border-b";
+  };
+
   const getDurationInSlots = (appointment: Appointment) => {
     const start = parseISO(appointment.start_at);
     const end = parseISO(appointment.end_at);
@@ -387,20 +369,19 @@ export default function Calendar() {
     return appointment.payments?.some(p => p.status === 'succeeded') ?? false;
   };
 
-  // Handle clicking on a booking - open reschedule popup or details based on status
+  // Handle clicking on a booking - always open booking details popup
   const handleBookingClick = (booking: Appointment, event?: React.MouseEvent) => {
     event?.stopPropagation();
-    
-    if (isDraggingTouch || isHolding) return;
-    
-    if (canReschedule(booking)) {
-      // Show reschedule popup for pending/confirmed without payment
-      setReschedulePopupBooking(booking);
-      setShowReschedulePopup(true);
+    setSelectedBooking(booking);
+    setShowBookingDetails(true);
+  };
+  
+  // Handle contact button click - call customer
+  const handleContactCustomer = (phone: string | null) => {
+    if (phone) {
+      window.location.href = `tel:${phone}`;
     } else {
-      // For paid bookings, show details directly
-      setSelectedBooking(booking);
-      setShowBookingDetails(true);
+      toast.error("No phone number available for this customer");
     }
   };
 
@@ -412,269 +393,12 @@ export default function Calendar() {
       handleCreateBooking(date, time);
     }
   };
-  
-  // Handle slot selection from reschedule popup
-  const handleSlotSelectForReschedule = async (date: Date, time: string) => {
-    if (!reschedulePopupBooking) return;
-    
-    // Check if same slot (no need to reschedule)
-    const currentStart = parseISO(reschedulePopupBooking.start_at);
-    const [h, m] = time.split(':').map(Number);
-    const newSlotStart = new Date(date);
-    newSlotStart.setHours(h, m, 0, 0);
-    
-    // Compare if it's the same slot
-    if (isSameDay(currentStart, newSlotStart) && 
-        currentStart.getHours() === newSlotStart.getHours() && 
-        currentStart.getMinutes() === newSlotStart.getMinutes()) {
-      toast.info("Same time slot selected - no changes made");
-      setShowReschedulePopup(false);
-      setReschedulePopupBooking(null);
-      return;
-    }
-    
-    // Perform reschedule
-    await performReschedule(reschedulePopupBooking, date, time);
-    setShowReschedulePopup(false);
-    setReschedulePopupBooking(null);
-  };
 
   const handleCreateBooking = (date: Date, time?: string) => {
     setBookingDate(date);
     if (time) setBookingTime(time);
     setShowBookingDialog(true);
     toast.success("Opening booking dialog...");
-  };
-
-  // Desktop drag handlers
-  const handleDragStart = (e: React.DragEvent, appointment: Appointment) => {
-    if (!canReschedule(appointment)) {
-      e.preventDefault();
-      return;
-    }
-    
-    setDraggedAppointment(appointment);
-    e.dataTransfer.effectAllowed = "move";
-    if (e.currentTarget instanceof HTMLElement) {
-      e.currentTarget.style.opacity = "0.5";
-    }
-  };
-
-  const handleDragEnd = (e: React.DragEvent) => {
-    setDraggedAppointment(null);
-    setDragOverSlot(null);
-    if (e.currentTarget instanceof HTMLElement) {
-      e.currentTarget.style.opacity = "1";
-    }
-  };
-
-  const handleDragOver = (e: React.DragEvent, date: Date, time: string) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = "move";
-    setDragOverSlot({ date, time });
-  };
-
-  const handleDragLeave = () => {
-    setDragOverSlot(null);
-  };
-
-  // Mobile touch handlers with proper hold-to-drag
-  const handleTouchStart = (e: React.TouchEvent, appointment: Appointment) => {
-    if (!canReschedule(appointment)) return;
-    
-    const touch = e.touches[0];
-    setTouchStartPos({ x: touch.clientX, y: touch.clientY });
-    setDraggedAppointment(appointment);
-    
-    // Start hold timer - need to hold for 400ms to start dragging
-    touchHoldTimer.current = setTimeout(() => {
-      setIsHolding(true);
-      setIsDraggingTouch(true);
-      // Haptic feedback if available
-      if (navigator.vibrate) {
-        navigator.vibrate(50);
-      }
-    }, 400);
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (!draggedAppointment || !touchStartPos) return;
-    
-    const touch = e.touches[0];
-    const moveDistance = Math.sqrt(
-      Math.pow(touch.clientX - touchStartPos.x, 2) + 
-      Math.pow(touch.clientY - touchStartPos.y, 2)
-    );
-    
-    // If moved too much before hold completes, cancel the hold
-    if (!isHolding && moveDistance > 10) {
-      if (touchHoldTimer.current) {
-        clearTimeout(touchHoldTimer.current);
-        touchHoldTimer.current = null;
-      }
-      setDraggedAppointment(null);
-      setTouchStartPos(null);
-      return;
-    }
-    
-    // Only allow dragging after hold is complete
-    if (!isHolding) return;
-    
-    e.preventDefault(); // Prevent scrolling while dragging
-    
-    // Find the element under the touch point
-    const elementBelow = document.elementFromPoint(touch.clientX, touch.clientY);
-    const timeSlot = elementBelow?.closest('[data-timeslot]');
-    
-    if (timeSlot) {
-      const date = timeSlot.getAttribute('data-date');
-      const time = timeSlot.getAttribute('data-time');
-      if (date && time) {
-        setDragOverSlot({ date: new Date(date), time });
-      }
-    }
-  };
-
-  const handleTouchEnd = async (e: React.TouchEvent) => {
-    // Clear hold timer
-    if (touchHoldTimer.current) {
-      clearTimeout(touchHoldTimer.current);
-      touchHoldTimer.current = null;
-    }
-    
-    // If not in holding/dragging state, treat as click
-    if (!isHolding && draggedAppointment) {
-      handleBookingClick(draggedAppointment);
-      setDraggedAppointment(null);
-      setTouchStartPos(null);
-      return;
-    }
-    
-    if (!draggedAppointment || !dragOverSlot || !isHolding) {
-      setDraggedAppointment(null);
-      setDragOverSlot(null);
-      setTouchStartPos(null);
-      setIsDraggingTouch(false);
-      setIsHolding(false);
-      return;
-    }
-
-    const touch = e.changedTouches[0];
-    const elementBelow = document.elementFromPoint(touch.clientX, touch.clientY);
-    const timeSlot = elementBelow?.closest('[data-timeslot]');
-    
-    if (timeSlot) {
-      const date = timeSlot.getAttribute('data-date');
-      const time = timeSlot.getAttribute('data-time');
-      
-      if (date && time) {
-        await performReschedule(draggedAppointment, new Date(date), time);
-      }
-    }
-    
-    setDraggedAppointment(null);
-    setDragOverSlot(null);
-    setTouchStartPos(null);
-    setIsDraggingTouch(false);
-    setIsHolding(false);
-  };
-
-  const performReschedule = async (appointment: Appointment, date: Date, time: string) => {
-    const [hours, minutes] = time.split(':').map(Number);
-    const newStart = new Date(date);
-    newStart.setHours(hours, minutes, 0, 0);
-    
-    // Check if same slot - don't reschedule
-    const currentStart = parseISO(appointment.start_at);
-    if (isSameDay(currentStart, newStart) && 
-        currentStart.getHours() === newStart.getHours() && 
-        currentStart.getMinutes() === newStart.getMinutes()) {
-      toast.info("Same time slot - no changes needed");
-      return;
-    }
-    
-    const duration = appointment.services.duration_min;
-    const newEnd = new Date(newStart);
-    newEnd.setMinutes(newEnd.getMinutes() + duration);
-
-    // Check if there's a conflicting booking
-    const conflictingBookings = appointments.filter(apt => {
-      if (apt.id === appointment.id) return false;
-      const aptStart = new Date(apt.start_at);
-      const aptEnd = new Date(apt.end_at);
-      return (
-        isSameDay(aptStart, newStart) &&
-        ((newStart >= aptStart && newStart < aptEnd) ||
-         (newEnd > aptStart && newEnd <= aptEnd) ||
-         (newStart <= aptStart && newEnd >= aptEnd))
-      );
-    });
-
-    if (conflictingBookings.length > 0) {
-      toast.error("Cannot reschedule: Time slot already has a booking");
-      return;
-    }
-
-    setIsRescheduling(true);
-    try {
-      await rescheduleAppointment(
-        appointment.id,
-        newStart.toISOString(),
-        newEnd.toISOString(),
-        businessId
-      );
-
-      await loadAppointments();
-      
-      // Different message based on original status
-      if (appointment.status === 'confirmed') {
-        toast.success("Booking rescheduled - now pending customer confirmation");
-      } else {
-        toast.success("Booking rescheduled and customer notified");
-      }
-    } catch (error) {
-      console.error("Error rescheduling appointment:", error);
-      toast.error("Failed to reschedule booking");
-    } finally {
-      setIsRescheduling(false);
-    }
-  };
-
-  const handleDrop = async (e: React.DragEvent, date: Date, time: string) => {
-    e.preventDefault();
-    setDragOverSlot(null);
-    
-    if (!draggedAppointment) return;
-
-    await performReschedule(draggedAppointment, date, time);
-    setDraggedAppointment(null);
-  };
-  
-  // Get available slots for reschedule popup (for same day as booking)
-  const getAvailableSlotsForDay = (date: Date) => {
-    return timeSlots.map(time => {
-      const [h, m] = time.split(':').map(Number);
-      const slotStart = new Date(date);
-      slotStart.setHours(h, m, 0, 0);
-      const slotEnd = addMinutes(slotStart, 30);
-      
-      const bookingsInSlot = appointments.filter(apt => {
-        if (reschedulePopupBooking && apt.id === reschedulePopupBooking.id) return false;
-        const bookingStart = parseISO(apt.start_at);
-        const bookingEnd = parseISO(apt.end_at);
-        return isSameDay(bookingStart, date) &&
-               slotStart < bookingEnd &&
-               slotEnd > bookingStart;
-      });
-      
-      return {
-        time,
-        available: bookingsInSlot.length === 0,
-        isCurrent: reschedulePopupBooking ? 
-          isSameDay(parseISO(reschedulePopupBooking.start_at), date) && 
-          format(parseISO(reschedulePopupBooking.start_at), 'HH:mm') === time : false
-      };
-    });
   };
 
   const renderDayView = () => {
@@ -719,13 +443,9 @@ export default function Calendar() {
               className={cn(
                 "flex items-center p-2 lg:p-3 rounded-lg border transition-colors cursor-pointer",
                 hasBooking && !isBookingStart && "hidden", // Hide non-start slots
-                hasBooking && isBookingStart ? "border-primary/20 bg-primary/5 hover:bg-primary/10" : "border-muted hover:bg-muted/50",
-                !hasBooking && dragOverSlot?.time === time && isSameDay(dragOverSlot.date, currentDate) && "ring-2 ring-primary bg-primary/10"
+                hasBooking && isBookingStart ? "border-primary/20 bg-primary/5 hover:bg-primary/10" : "border-muted hover:bg-muted/50"
               )}
-              onClick={() => !hasBooking && handleCreateBooking(currentDate, time)}
-              onDragOver={(e) => handleDragOver(e, currentDate, time)}
-              onDragLeave={handleDragLeave}
-              onDrop={(e) => handleDrop(e, currentDate, time)}
+              onClick={() => !hasBooking ? handleCreateBooking(currentDate, time) : handleBookingClick(booking)}
             >
               <div className="w-14 lg:w-20 text-xs lg:text-sm text-muted-foreground font-medium">
                 {time}
@@ -733,29 +453,13 @@ export default function Calendar() {
               {hasBooking && isBookingStart ? (
                 <div className="flex-1 flex items-center justify-between gap-2 lg:gap-3">
                   <div 
-                    draggable={canReschedule(booking)}
-                    onDragStart={(e) => handleDragStart(e, booking)}
-                    onDragEnd={handleDragEnd}
-                    onTouchStart={(e) => handleTouchStart(e, booking)}
-                    onTouchMove={handleTouchMove}
-                    onTouchEnd={handleTouchEnd}
                     onClick={(e) => handleBookingClick(booking, e)}
                     className={cn(
-                      "flex-1 p-3 lg:p-4 rounded-lg lg:rounded-xl shadow-sm lg:shadow-md transition-all hover:shadow-lg lg:hover:shadow-xl group relative border lg:border-2",
-                      canReschedule(booking) ? "cursor-move" : "cursor-pointer",
+                      "flex-1 p-3 lg:p-4 rounded-lg lg:rounded-xl shadow-sm lg:shadow-md transition-all hover:shadow-lg lg:hover:shadow-xl group relative border lg:border-2 cursor-pointer",
                       getStatusColor(booking),
-                      getStatusBorderStyle(booking),
-                      draggedAppointment?.id === booking.id && "opacity-50",
-                      isHolding && draggedAppointment?.id === booking.id && "scale-105 shadow-2xl"
+                      getStatusBorderStyle(booking)
                     )}
                   >
-                    {/* Drag handle indicator for reschedulable bookings */}
-                    {canReschedule(booking) && (
-                      <div className="absolute top-1 right-1 opacity-40">
-                        <GripVertical className="w-3 h-3" />
-                      </div>
-                    )}
-                    
                     {/* Header with avatar and status */}
                     <div className="flex items-center justify-between mb-2 lg:mb-3">
                       <div className="flex items-center gap-1.5 lg:gap-2 min-w-0">
@@ -902,46 +606,24 @@ export default function Calendar() {
                     data-timeslot="true"
                     data-date={day.toISOString()}
                     data-time={time}
-                    className={cn(
-                      "relative overflow-visible",
-                      !hasBooking && dragOverSlot?.time === time && isSameDay(dragOverSlot.date, day) && "ring-2 ring-primary bg-primary/10"
-                    )}
+                    className="relative overflow-visible"
                     style={{ minHeight: '48px' }}
-                    onDragOver={(e) => handleDragOver(e, day, time)}
-                    onDragLeave={handleDragLeave}
-                    onDrop={(e) => handleDrop(e, day, time)}
                   >
 
                     {isBookingStart ? (
                       <div
-                        draggable={canReschedule(booking)}
-                        onDragStart={(e) => handleDragStart(e, booking)}
-                        onDragEnd={handleDragEnd}
-                        onTouchStart={(e) => handleTouchStart(e, booking)}
-                        onTouchMove={handleTouchMove}
-                        onTouchEnd={handleTouchEnd}
-                        onClick={(e) => !isDraggingTouch && !isHolding && handleBookingClick(booking, e)}
+                        onClick={(e) => handleBookingClick(booking, e)}
                         className={cn(
-                          "absolute inset-0 rounded-lg lg:rounded-xl transition-all flex flex-col p-1.5 lg:p-2.5 group bg-clip-padding border lg:border-2 overflow-visible justify-between touch-none select-none",
-                          canReschedule(booking) ? "cursor-move" : "cursor-pointer",
+                          "absolute inset-0 rounded-lg lg:rounded-xl transition-all flex flex-col p-1.5 lg:p-2.5 group bg-clip-padding border lg:border-2 overflow-visible justify-between cursor-pointer",
                           getStatusColor(booking),
                           getStatusBorderStyle(booking),
-                          "shadow-sm lg:shadow-md hover:shadow-lg lg:hover:shadow-xl hover:scale-[1.02] hover:z-[100]",
-                          draggedAppointment?.id === booking.id && "opacity-50",
-                          isHolding && draggedAppointment?.id === booking.id && "scale-105 shadow-2xl z-[200]"
+                          "shadow-sm lg:shadow-md hover:shadow-lg lg:hover:shadow-xl hover:scale-[1.02] hover:z-[100]"
                         )}
                         style={{
                           height: `${durationSlots * 48}px`,
-                          zIndex: isHolding && draggedAppointment?.id === booking.id ? 200 : 10
+                          zIndex: 10
                         }}
                       >
-                        {/* Drag handle for mobile */}
-                        {canReschedule(booking) && (
-                          <div className="absolute top-0.5 right-0.5 opacity-40 lg:hidden">
-                            <GripVertical className="w-2.5 h-2.5" />
-                          </div>
-                        )}
-                        
                         {/* Top section */}
                         <div className="space-y-1 lg:space-y-2">
                           {/* Header with avatar and status - Desktop only */}
@@ -996,7 +678,7 @@ export default function Calendar() {
                               {format(parseISO(booking.start_at), "HH:mm")}
                             </span>
                           </div>
-                          <div className="font-bold">
+                          <div className="font-bold text-[10px]">
                             £{booking.total_price}
                           </div>
                         </div>
@@ -1170,102 +852,6 @@ export default function Calendar() {
         </div>
       )}
       
-      {/* Reschedule Popup */}
-      {showReschedulePopup && reschedulePopupBooking && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div 
-            ref={popupRef}
-            className="bg-card border rounded-xl shadow-2xl w-full max-w-md max-h-[80vh] overflow-hidden"
-          >
-            {/* Header */}
-            <div className="p-4 border-b bg-muted/30">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="font-semibold text-lg">Reschedule Booking</h3>
-                  <p className="text-sm text-muted-foreground">
-                    {reschedulePopupBooking.customers.full_name} • {reschedulePopupBooking.services.name}
-                  </p>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => {
-                    setShowReschedulePopup(false);
-                    setReschedulePopupBooking(null);
-                  }}
-                >
-                  <X className="w-4 h-4" />
-                </Button>
-              </div>
-              <div className="mt-2 flex items-center gap-2 text-sm">
-                <Badge variant="outline" className={cn(
-                  "text-xs",
-                  reschedulePopupBooking.status === 'pending' && "border-amber-500 text-amber-600",
-                  reschedulePopupBooking.status === 'confirmed' && "border-purple-500 text-purple-600"
-                )}>
-                  {getStatusLabel(reschedulePopupBooking)}
-                </Badge>
-                <span className="text-muted-foreground">
-                  Current: {format(parseISO(reschedulePopupBooking.start_at), "EEE, MMM d 'at' HH:mm")}
-                </span>
-              </div>
-            </div>
-            
-            {/* Slot Selection */}
-            <div className="p-4 overflow-y-auto max-h-[50vh]">
-              <p className="text-sm font-medium mb-3">Select a new time slot for {format(parseISO(reschedulePopupBooking.start_at), "EEEE, MMMM d")}:</p>
-              <div className="grid grid-cols-4 gap-2">
-                {getAvailableSlotsForDay(parseISO(reschedulePopupBooking.start_at)).map(({ time, available, isCurrent }) => (
-                  <button
-                    key={time}
-                    onClick={() => {
-                      if (available || isCurrent) {
-                        handleSlotSelectForReschedule(parseISO(reschedulePopupBooking.start_at), time);
-                      }
-                    }}
-                    disabled={!available && !isCurrent}
-                    className={cn(
-                      "p-2 text-sm rounded-lg border transition-all",
-                      isCurrent && "bg-primary text-primary-foreground border-primary",
-                      available && !isCurrent && "hover:bg-muted hover:border-primary cursor-pointer",
-                      !available && !isCurrent && "opacity-40 cursor-not-allowed bg-muted/50"
-                    )}
-                  >
-                    {time}
-                    {isCurrent && <div className="text-[10px] opacity-80">Current</div>}
-                  </button>
-                ))}
-              </div>
-              
-              {reschedulePopupBooking.status === 'confirmed' && (
-                <div className="mt-4 p-3 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg">
-                  <p className="text-sm text-amber-800 dark:text-amber-200">
-                    <strong>Note:</strong> Rescheduling a confirmed booking will change its status to pending and notify the customer.
-                  </p>
-                </div>
-              )}
-            </div>
-            
-            {/* Footer */}
-            <div className="p-4 border-t bg-muted/30">
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() => {
-                  setShowReschedulePopup(false);
-                  setSelectedBooking(reschedulePopupBooking);
-                  setShowBookingDetails(true);
-                  setReschedulePopupBooking(null);
-                }}
-              >
-                <Eye className="w-4 h-4 mr-2" />
-                View Full Details
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-      
       {/* Header - Mobile optimized */}
       <div className="flex items-center justify-between px-4 pt-4 lg:px-0 lg:pt-0">
         <div>
@@ -1382,103 +968,131 @@ export default function Calendar() {
         </div>
       </div>
 
-      {/* Booking Details Dialog */}
+      {/* Booking Details Dialog - Professional with color coding */}
       <Dialog open={showBookingDetails} onOpenChange={setShowBookingDetails}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Booking Details</DialogTitle>
-          </DialogHeader>
+        <DialogContent className="max-w-lg p-0 overflow-hidden">
           {selectedBooking && (
-            <div className="space-y-6">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center space-x-3">
-                  <Avatar className="w-14 h-14 ring-2 ring-primary/20">
-                    <AvatarImage src="" />
-                    <AvatarFallback className="bg-primary text-primary-foreground font-semibold text-lg">
-                      {selectedBooking.customers.full_name.split(' ').map((n: string) => n[0]).join('')}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <h3 className="font-bold text-lg">{selectedBooking.customers.full_name}</h3>
-                    <p className="text-sm text-muted-foreground">{selectedBooking.customers.email}</p>
-                    {selectedBooking.customers.phone && (
-                      <p className="text-sm text-muted-foreground">{selectedBooking.customers.phone}</p>
-                    )}
+            <>
+              {/* Color-coded header */}
+              <div className={cn("p-6", getDialogHeaderColor(selectedBooking))}>
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center space-x-4">
+                    <Avatar className="w-14 h-14 ring-2 ring-background shadow-md">
+                      <AvatarImage src="" />
+                      <AvatarFallback className="bg-background text-foreground font-bold text-lg">
+                        {selectedBooking.customers.full_name.split(' ').map((n: string) => n[0]).join('')}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <h3 className="font-bold text-lg">{selectedBooking.customers.full_name}</h3>
+                      <p className="text-sm text-muted-foreground">{selectedBooking.customers.email}</p>
+                      {selectedBooking.customers.phone && (
+                        <p className="text-sm text-muted-foreground">{selectedBooking.customers.phone}</p>
+                      )}
+                    </div>
                   </div>
+                  <Badge className={cn(
+                    "font-semibold text-sm px-3 py-1",
+                    hasPayment(selectedBooking) ? "bg-emerald-500 hover:bg-emerald-600" : 
+                    selectedBooking.status === "confirmed" ? "bg-purple-500 hover:bg-purple-600" : 
+                    "bg-amber-500 hover:bg-amber-600"
+                  )}>
+                    {getStatusLabel(selectedBooking)}
+                  </Badge>
                 </div>
-                <Badge className="font-semibold" variant={
-                  selectedBooking.payments?.some(p => p.status === 'succeeded') ? "default" : 
-                  selectedBooking.status === "confirmed" ? "secondary" : "outline"
-                }>
-                  {getStatusLabel(selectedBooking)}
-                </Badge>
               </div>
 
-              <Separator />
-
-              <div className="space-y-4">
-                <div>
-                  <Label className="text-muted-foreground text-xs">Service</Label>
-                  <p className="font-semibold text-lg">{selectedBooking.services.name}</p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
+              {/* Content */}
+              <div className="p-6 space-y-6">
+                <div className="space-y-4">
                   <div>
-                    <Label className="text-muted-foreground text-xs">Date & Time</Label>
-                    <div className="flex items-center gap-2 mt-1">
-                      <Clock className="w-4 h-4 text-primary" />
-                      <div>
-                        <p className="font-medium text-sm">
-                          {format(parseISO(selectedBooking.start_at), "EEEE, MMM d")}
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          {format(parseISO(selectedBooking.start_at), "h:mm a")} - {format(parseISO(selectedBooking.end_at), "h:mm a")}
-                        </p>
+                    <Label className="text-muted-foreground text-xs uppercase tracking-wide">Service</Label>
+                    <p className="font-bold text-xl mt-1">{selectedBooking.services.name}</p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4 p-4 bg-muted/30 rounded-lg">
+                    <div>
+                      <Label className="text-muted-foreground text-xs uppercase tracking-wide">Date & Time</Label>
+                      <div className="flex items-center gap-2 mt-2">
+                        <div className="p-2 bg-primary/10 rounded-lg">
+                          <Clock className="w-4 h-4 text-primary" />
+                        </div>
+                        <div>
+                          <p className="font-semibold text-sm">
+                            {format(parseISO(selectedBooking.start_at), "EEEE, MMM d")}
+                          </p>
+                          <p className="text-sm text-muted-foreground">
+                            {format(parseISO(selectedBooking.start_at), "h:mm a")} - {format(parseISO(selectedBooking.end_at), "h:mm a")}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <Label className="text-muted-foreground text-xs uppercase tracking-wide">Duration & Price</Label>
+                      <div className="mt-2">
+                        <p className="font-semibold text-sm">{selectedBooking.services.duration_min} minutes</p>
+                        <p className="font-bold text-xl text-primary">£{selectedBooking.total_price}</p>
                       </div>
                     </div>
                   </div>
-
-                  <div>
-                    <Label className="text-muted-foreground text-xs">Duration & Price</Label>
-                    <p className="font-medium text-sm mt-1">{selectedBooking.services.duration_min} minutes</p>
-                    <p className="font-bold text-lg text-primary">£{selectedBooking.total_price}</p>
-                  </div>
                 </div>
-              </div>
 
-              <Separator />
+                <Separator />
 
-              <div className="flex gap-2">
-                {canReschedule(selectedBooking) && (
-                  <>
+                {/* Action Buttons */}
+                <div className="space-y-3">
+                  {/* Approve button for pending bookings */}
+                  {selectedBooking.status === 'pending' && !hasPayment(selectedBooking) && (
                     <Button 
                       onClick={() => handleApprove(selectedBooking.id)}
-                      className="flex-1"
-                      variant="default"
+                      className="w-full bg-emerald-600 hover:bg-emerald-700"
+                      size="lg"
                     >
                       <Check className="w-4 h-4 mr-2" />
                       Approve Booking
                     </Button>
+                  )}
+                  
+                  {/* Reschedule and Contact buttons */}
+                  <div className="flex gap-3">
                     <Button 
                       onClick={() => {
-                        setRescheduleTime(format(parseISO(selectedBooking.start_at), "HH:mm"));
-                        setShowReschedule(true);
+                        if (canReschedule(selectedBooking)) {
+                          setRescheduleTime(format(parseISO(selectedBooking.start_at), "HH:mm"));
+                          setShowReschedule(true);
+                        }
                       }}
                       className="flex-1"
                       variant="outline"
+                      size="lg"
+                      disabled={!canReschedule(selectedBooking)}
                     >
                       <Edit className="w-4 h-4 mr-2" />
                       Reschedule
                     </Button>
-                  </>
-                )}
-                {!canReschedule(selectedBooking) && (
-                  <Button variant="outline" className="flex-1">
-                    View Full Details
-                  </Button>
-                )}
+                    <Button 
+                      onClick={() => handleContactCustomer(selectedBooking.customers.phone)}
+                      className="flex-1"
+                      variant="outline"
+                      size="lg"
+                    >
+                      <Phone className="w-4 h-4 mr-2" />
+                      Contact
+                    </Button>
+                  </div>
+                  
+                  {/* Helper text for disabled reschedule */}
+                  {!canReschedule(selectedBooking) && (
+                    <p className="text-xs text-muted-foreground text-center">
+                      {hasPayment(selectedBooking) 
+                        ? "Paid bookings cannot be rescheduled" 
+                        : "This booking cannot be rescheduled"}
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>
+            </>
           )}
         </DialogContent>
       </Dialog>
