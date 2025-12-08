@@ -633,12 +633,14 @@ export default function Calendar() {
                   className="absolute left-0 right-0 z-10 pointer-events-none flex items-center"
                   style={{ top: `${topPosition}px` }}
                 >
-                  {/* Circle indicator on the left */}
-                  <div className="w-10 lg:w-16 flex justify-end pr-1">
-                    <div className="w-2.5 h-2.5 rounded-full bg-red-500 shadow-md" />
+                  {/* Empty spacer for time column */}
+                  <div className="w-10 lg:w-16 flex-shrink-0" />
+                  {/* Circle indicator at start of calendar grid */}
+                  <div className="relative flex items-center flex-1">
+                    <div className="absolute -left-1.5 w-2.5 h-2.5 rounded-full bg-red-500 shadow-md" />
+                    {/* Red line across all days */}
+                    <div className="flex-1 h-0.5 bg-red-500 shadow-sm" />
                   </div>
-                  {/* Red line across all days */}
-                  <div className="flex-1 h-0.5 bg-red-500 shadow-sm" />
                 </div>
               );
             }
