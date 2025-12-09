@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { BookingDetailsDialog } from "@/components/portal/BookingDetailsDialog";
 import { 
   DropdownMenu,
   DropdownMenuContent,
@@ -880,102 +881,17 @@ export default function Bookings() {
       </Tabs>
 
       {/* Details Dialog */}
-      <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Booking Details</DialogTitle>
-            <DialogDescription>Complete information about this booking</DialogDescription>
-          </DialogHeader>
-          {selectedBooking && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label className="text-muted-foreground">Customer</Label>
-                  <p className="font-medium">{selectedBooking.customers?.full_name}</p>
-                  <p className="text-sm text-muted-foreground">{selectedBooking.customers?.email}</p>
-                  {selectedBooking.customers?.phone && (
-                    <p className="text-sm text-muted-foreground">{selectedBooking.customers.phone}</p>
-                  )}
-                </div>
-                <div>
-                  <Label className="text-muted-foreground">Status</Label>
-                  <div className="mt-1">
-                    <Badge className={getStatusColor(selectedBooking.status)}>
-                      {selectedBooking.status}
-                    </Badge>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label className="text-muted-foreground">Service</Label>
-                  <p className="font-medium">{selectedBooking.services?.name}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {selectedBooking.services?.duration_min} minutes
-                  </p>
-                </div>
-                <div>
-                  <Label className="text-muted-foreground">Price</Label>
-                  <p className="font-medium text-lg">£{selectedBooking.total_price?.toFixed(2)}</p>
-                  {selectedBooking.deposit_amount > 0 && (
-                    <p className="text-sm text-muted-foreground">
-                      Deposit: £{selectedBooking.deposit_amount?.toFixed(2)}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label className="text-muted-foreground">Date</Label>
-                  <p className="font-medium">
-                    {new Date(selectedBooking.start_at).toLocaleDateString('en-GB', {
-                      weekday: 'long',
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric'
-                    })}
-                  </p>
-                </div>
-                <div>
-                  <Label className="text-muted-foreground">Time</Label>
-                  <p className="font-medium">
-                    {new Date(selectedBooking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    {' - '}
-                    {new Date(selectedBooking.end_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                  </p>
-                </div>
-              </div>
-
-              {selectedBooking.notes_customer && (
-                <div>
-                  <Label className="text-muted-foreground">Customer Notes</Label>
-                  <p className="text-sm mt-1">{selectedBooking.notes_customer}</p>
-                </div>
-              )}
-
-              {selectedBooking.notes_internal && (
-                <div>
-                  <Label className="text-muted-foreground">Internal Notes</Label>
-                  <p className="text-sm mt-1">{selectedBooking.notes_internal}</p>
-                </div>
-              )}
-
-              <div className="grid grid-cols-2 gap-4 text-sm text-muted-foreground">
-                <div>
-                  <Label className="text-muted-foreground">Booking Source</Label>
-                  <p>{selectedBooking.source || 'online'}</p>
-                </div>
-                <div>
-                  <Label className="text-muted-foreground">Created</Label>
-                  <p>{new Date(selectedBooking.created_at).toLocaleDateString()}</p>
-                </div>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      <BookingDetailsDialog
+        open={detailsOpen}
+        onOpenChange={setDetailsOpen}
+        booking={selectedBooking}
+        onApprove={handleApprove}
+        onReschedule={() => {
+          setDetailsOpen(false);
+          setRescheduleOpen(true);
+        }}
+        canReschedule={selectedBooking?.status !== 'cancelled' && selectedBooking?.status !== 'completed'}
+      />
 
       {/* Reschedule Dialog */}
       <Dialog open={rescheduleOpen} onOpenChange={setRescheduleOpen}>
