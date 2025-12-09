@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { OnboardingProvider } from "@/hooks/useOnboarding";
 import OnboardingCompletionModal from "./OnboardingCompletionModal";
 import OnboardingBanner from "./OnboardingBanner";
@@ -218,6 +219,9 @@ export default function PortalLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, loading, needsPasswordChange, initialized } = useAuth();
+
+  // Enable push notifications for the business
+  usePushNotifications({ businessId: business?.id, enabled: !!business?.id });
 
   const currentPath = location.pathname;
   const totalNotifications = recentBookings.length + pendingShopInvites.length;
