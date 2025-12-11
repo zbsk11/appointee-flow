@@ -332,9 +332,9 @@ export default function PortalLayout() {
         <div className="min-h-screen bg-gradient-to-br from-[hsl(213_100%_98%)] via-background to-[hsl(220_91%_96%)] w-full flex">
           <AppSidebar business={business} onCreateBooking={handleCreateBooking} />
           <SidebarInset>
-            {/* Top Bar with Onboarding Banner - Fixed header for mobile */}
+            {/* Top Bar with Onboarding Banner - Sticky header */}
             <header 
-              className="bg-background/80 backdrop-blur-md border-b border-border fixed top-0 left-0 right-0 z-40 lg:sticky lg:top-0"
+              className="bg-background/80 backdrop-blur-md border-b border-border sticky top-0 z-40"
               style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
             >
               {/* Onboarding Banner - inside sticky header */}
@@ -414,8 +414,6 @@ export default function PortalLayout() {
             </div>
           </header>
 
-          {/* Spacer for fixed header on mobile - accounts for header height + safe area + onboarding banner if visible */}
-          <div className="h-[calc(env(safe-area-inset-top,0px)+80px)] lg:hidden flex-shrink-0" aria-hidden="true" />
 
           {/* Content Area - pb for mobile nav */}
           <main className="flex-1 overflow-auto pb-24 lg:pb-6 pt-0 lg:pt-0">
