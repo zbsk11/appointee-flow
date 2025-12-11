@@ -7,6 +7,7 @@ import OnboardingCompletionModal from "./OnboardingCompletionModal";
 import OnboardingBanner from "./OnboardingBanner";
 import OnboardingSetupMenu from "./OnboardingSetupMenu";
 import OnboardingTooltipManager from "./OnboardingTooltipManager";
+import { OfflineBanner } from "./OfflineBanner";
 import {
   LayoutDashboard, 
   Calendar as CalendarIcon, 
@@ -337,6 +338,8 @@ export default function PortalLayout() {
               className="bg-background/80 backdrop-blur-md border-b border-border sticky top-0 z-40"
               style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
             >
+              {/* Offline Banner - shows when no internet */}
+              <OfflineBanner />
               {/* Onboarding Banner - inside sticky header */}
               <OnboardingBanner onClick={() => setShowSetupMenu(true)} />
             
