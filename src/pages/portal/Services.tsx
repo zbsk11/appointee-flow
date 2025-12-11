@@ -284,7 +284,7 @@ export default function Services() {
   }
 
   return (
-    <div className={isMobile ? "p-3 w-full" : "p-6 w-full"}>
+    <div className={isMobile ? "p-3 pb-24 w-full" : "p-6 w-full"}>
       <div className="max-w-7xl mx-auto space-y-4">
         {/* Onboarding Guide */}
         <OnboardingGuide stepId="first-service">
