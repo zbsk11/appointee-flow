@@ -48,6 +48,32 @@ export default function Bookings() {
     loadData();
   }, []);
 
+  // Real-time updates for appointments
+  useEffect(() => {
+    if (!business?.id) return;
+
+    const channel = supabase
+      .channel('bookings-appointments')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'appointments',
+          filter: `business_id=eq.${business.id}`
+        },
+        async () => {
+          console.log('Real-time update: Booking changed');
+          await loadData();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [business?.id]);
+
   const loadData = async () => {
     try {
       const { business: businessData } = await getUserBusiness();
