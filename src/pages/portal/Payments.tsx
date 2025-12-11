@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { CreditCard, TrendingUp, Calendar, Download, CheckCircle2, XCircle, AlertCircle, PoundSterling, Percent, Save, ExternalLink, RefreshCw, Building2, Banknote, Unplug, X } from "lucide-react";
+import { CreditCard, TrendingUp, Calendar, Download, CheckCircle2, XCircle, AlertCircle, PoundSterling, Percent, Save, ExternalLink, RefreshCw, Building2, Banknote, Unplug, X, Lock } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +13,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { getUserBusiness } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useOnboarding } from "@/hooks/useOnboarding";
 
 export default function Payments() {
   const [business, setBusiness] = useState<any>(null);
@@ -406,6 +407,10 @@ export default function Payments() {
   const isStripeConnected = !!stripeAccount?.stripe_account_id;
   const plan = business?.subscription_plan?.toLowerCase() || 'basic';
   const hasPaidPlan = plan.includes('premium'); // Only Premium plan has Stripe access
+  
+  // Get onboarding status
+  const { isOnboardingComplete, isLoading: onboardingLoading } = useOnboarding();
+  const canChangePaymentMethod = isOnboardingComplete;
 
   return (
     <div className="w-full max-w-[1400px] mx-auto p-4 sm:p-6 space-y-4 sm:space-y-6 overflow-x-hidden">
@@ -613,12 +618,28 @@ export default function Payments() {
       </Card>
 
       {/* Payment Method Configuration */}
-      <Card className="bg-card border-card-border shadow-sm">
+      <Card className={`bg-card border-card-border shadow-sm ${!canChangePaymentMethod ? 'opacity-75' : ''}`}>
         <CardHeader>
           <div>
-            <CardTitle className="text-base sm:text-lg">Payment Method</CardTitle>
+            <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+              Payment Method
+              {!canChangePaymentMethod && (
+                <Badge variant="outline" className="text-xs bg-amber-50 text-amber-700 border-amber-300">
+                  <Lock className="w-3 h-3 mr-1" />
+                  Complete Onboarding
+                </Badge>
+              )}
+            </CardTitle>
             <CardDescription className="text-xs sm:text-sm">Choose how you want customers to pay for bookings</CardDescription>
-            {!hasPaidPlan && (
+            {!canChangePaymentMethod && (
+              <div className="mt-2 flex items-center gap-2 p-2 bg-amber-50 dark:bg-amber-950/30 rounded-md border border-amber-200 dark:border-amber-800">
+                <Lock className="w-4 h-4 text-amber-600 flex-shrink-0" />
+                <p className="text-xs text-amber-800 dark:text-amber-300">
+                  Complete your onboarding steps first to unlock payment method options. Currently locked to "Pay at Venue".
+                </p>
+              </div>
+            )}
+            {canChangePaymentMethod && !hasPaidPlan && (
               <div className="mt-2 flex items-center gap-2 p-2 bg-orange-50 dark:bg-orange-950/30 rounded-md border border-orange-200 dark:border-orange-800">
                 <AlertCircle className="w-4 h-4 text-orange-600 flex-shrink-0" />
                 <p className="text-xs text-orange-800 dark:text-orange-300">
@@ -632,6 +653,7 @@ export default function Payments() {
           <RadioGroup 
             value={paymentSettings.payment_method} 
             onValueChange={(value) => setPaymentSettings(prev => ({ ...prev, payment_method: value }))}
+            disabled={!canChangePaymentMethod}
           >
             {/* Pay at Venue */}
             <div className="flex items-start space-x-3 p-3 sm:p-4 rounded-lg border-2 hover:bg-accent/50 transition-colors">
