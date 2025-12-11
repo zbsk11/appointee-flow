@@ -370,7 +370,7 @@ export default function PortalLayout() {
                     <Button variant="ghost" className="flex items-center space-x-2 hover:bg-sidebar-accent h-auto py-2 px-2 md:px-3">
                       <Avatar className="w-8 h-8 md:w-9 md:h-9 border-2 border-border">
                         <AvatarImage 
-                          src={business?.logo_url ? `${business.logo_url}?t=${Date.now()}` : ''} 
+                          src={business?.logo_url || ''} 
                           alt={business?.name || "Business logo"} 
                         />
                         <AvatarFallback className="bg-primary text-primary-foreground text-xs md:text-sm font-semibold">
