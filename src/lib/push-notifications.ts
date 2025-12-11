@@ -9,6 +9,9 @@ export const isPushSupported = (): boolean => {
 };
 
 export const isNotificationGranted = (): boolean => {
+  if (!('Notification' in window)) {
+    return false;
+  }
   return Notification.permission === 'granted';
 };
 
@@ -69,6 +72,11 @@ export const showLocalNotification = async (
   title: string,
   options?: NotificationOptions
 ): Promise<void> => {
+  if (!('Notification' in window)) {
+    console.log('Notifications not supported in this browser');
+    return;
+  }
+
   if (!isNotificationGranted()) {
     console.log('Notification permission not granted');
     return;
@@ -83,7 +91,9 @@ export const showLocalNotification = async (
     });
   } catch (error) {
     // Fallback to regular notification if service worker notification fails
-    new Notification(title, options);
+    if ('Notification' in window) {
+      new Notification(title, options);
+    }
   }
 };
 
