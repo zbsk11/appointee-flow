@@ -160,8 +160,8 @@ export default function SubscriptionUpgrade() {
 
     try {
       const priceId = billingCycle === 'monthly' 
-        ? 'price_1PvV5xRs8CoQuxZV5iLTTisy'  // £12/month
-        : 'price_1PvvGRRs8CoQuxZVRdDZ5QWw';   // £120/year
+        ? 'price_1PzoOWRs8CoQuxZVqdauFhvG'  // £12/month (live)
+        : 'price_1PzoOQRs8CoQuxZVA6WoGUJJ';   // £120/year (live)
 
       const { data, error } = await supabase.functions.invoke('create-checkout-session', {
         body: {
