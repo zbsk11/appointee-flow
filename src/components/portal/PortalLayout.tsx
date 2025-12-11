@@ -414,11 +414,11 @@ export default function PortalLayout() {
             </div>
           </header>
 
-          {/* Spacer for fixed header on mobile */}
-          <div className="h-[calc(env(safe-area-inset-top,0px)+72px)] lg:hidden" />
+          {/* Spacer for fixed header on mobile - accounts for header height + safe area + onboarding banner if visible */}
+          <div className="h-[calc(env(safe-area-inset-top,0px)+80px)] lg:hidden flex-shrink-0" aria-hidden="true" />
 
           {/* Content Area - pb for mobile nav */}
-          <main className="flex-1 overflow-auto pb-24 lg:pb-6">
+          <main className="flex-1 overflow-auto pb-24 lg:pb-6 pt-0 lg:pt-0">
             <Outlet />
           </main>
 
