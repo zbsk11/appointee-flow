@@ -28,7 +28,7 @@ export function MarketingNavigation() {
   }, []);
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 w-full z-50 transition-all duration-500 ${
+    <nav className={`fixed top-0 left-0 right-0 w-full z-50 transition-all duration-500 pt-[env(safe-area-inset-top)] ${
       isMobile 
         ? 'bg-white border-b border-gray-200'
         : `backdrop-blur-xl bg-transparent ${isScrolled ? 'bg-white/80 backdrop-blur-xl shadow-[0_2px_30px_rgba(0,0,0,0.08)]' : ''}`
