@@ -18,7 +18,7 @@ export function MobileMenuSheet({ isOpen, onClose, variant }: MobileMenuSheetPro
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent side="right" className="w-full p-0 flex flex-col">
+      <SheetContent side="right" className="w-full p-0 flex flex-col pt-[env(safe-area-inset-top)]">
         {/* Header */}
         <SheetHeader className="p-6 pb-4 text-left">
           <SheetTitle className="text-2xl font-semibold text-left">
