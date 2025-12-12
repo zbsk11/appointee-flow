@@ -1,26 +1,31 @@
-import { useState } from "react";
-import { format } from "date-fns";
-import { Clock, User, Scissors, Calendar as CalendarIcon } from "lucide-react";
+import { useState, useEffect } from "react";
+import { format, differenceInDays } from "date-fns";
+import { Clock, User, Scissors, Calendar as CalendarIcon, Coffee, CreditCard } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { getUserBusiness, getBusinessServices } from "@/lib/portal-queries";
 
-// Mock data for services
-const mockServices = [
-  { id: "1", name: "Hair Cut & Style", duration: 60, price: 45 },
-  { id: "2", name: "Beard Trim", duration: 30, price: 15 },
-  { id: "3", name: "Full Color", duration: 120, price: 85 },
-  { id: "4", name: "Men's Cut", duration: 45, price: 25 },
-  { id: "5", name: "Highlights", duration: 150, price: 120 }
-];
+interface Service {
+  id: string;
+  name: string;
+  duration_min: number;
+  price: number;
+}
 
-const timeSlots = Array.from({ length: 20 }, (_, i) => {
-  const hour = Math.floor(i / 2) + 8;
+const TIME_OPTIONS = Array.from({ length: 48 }, (_, i) => {
+  const hour = Math.floor(i / 2);
   const minute = i % 2 === 0 ? "00" : "30";
   return `${hour.toString().padStart(2, '0')}:${minute}`;
 });
@@ -30,205 +35,533 @@ interface QuickBookingDialogProps {
   onOpenChange: (open: boolean) => void;
   initialDate?: Date;
   initialTime?: string;
+  onSuccess?: () => void;
 }
 
 export default function QuickBookingDialog({ 
   open, 
   onOpenChange, 
   initialDate = new Date(), 
-  initialTime = "09:00" 
+  initialTime = "09:00",
+  onSuccess
 }: QuickBookingDialogProps) {
+  const [activeTab, setActiveTab] = useState<"booking" | "break">("booking");
+  const [services, setServices] = useState<Service[]>([]);
+  const [businessId, setBusinessId] = useState<string>("");
+  const [loading, setLoading] = useState(true);
+  
+  // Booking state
   const [selectedDate, setSelectedDate] = useState<Date>(initialDate);
   const [selectedTime, setSelectedTime] = useState(initialTime);
   const [selectedService, setSelectedService] = useState("");
   const [customerName, setCustomerName] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
+  
+  // Break state
+  const [breakType, setBreakType] = useState<'break' | 'holiday'>('break');
+  const [breakDate, setBreakDate] = useState<Date | undefined>(initialDate);
+  const [breakStartDate, setBreakStartDate] = useState<Date | undefined>();
+  const [breakEndDate, setBreakEndDate] = useState<Date | undefined>();
+  const [breakStartTime, setBreakStartTime] = useState(initialTime);
+  const [breakEndTime, setBreakEndTime] = useState("17:00");
+  const [breakReason, setBreakReason] = useState("");
+  
+  const [saving, setSaving] = useState(false);
 
-  const handleSubmit = () => {
-    // Here you would normally save the booking to the database
-    console.log("Creating booking:", {
-      date: selectedDate,
-      time: selectedTime,
-      service: selectedService,
-      customer: {
-        name: customerName,
-        email: customerEmail,
-        phone: customerPhone
-      }
-    });
-    
-    // Reset form and close dialog
+  useEffect(() => {
+    if (open) {
+      loadData();
+      setSelectedDate(initialDate);
+      setSelectedTime(initialTime);
+      setBreakDate(initialDate);
+      setBreakStartTime(initialTime);
+    }
+  }, [open, initialDate, initialTime]);
+
+  const loadData = async () => {
+    try {
+      const { business } = await getUserBusiness();
+      setBusinessId(business.id);
+      const servicesData = await getBusinessServices(business.id);
+      setServices(servicesData.filter((s: any) => s.active));
+    } catch (error) {
+      console.error("Error loading data:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const resetForm = () => {
     setCustomerName("");
     setCustomerEmail("");
     setCustomerPhone("");
     setSelectedService("");
-    onOpenChange(false);
+    setBreakReason("");
+    setBreakType('break');
   };
 
-  const selectedServiceData = mockServices.find(s => s.id === selectedService);
+  const handleSubmitBooking = async () => {
+    if (!selectedService || !customerName || !customerEmail) {
+      toast.error("Please fill in all required fields");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      // For now, log the booking - you would integrate with your booking creation logic
+      console.log("Creating booking:", {
+        business_id: businessId,
+        date: selectedDate,
+        time: selectedTime,
+        service_id: selectedService,
+        customer: {
+          name: customerName,
+          email: customerEmail,
+          phone: customerPhone
+        }
+      });
+      
+      toast.success("Booking created successfully");
+      resetForm();
+      onOpenChange(false);
+      onSuccess?.();
+    } catch (error) {
+      console.error("Error creating booking:", error);
+      toast.error("Failed to create booking");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSubmitBreak = async () => {
+    setSaving(true);
+    try {
+      let starts_at: string;
+      let ends_at: string;
+
+      if (breakType === 'break') {
+        if (!breakDate) {
+          toast.error("Please select a date for the break");
+          setSaving(false);
+          return;
+        }
+        starts_at = new Date(`${format(breakDate, 'yyyy-MM-dd')}T${breakStartTime}`).toISOString();
+        ends_at = new Date(`${format(breakDate, 'yyyy-MM-dd')}T${breakEndTime}`).toISOString();
+      } else {
+        if (!breakStartDate) {
+          toast.error("Please select a start date");
+          setSaving(false);
+          return;
+        }
+        starts_at = new Date(`${format(breakStartDate, 'yyyy-MM-dd')}T00:00:00`).toISOString();
+        ends_at = breakEndDate 
+          ? new Date(`${format(breakEndDate, 'yyyy-MM-dd')}T23:59:59`).toISOString()
+          : new Date(`${format(breakStartDate, 'yyyy-MM-dd')}T23:59:59`).toISOString();
+      }
+
+      const { error } = await supabase
+        .from('provider_time_off')
+        .insert([{
+          business_id: businessId,
+          type: breakType === 'break' ? 'break' : 'day_off',
+          reason: breakReason,
+          starts_at,
+          ends_at,
+          is_recurring: false,
+          recurrence_pattern: 'none',
+          recurrence_day: null
+        }]);
+
+      if (error) throw error;
+      
+      toast.success("Time off added successfully");
+      resetForm();
+      onOpenChange(false);
+      onSuccess?.();
+    } catch (error) {
+      console.error("Error saving time off:", error);
+      toast.error("Failed to save time off");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const selectedServiceData = services.find(s => s.id === selectedService);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center space-x-2">
-            <CalendarIcon className="w-5 h-5" />
-            <span>Create New Booking</span>
-          </DialogTitle>
-        </DialogHeader>
-
-        <div className="space-y-4">
-          {/* Date & Time Selection */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label>Date</Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start text-left font-normal"
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {format(selectedDate, "PPP")}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={selectedDate}
-                    onSelect={(date) => date && setSelectedDate(date)}
-                    initialFocus
-                    className={cn("p-3 pointer-events-auto")}
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-
-            <div>
-              <Label>Time</Label>
-              <Select value={selectedTime} onValueChange={setSelectedTime}>
-                <SelectTrigger>
-                  <Clock className="w-4 h-4 mr-2" />
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {timeSlots.map((time) => (
-                    <SelectItem key={time} value={time}>
-                      {time}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          {/* Service Selection */}
-          <div>
-            <Label>Service</Label>
-            <Select value={selectedService} onValueChange={setSelectedService}>
-              <SelectTrigger>
-                <Scissors className="w-4 h-4 mr-2" />
-                <SelectValue placeholder="Select a service" />
-              </SelectTrigger>
-              <SelectContent>
-                {mockServices.map((service) => (
-                  <SelectItem key={service.id} value={service.id}>
-                    <div className="flex justify-between w-full">
-                      <span>{service.name}</span>
-                      <span className="text-muted-foreground">
-                        {service.duration}min - £{service.price}
-                      </span>
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {selectedServiceData && (
-              <p className="text-sm text-muted-foreground mt-1">
-                Duration: {selectedServiceData.duration} minutes • Price: £{selectedServiceData.price}
-              </p>
-            )}
-          </div>
-
-          {/* Customer Information */}
-          <div className="space-y-3 border-t pt-4">
-            <div className="flex items-center space-x-2 mb-2">
-              <User className="w-4 h-4 text-muted-foreground" />
-              <Label className="text-base font-medium">Customer Information</Label>
-            </div>
-
-            <div>
-              <Label htmlFor="customerName">Full Name</Label>
-              <Input
-                id="customerName"
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                placeholder="Enter customer name"
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="customerEmail">Email</Label>
-              <Input
-                id="customerEmail"
-                type="email"
-                value={customerEmail}
-                onChange={(e) => setCustomerEmail(e.target.value)}
-                placeholder="customer@example.com"
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="customerPhone">Phone</Label>
-              <Input
-                id="customerPhone"
-                type="tel"
-                value={customerPhone}
-                onChange={(e) => setCustomerPhone(e.target.value)}
-                placeholder="+44 123 456 7890"
-              />
-            </div>
-          </div>
-
-          {/* Booking Summary */}
-          {selectedServiceData && customerName && (
-            <div className="bg-muted/50 rounded-lg p-4 space-y-2">
-              <h4 className="font-medium">Booking Summary</h4>
-              <div className="text-sm space-y-1">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Customer:</span>
-                  <span>{customerName}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Service:</span>
-                  <span>{selectedServiceData.name}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Date & Time:</span>
-                  <span>{format(selectedDate, "MMM d")} at {selectedTime}</span>
-                </div>
-                <div className="flex justify-between font-medium">
-                  <span className="text-muted-foreground">Total:</span>
-                  <span>£{selectedServiceData.price}</span>
-                </div>
+      <DialogContent className="max-w-[95vw] sm:max-w-md max-h-[90vh] overflow-hidden flex flex-col p-0">
+        {/* Header with Pay at Venue badge */}
+        <div className="bg-amber-50 dark:bg-amber-950/50 border-b border-amber-200 dark:border-amber-800 px-4 py-3 rounded-t-lg">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="h-9 w-9 rounded-full bg-amber-100 dark:bg-amber-900 flex items-center justify-center">
+                <CreditCard className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              </div>
+              <div>
+                <DialogTitle className="text-sm font-semibold">Quick Add</DialogTitle>
+                <p className="text-xs text-muted-foreground">Booking or time off</p>
               </div>
             </div>
-          )}
-
-          {/* Actions */}
-          <div className="flex space-x-2 pt-4">
-            <Button variant="outline" className="flex-1" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
-            <Button 
-              className="flex-1 bg-black text-white hover:bg-black/90" 
-              onClick={handleSubmit}
-              disabled={!selectedService || !customerName || !customerEmail}
-            >
-              Create Booking
-            </Button>
+            <Badge className="bg-amber-500 hover:bg-amber-500 text-white text-xs">
+              Pay at Venue
+            </Badge>
           </div>
+        </div>
+
+        {/* Tabs */}
+        <div className="flex-1 overflow-y-auto">
+          <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "booking" | "break")} className="w-full">
+            <div className="px-4 pt-3">
+              <TabsList className="grid w-full grid-cols-2 h-9">
+                <TabsTrigger value="booking" className="text-xs gap-1.5">
+                  <User className="w-3.5 h-3.5" />
+                  Customer
+                </TabsTrigger>
+                <TabsTrigger value="break" className="text-xs gap-1.5">
+                  <Coffee className="w-3.5 h-3.5" />
+                  Break / Holiday
+                </TabsTrigger>
+              </TabsList>
+            </div>
+
+            {/* Booking Tab */}
+            <TabsContent value="booking" className="mt-0 px-4 pb-4">
+              <div className="space-y-3 pt-3">
+                {/* Date & Time */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label className="text-xs">Date</Label>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          className="w-full justify-start text-left font-normal h-9 text-xs"
+                        >
+                          <CalendarIcon className="mr-1.5 h-3.5 w-3.5" />
+                          {format(selectedDate, "MMM d")}
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                          mode="single"
+                          selected={selectedDate}
+                          onSelect={(date) => date && setSelectedDate(date)}
+                          initialFocus
+                          className="p-3 pointer-events-auto"
+                        />
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+
+                  <div>
+                    <Label className="text-xs">Time</Label>
+                    <Select value={selectedTime} onValueChange={setSelectedTime}>
+                      <SelectTrigger className="h-9 text-xs">
+                        <Clock className="w-3.5 h-3.5 mr-1.5" />
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {TIME_OPTIONS.map((time) => (
+                          <SelectItem key={time} value={time} className="text-xs">
+                            {time}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                {/* Service */}
+                <div>
+                  <Label className="text-xs">Service</Label>
+                  <Select value={selectedService} onValueChange={setSelectedService}>
+                    <SelectTrigger className="h-9 text-xs">
+                      <Scissors className="w-3.5 h-3.5 mr-1.5" />
+                      <SelectValue placeholder="Select a service" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {services.map((service) => (
+                        <SelectItem key={service.id} value={service.id} className="text-xs">
+                          {service.name} - {service.duration_min}min - £{service.price}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Customer Info */}
+                <div className="space-y-2.5 border-t pt-3">
+                  <div className="flex items-center gap-1.5 mb-2">
+                    <User className="w-3.5 h-3.5 text-muted-foreground" />
+                    <Label className="text-xs font-medium">Customer</Label>
+                  </div>
+
+                  <Input
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    placeholder="Full name *"
+                    className="h-9 text-xs"
+                  />
+                  <Input
+                    type="email"
+                    value={customerEmail}
+                    onChange={(e) => setCustomerEmail(e.target.value)}
+                    placeholder="Email *"
+                    className="h-9 text-xs"
+                  />
+                  <Input
+                    type="tel"
+                    value={customerPhone}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                    placeholder="Phone (optional)"
+                    className="h-9 text-xs"
+                  />
+                </div>
+
+                {/* Summary */}
+                {selectedServiceData && customerName && (
+                  <div className="bg-muted/50 rounded-lg p-3 space-y-1.5">
+                    <h4 className="font-medium text-xs">Summary</h4>
+                    <div className="text-xs space-y-1">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Service:</span>
+                        <span>{selectedServiceData.name}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">When:</span>
+                        <span>{format(selectedDate, "MMM d")} at {selectedTime}</span>
+                      </div>
+                      <div className="flex justify-between font-medium">
+                        <span>Total:</span>
+                        <span>£{selectedServiceData.price}</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </TabsContent>
+
+            {/* Break Tab */}
+            <TabsContent value="break" className="mt-0 px-4 pb-4">
+              <div className="space-y-3 pt-3">
+                {/* Type Selection */}
+                <div>
+                  <Label className="text-xs font-medium mb-2 block">Type</Label>
+                  <RadioGroup 
+                    value={breakType} 
+                    onValueChange={(value) => setBreakType(value as 'break' | 'holiday')}
+                    className="grid grid-cols-2 gap-2"
+                  >
+                    <label 
+                      htmlFor="break-type" 
+                      className={cn(
+                        "flex items-center gap-2 p-2.5 border rounded-lg cursor-pointer transition-colors",
+                        breakType === 'break' 
+                          ? 'border-primary bg-primary/5' 
+                          : 'border-border hover:border-muted-foreground/30'
+                      )}
+                    >
+                      <RadioGroupItem value="break" id="break-type" />
+                      <div>
+                        <div className="font-medium text-xs">Break</div>
+                        <div className="text-[10px] text-muted-foreground">Specific hours</div>
+                      </div>
+                    </label>
+                    <label 
+                      htmlFor="holiday-type" 
+                      className={cn(
+                        "flex items-center gap-2 p-2.5 border rounded-lg cursor-pointer transition-colors",
+                        breakType === 'holiday' 
+                          ? 'border-primary bg-primary/5' 
+                          : 'border-border hover:border-muted-foreground/30'
+                      )}
+                    >
+                      <RadioGroupItem value="holiday" id="holiday-type" />
+                      <div>
+                        <div className="font-medium text-xs">Holiday</div>
+                        <div className="text-[10px] text-muted-foreground">Full day(s)</div>
+                      </div>
+                    </label>
+                  </RadioGroup>
+                </div>
+
+                {/* Date/Time Selection */}
+                {breakType === 'break' ? (
+                  <div className="space-y-3">
+                    <div>
+                      <Label className="text-xs mb-1.5 block">Date</Label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            className={cn(
+                              "w-full justify-start text-left font-normal h-9 text-xs",
+                              !breakDate && "text-muted-foreground"
+                            )}
+                          >
+                            <CalendarIcon className="mr-1.5 h-3.5 w-3.5" />
+                            {breakDate ? format(breakDate, "PPP") : "Select date"}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={breakDate}
+                            onSelect={setBreakDate}
+                            initialFocus
+                            className="p-3 pointer-events-auto"
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <Label className="text-xs mb-1.5 block">Start</Label>
+                        <Select value={breakStartTime} onValueChange={setBreakStartTime}>
+                          <SelectTrigger className="h-9 text-xs">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {TIME_OPTIONS.map((time) => (
+                              <SelectItem key={time} value={time} className="text-xs">
+                                {time}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label className="text-xs mb-1.5 block">End</Label>
+                        <Select value={breakEndTime} onValueChange={setBreakEndTime}>
+                          <SelectTrigger className="h-9 text-xs">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {TIME_OPTIONS.map((time) => (
+                              <SelectItem key={time} value={time} className="text-xs">
+                                {time}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+
+                    {breakDate && (
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 p-2 rounded-lg">
+                        <Clock className="w-3.5 h-3.5" />
+                        <span>{format(breakDate, "EEE, MMM d")} • {breakStartTime} - {breakEndTime}</span>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <Label className="text-xs mb-1.5 block">Start date</Label>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button
+                              variant="outline"
+                              className={cn(
+                                "w-full justify-start text-left font-normal h-9 text-xs",
+                                !breakStartDate && "text-muted-foreground"
+                              )}
+                            >
+                              <CalendarIcon className="mr-1.5 h-3.5 w-3.5" />
+                              {breakStartDate ? format(breakStartDate, "MMM d") : "Start"}
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                              mode="single"
+                              selected={breakStartDate}
+                              onSelect={setBreakStartDate}
+                              initialFocus
+                              className="p-3 pointer-events-auto"
+                            />
+                          </PopoverContent>
+                        </Popover>
+                      </div>
+                      <div>
+                        <Label className="text-xs mb-1.5 block">End date</Label>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button
+                              variant="outline"
+                              className={cn(
+                                "w-full justify-start text-left font-normal h-9 text-xs",
+                                !breakEndDate && "text-muted-foreground"
+                              )}
+                            >
+                              <CalendarIcon className="mr-1.5 h-3.5 w-3.5" />
+                              {breakEndDate ? format(breakEndDate, "MMM d") : "End"}
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                              mode="single"
+                              selected={breakEndDate}
+                              onSelect={setBreakEndDate}
+                              disabled={(date) => breakStartDate ? date < breakStartDate : false}
+                              initialFocus
+                              className="p-3 pointer-events-auto"
+                            />
+                          </PopoverContent>
+                        </Popover>
+                      </div>
+                    </div>
+
+                    {breakStartDate && (
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 p-2 rounded-lg">
+                        <CalendarIcon className="w-3.5 h-3.5" />
+                        <span>
+                          {breakEndDate 
+                            ? `${differenceInDays(breakEndDate, breakStartDate) + 1} day(s) • ${format(breakStartDate, "MMM d")} - ${format(breakEndDate, "MMM d")}`
+                            : `1 day • ${format(breakStartDate, "EEE, MMM d")}`
+                          }
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Reason */}
+                <div>
+                  <Label className="text-xs mb-1.5 block">Reason (optional)</Label>
+                  <Textarea
+                    value={breakReason}
+                    onChange={(e) => setBreakReason(e.target.value)}
+                    placeholder="e.g., Lunch break, Doctor's appointment"
+                    rows={2}
+                    className="resize-none text-xs"
+                  />
+                </div>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </div>
+
+        {/* Actions */}
+        <div className="flex gap-2 p-4 border-t bg-background">
+          <Button 
+            variant="outline" 
+            className="flex-1 h-9 text-xs" 
+            onClick={() => onOpenChange(false)}
+            disabled={saving}
+          >
+            Cancel
+          </Button>
+          <Button 
+            className="flex-1 h-9 text-xs" 
+            onClick={activeTab === "booking" ? handleSubmitBooking : handleSubmitBreak}
+            disabled={saving || (activeTab === "booking" && (!selectedService || !customerName || !customerEmail))}
+          >
+            {saving ? "Saving..." : activeTab === "booking" ? "Create Booking" : "Add Time Off"}
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

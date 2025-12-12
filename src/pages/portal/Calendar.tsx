@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { format, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, addDays, subDays, startOfMonth, endOfMonth, eachWeekOfInterval, addMonths, subMonths, addWeeks, subWeeks, addMinutes, isToday, isSameMonth, parseISO } from "date-fns";
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, Plus, Check, Edit, RefreshCw, Radio, X, Phone } from "lucide-react";
+import { format, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, addDays, subDays, startOfMonth, endOfMonth, eachWeekOfInterval, addMonths, subMonths, addWeeks, subWeeks, addMinutes, isToday, isSameMonth, parseISO, isWithinInterval } from "date-fns";
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, Plus, Check, Edit, RefreshCw, Radio, X, Phone, Coffee } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +16,14 @@ import { BookingDetailsDialog } from "@/components/portal/BookingDetailsDialog";
 import { toast } from "sonner";
 import { getBusinessAppointments, approveAppointment, rescheduleAppointment, getUserBusiness, getBusinessOpeningHours } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
+
+interface TimeOff {
+  id: string;
+  type: string | null;
+  reason: string | null;
+  starts_at: string;
+  ends_at: string;
+}
 
 type ViewType = "day" | "week" | "month";
 
@@ -51,6 +59,7 @@ export default function Calendar() {
   const [bookingDate, setBookingDate] = useState<Date>(new Date());
   const [bookingTime, setBookingTime] = useState<string>("09:00");
   const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [timeOffs, setTimeOffs] = useState<TimeOff[]>([]);
   const [businessId, setBusinessId] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [showReschedule, setShowReschedule] = useState(false);
@@ -130,12 +139,18 @@ export default function Calendar() {
     try {
       const { business } = await getUserBusiness();
       setBusinessId(business.id);
-      const [data, hours] = await Promise.all([
+      const [data, hours, timeOffData] = await Promise.all([
         getBusinessAppointments(business.id, 100),
-        getBusinessOpeningHours(business.id)
+        getBusinessOpeningHours(business.id),
+        supabase
+          .from('provider_time_off')
+          .select('*')
+          .eq('business_id', business.id)
+          .order('starts_at', { ascending: true })
       ]);
       setAppointments(data as Appointment[]);
       setOpeningHours(hours as Array<{ weekday: number; start_time: string; end_time: string }>);
+      setTimeOffs((timeOffData.data || []) as TimeOff[]);
     } catch (error) {
       console.error("Error loading appointments:", error);
       toast.error("Failed to load appointments");
@@ -222,6 +237,43 @@ export default function Calendar() {
     return appointments.filter(appointment => 
       isSameDay(parseISO(appointment.start_at), date)
     );
+  };
+
+  const getTimeOffsForDay = (date: Date) => {
+    return timeOffs.filter(timeOff => {
+      const start = parseISO(timeOff.starts_at);
+      const end = parseISO(timeOff.ends_at);
+      // Check if the date falls within the time off period
+      return isWithinInterval(date, { start: new Date(start.getFullYear(), start.getMonth(), start.getDate()), end: new Date(end.getFullYear(), end.getMonth(), end.getDate()) }) ||
+             isSameDay(start, date) || isSameDay(end, date);
+    });
+  };
+
+  const getTimeOffForSlot = (date: Date, time: string): TimeOff | null => {
+    const [hour, minute] = time.split(':').map(Number);
+    const slotStart = new Date(date);
+    slotStart.setHours(hour, minute, 0, 0);
+    const slotEnd = addMinutes(slotStart, 30);
+    
+    for (const timeOff of timeOffs) {
+      const offStart = parseISO(timeOff.starts_at);
+      const offEnd = parseISO(timeOff.ends_at);
+      
+      // For breaks (specific times on same day)
+      if (timeOff.type === 'break') {
+        if (isSameDay(offStart, date) && slotStart < offEnd && slotEnd > offStart) {
+          return timeOff;
+        }
+      } else {
+        // For day_off (full days) - check if date falls within range
+        const offStartDate = new Date(offStart.getFullYear(), offStart.getMonth(), offStart.getDate());
+        const offEndDate = new Date(offEnd.getFullYear(), offEnd.getMonth(), offEnd.getDate(), 23, 59, 59);
+        if (date >= offStartDate && date <= offEndDate) {
+          return timeOff;
+        }
+      }
+    }
+    return null;
   };
 
   const getBookingsForTimeSlot = (date: Date, time: string) => {
@@ -476,6 +528,8 @@ export default function Calendar() {
           const bookings = getBookingsForTimeSlot(currentDate, time);
           const hasBooking = bookings.length > 0;
           const booking = bookings[0];
+          const timeOff = getTimeOffForSlot(currentDate, time);
+          const hasTimeOff = !!timeOff && !hasBooking;
           
           // Check if this is the start time of the booking
           const bookingStartDate = hasBooking ? parseISO(booking.start_at) : null;
@@ -505,15 +559,24 @@ export default function Calendar() {
               data-time={time}
               className={cn(
                 "flex items-center p-2 lg:p-3 rounded-lg border transition-colors cursor-pointer",
-                hasBooking && !isBookingStart && "hidden", // Hide non-start slots
-                hasBooking && isBookingStart ? "border-primary/20 bg-primary/5 hover:bg-primary/10" : "border-muted hover:bg-muted/50"
+                hasBooking && !isBookingStart && "hidden",
+                hasTimeOff && "bg-slate-100 dark:bg-slate-800 border-dashed border-slate-300 dark:border-slate-600",
+                hasBooking && isBookingStart ? "border-primary/20 bg-primary/5 hover:bg-primary/10" : !hasTimeOff && "border-muted hover:bg-muted/50"
               )}
-              onClick={() => !hasBooking ? handleCreateBooking(currentDate, time) : handleBookingClick(booking)}
+              onClick={() => !hasBooking && !hasTimeOff ? handleCreateBooking(currentDate, time) : hasBooking ? handleBookingClick(booking) : null}
             >
               <div className="w-14 lg:w-20 text-xs lg:text-sm text-muted-foreground font-medium">
                 {time}
               </div>
-              {hasBooking && isBookingStart ? (
+              {hasTimeOff ? (
+                <div className="flex-1 flex items-center gap-2 text-slate-500 dark:text-slate-400">
+                  <Coffee className="w-4 h-4" />
+                  <span className="text-xs font-medium">
+                    {timeOff.type === 'break' ? 'Break' : 'Holiday'}
+                    {timeOff.reason && ` - ${timeOff.reason}`}
+                  </span>
+                </div>
+              ) : hasBooking && isBookingStart ? (
                 <div className="flex-1 flex items-center justify-between gap-2 lg:gap-3">
                   <div 
                     onClick={(e) => handleBookingClick(booking, e)}
@@ -656,6 +719,8 @@ export default function Calendar() {
                 const bookings = getBookingsForTimeSlot(day, time);
                 const hasBooking = bookings.length > 0;
                 const booking = bookings[0];
+                const timeOff = getTimeOffForSlot(day, time);
+                const hasTimeOff = !!timeOff;
 
                 const bookingStartDate = hasBooking ? parseISO(booking.start_at) : null;
                 const [h, m] = time.split(':').map(Number);
@@ -664,6 +729,29 @@ export default function Calendar() {
                 const slotEnd = addMinutes(slotStart, 30);
                 const isBookingStart = !!(hasBooking && bookingStartDate && bookingStartDate >= slotStart && bookingStartDate < slotEnd);
                 const durationSlots = hasBooking ? getDurationInSlots(booking) : 1;
+
+                // Check if this is the start of a time off block
+                const isTimeOffStart = hasTimeOff && !hasBooking && (() => {
+                  const offStart = parseISO(timeOff.starts_at);
+                  if (timeOff.type === 'break') {
+                    return offStart >= slotStart && offStart < slotEnd;
+                  }
+                  // For day_off, show at start of day
+                  return time === timeSlots[0];
+                })();
+
+                // Calculate time off duration in slots
+                const getTimeOffDurationSlots = () => {
+                  if (!timeOff) return 1;
+                  const offStart = parseISO(timeOff.starts_at);
+                  const offEnd = parseISO(timeOff.ends_at);
+                  if (timeOff.type === 'break') {
+                    const durationMin = (offEnd.getTime() - offStart.getTime()) / 60000;
+                    return Math.ceil(durationMin / 30);
+                  }
+                  // For day_off, span full grid
+                  return timeSlots.length;
+                };
 
                 return (
                   <div
@@ -749,6 +837,30 @@ export default function Calendar() {
                         </div>
 
                       </div>
+                    ) : isTimeOffStart ? (
+                      <div
+                        className={cn(
+                          "absolute inset-0 rounded-lg transition-all flex flex-col p-1.5 lg:p-2 items-center justify-center",
+                          "bg-gradient-to-br from-slate-200 to-slate-300 dark:from-slate-700 dark:to-slate-800",
+                          "border border-slate-400 dark:border-slate-600 border-dashed"
+                        )}
+                        style={{
+                          height: `${getTimeOffDurationSlots() * 48}px`,
+                          zIndex: 5
+                        }}
+                      >
+                        <Coffee className="w-3 h-3 lg:w-4 lg:h-4 text-slate-500 dark:text-slate-400 mb-0.5" />
+                        <span className="text-[8px] lg:text-[10px] font-medium text-slate-600 dark:text-slate-400 text-center leading-tight">
+                          {timeOff.type === 'break' ? 'Break' : 'Holiday'}
+                        </span>
+                        {timeOff.reason && (
+                          <span className="text-[7px] lg:text-[8px] text-slate-500 dark:text-slate-500 truncate max-w-full px-1">
+                            {timeOff.reason}
+                          </span>
+                        )}
+                      </div>
+                    ) : hasTimeOff ? (
+                      <div className="h-full bg-slate-200/50 dark:bg-slate-700/50 border border-dashed border-slate-300 dark:border-slate-600 rounded" />
                     ) : (
                       <div
                         className="h-full border border-muted/50 rounded cursor-pointer hover:bg-muted/30 transition-colors"
@@ -794,7 +906,9 @@ export default function Calendar() {
             <div key={weekStart.toISOString()} className="grid grid-cols-7 gap-0.5 lg:gap-1">
               {weekDays.map((day) => {
                 const dayBookings = getBookingsForDay(day);
+                const dayTimeOffs = getTimeOffsForDay(day);
                 const hasBookings = dayBookings.length > 0;
+                const hasTimeOffs = dayTimeOffs.length > 0;
 
                 return (
                   <div
@@ -803,7 +917,8 @@ export default function Calendar() {
                       "min-h-[60px] lg:min-h-[100px] p-1 lg:p-2 rounded-lg border transition-colors cursor-pointer",
                       !isSameMonth(day, currentDate) && "opacity-40",
                       isToday(day) && "border-primary bg-primary/5",
-                      hasBookings ? "border-muted bg-muted/30" : "border-muted/50 hover:bg-muted/20"
+                      hasTimeOffs && !hasBookings && "bg-slate-100/50 dark:bg-slate-800/50 border-dashed border-slate-300 dark:border-slate-600",
+                      hasBookings ? "border-muted bg-muted/30" : !hasTimeOffs && "border-muted/50 hover:bg-muted/20"
                     )}
                     onClick={() => handleCreateBooking(day)}
                   >
@@ -1107,6 +1222,7 @@ export default function Calendar() {
         onOpenChange={setShowBookingDialog}
         initialDate={bookingDate}
         initialTime={bookingTime}
+        onSuccess={loadAppointments}
       />
     </div>
   );
