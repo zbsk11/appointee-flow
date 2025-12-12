@@ -416,9 +416,14 @@ export default function BusinessSignIn() {
                 <div className="relative overflow-hidden rounded-2xl p-4 border border-border/50" style={{ backgroundColor: 'rgb(232, 240, 254)' }}>
                   {/* Content */}
                   <div className="flex items-center justify-between">
-                    <p className="text-left text-lg font-semibold text-foreground">
-                      Coming soon
-                    </p>
+                    <div>
+                      <p className="text-left text-lg font-semibold text-foreground">
+                        Coming soon
+                      </p>
+                      <p className="text-left text-xs text-muted-foreground">
+                        to the App Store
+                      </p>
+                    </div>
                     <div className="flex items-center gap-3">
                       <img 
                         src="https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/appstore.png"
