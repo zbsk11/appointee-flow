@@ -2,13 +2,12 @@
   "name": "Reservet",
   "short_name": "Reservet",
   "description": "Book appointments with top-rated professionals near you",
-  "start_url": "/",
+  "start_url": ".",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#ffffff",
   "theme_color": "#000000",
-  "id": "/",
   "icons": [
     {
       "src": "https://ucmbfzvvhpvffvpnjwxv.supabase.co/storage/v1/object/public/landing-assets/app-icon-192.png",
