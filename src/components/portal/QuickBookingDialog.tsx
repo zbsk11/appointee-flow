@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { getUserBusiness, getBusinessServices } from "@/lib/portal-queries";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 
 interface Service {
   id: string;
@@ -101,7 +102,14 @@ export default function QuickBookingDialog({
     setBreakType('break');
   };
 
+  const isOnline = useOnlineStatus();
+
   const handleSubmitBooking = async () => {
+    if (!isOnline) {
+      toast.error("You're offline. Cannot create bookings until you're back online.");
+      return;
+    }
+    
     if (!selectedService || !customerName || !customerEmail) {
       toast.error("Please fill in all required fields");
       return;
@@ -135,6 +143,11 @@ export default function QuickBookingDialog({
   };
 
   const handleSubmitBreak = async () => {
+    if (!isOnline) {
+      toast.error("You're offline. Cannot add time off until you're back online.");
+      return;
+    }
+    
     setSaving(true);
     try {
       let starts_at: string;

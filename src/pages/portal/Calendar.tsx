@@ -16,6 +16,8 @@ import { BookingDetailsDialog } from "@/components/portal/BookingDetailsDialog";
 import { toast } from "sonner";
 import { getBusinessAppointments, approveAppointment, rescheduleAppointment, getUserBusiness, getBusinessOpeningHours } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import { setCacheData, getCacheData, CACHE_KEYS } from "@/lib/offline-cache";
 
 interface TimeOff {
   id: string;
@@ -135,25 +137,65 @@ export default function Calendar() {
     };
   }, [businessId]);
 
+  const isOnline = useOnlineStatus();
+
   const loadAppointments = async () => {
     try {
       const { business } = await getUserBusiness();
       setBusinessId(business.id);
-      const [data, hours, timeOffData] = await Promise.all([
-        getBusinessAppointments(business.id, 100),
-        getBusinessOpeningHours(business.id),
-        supabase
-          .from('provider_time_off')
-          .select('*')
-          .eq('business_id', business.id)
-          .order('starts_at', { ascending: true })
-      ]);
-      setAppointments(data as Appointment[]);
-      setOpeningHours(hours as Array<{ weekday: number; start_time: string; end_time: string }>);
-      setTimeOffs((timeOffData.data || []) as TimeOff[]);
+      
+      if (!navigator.onLine) {
+        // Load from cache when offline
+        const cachedAppointments = getCacheData<Appointment[]>(CACHE_KEYS.CALENDAR_APPOINTMENTS, business.id);
+        const cachedTimeOffs = getCacheData<TimeOff[]>(CACHE_KEYS.CALENDAR_TIME_OFFS, business.id);
+        const cachedHours = getCacheData<Array<{ weekday: number; start_time: string; end_time: string }>>(CACHE_KEYS.CALENDAR_OPENING_HOURS, business.id);
+        
+        if (cachedAppointments) setAppointments(cachedAppointments);
+        if (cachedTimeOffs) setTimeOffs(cachedTimeOffs);
+        if (cachedHours) setOpeningHours(cachedHours);
+        
+        if (!cachedAppointments && !cachedTimeOffs && !cachedHours) {
+          toast.error("No cached data available offline");
+        }
+      } else {
+        const [data, hours, timeOffData] = await Promise.all([
+          getBusinessAppointments(business.id, 100),
+          getBusinessOpeningHours(business.id),
+          supabase
+            .from('provider_time_off')
+            .select('*')
+            .eq('business_id', business.id)
+            .order('starts_at', { ascending: true })
+        ]);
+        
+        const appointmentsData = data as Appointment[];
+        const hoursData = hours as Array<{ weekday: number; start_time: string; end_time: string }>;
+        const timeOffsData = (timeOffData.data || []) as TimeOff[];
+        
+        setAppointments(appointmentsData);
+        setOpeningHours(hoursData);
+        setTimeOffs(timeOffsData);
+        
+        // Cache data for offline use
+        setCacheData(CACHE_KEYS.CALENDAR_APPOINTMENTS, appointmentsData, business.id);
+        setCacheData(CACHE_KEYS.CALENDAR_TIME_OFFS, timeOffsData, business.id);
+        setCacheData(CACHE_KEYS.CALENDAR_OPENING_HOURS, hoursData, business.id);
+      }
     } catch (error) {
       console.error("Error loading appointments:", error);
-      toast.error("Failed to load appointments");
+      
+      // Try loading from cache on error
+      if (businessId) {
+        const cachedAppointments = getCacheData<Appointment[]>(CACHE_KEYS.CALENDAR_APPOINTMENTS, businessId);
+        if (cachedAppointments) {
+          setAppointments(cachedAppointments);
+          toast.info("Showing cached data");
+        } else {
+          toast.error("Failed to load appointments");
+        }
+      } else {
+        toast.error("Failed to load appointments");
+      }
     } finally {
       setLoading(false);
       setIsRefreshing(false);
@@ -161,6 +203,10 @@ export default function Calendar() {
   };
 
   const handleRefresh = async () => {
+    if (!isOnline) {
+      toast.error("Cannot refresh while offline");
+      return;
+    }
     setIsRefreshing(true);
     await loadAppointments();
     toast.success("Calendar refreshed");
@@ -349,6 +395,10 @@ export default function Calendar() {
   };
 
   const handleApprove = async (appointmentId: string) => {
+    if (!isOnline) {
+      toast.error("You're offline. Cannot approve bookings until you're back online.");
+      return;
+    }
     try {
       await approveAppointment(appointmentId);
       await loadAppointments();
@@ -362,6 +412,10 @@ export default function Calendar() {
 
   const handleReschedule = async () => {
     if (!selectedBooking || !rescheduleTime) return;
+    if (!isOnline) {
+      toast.error("You're offline. Cannot reschedule bookings until you're back online.");
+      return;
+    }
 
     setIsRescheduling(true);
     try {

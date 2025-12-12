@@ -28,6 +28,8 @@ import {
 import { getUserBusiness, getBusinessAppointments, approveAppointment, cancelAppointment, rescheduleAppointment } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import { setCacheData, getCacheData, CACHE_KEYS } from "@/lib/offline-cache";
 
 export default function Bookings() {
   const [business, setBusiness] = useState<any>(null);
@@ -74,52 +76,84 @@ export default function Bookings() {
     };
   }, [business?.id]);
 
+  const isOnline = useOnlineStatus();
+
   const loadData = async () => {
     try {
       const { business: businessData } = await getUserBusiness();
       setBusiness(businessData);
 
       if (businessData) {
-        const appointmentsData = await getBusinessAppointments(businessData.id);
-        setBookings(appointmentsData);
-
-        // Fetch bookings awaiting customer confirmation (only future bookings)
-        const now = new Date();
-        const { data: pendingChanges } = await supabase
-          .from('appointment_changes')
-          .select(`
-            *,
-            appointments!inner (
-              *,
-              customers (full_name, email, phone),
-              services (name, duration_min, price)
-            )
-          `)
-          .eq('appointments.business_id', businessData.id)
-          .eq('request_type', 'reschedule')
-          .eq('approved_by_business', true)
-          .is('approved_by_customer', null)
-          .gte('appointments.start_at', now.toISOString())
-          .order('created_at', { ascending: false });
-
-        // Keep only the most recent change per appointment
-        const uniqueChanges = pendingChanges?.reduce((acc: any[], change: any) => {
-          if (!acc.find((c: any) => c.appointment_id === change.appointment_id)) {
-            acc.push(change);
+        if (!navigator.onLine) {
+          // Load from cache when offline
+          const cachedBookings = getCacheData<any[]>(CACHE_KEYS.BOOKINGS, businessData.id);
+          const cachedAwaiting = getCacheData<any[]>(CACHE_KEYS.BOOKINGS_AWAITING, businessData.id);
+          
+          if (cachedBookings) setBookings(cachedBookings);
+          if (cachedAwaiting) setAwaitingApproval(cachedAwaiting);
+          
+          if (!cachedBookings) {
+            toast({ title: "No cached data available offline", variant: "destructive" });
           }
-          return acc;
-        }, []) || [];
+        } else {
+          const appointmentsData = await getBusinessAppointments(businessData.id);
+          setBookings(appointmentsData);
 
-        setAwaitingApproval(uniqueChanges);
+          // Fetch bookings awaiting customer confirmation (only future bookings)
+          const now = new Date();
+          const { data: pendingChanges } = await supabase
+            .from('appointment_changes')
+            .select(`
+              *,
+              appointments!inner (
+                *,
+                customers (full_name, email, phone),
+                services (name, duration_min, price)
+              )
+            `)
+            .eq('appointments.business_id', businessData.id)
+            .eq('request_type', 'reschedule')
+            .eq('approved_by_business', true)
+            .is('approved_by_customer', null)
+            .gte('appointments.start_at', now.toISOString())
+            .order('created_at', { ascending: false });
+
+          // Keep only the most recent change per appointment
+          const uniqueChanges = pendingChanges?.reduce((acc: any[], change: any) => {
+            if (!acc.find((c: any) => c.appointment_id === change.appointment_id)) {
+              acc.push(change);
+            }
+            return acc;
+          }, []) || [];
+
+          setAwaitingApproval(uniqueChanges);
+          
+          // Cache data for offline use
+          setCacheData(CACHE_KEYS.BOOKINGS, appointmentsData, businessData.id);
+          setCacheData(CACHE_KEYS.BOOKINGS_AWAITING, uniqueChanges, businessData.id);
+        }
       }
     } catch (error) {
       console.error('Error loading bookings:', error);
+      
+      // Try loading from cache on error
+      if (business?.id) {
+        const cachedBookings = getCacheData<any[]>(CACHE_KEYS.BOOKINGS, business.id);
+        if (cachedBookings) {
+          setBookings(cachedBookings);
+          toast({ title: "Showing cached data" });
+        }
+      }
     } finally {
       setLoading(false);
     }
   };
 
   const handleApprove = async (bookingId: string) => {
+    if (!isOnline) {
+      toast({ title: "You're offline. Cannot approve bookings until you're back online.", variant: "destructive" });
+      return;
+    }
     try {
       await approveAppointment(bookingId);
       toast({ title: "Booking approved successfully" });
@@ -132,6 +166,10 @@ export default function Bookings() {
 
   const handleCancel = async () => {
     if (!selectedBooking) return;
+    if (!isOnline) {
+      toast({ title: "You're offline. Cannot cancel bookings until you're back online.", variant: "destructive" });
+      return;
+    }
     try {
       await cancelAppointment(selectedBooking.id, cancelReason);
       toast({ title: "Booking cancelled successfully" });
@@ -146,6 +184,10 @@ export default function Bookings() {
 
   const handleReschedule = async () => {
     if (!selectedBooking || !newStartDate || !newStartTime) return;
+    if (!isOnline) {
+      toast({ title: "You're offline. Cannot reschedule bookings until you're back online.", variant: "destructive" });
+      return;
+    }
     try {
       const duration = selectedBooking.services?.duration_min || 60;
       const newStart = new Date(`${newStartDate}T${newStartTime}`);
