@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ScrollToTop } from "./components/ScrollToTop";
+import { PWARedirectHandler } from "./components/PWARedirectHandler";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import SearchResults from "./pages/SearchResults";
@@ -70,6 +71,7 @@ const App = () => (
         <SpeedInsights />
         <BrowserRouter>
           <ScrollToTop />
+          <PWARedirectHandler />
           <Routes>
             <Route path="/" element={<MarketingLanding />} />
             <Route path="/browse" element={<ReservetLanding />} />

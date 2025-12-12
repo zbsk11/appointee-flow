@@ -12,6 +12,7 @@ import { ShoutoutModal } from "./ShoutoutModal";
 import { BusinessWithReviews } from "@/types/reservet";
 import { getBusinessDetail } from "@/lib/supabase-queries";
 import { supabase } from "@/integrations/supabase/client";
+import { useStandaloneMode } from "@/hooks/useStandaloneMode";
 
 interface Service {
   id: string;
@@ -72,6 +73,7 @@ const categoryColors: Record<string, string> = {
 export function BusinessDetail() {
   const { businessId, slug } = useParams();
   const navigate = useNavigate();
+  const isStandalone = useStandaloneMode();
   const [business, setBusiness] = useState<BusinessDetailData | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"services" | "hours" | "reviews">("services");
@@ -79,6 +81,7 @@ export function BusinessDetail() {
   const [shoutoutOpen, setShoutoutOpen] = useState(false);
   const [shoutoutData, setShoutoutData] = useState<any>(null);
   const [isReplay, setIsReplay] = useState(false);
+  const [isRefreshingService, setIsRefreshingService] = useState(false);
 
   useEffect(() => {
     const load = async () => {
@@ -586,7 +589,35 @@ export function BusinessDetail() {
                                   </div>
                                   <div className="text-right flex-shrink-0">
                                     <p className="font-semibold text-primary text-sm mb-2">{formatPrice(service.price)}</p>
-                                    <Button size="sm" className="min-w-[60px] text-xs px-3 py-1" onClick={(e) => { e.stopPropagation(); navigate(`/book/${business.id}/service/${service.id}`); }}>Book</Button>
+                                    <Button 
+                                      size="sm" 
+                                      className="min-w-[60px] text-xs px-3 py-1" 
+                                      disabled={isRefreshingService}
+                                      onClick={async (e) => { 
+                                        e.stopPropagation(); 
+                                        setIsRefreshingService(true);
+                                        try {
+                                          // Refresh service data before navigating to ensure live prices
+                                          const { data: freshService } = await supabase
+                                            .from('services')
+                                            .select('id, name, price, duration_min, active')
+                                            .eq('id', service.id)
+                                            .eq('active', true)
+                                            .maybeSingle();
+                                          
+                                          if (freshService) {
+                                            navigate(`/book/${business.id}/service/${service.id}`);
+                                          } else {
+                                            // Service no longer available, refresh the page
+                                            window.location.reload();
+                                          }
+                                        } finally {
+                                          setIsRefreshingService(false);
+                                        }
+                                      }}
+                                    >
+                                      {isRefreshingService ? "..." : "Book"}
+                                    </Button>
                                   </div>
                                 </div>
                               ))}
