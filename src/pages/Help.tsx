@@ -10,7 +10,7 @@ export default function Help() {
     <div className="min-h-screen bg-background">
       <Navigation />
       
-      <main className="pt-24 md:pt-32 pb-12 md:pb-20">
+      <main className="pt-[calc(6rem+env(safe-area-inset-top))] md:pt-32 pb-12 md:pb-20">
         <div className="max-w-5xl mx-auto px-5 md:px-6">
           <h1 className="text-2xl md:text-5xl font-bold text-center mb-8 md:mb-16">Get support</h1>
           

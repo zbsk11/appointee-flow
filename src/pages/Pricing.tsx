@@ -55,7 +55,7 @@ export function Pricing() {
       <MarketingNavigation />
       
       {/* Main Content */}
-      <div className="pt-24 md:pt-32 pb-12 md:pb-20 px-5 md:px-6 lg:px-8">
+      <div className="pt-[calc(6rem+env(safe-area-inset-top))] md:pt-32 pb-12 md:pb-20 px-5 md:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
           <div className="text-center mb-8 md:mb-12">

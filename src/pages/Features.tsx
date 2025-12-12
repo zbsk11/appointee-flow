@@ -143,7 +143,7 @@ export function Features() {
       <MarketingNavigation />
       
       {/* Hero Section */}
-      <div className="pt-24 md:pt-32 pb-12 md:pb-16 px-5 md:px-6 lg:px-8">
+      <div className="pt-[calc(6rem+env(safe-area-inset-top))] md:pt-32 pb-12 md:pb-16 px-5 md:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto text-center">
           <p className="text-[10px] md:text-xs font-semibold tracking-[0.2em] text-[#6A6A6A] uppercase mb-3 md:mb-4">
             Key Features
