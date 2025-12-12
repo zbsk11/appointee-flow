@@ -228,7 +228,7 @@ export default function BusinessSignIn() {
       </div>
 
       {/* Form Section - Full height on mobile, Left on desktop */}
-      <div className="min-h-screen flex-1 flex flex-col justify-between lg:justify-center lg:items-center p-6 lg:p-8 bg-background order-2 lg:order-1 font-dm-sans">
+      <div className="min-h-screen flex-1 flex flex-col justify-between lg:justify-center lg:items-center p-6 lg:p-8 pt-[calc(1.5rem+env(safe-area-inset-top))] bg-background order-2 lg:order-1 font-dm-sans">
         <div className="w-full max-w-[440px] space-y-6 lg:space-y-8 flex-shrink-0">
           {/* Back Button - Top Left */}
           {viewMode === "signin" && (

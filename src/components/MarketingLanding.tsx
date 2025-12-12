@@ -90,7 +90,7 @@ export function MarketingLanding() {
       </section>
 
       {/* Mobile Hero Section - Visible only on mobile */}
-      <section className="relative overflow-hidden pt-24 pb-0 px-5 md:hidden min-h-screen flex flex-col">
+      <section className="relative overflow-hidden pt-[calc(6rem+env(safe-area-inset-top))] pb-0 px-5 md:hidden min-h-screen flex flex-col">
         {/* Text content - centered */}
         <div className="text-center mb-8">
           <h1 
