@@ -404,7 +404,7 @@ export default function PortalLayout() {
                     <DropdownMenuItem 
                       onClick={async () => {
                         await supabase.auth.signOut();
-                        navigate("/browse");
+                        navigate("/business-signin");
                       }}
                       className="text-destructive focus:text-destructive focus:bg-destructive/10"
                     >
