@@ -49,7 +49,7 @@ export function EnrollmentLayout({
   return (
     <div className="min-h-screen font-poppins relative flex flex-col">
       {/* Sticky Top Header - Black */}
-      <div className="sticky top-0 z-50 bg-[#161617]">
+      <div className="sticky top-0 z-50 bg-[#161617] pt-[env(safe-area-inset-top)]">
         <div className="max-w-6xl mx-auto px-3 md:px-6 py-2.5 md:py-3">
           <div className="flex items-center justify-between">
             {/* Left: Branding - Silver */}
@@ -148,7 +148,7 @@ export function EnrollmentLayout({
       </div>
 
       {/* Sticky Bottom Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-xl border-t border-border/30 px-4 py-3 safe-area-inset-bottom">
+      <div className="fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-xl border-t border-border/30 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
         <div className="max-w-4xl mx-auto flex items-center gap-3">
           {canGoBack && (
             <Button
