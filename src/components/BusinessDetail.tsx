@@ -553,7 +553,7 @@ export function BusinessDetail() {
 
         {/* Tabs */}
         <section className="max-w-7xl mx-auto lg:px-8 pb-16 lg:pt-8">
-          <div className="sticky top-20 z-40 bg-white lg:static lg:border-b lg:border-border lg:shadow-sm lg:border-transparent flex justify-between gap-2 px-6 py-2 lg:py-0 lg:mt-4 lg:mb-10 lg:justify-start lg:space-x-4">
+          <div className="sticky top-[calc(5rem+env(safe-area-inset-top))] z-40 bg-white lg:static lg:border-b lg:border-border lg:shadow-sm lg:border-transparent flex justify-between gap-2 px-6 py-2 lg:py-0 lg:mt-4 lg:mb-10 lg:justify-start lg:space-x-4">
             <Button onClick={() => setActiveTab("services")} variant={activeTab === "services" ? "default" : "outline"} className={`flex-1 lg:flex-none text-xs lg:text-base px-3 py-1.5 lg:px-4 lg:py-2 rounded-full ${activeTab === "services" ? "bg-primary text-primary-foreground" : "text-foreground"}`}>Services</Button>
             <Button onClick={() => setActiveTab("hours")} variant={activeTab === "hours" ? "default" : "outline"} className={`flex-1 lg:flex-none text-xs lg:text-base px-3 py-1.5 lg:px-4 lg:py-2 rounded-full ${activeTab === "hours" ? "bg-primary text-primary-foreground" : "text-foreground"}`}>Opening times</Button>
             <Button onClick={() => setActiveTab("reviews")} variant={activeTab === "reviews" ? "default" : "outline"} className={`flex-1 lg:flex-none text-xs lg:text-base px-3 py-1.5 lg:px-4 lg:py-2 rounded-full ${activeTab === "reviews" ? "bg-primary text-primary-foreground" : "text-foreground"}`}>Reviews</Button>
