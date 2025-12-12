@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { MarketingNavigation } from "./MarketingNavigation";
 import { Footer } from "./Footer";
 import { Button } from "@/components/ui/button";
@@ -11,8 +12,24 @@ import mofinCard from "@/assets/mofin-card.png";
 import mofinChart from "@/assets/mofin-chart.png";
 import mofinCubes from "@/assets/mofin-cubes.png";
 import mofinProfiles from "@/assets/mofin-profiles.png";
+import { useStandaloneMode } from "@/hooks/useStandaloneMode";
 
 export function MarketingLanding() {
+  const navigate = useNavigate();
+  const isStandalone = useStandaloneMode();
+
+  // Redirect to business sign-in if running as installed app
+  useEffect(() => {
+    if (isStandalone) {
+      navigate("/business-signin", { replace: true });
+    }
+  }, [isStandalone, navigate]);
+
+  if (isStandalone) {
+    return null; // Prevent flash while redirecting
+  }
+
+
   return (
     <div className="min-h-screen bg-white">
       <MarketingNavigation />

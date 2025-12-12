@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Navigation } from "./Navigation";
 import { SearchBar } from "./SearchBar";
 import { BusinessCard } from "./BusinessCard";
@@ -18,6 +18,7 @@ import {
 } from "@/lib/supabase-queries";
 import { getPublicSliderGroups } from "@/lib/admin-queries";
 import { supabase } from "@/integrations/supabase/client";
+import { useStandaloneMode } from "@/hooks/useStandaloneMode";
 
 type SliderGroup = {
   id: string;
@@ -32,7 +33,22 @@ type SliderGroup = {
 };
 
 export function ReservetLanding() {
+  const navigate = useNavigate();
+  const isStandalone = useStandaloneMode();
+
+  // Redirect to business sign-in if running as installed app
+  useEffect(() => {
+    if (isStandalone) {
+      navigate("/business-signin", { replace: true });
+    }
+  }, [isStandalone, navigate]);
+
   const [categories, setCategories] = useState<string[]>([]);
+
+  if (isStandalone) {
+    return null; // Prevent flash while redirecting
+  }
+
   const [sliderGroups, setSliderGroups] = useState<SliderGroup[]>([]);
   const [businesses, setBusinesses] = useState<BusinessWithReviews[]>([]);
   const [newBusinesses, setNewBusinesses] = useState<BusinessWithReviews[]>([]);
