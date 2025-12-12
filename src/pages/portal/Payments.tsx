@@ -14,6 +14,8 @@ import { getUserBusiness } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useOnboarding } from "@/hooks/useOnboarding";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import { setCacheData, getCacheData, CACHE_KEYS } from "@/lib/offline-cache";
 
 export default function Payments() {
   const [business, setBusiness] = useState<any>(null);
@@ -86,8 +88,19 @@ export default function Payments() {
     };
   }, [business, stripeAccount]);
 
+  const isOnline = useOnlineStatus();
+
   const loadPayments = async (businessId: string) => {
     try {
+      if (!navigator.onLine) {
+        // Load from cache when offline
+        const cachedPayments = getCacheData<any[]>(CACHE_KEYS.PAYMENTS, businessId);
+        if (cachedPayments) {
+          setPayments(cachedPayments);
+        }
+        return;
+      }
+      
       const { data: paymentsData } = await supabase
         .from('payments')
         .select(`
@@ -108,8 +121,20 @@ export default function Payments() {
         .order('created_at', { ascending: false });
 
       setPayments(paymentsData || []);
+      
+      // Cache data for offline use
+      if (paymentsData) {
+        setCacheData(CACHE_KEYS.PAYMENTS, paymentsData, businessId);
+      }
     } catch (error) {
       console.error('Error loading payments:', error);
+      
+      // Try loading from cache on error
+      const cachedPayments = getCacheData<any[]>(CACHE_KEYS.PAYMENTS, businessId);
+      if (cachedPayments) {
+        setPayments(cachedPayments);
+        toast.info("Showing cached data");
+      }
     }
   };
 
@@ -127,18 +152,20 @@ export default function Payments() {
         setPaymentSettings(settings);
         setOriginalSettings(settings);
 
-        // Load Stripe account info
-        const { data: stripeData } = await supabase
-          .from('business_stripe')
-          .select('*')
-          .eq('business_id', businessData.id)
-          .maybeSingle();
-        
-        setStripeAccount(stripeData);
+        if (navigator.onLine) {
+          // Load Stripe account info
+          const { data: stripeData } = await supabase
+            .from('business_stripe')
+            .select('*')
+            .eq('business_id', businessData.id)
+            .maybeSingle();
+          
+          setStripeAccount(stripeData);
 
-        // Load Stripe account status if connected
-        if (stripeData?.stripe_account_id) {
-          await loadStripeAccountStatus(stripeData.stripe_account_id);
+          // Load Stripe account status if connected
+          if (stripeData?.stripe_account_id) {
+            await loadStripeAccountStatus(stripeData.stripe_account_id);
+          }
         }
 
         // Load payments
@@ -146,7 +173,9 @@ export default function Payments() {
       }
     } catch (error) {
       console.error('Error loading payments:', error);
-      toast.error("Failed to load payments");
+      if (navigator.onLine) {
+        toast.error("Failed to load payments");
+      }
     } finally {
       setLoading(false);
     }
@@ -167,6 +196,12 @@ export default function Payments() {
 
   const handleSaveSettings = async () => {
     if (!business) return;
+
+    // Block saves when offline
+    if (!isOnline) {
+      toast.error("You're offline. Changes cannot be saved until you're back online.");
+      return;
+    }
 
     // Validate Stripe requirement
     if (paymentSettings.payment_method !== 'pay_at_venue' && !stripeAccount?.stripe_account_id) {
