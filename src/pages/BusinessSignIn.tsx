@@ -11,12 +11,14 @@ import beautyProfessionalsImage from "@/assets/beauty-professionals.jpg";
 import { isUserAdmin } from "@/lib/admin-queries";
 import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/hooks/useAuth";
+import { useStandaloneMode } from "@/hooks/useStandaloneMode";
 
 type ViewMode = "signin" | "forgot-email" | "forgot-verify" | "forgot-reset";
 
 export default function BusinessSignIn() {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
+  const isStandalone = useStandaloneMode();
   const [viewMode, setViewMode] = useState<ViewMode>("signin");
   const [formData, setFormData] = useState({
     email: "",
@@ -230,8 +232,8 @@ export default function BusinessSignIn() {
       {/* Form Section - Full height on mobile, Left on desktop */}
       <div className="min-h-screen flex-1 flex flex-col justify-between lg:justify-center lg:items-center p-6 lg:p-8 pt-[calc(1.5rem+env(safe-area-inset-top))] bg-background order-2 lg:order-1 font-dm-sans">
         <div className="w-full max-w-[440px] space-y-6 lg:space-y-8 flex-shrink-0">
-          {/* Back Button - Top Left */}
-          {viewMode === "signin" && (
+          {/* Back Button - Top Left (hidden in standalone/PWA mode) */}
+          {viewMode === "signin" && !isStandalone && (
             <Button
               type="button"
               variant="ghost"
