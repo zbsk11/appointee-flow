@@ -215,7 +215,7 @@ const BookingPage = () => {
     <div className="min-h-screen bg-white relative">
 
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border/50">
+      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border/50 pt-[env(safe-area-inset-top)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between h-14">
             {!bookingComplete && (

@@ -79,7 +79,7 @@ export default function ContactEnquiry() {
     <div className="min-h-screen bg-background">
       <MarketingNavigation />
       
-      <main className="pt-24 md:pt-32 pb-12 md:pb-20">
+      <main className="pt-[calc(6rem+env(safe-area-inset-top))] md:pt-32 pb-12 md:pb-20">
         <div className="max-w-3xl mx-auto px-5 md:px-6">
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-xs md:text-sm text-muted-foreground mb-6 md:mb-8">

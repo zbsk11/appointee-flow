@@ -71,7 +71,7 @@ export default function SearchResults() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="sticky top-0 z-50 bg-white border-b border-border">
+      <div className="sticky top-0 z-50 bg-white border-b border-border pt-[env(safe-area-inset-top)]">
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex items-center gap-4">
             <Button
