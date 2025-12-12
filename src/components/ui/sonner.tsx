@@ -11,9 +11,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
       position="top-center"
-      closeButton={true}
+      closeButton={false}
       duration={4000}
-      swipeDirections={["top", "right"]}
       offset="calc(env(safe-area-inset-top, 0px) + 16px)"
       toastOptions={{
         classNames: {
