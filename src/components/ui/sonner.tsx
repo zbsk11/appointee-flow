@@ -13,6 +13,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       position="top-center"
       closeButton={true}
       duration={4000}
+      swipeDirections={["top", "right"]}
+      offset="calc(env(safe-area-inset-top, 0px) + 16px)"
       toastOptions={{
         classNames: {
           toast:
