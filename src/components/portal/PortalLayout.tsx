@@ -195,7 +195,7 @@ function AppSidebar({ business, onCreateBooking }: { business: any, onCreateBook
               <button 
                 onClick={async () => {
                   await supabase.auth.signOut();
-                  navigate("/browse");
+                  navigate("/business-signin");
                 }}
               >
                 <LogOut className="text-destructive" />
