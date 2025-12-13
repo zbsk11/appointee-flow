@@ -35,9 +35,10 @@ export default function OnboardingSetupMenu({ open, onClose }: OnboardingSetupMe
         <div className="relative px-4 pb-8 pt-[calc(env(safe-area-inset-top,0px)+16px)]">
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 p-2 hover:bg-white/20 rounded-full transition-colors"
+            className="absolute right-4 p-2 bg-white rounded-full shadow-md transition-colors hover:bg-gray-100"
+            style={{ top: 'calc(env(safe-area-inset-top, 0px) + 12px)' }}
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5 text-gray-900" />
           </button>
           
           <div className="pt-8 pb-4">
