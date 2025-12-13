@@ -656,10 +656,20 @@ export default function Payments() {
       <Card className={`bg-card border-card-border shadow-sm ${!canChangePaymentMethod ? 'opacity-75' : ''}`}>
         <CardHeader>
           <div>
+            {/* Mobile: Badge on its own row, right-aligned, above title */}
+            {!canChangePaymentMethod && (
+              <div className="flex justify-end mb-2 sm:hidden">
+                <Badge variant="outline" className="text-xs bg-amber-50 text-amber-700 border-amber-300">
+                  <Lock className="w-3 h-3 mr-1" />
+                  Complete Onboarding
+                </Badge>
+              </div>
+            )}
             <CardTitle className="text-base sm:text-lg flex items-center gap-2">
               Payment Method
+              {/* Desktop: Badge inline with title */}
               {!canChangePaymentMethod && (
-                <Badge variant="outline" className="text-xs bg-amber-50 text-amber-700 border-amber-300">
+                <Badge variant="outline" className="text-xs bg-amber-50 text-amber-700 border-amber-300 hidden sm:inline-flex">
                   <Lock className="w-3 h-3 mr-1" />
                   Complete Onboarding
                 </Badge>
