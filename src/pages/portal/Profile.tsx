@@ -367,21 +367,72 @@ export default function Profile() {
         </div>
       </OnboardingGuide>
 
+      {/* Plan & Billing Card */}
+      <Card className="bg-card border border-border rounded-xl shadow-sm">
+        <CardHeader className="pb-2 px-4 md:px-6">
+          <CardTitle className="text-sm md:text-base font-semibold">Plan & Billing</CardTitle>
+        </CardHeader>
+        <CardContent className="px-4 md:px-6 pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex items-center gap-6">
+              <div>
+                <p className="text-xs text-muted-foreground mb-0.5">Plan</p>
+                <p className="font-semibold text-sm md:text-base">
+                  {business?.subscription_plan?.toLowerCase().includes('premium') 
+                    ? "Premium" 
+                    : business?.subscription_plan?.toLowerCase().includes('standard')
+                      ? "Standard"
+                      : "Free"}
+                </p>
+              </div>
+              {business?.subscription_plan && !business?.subscription_plan?.toLowerCase().includes('free') && (
+                <div>
+                  <p className="text-xs text-muted-foreground mb-0.5">Payment</p>
+                  <p className="font-semibold text-sm md:text-base">
+                    {business?.subscription_plan?.toLowerCase().includes('monthly') ? "Monthly" : "Yearly"}
+                  </p>
+                </div>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              {business?.subscription_plan?.toLowerCase().includes('premium') || business?.subscription_plan?.toLowerCase().includes('standard') ? (
+                <>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="text-xs text-muted-foreground hover:text-foreground"
+                    onClick={() => navigate('/portal/pricing')}
+                  >
+                    Cancel subscription
+                  </Button>
+                  <Button 
+                    size="sm" 
+                    className="text-xs bg-primary hover:bg-primary/90"
+                    onClick={() => navigate('/portal/pricing')}
+                  >
+                    Upgrade
+                  </Button>
+                </>
+              ) : (
+                <Button 
+                  size="sm" 
+                  className="text-xs bg-gradient-to-r from-purple-600 to-orange-500 hover:from-purple-700 hover:to-orange-600 text-white"
+                  onClick={() => navigate('/portal/pricing')}
+                >
+                  Upgrade to Premium
+                </Button>
+              )}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-xl md:text-3xl font-bold text-brand-primary">Business Profile</h1>
           <p className="text-xs md:text-base text-muted-foreground">Manage your business information</p>
         </div>
-        <Badge className={`w-fit ${
-          business?.subscription_plan?.toLowerCase().includes('premium') 
-            ? "bg-purple-100 text-purple-700 border-purple-200 hover:bg-purple-100"
-            : business?.subscription_plan?.toLowerCase().includes('standard')
-              ? "bg-orange-100 text-orange-700 border-orange-200 hover:bg-orange-100"
-              : "bg-muted text-muted-foreground border-border"
-        }`}>
-          {business?.subscription_plan || "Basic"}
-        </Badge>
       </div>
 
       <div className="space-y-6 md:space-y-6">

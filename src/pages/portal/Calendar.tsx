@@ -567,7 +567,6 @@ export default function Calendar() {
     setBookingDate(date);
     if (time) setBookingTime(time);
     setShowBookingDialog(true);
-    toast.success("Opening booking dialog...");
   };
 
   const renderDayView = () => {
