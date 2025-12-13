@@ -204,7 +204,7 @@ export default function QuickBookingDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[95vw] sm:max-w-md max-h-[90vh] overflow-hidden flex flex-col p-0">
+      <DialogContent hideCloseButton className="max-w-[95vw] sm:max-w-md max-h-[90vh] overflow-hidden flex flex-col p-0">
         {/* Header with Pay at Venue badge */}
         <div className="bg-amber-50 dark:bg-amber-950/50 border-b border-amber-200 dark:border-amber-800 px-4 py-3 rounded-t-lg">
           <div className="flex items-center justify-between">

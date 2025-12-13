@@ -316,7 +316,6 @@ export default function PortalLayout() {
     setBookingDate(date);
     if (time) setBookingTime(time);
     setShowBookingDialog(true);
-    toast.success("Opening booking dialog...");
   };
 
   const mobileNavItems = [
