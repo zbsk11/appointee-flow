@@ -368,61 +368,67 @@ export default function Profile() {
       </OnboardingGuide>
 
       {/* Plan & Billing Card */}
-      <Card className="bg-card border border-border rounded-xl shadow-sm">
-        <CardHeader className="pb-2 px-4 md:px-6">
-          <CardTitle className="text-sm md:text-base font-semibold">Plan & Billing</CardTitle>
-        </CardHeader>
-        <CardContent className="px-4 md:px-6 pb-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex items-center gap-6">
-              <div>
-                <p className="text-xs text-muted-foreground mb-0.5">Plan</p>
-                <p className="font-semibold text-sm md:text-base">
-                  {business?.subscription_plan?.toLowerCase().includes('premium') 
-                    ? "Premium" 
-                    : business?.subscription_plan?.toLowerCase().includes('standard')
-                      ? "Standard"
-                      : "Free"}
-                </p>
-              </div>
-              {business?.subscription_plan && !business?.subscription_plan?.toLowerCase().includes('free') && (
-                <div>
-                  <p className="text-xs text-muted-foreground mb-0.5">Payment</p>
-                  <p className="font-semibold text-sm md:text-base">
-                    {business?.subscription_plan?.toLowerCase().includes('monthly') ? "Monthly" : "Yearly"}
-                  </p>
-                </div>
-              )}
+      <Card className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+        <CardContent className="p-0">
+          <div className="p-4 md:p-6">
+            {/* Member Since Badge */}
+            <div className="inline-flex items-center px-4 py-2 rounded-full bg-gradient-to-r from-purple-600 to-purple-500 text-white text-sm font-medium mb-4">
+              Member since {business?.created_at ? new Date(business.created_at).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : 'N/A'}
             </div>
-            <div className="flex items-center gap-2">
-              {business?.subscription_plan?.toLowerCase().includes('premium') || business?.subscription_plan?.toLowerCase().includes('standard') ? (
-                <>
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    className="text-xs text-muted-foreground hover:text-foreground"
-                    onClick={() => navigate('/portal/pricing')}
-                  >
-                    Cancel subscription
-                  </Button>
-                  <Button 
-                    size="sm" 
-                    className="text-xs bg-primary hover:bg-primary/90"
-                    onClick={() => navigate('/portal/pricing')}
-                  >
-                    Upgrade
-                  </Button>
-                </>
-              ) : (
-                <Button 
-                  size="sm" 
-                  className="text-xs bg-gradient-to-r from-purple-600 to-orange-500 hover:from-purple-700 hover:to-orange-600 text-white"
+            
+            {/* Plan Name */}
+            <h3 className="text-xl md:text-2xl font-bold text-foreground mb-1">
+              {business?.subscription_plan?.toLowerCase().includes('premium') 
+                ? "Premium plan" 
+                : business?.subscription_plan?.toLowerCase().includes('standard') || business?.subscription_plan?.toLowerCase().includes('basic')
+                  ? "Standard plan"
+                  : "Free plan"}
+            </h3>
+            
+            {/* Billing Frequency */}
+            {business?.subscription_plan && !business?.subscription_plan?.toLowerCase().includes('free') && (
+              <p className="text-muted-foreground text-sm mb-4">
+                {business?.subscription_plan?.toLowerCase().includes('monthly') ? "Billed monthly" : "Billed yearly"}
+              </p>
+            )}
+          </div>
+          
+          {/* Action Links */}
+          <div className="border-t border-border">
+            {business?.subscription_plan?.toLowerCase().includes('premium') || 
+             business?.subscription_plan?.toLowerCase().includes('standard') || 
+             business?.subscription_plan?.toLowerCase().includes('basic') ? (
+              <>
+                <button 
                   onClick={() => navigate('/portal/pricing')}
+                  className="w-full flex items-center justify-between px-4 md:px-6 py-4 hover:bg-muted/50 transition-colors border-b border-border"
                 >
-                  Upgrade to Premium
-                </Button>
-              )}
-            </div>
+                  <span className="font-medium text-foreground">Manage subscription</span>
+                  <svg className="w-5 h-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+                <button 
+                  onClick={() => navigate('/portal/pricing')}
+                  className="w-full flex items-center justify-between px-4 md:px-6 py-4 hover:bg-muted/50 transition-colors text-destructive"
+                >
+                  <span className="font-medium">Cancel subscription</span>
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </>
+            ) : (
+              <button 
+                onClick={() => navigate('/portal/pricing')}
+                className="w-full flex items-center justify-between px-4 md:px-6 py-4 hover:bg-muted/50 transition-colors bg-gradient-to-r from-purple-600/10 to-orange-500/10"
+              >
+                <span className="font-medium bg-gradient-to-r from-purple-600 to-orange-500 bg-clip-text text-transparent">Upgrade to Premium</span>
+                <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            )}
           </div>
         </CardContent>
       </Card>
