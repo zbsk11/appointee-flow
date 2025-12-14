@@ -291,7 +291,7 @@ export function NotificationBell({ businessId }: NotificationBellProps) {
                           <div className="flex gap-3">
                             {/* Icon */}
                             <div className={cn(
-                              "flex-shrink-0 p-2 rounded-full border",
+                              "flex-shrink-0 h-9 w-9 flex items-center justify-center rounded-lg border",
                               colorClass
                             )}>
                               <Icon className="h-4 w-4" />
