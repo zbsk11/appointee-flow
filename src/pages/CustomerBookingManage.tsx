@@ -89,9 +89,14 @@ export default function CustomerBookingManage() {
           .from('appointment_changes')
           .select('*')
           .eq('id', changeId)
-          .single();
+          .maybeSingle();
 
-        if (changeError) throw changeError;
+        if (changeError) {
+          console.error("Error loading reschedule details:", changeError);
+          setError("Unable to load reschedule request. It may have expired or been processed.");
+          setLoading(false);
+          return;
+        }
         
         if (!changeRecord) {
           setError("Reschedule request not found");
