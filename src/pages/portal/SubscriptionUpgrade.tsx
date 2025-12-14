@@ -304,7 +304,7 @@ export default function SubscriptionUpgrade() {
         <div className="flex flex-col gap-2">
           {isPremium && (
             <div className="flex justify-end">
-              <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 px-3 py-1">
+              <Badge className="bg-gradient-to-r from-purple-500 to-violet-500 text-white border-0 px-3 py-1">
                 <Crown className="w-3 h-3 mr-1" />
                 Premium Active
               </Badge>
@@ -328,9 +328,9 @@ export default function SubscriptionUpgrade() {
           <CardContent className="p-4 md:p-6 relative">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg shadow-amber-500/20">
-                  <Crown className="w-6 h-6 text-white" />
-                </div>
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-violet-600 flex items-center justify-center shadow-lg shadow-purple-500/20">
+                <Crown className="w-6 h-6 text-white" />
+              </div>
                 <div>
                   <h3 className="text-lg font-bold text-white">Premium Plan</h3>
                   <p className="text-sm text-slate-300">Full access to all features</p>
