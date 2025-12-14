@@ -423,27 +423,25 @@ export default function PortalLayout() {
           </main>
 
           {/* Mobile Bottom Tab Bar - Only visible on mobile */}
-          <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 px-4 pb-[calc(env(safe-area-inset-bottom)+8px)]">
-            <div className="bg-[#1a1f2e] rounded-2xl px-2 py-2 shadow-lg shadow-black/20">
-              <div className="flex items-center justify-around">
-                {mobileNavItems.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = currentPath === item.path;
-                  
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => navigate(item.path)}
-                      className="flex flex-col items-center justify-center gap-1 px-4 py-2 rounded-xl transition-all duration-200"
-                    >
-                      <Icon className={`w-5 h-5 ${isActive ? 'text-[#60a5fa]' : 'text-[#6b7280]'}`} />
-                      <span className={`text-[10px] font-medium ${isActive ? 'text-[#60a5fa]' : 'text-[#6b7280]'}`}>
-                        {item.label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+          <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#1a1f2e] pb-[env(safe-area-inset-bottom)]">
+            <div className="flex items-center justify-around px-1 py-2">
+              {mobileNavItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = currentPath === item.path;
+                
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => navigate(item.path)}
+                    className="flex flex-col items-center justify-center gap-0.5 flex-1 py-1.5 transition-all duration-200"
+                  >
+                    <Icon className={`w-5 h-5 ${isActive ? 'text-[#60a5fa]' : 'text-[#6b7280]'}`} />
+                    <span className={`text-[10px] font-medium ${isActive ? 'text-[#60a5fa]' : 'text-[#6b7280]'}`}>
+                      {item.label}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </nav>
         </SidebarInset>
