@@ -765,7 +765,8 @@ export default function Bookings() {
                                   </a>
                                 </DropdownMenuItem>
                               )}
-                              {booking.status === 'pending' && (
+                              {/* Approve - only for pending future bookings */}
+                              {booking.status === 'pending' && new Date(booking.start_at) >= new Date() ? (
                                 <DropdownMenuItem onClick={(e) => {
                                   e.stopPropagation();
                                   handleApprove(booking.id);
@@ -773,29 +774,41 @@ export default function Bookings() {
                                   <Check className="w-4 h-4 mr-2" />
                                   Approve
                                 </DropdownMenuItem>
+                              ) : booking.status === 'pending' && (
+                                <DropdownMenuItem disabled className="opacity-50 cursor-not-allowed">
+                                  <Check className="w-4 h-4 mr-2" />
+                                  Approve
+                                </DropdownMenuItem>
                               )}
+                              {/* Reschedule - only for non-cancelled, non-completed, and future bookings */}
+                              {booking.status !== 'cancelled' && booking.status !== 'completed' && new Date(booking.start_at) >= new Date() ? (
+                                <DropdownMenuItem onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedBooking(booking);
+                                  setRescheduleOpen(true);
+                                }}>
+                                  <CalendarClock className="w-4 h-4 mr-2" />
+                                  Reschedule
+                                </DropdownMenuItem>
+                              ) : booking.status !== 'cancelled' && booking.status !== 'completed' && (
+                                <DropdownMenuItem disabled className="opacity-50 cursor-not-allowed">
+                                  <CalendarClock className="w-4 h-4 mr-2" />
+                                  Reschedule
+                                </DropdownMenuItem>
+                              )}
+                              {/* Cancel - only for non-cancelled, non-completed bookings */}
                               {booking.status !== 'cancelled' && booking.status !== 'completed' && (
-                                <>
-                                  <DropdownMenuItem onClick={(e) => {
+                                <DropdownMenuItem 
+                                  className="text-destructive"
+                                  onClick={(e) => {
                                     e.stopPropagation();
                                     setSelectedBooking(booking);
-                                    setRescheduleOpen(true);
-                                  }}>
-                                    <CalendarClock className="w-4 h-4 mr-2" />
-                                    Reschedule
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem 
-                                    className="text-destructive"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setSelectedBooking(booking);
-                                      setCancelOpen(true);
-                                    }}
-                                  >
-                                    <X className="w-4 h-4 mr-2" />
-                                    Cancel
-                                  </DropdownMenuItem>
-                                </>
+                                    setCancelOpen(true);
+                                  }}
+                                >
+                                  <X className="w-4 h-4 mr-2" />
+                                  Cancel
+                                </DropdownMenuItem>
                               )}
                             </DropdownMenuContent>
                           </DropdownMenu>
