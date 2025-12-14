@@ -333,54 +333,46 @@ export default function Bookings() {
 
       {/* Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <div className="bg-card border border-border rounded-lg p-1 shadow-sm">
-          <TabsList className="grid w-full grid-cols-3 h-auto p-0 bg-transparent gap-1">
-            <TabsTrigger 
-              value="today" 
-              className="relative rounded-md px-2 py-2 transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm data-[state=inactive]:hover:bg-muted/50"
-            >
-              <div className="flex items-center justify-center gap-1.5">
-                <span className="text-lg font-bold">{stats.today}</span>
-                <span className="text-xs font-medium">Today</span>
-              </div>
-              {bookings.filter(b => {
-                const bookingDate = new Date(b.start_at);
-                const now = new Date();
-                const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-                const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-                return b.status === "pending" && bookingDate >= startOfToday && bookingDate <= endOfToday;
-              }).length > 0 && (
-                <span className="absolute top-1 right-1 w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
-              )}
-            </TabsTrigger>
-            <TabsTrigger 
-              value="upcoming" 
-              className="relative rounded-md px-2 py-2 transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm data-[state=inactive]:hover:bg-muted/50"
-            >
-              <div className="flex items-center justify-center gap-1.5">
-                <span className="text-lg font-bold">{stats.upcoming}</span>
-                <span className="text-xs font-medium">Upcoming</span>
-              </div>
-              {bookings.filter(b => {
-                const bookingDate = new Date(b.start_at);
-                const now = new Date();
-                const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-                return b.status === "pending" && bookingDate > endOfToday;
-              }).length > 0 && (
-                <span className="absolute top-1 right-1 w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
-              )}
-            </TabsTrigger>
-            <TabsTrigger 
-              value="past" 
-              className="rounded-md px-2 py-2 transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm data-[state=inactive]:hover:bg-muted/50"
-            >
-              <div className="flex items-center justify-center gap-1.5">
-                <span className="text-lg font-bold">{stats.past}</span>
-                <span className="text-xs font-medium">Past</span>
-              </div>
-            </TabsTrigger>
-          </TabsList>
-        </div>
+        <TabsList className="inline-flex h-10 items-center justify-start gap-1 rounded-lg bg-muted/50 p-1 w-auto">
+          <TabsTrigger 
+            value="today" 
+            className="relative inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+          >
+            <span className="font-semibold">{stats.today}</span>
+            <span>Today</span>
+            {bookings.filter(b => {
+              const bookingDate = new Date(b.start_at);
+              const now = new Date();
+              const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+              const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+              return b.status === "pending" && bookingDate >= startOfToday && bookingDate <= endOfToday;
+            }).length > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
+            )}
+          </TabsTrigger>
+          <TabsTrigger 
+            value="upcoming" 
+            className="relative inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+          >
+            <span className="font-semibold">{stats.upcoming}</span>
+            <span>Upcoming</span>
+            {bookings.filter(b => {
+              const bookingDate = new Date(b.start_at);
+              const now = new Date();
+              const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+              return b.status === "pending" && bookingDate > endOfToday;
+            }).length > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
+            )}
+          </TabsTrigger>
+          <TabsTrigger 
+            value="past" 
+            className="inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+          >
+            <span className="font-semibold">{stats.past}</span>
+            <span>Past</span>
+          </TabsTrigger>
+        </TabsList>
 
         {/* Today, Upcoming, Past Tabs */}
         {["today", "upcoming", "past"].map(tab => (
@@ -679,12 +671,23 @@ export default function Bookings() {
               </div>
             )}
 
-            {/* Regular bookings list */}
-            {filteredBookings.length > 0 ? (
+            {/* Regular bookings list - exclude pending from today/upcoming since they show in approval section */}
+            {filteredBookings.filter(b => {
+              // For today/upcoming tabs, exclude pending bookings since they're shown in the approval section
+              if ((tab === "today" || tab === "upcoming") && b.status === "pending") {
+                return false;
+              }
+              return true;
+            }).length > 0 ? (
               <>
                 {/* Mobile Card View */}
                 <div className="lg:hidden space-y-2">
-                  {filteredBookings.map((booking) => (
+                  {filteredBookings.filter(b => {
+                    if ((tab === "today" || tab === "upcoming") && b.status === "pending") {
+                      return false;
+                    }
+                    return true;
+                  }).map((booking) => (
                     <Card 
                       key={booking.id} 
                       className="bg-muted/30 border-border hover:bg-muted/50 transition-colors cursor-pointer"
@@ -832,7 +835,12 @@ export default function Bookings() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {filteredBookings.map((booking) => (
+                      {filteredBookings.filter(b => {
+                        if ((tab === "today" || tab === "upcoming") && b.status === "pending") {
+                          return false;
+                        }
+                        return true;
+                      }).map((booking) => (
                         <TableRow key={booking.id} className="hover:bg-muted/50">
                           <TableCell>
                             <div className="flex items-center space-x-3">
