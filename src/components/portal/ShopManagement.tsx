@@ -607,33 +607,48 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
   // Show create shop form if no shop exists and not a member
   if (!shop && !memberShop) {
     return (
-      <Card className="bg-card border-0 shadow-none">
-        <CardHeader className="px-0">
-          <CardTitle className="flex items-center gap-2 text-sm md:text-lg">
-            <Building2 className="h-5 w-5" />
-            Create a Shop
-          </CardTitle>
-          <CardDescription className="text-xs md:text-sm">
-            Create a shop to collaborate with other businesses at the same location
-          </CardDescription>
+      <Card className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 border-slate-700 text-white overflow-hidden relative">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-500/10 via-transparent to-transparent" />
+        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-violet-500/5 to-transparent rounded-full blur-3xl" />
+        
+        <CardHeader className="relative pb-2">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-gradient-to-br from-purple-500 to-violet-600 flex items-center justify-center shadow-lg shadow-purple-500/20">
+                <Building2 className="w-5 h-5 md:w-6 md:h-6 text-white" />
+              </div>
+              <div>
+                <CardTitle className="text-base md:text-lg font-bold text-white">Create a Shop</CardTitle>
+                <CardDescription className="text-xs md:text-sm text-slate-300">
+                  Collaborate with other businesses at the same location
+                </CardDescription>
+              </div>
+            </div>
+            {isPremium && (
+              <Badge className="bg-gradient-to-r from-purple-500 to-violet-500 text-white border-0 px-2 py-0.5 text-xs">
+                <Crown className="w-3 h-3 mr-1" />
+                Premium
+              </Badge>
+            )}
+          </div>
         </CardHeader>
-        <CardContent className="space-y-4 px-0">
+
+        <CardContent className="space-y-4 relative pt-4">
           {!isPremium ? (
-            <div className="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-200 rounded-lg p-6">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0">
-                  <Crown className="w-6 h-6 text-amber-600" />
+            <div className="bg-gradient-to-br from-amber-500/10 to-orange-500/10 border border-amber-500/30 rounded-xl p-4 md:p-6 backdrop-blur-sm">
+              <div className="flex flex-col sm:flex-row items-start gap-4">
+                <div className="w-12 h-12 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-amber-500/20">
+                  <Crown className="w-6 h-6 text-white" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-semibold text-amber-900 mb-2">Premium Feature</h3>
-                  <p className="text-sm text-amber-800 mb-4">
+                  <h3 className="font-semibold text-white mb-2">Unlock Shop Creation</h3>
+                  <p className="text-sm text-slate-300 mb-4">
                     Shop creation is available exclusively on our Premium plan. 
                     Upgrade to create shops and manage multi-provider locations.
                   </p>
                   <Button 
                     onClick={() => navigate('/portal/upgrade')}
-                    variant="outline"
-                    className="bg-background border-2 border-orange-500 text-orange-600 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-600"
+                    className="bg-gradient-to-r from-purple-500 to-violet-600 hover:from-purple-600 hover:to-violet-700 text-white border-0 shadow-lg shadow-purple-500/25"
                   >
                     <Crown className="w-4 h-4 mr-2" />
                     Upgrade to Premium
@@ -643,60 +658,68 @@ export default function ShopManagement({ business, onShopCreated }: ShopManageme
             </div>
           ) : (
             <div className="space-y-4">
-              <div>
-                <Label htmlFor="shopName">Shop Name *</Label>
-                <Input
-                  id="shopName"
-                  value={formData.shopDetails.name}
-                  onChange={(e) => setFormData(prev => ({ ...prev, shopDetails: { ...prev.shopDetails, name: e.target.value } }))}
-                  placeholder="e.g., Beauty Hub London"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="line1">Address Line 1 *</Label>
-                <Input
-                  id="line1"
-                  value={formData.shopDetails.line1}
-                  onChange={(e) => setFormData(prev => ({ ...prev, shopDetails: { ...prev.shopDetails, line1: e.target.value } }))}
-                  placeholder="Street address"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="line2">Address Line 2</Label>
-                <Input
-                  id="line2"
-                  value={formData.shopDetails.line2}
-                  onChange={(e) => setFormData(prev => ({ ...prev, shopDetails: { ...prev.shopDetails, line2: e.target.value } }))}
-                  placeholder="Apartment, suite, etc."
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
+              <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-4 space-y-4">
                 <div>
-                  <Label htmlFor="city">City *</Label>
+                  <Label htmlFor="shopName" className="text-slate-200 text-sm">Shop Name *</Label>
                   <Input
-                    id="city"
-                    value={formData.shopDetails.city}
-                    onChange={(e) => setFormData(prev => ({ ...prev, shopDetails: { ...prev.shopDetails, city: e.target.value } }))}
+                    id="shopName"
+                    value={formData.shopDetails.name}
+                    onChange={(e) => setFormData(prev => ({ ...prev, shopDetails: { ...prev.shopDetails, name: e.target.value } }))}
+                    placeholder="e.g., Beauty Hub London"
+                    className="mt-1.5 bg-slate-900/50 border-slate-600 text-white placeholder:text-slate-500 focus:border-purple-500 focus:ring-purple-500/20"
                   />
                 </div>
+
                 <div>
-                  <Label htmlFor="postcode">Postcode *</Label>
+                  <Label htmlFor="line1" className="text-slate-200 text-sm">Address Line 1 *</Label>
                   <Input
-                    id="postcode"
-                    value={formData.shopDetails.postcode}
-                    onChange={(e) => setFormData(prev => ({ ...prev, shopDetails: { ...prev.shopDetails, postcode: e.target.value } }))}
+                    id="line1"
+                    value={formData.shopDetails.line1}
+                    onChange={(e) => setFormData(prev => ({ ...prev, shopDetails: { ...prev.shopDetails, line1: e.target.value } }))}
+                    placeholder="Street address"
+                    className="mt-1.5 bg-slate-900/50 border-slate-600 text-white placeholder:text-slate-500 focus:border-purple-500 focus:ring-purple-500/20"
                   />
+                </div>
+
+                <div>
+                  <Label htmlFor="line2" className="text-slate-200 text-sm">Address Line 2</Label>
+                  <Input
+                    id="line2"
+                    value={formData.shopDetails.line2}
+                    onChange={(e) => setFormData(prev => ({ ...prev, shopDetails: { ...prev.shopDetails, line2: e.target.value } }))}
+                    placeholder="Apartment, suite, etc."
+                    className="mt-1.5 bg-slate-900/50 border-slate-600 text-white placeholder:text-slate-500 focus:border-purple-500 focus:ring-purple-500/20"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="city" className="text-slate-200 text-sm">City *</Label>
+                    <Input
+                      id="city"
+                      value={formData.shopDetails.city}
+                      onChange={(e) => setFormData(prev => ({ ...prev, shopDetails: { ...prev.shopDetails, city: e.target.value } }))}
+                      className="mt-1.5 bg-slate-900/50 border-slate-600 text-white placeholder:text-slate-500 focus:border-purple-500 focus:ring-purple-500/20"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="postcode" className="text-slate-200 text-sm">Postcode *</Label>
+                    <Input
+                      id="postcode"
+                      value={formData.shopDetails.postcode}
+                      onChange={(e) => setFormData(prev => ({ ...prev, shopDetails: { ...prev.shopDetails, postcode: e.target.value } }))}
+                      className="mt-1.5 bg-slate-900/50 border-slate-600 text-white placeholder:text-slate-500 focus:border-purple-500 focus:ring-purple-500/20"
+                    />
+                  </div>
                 </div>
               </div>
 
               <Button
                 onClick={handleCreateShop}
                 disabled={saving}
-                className="w-full"
+                className="w-full bg-gradient-to-r from-purple-500 to-violet-600 hover:from-purple-600 hover:to-violet-700 text-white border-0 shadow-lg shadow-purple-500/25 h-11"
               >
+                <Building2 className="w-4 h-4 mr-2" />
                 {saving ? 'Creating...' : 'Create Shop'}
               </Button>
             </div>
