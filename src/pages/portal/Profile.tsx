@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Save, Building2, Phone, Mail, Globe, MapPin, Camera, X, Upload, Image as ImageIcon } from "lucide-react";
+import { Save, Building2, Phone, Mail, Globe, MapPin, Camera, X, Upload, Image as ImageIcon, Crown } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -420,18 +420,21 @@ export default function Profile() {
           <div className="flex items-start justify-between gap-3 mb-3">
             {/* Plan Badge */}
             <div className="flex items-center gap-2">
-              <div className={`w-2 h-2 rounded-full ${
-                business?.subscription_plan?.toLowerCase().includes('premium') 
-                  ? 'bg-gradient-to-r from-purple-400 to-orange-400' 
-                  : 'bg-emerald-400'
-              } animate-pulse`} />
-              <span className="text-base md:text-lg font-semibold tracking-tight">
-                {business?.subscription_plan?.toLowerCase().includes('premium') 
-                  ? "Premium" 
-                  : business?.subscription_plan?.toLowerCase().includes('standard') || business?.subscription_plan?.toLowerCase().includes('basic')
-                    ? "Standard"
-                    : "Free"}
-              </span>
+              {business?.subscription_plan?.toLowerCase().includes('premium') ? (
+                <Badge className="bg-gradient-to-r from-purple-500 to-violet-500 text-white border-0 px-2 py-0.5 text-xs">
+                  <Crown className="w-3 h-3 mr-1" />
+                  Premium
+                </Badge>
+              ) : (
+                <>
+                  <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="text-base md:text-lg font-semibold tracking-tight">
+                    {business?.subscription_plan?.toLowerCase().includes('standard') || business?.subscription_plan?.toLowerCase().includes('basic')
+                      ? "Standard"
+                      : "Free"}
+                  </span>
+                </>
+              )}
             </div>
             
             {/* Member Since */}
