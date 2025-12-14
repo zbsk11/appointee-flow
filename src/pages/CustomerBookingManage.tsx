@@ -131,9 +131,14 @@ export default function CustomerBookingManage() {
               line1, city, postcode)
           `)
           .eq('id', changeRecord.appointment_id)
-          .single();
+          .maybeSingle();
 
-        if (appointmentError) throw appointmentError;
+        if (appointmentError) {
+          console.error("Error loading booking:", appointmentError);
+          setError("Unable to load booking. It may have been cancelled or expired.");
+          setLoading(false);
+          return;
+        }
         if (!appointmentData) {
           setError("Appointment not found");
           setLoading(false);
@@ -165,9 +170,14 @@ export default function CustomerBookingManage() {
               line1, city, postcode)
           `)
           .eq('id', appointmentId)
-          .single();
+          .maybeSingle();
 
-        if (appointmentError) throw appointmentError;
+        if (appointmentError) {
+          console.error("Error loading booking:", appointmentError);
+          setError("Unable to load booking. It may have been cancelled or expired.");
+          setLoading(false);
+          return;
+        }
         if (!appointmentData) {
           setError("Booking not found");
           setLoading(false);
