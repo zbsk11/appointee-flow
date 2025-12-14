@@ -432,8 +432,11 @@ export default function CustomerBookingManage() {
 
       toast.success("Booking cancelled successfully");
       setPendingChange(null);
-      // Navigate to the booking details page showing cancelled status
-      navigate(`/booking/${booking.id}`);
+      // Update local state to show cancelled booking details
+      setBooking({ ...booking, status: 'cancelled' });
+      setViewMode('details');
+      // Navigate to ensure URL is correct
+      navigate(`/booking/${booking.id}`, { replace: true });
     } catch (err) {
       console.error("Error cancelling booking:", err);
       toast.error("Failed to cancel booking");
