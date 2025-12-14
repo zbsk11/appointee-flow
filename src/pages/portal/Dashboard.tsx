@@ -399,24 +399,20 @@ export default function Dashboard() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
             {/* Booking Insights Card */}
             <div className="bg-card border border-border rounded-xl md:rounded-2xl p-4 md:p-6">
-              <div className="flex items-start gap-3 mb-4 md:mb-6">
-                <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <Calendar className="w-4 h-4 md:w-5 md:h-5 text-primary" />
-                </div>
-                <div>
-                  <h3 className="text-sm md:text-base font-semibold text-foreground">Booking insights</h3>
-                  <p className="text-[10px] md:text-xs text-muted-foreground">Track your booking performance</p>
-                </div>
+              {/* Title and Description - No Icon */}
+              <div className="mb-4 md:mb-6">
+                <h3 className="text-sm md:text-base font-semibold text-foreground">Booking insights</h3>
+                <p className="text-[10px] md:text-xs text-muted-foreground">Track your booking performance over time.</p>
               </div>
 
               {/* Main Metric */}
-              <div className="flex items-center justify-between mb-4 md:mb-6 pb-4 md:pb-6 border-b border-border">
+              <div className="flex items-center justify-between mb-4 md:mb-6">
                 <div>
                   <p className="text-[10px] md:text-xs text-muted-foreground mb-1">Total Bookings</p>
                   <div className="flex items-baseline gap-2">
                     <span className="text-2xl md:text-4xl font-bold text-foreground">{stats?.totalBookings || 0}</span>
-                    <span className={`text-xs md:text-sm font-medium ${mockWeeklyChange >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
-                      {mockWeeklyChange >= 0 ? '+' : ''}{mockWeeklyChange}%
+                    <span className={`text-xs md:text-sm font-medium ${mockWeeklyChange >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+                      {mockWeeklyChange >= 0 ? '+' : ''}{mockWeeklyChange}% vs last {statsPeriod === 'weekly' ? 'week' : 'month'}
                     </span>
                   </div>
                 </div>
@@ -425,59 +421,53 @@ export default function Dashboard() {
                 </Button>
               </div>
 
-              {/* Progress Bar */}
+              {/* Progress Bar with Gaps */}
               <div className="mb-4 md:mb-6">
-                <div className="h-2 md:h-3 bg-muted rounded-full overflow-hidden flex">
-                  <div className="bg-primary h-full" style={{ width: '45%' }} />
-                  <div className="bg-amber-500 h-full" style={{ width: '30%' }} />
-                  <div className="bg-emerald-500 h-full" style={{ width: '25%' }} />
+                <div className="h-2 md:h-3 rounded-full flex gap-1">
+                  <div className="bg-purple-200 dark:bg-purple-400 h-full rounded-full" style={{ width: '45%' }} />
+                  <div className="bg-amber-200 dark:bg-amber-400 h-full rounded-full" style={{ width: '30%' }} />
+                  <div className="bg-emerald-200 dark:bg-emerald-400 h-full rounded-full" style={{ width: '25%' }} />
                 </div>
                 <div className="flex items-center gap-4 mt-2 md:mt-3 text-[10px] md:text-xs">
                   <div className="flex items-center gap-1.5">
-                    <div className="w-2 h-2 rounded-full bg-primary" />
+                    <div className="w-2 h-2 rounded-full bg-purple-200 dark:bg-purple-400" />
                     <span className="text-muted-foreground">Confirmed</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <div className="w-2 h-2 rounded-full bg-amber-500" />
+                    <div className="w-2 h-2 rounded-full bg-amber-200 dark:bg-amber-400" />
                     <span className="text-muted-foreground">Pending</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <div className="w-2 h-2 rounded-full bg-emerald-500" />
+                    <div className="w-2 h-2 rounded-full bg-emerald-200 dark:bg-emerald-400" />
                     <span className="text-muted-foreground">Completed</span>
                   </div>
                 </div>
               </div>
 
-              {/* Breakdown Table */}
-              <div className="space-y-2 md:space-y-3">
-                <div className="flex items-center justify-between text-xs md:text-sm">
-                  <div className="flex items-center gap-2">
-                    <Users className="w-3.5 h-3.5 text-muted-foreground" />
+              {/* Separator below legend */}
+              <div className="border-t border-border pt-4 md:pt-6">
+                {/* Breakdown Table */}
+                <div className="space-y-2 md:space-y-3">
+                  <div className="flex items-center justify-between text-xs md:text-sm">
                     <span className="text-muted-foreground">New Clients</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-foreground">{stats?.newCustomers || 0}</span>
+                      <span className="text-emerald-600 dark:text-emerald-400 text-[10px] md:text-xs">↑ +5.2%</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-foreground">{stats?.newCustomers || 0}</span>
-                    <span className="text-green-600 dark:text-green-400 text-[10px] md:text-xs">↑ +5.2%</span>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between text-xs md:text-sm">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
+                  <div className="flex items-center justify-between text-xs md:text-sm">
                     <span className="text-muted-foreground">Repeat Clients</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-foreground">{Math.max(0, (stats?.totalBookings || 0) - (stats?.newCustomers || 0))}</span>
+                      <span className="text-emerald-600 dark:text-emerald-400 text-[10px] md:text-xs">↑ +3.8%</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-foreground">{Math.max(0, (stats?.totalBookings || 0) - (stats?.newCustomers || 0))}</span>
-                    <span className="text-green-600 dark:text-green-400 text-[10px] md:text-xs">↑ +3.8%</span>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between text-xs md:text-sm">
-                  <div className="flex items-center gap-2">
-                    <TrendingUp className="w-3.5 h-3.5 text-muted-foreground" />
+                  <div className="flex items-center justify-between text-xs md:text-sm">
                     <span className="text-muted-foreground">Completion Rate</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-foreground">94%</span>
-                    <span className="text-green-600 dark:text-green-400 text-[10px] md:text-xs">↑ +4.5%</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-foreground">94%</span>
+                      <span className="text-emerald-600 dark:text-emerald-400 text-[10px] md:text-xs">↑ +4.5%</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -485,23 +475,19 @@ export default function Dashboard() {
 
             {/* Revenue Card */}
             <div className="bg-card border border-border rounded-xl md:rounded-2xl p-4 md:p-6">
-              <div className="flex items-start gap-3 mb-4 md:mb-6">
-                <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center">
-                  <PoundSterling className="w-4 h-4 md:w-5 md:h-5 text-emerald-600 dark:text-emerald-400" />
-                </div>
-                <div>
-                  <h3 className="text-sm md:text-base font-semibold text-foreground">Revenue breakdown</h3>
-                  <p className="text-[10px] md:text-xs text-muted-foreground">Track earnings and growth</p>
-                </div>
+              {/* Title and Description - No Icon */}
+              <div className="mb-4 md:mb-6">
+                <h3 className="text-sm md:text-base font-semibold text-foreground">Revenue breakdown</h3>
+                <p className="text-[10px] md:text-xs text-muted-foreground">Track earnings and growth trends.</p>
               </div>
 
               {/* Main Metric */}
-              <div className="flex items-center justify-between mb-4 md:mb-6 pb-4 md:pb-6 border-b border-border">
+              <div className="flex items-center justify-between mb-4 md:mb-6">
                 <div>
                   <p className="text-[10px] md:text-xs text-muted-foreground mb-1">Total Revenue</p>
                   <div className="flex items-baseline gap-2">
                     <span className="text-2xl md:text-4xl font-bold text-foreground">£{stats?.revenue.toFixed(0) || '0'}</span>
-                    <span className={`text-xs md:text-sm font-medium ${mockMonthlyChange >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                    <span className={`text-xs md:text-sm font-medium ${mockMonthlyChange >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
                       {mockMonthlyChange >= 0 ? '+' : ''}{mockMonthlyChange}%
                     </span>
                   </div>
@@ -511,55 +497,49 @@ export default function Dashboard() {
                 </Button>
               </div>
 
-              {/* Revenue Breakdown by Source */}
+              {/* Revenue Breakdown by Source with Gaps */}
               <div className="grid grid-cols-3 gap-2 md:gap-4 mb-4 md:mb-6">
                 <div className="text-center">
                   <p className="text-lg md:text-2xl font-bold text-foreground">65%</p>
                   <p className="text-[10px] md:text-xs text-muted-foreground">Services</p>
-                  <div className="h-1 bg-primary rounded-full mt-1.5" />
+                  <div className="h-1.5 bg-blue-200 dark:bg-blue-400 rounded-full mt-1.5" />
                 </div>
                 <div className="text-center">
                   <p className="text-lg md:text-2xl font-bold text-foreground">23%</p>
                   <p className="text-[10px] md:text-xs text-muted-foreground">Add-ons</p>
-                  <div className="h-1 bg-amber-500 rounded-full mt-1.5" />
+                  <div className="h-1.5 bg-amber-200 dark:bg-amber-400 rounded-full mt-1.5" />
                 </div>
                 <div className="text-center">
                   <p className="text-lg md:text-2xl font-bold text-foreground">12%</p>
                   <p className="text-[10px] md:text-xs text-muted-foreground">Tips</p>
-                  <div className="h-1 bg-emerald-500 rounded-full mt-1.5" />
+                  <div className="h-1.5 bg-emerald-200 dark:bg-emerald-400 rounded-full mt-1.5" />
                 </div>
               </div>
 
-              {/* Revenue Metrics */}
-              <div className="space-y-2 md:space-y-3">
-                <div className="flex items-center justify-between text-xs md:text-sm">
-                  <div className="flex items-center gap-2">
-                    <PoundSterling className="w-3.5 h-3.5 text-muted-foreground" />
+              {/* Separator below metrics */}
+              <div className="border-t border-border pt-4 md:pt-6">
+                {/* Revenue Metrics */}
+                <div className="space-y-2 md:space-y-3">
+                  <div className="flex items-center justify-between text-xs md:text-sm">
                     <span className="text-muted-foreground">Avg. per booking</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-foreground">£{stats?.totalBookings ? (stats.revenue / stats.totalBookings).toFixed(2) : '0.00'}</span>
+                      <span className="text-emerald-600 dark:text-emerald-400 text-[10px] md:text-xs">↑ +2.1%</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-foreground">£{stats?.totalBookings ? (stats.revenue / stats.totalBookings).toFixed(2) : '0.00'}</span>
-                    <span className="text-green-600 dark:text-green-400 text-[10px] md:text-xs">↑ +2.1%</span>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between text-xs md:text-sm">
-                  <div className="flex items-center gap-2">
-                    <TrendingUp className="w-3.5 h-3.5 text-muted-foreground" />
+                  <div className="flex items-center justify-between text-xs md:text-sm">
                     <span className="text-muted-foreground">Best day</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-foreground">Saturday</span>
+                      <span className="text-muted-foreground text-[10px] md:text-xs">38% of total</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-foreground">Saturday</span>
-                    <span className="text-muted-foreground text-[10px] md:text-xs">38% of total</span>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between text-xs md:text-sm">
-                  <div className="flex items-center gap-2">
-                    <Users className="w-3.5 h-3.5 text-muted-foreground" />
+                  <div className="flex items-center justify-between text-xs md:text-sm">
                     <span className="text-muted-foreground">Repeat client value</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-foreground">£{((stats?.revenue || 0) * 0.72).toFixed(0)}</span>
-                    <span className="text-green-600 dark:text-green-400 text-[10px] md:text-xs">72%</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-foreground">£{((stats?.revenue || 0) * 0.72).toFixed(0)}</span>
+                      <span className="text-emerald-600 dark:text-emerald-400 text-[10px] md:text-xs">72%</span>
+                    </div>
                   </div>
                 </div>
               </div>
