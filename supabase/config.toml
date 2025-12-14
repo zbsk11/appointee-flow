@@ -47,3 +47,6 @@ verify_jwt = false
 
 [functions.scrape-business]
 verify_jwt = false
+
+[functions.create-portal-booking]
+verify_jwt = true

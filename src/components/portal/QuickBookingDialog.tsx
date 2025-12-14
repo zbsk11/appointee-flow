@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
-import { format, differenceInDays } from "date-fns";
-import { Clock, User, Scissors, Calendar as CalendarIcon, Coffee, CreditCard } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { format, addMinutes, isBefore, startOfDay, addDays, differenceInDays } from "date-fns";
+import { Clock, User, Scissors, Calendar as CalendarIcon, Coffee, CreditCard, Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,7 +25,24 @@ interface Service {
   price: number;
 }
 
-const TIME_OPTIONS = Array.from({ length: 48 }, (_, i) => {
+interface TimeSlot {
+  time: string;
+  available: boolean;
+}
+
+interface Business {
+  id: string;
+  name: string;
+  booking_slot_min: number;
+  booking_notice_hours?: number;
+  booking_notice_minutes?: number;
+  line1?: string;
+  city?: string;
+  postcode?: string;
+}
+
+// Time options for break tab (30-minute intervals)
+const BREAK_TIME_OPTIONS = Array.from({ length: 48 }, (_, i) => {
   const hour = Math.floor(i / 2);
   const minute = i % 2 === 0 ? "00" : "30";
   return `${hour.toString().padStart(2, '0')}:${minute}`;
@@ -49,7 +66,12 @@ export default function QuickBookingDialog({
   const [activeTab, setActiveTab] = useState<"booking" | "break">("booking");
   const [services, setServices] = useState<Service[]>([]);
   const [businessId, setBusinessId] = useState<string>("");
+  const [business, setBusiness] = useState<Business | null>(null);
   const [loading, setLoading] = useState(true);
+  
+  // Time slots
+  const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
   
   // Booking state
   const [selectedDate, setSelectedDate] = useState<Date>(initialDate);
@@ -70,6 +92,126 @@ export default function QuickBookingDialog({
   
   const [saving, setSaving] = useState(false);
 
+  const isOnline = useOnlineStatus();
+
+  const generateTimeSlots = useCallback(async (date: Date, serviceDuration: number = 30) => {
+    if (!business) return;
+    
+    setLoadingSlots(true);
+    
+    try {
+      const weekday = date.getDay();
+      const slotInterval = business.booking_slot_min || 15;
+      const bookingNoticeHours = business.booking_notice_hours || 0;
+      const bookingNoticeMinutes = business.booking_notice_minutes || 0;
+      const bookingNotice = (bookingNoticeHours * 60) + bookingNoticeMinutes;
+
+      // Get opening hours
+      const { data: openingHours } = await supabase
+        .from('provider_opening_hours')
+        .select('start_time, end_time')
+        .eq('business_id', business.id)
+        .eq('weekday', weekday);
+
+      // Get time-off periods (breaks and holidays)
+      const dayStart = startOfDay(date);
+      const dayEnd = startOfDay(addDays(date, 1));
+      
+      const { data: timeOff } = await supabase
+        .from('provider_time_off')
+        .select('starts_at, ends_at, type')
+        .eq('business_id', business.id)
+        .lte('starts_at', dayEnd.toISOString())
+        .gte('ends_at', dayStart.toISOString());
+
+      // Get existing appointments
+      const { data: appointments } = await supabase
+        .from('appointments')
+        .select('start_at, end_at, status')
+        .eq('business_id', business.id)
+        .gte('start_at', dayStart.toISOString())
+        .lt('start_at', dayEnd.toISOString())
+        .in('status', ['confirmed', 'pending']);
+
+      const slots: TimeSlot[] = [];
+      const now = new Date();
+      const isToday = format(date, 'yyyy-MM-dd') === format(now, 'yyyy-MM-dd');
+      const minBookingTime = addMinutes(now, bookingNotice);
+
+      if (openingHours && openingHours.length > 0) {
+        for (const hours of openingHours) {
+          const [startHour, startMin] = hours.start_time.split(':').map(Number);
+          const [endHour, endMin] = hours.end_time.split(':').map(Number);
+          
+          let currentTime = new Date(date);
+          currentTime.setHours(startHour, startMin, 0, 0);
+          
+          const endTime = new Date(date);
+          endTime.setHours(endHour, endMin, 0, 0);
+          
+          while (currentTime < endTime) {
+            const slotEndTime = addMinutes(currentTime, serviceDuration);
+            
+            if (slotEndTime <= endTime) {
+              const timeString = format(currentTime, 'HH:mm');
+              let available = true;
+              
+              // Check if slot is in the past or within booking notice
+              if (isToday && isBefore(currentTime, minBookingTime)) {
+                available = false;
+              }
+              
+              // Check against time-off periods
+              if (available && timeOff && timeOff.length > 0) {
+                for (const off of timeOff) {
+                  const offStart = new Date(off.starts_at);
+                  const offEnd = new Date(off.ends_at);
+                  if (currentTime < offEnd && slotEndTime > offStart) {
+                    available = false;
+                    break;
+                  }
+                }
+              }
+              
+              // Check against existing appointments
+              if (available && appointments && appointments.length > 0) {
+                for (const appointment of appointments) {
+                  const appointmentStart = new Date(appointment.start_at);
+                  const appointmentEnd = new Date(appointment.end_at);
+                  
+                  if (currentTime < appointmentEnd && slotEndTime > appointmentStart) {
+                    available = false;
+                    break;
+                  }
+                }
+              }
+              
+              slots.push({ time: timeString, available });
+            }
+            
+            currentTime = addMinutes(currentTime, slotInterval);
+          }
+        }
+      }
+      
+      setTimeSlots(slots);
+      
+      // Select first available slot if current selection is not available
+      const currentSlotAvailable = slots.find(s => s.time === selectedTime && s.available);
+      if (!currentSlotAvailable) {
+        const firstAvailable = slots.find(s => s.available);
+        if (firstAvailable) {
+          setSelectedTime(firstAvailable.time);
+        }
+      }
+    } catch (error) {
+      console.error('Error generating time slots:', error);
+      setTimeSlots([]);
+    } finally {
+      setLoadingSlots(false);
+    }
+  }, [business, selectedTime]);
+
   useEffect(() => {
     if (open) {
       loadData();
@@ -80,11 +222,20 @@ export default function QuickBookingDialog({
     }
   }, [open, initialDate, initialTime]);
 
+  // Regenerate time slots when date or service changes
+  useEffect(() => {
+    if (business && selectedDate) {
+      const service = services.find(s => s.id === selectedService);
+      generateTimeSlots(selectedDate, service?.duration_min || 30);
+    }
+  }, [business, selectedDate, selectedService, services, generateTimeSlots]);
+
   const loadData = async () => {
     try {
-      const { business } = await getUserBusiness();
-      setBusinessId(business.id);
-      const servicesData = await getBusinessServices(business.id);
+      const { business: biz } = await getUserBusiness();
+      setBusinessId(biz.id);
+      setBusiness(biz);
+      const servicesData = await getBusinessServices(biz.id);
       setServices(servicesData.filter((s: any) => s.active));
     } catch (error) {
       console.error("Error loading data:", error);
@@ -102,8 +253,6 @@ export default function QuickBookingDialog({
     setBreakType('break');
   };
 
-  const isOnline = useOnlineStatus();
-
   const handleSubmitBooking = async () => {
     if (!isOnline) {
       toast.error("You're offline. Cannot create bookings until you're back online.");
@@ -115,28 +264,96 @@ export default function QuickBookingDialog({
       return;
     }
 
+    const selectedServiceData = services.find(s => s.id === selectedService);
+    if (!selectedServiceData || !business) {
+      toast.error("Please select a valid service");
+      return;
+    }
+
+    // Check if time slot is still available
+    const slotAvailable = timeSlots.find(s => s.time === selectedTime && s.available);
+    if (!slotAvailable) {
+      toast.error("This time slot is no longer available. Please select another time.");
+      return;
+    }
+
     setSaving(true);
     try {
-      // For now, log the booking - you would integrate with your booking creation logic
-      console.log("Creating booking:", {
-        business_id: businessId,
-        date: selectedDate,
-        time: selectedTime,
-        service_id: selectedService,
-        customer: {
-          name: customerName,
-          email: customerEmail,
-          phone: customerPhone
+      // Create start and end times
+      const [hours, minutes] = selectedTime.split(':').map(Number);
+      const startAt = new Date(selectedDate);
+      startAt.setHours(hours, minutes, 0, 0);
+      const endAt = addMinutes(startAt, selectedServiceData.duration_min);
+
+      // Create or find customer using service role via edge function approach
+      // First, check if customer exists
+      const { data: existingCustomer } = await supabase
+        .from('customers')
+        .select('id')
+        .eq('email', customerEmail)
+        .maybeSingle();
+
+      let customerId: string;
+
+      if (existingCustomer) {
+        customerId = existingCustomer.id;
+      } else {
+        // Create new customer
+        const { data: newCustomer, error: customerError } = await supabase
+          .from('customers')
+          .insert({
+            email: customerEmail,
+            full_name: customerName,
+            phone: customerPhone || null,
+            marketing_opt_in: false,
+          })
+          .select('id')
+          .single();
+
+        if (customerError || !newCustomer) {
+          throw new Error("Failed to create customer");
+        }
+        customerId = newCustomer.id;
+      }
+
+      // Get current user for staff_id
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        throw new Error("Not authenticated");
+      }
+
+      // Create the appointment using RPC or direct insert with service role
+      // Since we need to bypass RLS, we'll use the create-appointment edge function pattern
+      // But for portal bookings, we create directly - the RLS blocks direct INSERT
+      // So we need to use an edge function or modify the approach
+      
+      // For now, use supabase functions invoke for the booking
+      const { data, error } = await supabase.functions.invoke('create-portal-booking', {
+        body: {
+          businessId: business.id,
+          customerId,
+          serviceId: selectedService,
+          staffId: user.id,
+          startAt: startAt.toISOString(),
+          endAt: endAt.toISOString(),
+          totalPrice: selectedServiceData.price,
+          customerEmail,
+          customerName,
+          businessName: business.name,
+          serviceName: selectedServiceData.name,
+          address: [business.line1, business.city, business.postcode].filter(Boolean).join(', '),
         }
       });
+
+      if (error) throw error;
       
-      toast.success("Booking created successfully");
+      toast.success("Booking created and confirmation email sent!");
       resetForm();
       onOpenChange(false);
       onSuccess?.();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error creating booking:", error);
-      toast.error("Failed to create booking");
+      toast.error(error.message || "Failed to create booking");
     } finally {
       setSaving(false);
     }
@@ -270,17 +487,28 @@ export default function QuickBookingDialog({
 
                   <div>
                     <Label className="text-xs">Time</Label>
-                    <Select value={selectedTime} onValueChange={setSelectedTime}>
+                    <Select value={selectedTime} onValueChange={setSelectedTime} disabled={loadingSlots}>
                       <SelectTrigger className="h-9 text-xs">
                         <Clock className="w-3.5 h-3.5 mr-1.5" />
-                        <SelectValue />
+                        {loadingSlots ? <Loader2 className="w-3 h-3 animate-spin" /> : <SelectValue />}
                       </SelectTrigger>
                       <SelectContent>
-                        {TIME_OPTIONS.map((time) => (
-                          <SelectItem key={time} value={time} className="text-xs">
-                            {time}
+                        {timeSlots.length === 0 ? (
+                          <SelectItem value="none" disabled className="text-xs text-muted-foreground">
+                            No slots available
                           </SelectItem>
-                        ))}
+                        ) : (
+                          timeSlots.map((slot) => (
+                            <SelectItem 
+                              key={slot.time} 
+                              value={slot.time} 
+                              disabled={!slot.available}
+                              className={cn("text-xs", !slot.available && "text-muted-foreground line-through")}
+                            >
+                              {slot.time} {!slot.available && "(unavailable)"}
+                            </SelectItem>
+                          ))
+                        )}
                       </SelectContent>
                     </Select>
                   </div>
@@ -438,7 +666,7 @@ export default function QuickBookingDialog({
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            {TIME_OPTIONS.map((time) => (
+                            {BREAK_TIME_OPTIONS.map((time) => (
                               <SelectItem key={time} value={time} className="text-xs">
                                 {time}
                               </SelectItem>
@@ -453,7 +681,7 @@ export default function QuickBookingDialog({
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            {TIME_OPTIONS.map((time) => (
+                            {BREAK_TIME_OPTIONS.map((time) => (
                               <SelectItem key={time} value={time} className="text-xs">
                                 {time}
                               </SelectItem>

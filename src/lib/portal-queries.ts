@@ -228,12 +228,15 @@ export const getUserBusiness = async () => {
         subscription_plan,
         verified,
         booking_notice_min,
+        booking_notice_hours,
+        booking_notice_minutes,
         cancel_deadline_min,
         reschedule_deadline_min,
         deposit_required,
         deposit_amount,
         payment_method,
-        booking_slot_min
+        booking_slot_min,
+        created_at
       )
     `)
     .eq('user_id', user.id)
