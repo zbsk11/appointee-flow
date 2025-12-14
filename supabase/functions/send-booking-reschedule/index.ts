@@ -67,6 +67,7 @@ serve(async (req) => {
     const formattedOldTime = format(new Date(oldDateTime), 'h:mm a');
     const formattedNewDate = format(new Date(newDateTime), 'EEEE, MMMM d, yyyy');
     const formattedNewTime = format(new Date(newDateTime), 'h:mm a');
+    const newDateForSubject = format(new Date(newDateTime), 'MMM d');
     
     const appUrl = Deno.env.get('APP_URL') || 'https://reservet.co.uk';
     const approvalUrl = `${appUrl}/reschedule-approve/${changeId}`;
@@ -145,7 +146,7 @@ serve(async (req) => {
     const { error: emailError } = await resend.emails.send({
       from: 'Reservet <bookings@reservet.co.uk>',
       to: [email],
-      subject: `Reschedule Request - ${businessName}`,
+      subject: `Reschedule Request for ${newDateForSubject} - ${businessName}`,
       html: getEmailTemplate(emailContent),
     });
 

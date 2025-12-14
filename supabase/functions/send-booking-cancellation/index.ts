@@ -57,13 +57,15 @@ serve(async (req) => {
       businessName,
       serviceName,
       dateTime,
-      reason
+      reason,
+      cancelledBy
     } = await req.json();
 
     console.log('Sending cancellation email to:', email);
 
     const formattedDate = format(new Date(dateTime), 'EEEE, MMMM d, yyyy');
     const formattedTime = format(new Date(dateTime), 'h:mm a');
+    const dateForSubject = format(new Date(dateTime), 'MMM d');
 
     const emailContent = `
     <tr>
@@ -118,7 +120,7 @@ serve(async (req) => {
     const { error: emailError } = await resend.emails.send({
       from: 'Reservet <bookings@reservet.co.uk>',
       to: [email],
-      subject: `Booking Cancelled - ${businessName}`,
+      subject: `Booking Cancelled (${dateForSubject}) - ${businessName}`,
       html: getEmailTemplate(emailContent),
     });
 
