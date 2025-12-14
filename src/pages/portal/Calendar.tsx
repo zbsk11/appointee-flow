@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import QuickBookingDialog from "@/components/portal/QuickBookingDialog";
 import { CalendarLoadingSkeleton } from "@/components/portal/CalendarLoadingSkeleton";
 import { BookingDetailsDialog } from "@/components/portal/BookingDetailsDialog";
+import { RescheduleModal } from "@/components/portal/RescheduleModal";
 import { toast } from "sonner";
 import { getBusinessAppointments, approveAppointment, rescheduleAppointment, getUserBusiness, getBusinessOpeningHours } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
@@ -518,65 +519,29 @@ export default function Calendar() {
     return appointment.payments?.some(p => p.status === 'succeeded') ?? false;
   };
 
-  // Calculate available time slots for rescheduling
-  const calculateAvailableSlots = (appointment: Appointment) => {
-    const appointmentDate = parseISO(appointment.start_at);
-    const serviceDuration = appointment.services.duration_min;
-    const dayOfWeek = weekdayDbFromDate(appointmentDate);
+  // Handle reschedule from the new modal
+  const handleRescheduleFromModal = async (newStart: string, newEnd: string) => {
+    if (!selectedBooking) return;
     
-    // Get opening hours for this day
-    const dayHours = openingHours.filter(h => h.weekday === dayOfWeek);
-    if (dayHours.length === 0) return [];
-    
-    const openTime = dayHours.reduce((min, h) => (h.start_time < min ? h.start_time : min), dayHours[0].start_time);
-    const closeTime = dayHours.reduce((max, h) => (h.end_time > max ? h.end_time : max), dayHours[0].end_time);
-    
-    const [openHour, openMin] = openTime.split(':').map(Number);
-    const [closeHour, closeMin] = closeTime.split(':').map(Number);
-    
-    const openMinutes = openHour * 60 + openMin;
-    const closeMinutes = closeHour * 60 + closeMin;
-    
-    // Get all other bookings for this day (excluding the current booking being rescheduled)
-    const otherBookings = appointments.filter(a => 
-      a.id !== appointment.id && 
-      isSameDay(parseISO(a.start_at), appointmentDate) &&
-      (a.status === 'pending' || a.status === 'confirmed')
-    );
-    
-    const slots: string[] = [];
-    const slotInterval = 15; // Check every 15 minutes
-    
-    for (let minutes = openMinutes; minutes <= closeMinutes - serviceDuration; minutes += slotInterval) {
-      const slotStart = minutes;
-      const slotEnd = minutes + serviceDuration;
-      
-      // Check if this slot would end within opening hours
-      if (slotEnd > closeMinutes) continue;
-      
-      // Check if this slot conflicts with any other booking
-      let hasConflict = false;
-      for (const booking of otherBookings) {
-        const bookingStart = parseISO(booking.start_at);
-        const bookingEnd = parseISO(booking.end_at);
-        const bookingStartMinutes = bookingStart.getHours() * 60 + bookingStart.getMinutes();
-        const bookingEndMinutes = bookingEnd.getHours() * 60 + bookingEnd.getMinutes();
-        
-        // Check for overlap
-        if (slotStart < bookingEndMinutes && slotEnd > bookingStartMinutes) {
-          hasConflict = true;
-          break;
-        }
-      }
-      
-      if (!hasConflict) {
-        const hour = Math.floor(minutes / 60);
-        const min = minutes % 60;
-        slots.push(`${hour.toString().padStart(2, '0')}:${min.toString().padStart(2, '0')}`);
-      }
+    setIsRescheduling(true);
+    try {
+      await rescheduleAppointment(
+        selectedBooking.id,
+        newStart,
+        newEnd,
+        businessId
+      );
+
+      await loadAppointments();
+      toast.success("Booking rescheduled and customer notified");
+      setShowReschedule(false);
+      setShowBookingDetails(false);
+    } catch (error) {
+      console.error("Error rescheduling appointment:", error);
+      toast.error("Failed to reschedule booking");
+    } finally {
+      setIsRescheduling(false);
     }
-    
-    return slots;
   };
 
   // Handle clicking on a booking - always open booking details popup
@@ -1312,9 +1277,6 @@ export default function Calendar() {
         }}
         onReschedule={() => {
           if (selectedBooking && canReschedule(selectedBooking)) {
-            const slots = calculateAvailableSlots(selectedBooking);
-            setAvailableSlots(slots);
-            setRescheduleTime("");
             setShowReschedule(true);
           }
         }}
@@ -1322,79 +1284,18 @@ export default function Calendar() {
         canReschedule={selectedBooking ? canReschedule(selectedBooking) : false}
       />
 
-      {/* Reschedule Dialog */}
-      <Dialog open={showReschedule} onOpenChange={setShowReschedule}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Reschedule Booking</DialogTitle>
-          </DialogHeader>
-          {selectedBooking && (
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label>Current Time</Label>
-                <p className="text-sm text-muted-foreground">
-                  {format(parseISO(selectedBooking.start_at), "EEEE, MMMM d 'at' h:mm a")}
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <Label>Select New Time (same day only)</Label>
-                <p className="text-xs text-muted-foreground mb-2">
-                  Service duration: {selectedBooking.services.duration_min} minutes
-                </p>
-                {availableSlots.length > 0 ? (
-                  <div className="grid grid-cols-4 gap-2 max-h-[200px] overflow-y-auto p-1">
-                    {availableSlots.map((slot) => (
-                      <Button
-                        key={slot}
-                        variant={rescheduleTime === slot ? "default" : "outline"}
-                        size="sm"
-                        onClick={() => setRescheduleTime(slot)}
-                        className={cn(
-                          "text-xs h-9",
-                          rescheduleTime === slot && "ring-2 ring-primary"
-                        )}
-                      >
-                        {slot}
-                      </Button>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg p-3">
-                    <p className="text-sm text-amber-900 dark:text-amber-100">
-                      No available slots for this day. All times are either outside of opening hours or conflict with other bookings.
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              <div className="bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
-                <p className="text-sm text-blue-900 dark:text-blue-100">
-                  The customer will receive an email to confirm the new time. The booking will remain pending until they approve.
-                </p>
-              </div>
-
-              <div className="flex gap-2 pt-2">
-                <Button 
-                  variant="outline" 
-                  className="flex-1"
-                  onClick={() => setShowReschedule(false)}
-                >
-                  Cancel
-                </Button>
-                <Button 
-                  className="flex-1"
-                  onClick={handleReschedule}
-                  disabled={!rescheduleTime || isRescheduling}
-                >
-                  <Check className="w-4 h-4 mr-2" />
-                  {isRescheduling ? "Rescheduling..." : "Confirm Reschedule"}
-                </Button>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      {/* Reschedule Modal */}
+      <RescheduleModal
+        open={showReschedule}
+        onOpenChange={setShowReschedule}
+        booking={selectedBooking}
+        businessId={businessId}
+        bookingSlotMin={slotInterval}
+        openingHours={openingHours}
+        appointments={appointments}
+        onReschedule={handleRescheduleFromModal}
+        isRescheduling={isRescheduling}
+      />
 
       {/* Quick Booking Dialog */}
       <QuickBookingDialog
