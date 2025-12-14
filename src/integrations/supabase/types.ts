@@ -185,6 +185,8 @@ export type Database = {
           approved_by_customer: boolean | null
           created_at: string
           id: string
+          original_end: string | null
+          original_start: string | null
           proposed_end: string | null
           proposed_start: string | null
           reason: string | null
@@ -197,6 +199,8 @@ export type Database = {
           approved_by_customer?: boolean | null
           created_at?: string
           id?: string
+          original_end?: string | null
+          original_start?: string | null
           proposed_end?: string | null
           proposed_start?: string | null
           reason?: string | null
@@ -209,6 +213,8 @@ export type Database = {
           approved_by_customer?: boolean | null
           created_at?: string
           id?: string
+          original_end?: string | null
+          original_start?: string | null
           proposed_end?: string | null
           proposed_start?: string | null
           reason?: string | null

@@ -648,7 +648,7 @@ export default function Bookings() {
                                   <div className="bg-background/50 p-2 rounded">
                                     <Label className="text-[10px] text-muted-foreground">Original</Label>
                                     <p className="text-xs font-medium line-through text-muted-foreground mt-0.5">
-                                      {new Date(change.appointments.start_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} • {new Date(change.appointments.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                      {new Date(change.original_start || change.appointments.start_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} • {new Date(change.original_start || change.appointments.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                     </p>
                                   </div>
                                   <div className="bg-orange-500/5 p-2 rounded border border-orange-500/20">
@@ -697,8 +697,8 @@ export default function Bookings() {
                                     <div className="bg-background/50 p-3 rounded-lg">
                                       <Label className="text-xs text-muted-foreground">Original Time</Label>
                                       <p className="text-sm font-medium line-through text-muted-foreground mt-1">
-                                        {new Date(change.appointments.start_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} at{' '}
-                                        {new Date(change.appointments.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                        {new Date(change.original_start || change.appointments.start_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} at{' '}
+                                        {new Date(change.original_start || change.appointments.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                       </p>
                                     </div>
                                     <div className="bg-orange-500/5 p-3 rounded-lg border border-orange-500/20">
