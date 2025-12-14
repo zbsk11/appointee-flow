@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Calendar, Filter, Search, Plus, MoreHorizontal, User, Clock, PoundSterling, Check, X, CalendarClock, Eye, AlertCircle, Phone } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,7 @@ import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { setCacheData, getCacheData, CACHE_KEYS } from "@/lib/offline-cache";
 
 export default function Bookings() {
+  const navigate = useNavigate();
   const [business, setBusiness] = useState<any>(null);
   const [bookings, setBookings] = useState<any[]>([]);
   const [awaitingApproval, setAwaitingApproval] = useState<any[]>([]);
@@ -45,6 +47,13 @@ export default function Bookings() {
   const [newStartDate, setNewStartDate] = useState("");
   const [newStartTime, setNewStartTime] = useState("");
   const [cancelReason, setCancelReason] = useState("");
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchTerm.trim()) {
+      navigate(`/portal/bookings/search?q=${encodeURIComponent(searchTerm.trim())}`);
+    }
+  };
 
   useEffect(() => {
     loadData();
@@ -312,15 +321,15 @@ export default function Bookings() {
       </div>
 
       {/* Search Bar */}
-      <div className="relative">
-        <Search className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+      <form onSubmit={handleSearch} className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <Input
-          placeholder="Search by customer name or service..."
+          placeholder="Search bookings..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="pl-10 h-11"
+          className="pl-10 h-10 lg:h-11 text-sm placeholder:text-xs lg:placeholder:text-sm"
         />
-      </div>
+      </form>
 
       {/* Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -951,11 +960,11 @@ export default function Bookings() {
                 </div>
               </>
             ) : (
-              <div className="text-center py-12">
-                <Calendar className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-card-foreground mb-2">No bookings found</h3>
-                <p className="text-muted-foreground">
-                  {searchTerm ? "No bookings match your search." : `No ${tab} bookings at the moment.`}
+              <div className="text-center py-8 lg:py-12">
+                <Calendar className="w-8 h-8 lg:w-12 lg:h-12 text-muted-foreground mx-auto mb-3 lg:mb-4" />
+                <h3 className="text-sm lg:text-lg font-medium text-card-foreground mb-1 lg:mb-2">No bookings found</h3>
+                <p className="text-xs lg:text-sm text-muted-foreground px-4">
+                  {`No ${tab} bookings at the moment.`}
                 </p>
               </div>
             )}

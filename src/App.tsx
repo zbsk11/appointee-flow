@@ -29,6 +29,7 @@ import PortalLayout from "./components/portal/PortalLayout";
 import Dashboard from "./pages/portal/Dashboard";
 import Calendar from "./pages/portal/Calendar";
 import Bookings from "./pages/portal/Bookings";
+import BookingSearchResults from "./pages/portal/BookingSearchResults";
 import Services from "./pages/portal/Services";
 import AddService from "./pages/portal/AddService";
 import AddCategory from "./pages/portal/AddCategory";
@@ -101,6 +102,7 @@ const App = () => (
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="calendar" element={<Calendar />} />
               <Route path="bookings" element={<Bookings />} />
+              <Route path="bookings/search" element={<BookingSearchResults />} />
               <Route path="services" element={<Services />} />
               <Route path="services/add" element={<AddService />} />
               <Route path="services/add-category" element={<AddCategory />} />
