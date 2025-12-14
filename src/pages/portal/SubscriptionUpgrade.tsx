@@ -288,29 +288,83 @@ export default function SubscriptionUpgrade() {
 
       {/* Header */}
       <div className="space-y-1 md:space-y-2">
-        <h1 className="text-2xl md:text-3xl font-bold text-foreground">
-          {isPremium ? "Premium Plan" : "Upgrade to Premium"}
-        </h1>
+        <div className="flex flex-col gap-2">
+          {isPremium && (
+            <div className="flex justify-end">
+              <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 px-3 py-1">
+                <Crown className="w-3 h-3 mr-1" />
+                Premium Active
+              </Badge>
+            </div>
+          )}
+          <h1 className="text-2xl md:text-3xl font-bold text-foreground">
+            {isPremium ? "Manage Subscription" : "Upgrade to Premium"}
+          </h1>
+        </div>
         <p className="text-sm md:text-base text-muted-foreground">
           {isPremium 
-            ? "You're enjoying all the premium features" 
+            ? "Manage your premium subscription and billing" 
             : "Unlock powerful features to grow your business"}
         </p>
       </div>
 
-      {/* Current Plan Badge */}
+      {/* Premium Plan Management Card - Dark themed like profile page */}
       {isPremium && (
-        <Card className="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-950/20 dark:to-purple-900/20 border-purple-300 dark:border-purple-700">
-          <CardContent className="p-4 md:p-6">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 md:w-12 md:h-12 bg-purple-100 dark:bg-purple-900/50 rounded-full flex items-center justify-center flex-shrink-0">
-                <Crown className="w-5 h-5 md:w-6 md:h-6 text-purple-600 dark:text-purple-400" />
+        <Card className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 border-slate-700 text-white overflow-hidden relative">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-500/10 via-transparent to-transparent" />
+          <CardContent className="p-4 md:p-6 relative">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg shadow-amber-500/20">
+                  <Crown className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-white">Premium Plan</h3>
+                  <p className="text-sm text-slate-300">Full access to all features</p>
+                </div>
               </div>
-              <div>
-                <h3 className="text-sm md:text-base font-semibold text-purple-900 dark:text-purple-100">Premium Plan Active</h3>
-                <p className="text-xs md:text-sm text-purple-800 dark:text-purple-200">
-                  You have access to all premium features
-                </p>
+              
+              <div className="flex flex-col sm:flex-row gap-2">
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button 
+                      variant="outline"
+                      size="sm"
+                      className="border-red-500/50 text-red-400 hover:bg-red-500/10 hover:text-red-300 bg-transparent"
+                      disabled={isCanceling}
+                    >
+                      {isCanceling ? (
+                        <>
+                          <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                          Cancelling...
+                        </>
+                      ) : (
+                        "Cancel Plan"
+                      )}
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle className="flex items-center gap-2">
+                        <AlertTriangle className="w-5 h-5 text-red-500" />
+                        Cancel Subscription?
+                      </AlertDialogTitle>
+                      <AlertDialogDescription className="space-y-2">
+                        <p>Are you sure you want to cancel your premium subscription?</p>
+                        <p className="text-red-500 font-medium">You will lose access to all premium features immediately.</p>
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Keep Premium</AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={handleCancelPlan}
+                        className="bg-red-600 hover:bg-red-700"
+                      >
+                        Yes, Cancel
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </div>
             </div>
           </CardContent>
@@ -433,64 +487,6 @@ export default function SubscriptionUpgrade() {
           </div>
         </CardContent>
       </Card>
-
-      {/* Cancel Plan Section - Only for Premium Users */}
-      {isPremium && (
-        <Card className="bg-gradient-to-br from-red-50/50 to-orange-50/50 dark:from-red-950/10 dark:to-orange-950/10 border-red-200 dark:border-red-900/30">
-          <CardHeader className="p-4 md:p-6">
-            <CardTitle className="text-base md:text-lg text-red-600 dark:text-red-400">Cancel Subscription</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 md:space-y-4 p-4 md:p-6">
-            <p className="text-xs md:text-sm text-muted-foreground">
-              Cancel your premium subscription and return to the free plan. You'll lose access to premium features immediately.
-            </p>
-            
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button 
-                  variant="destructive" 
-                  className="w-full text-sm"
-                  disabled={isCanceling}
-                >
-                  <AlertTriangle className="w-4 h-4 mr-2" />
-                  Cancel Subscription
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle className="flex items-center gap-2">
-                    <AlertTriangle className="w-5 h-5 text-red-600" />
-                    Cancel Premium Subscription?
-                  </AlertDialogTitle>
-                  <AlertDialogDescription className="space-y-3">
-                    <p>
-                      Are you sure you want to cancel your premium subscription? You will immediately lose access to:
-                    </p>
-                    <ul className="list-disc list-inside space-y-1 text-sm">
-                      <li>Create & manage shops</li>
-                      <li>Smart pricing features</li>
-                      <li>Stripe integrated payments</li>
-                      <li>Multi-location management</li>
-                    </ul>
-                    <p className="text-amber-700 dark:text-amber-400">
-                      This action cannot be undone. You'll need to resubscribe to regain access.
-                    </p>
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Keep Premium</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={handleCancelPlan}
-                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                  >
-                    {isCanceling ? "Canceling..." : "Cancel Subscription"}
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          </CardContent>
-        </Card>
-      )}
     </div>
   );
 }
