@@ -820,7 +820,7 @@ export default function Calendar() {
                       <div
                         onClick={(e) => handleBookingClick(booking, e)}
                         className={cn(
-                          "absolute inset-0 rounded-lg lg:rounded-xl transition-all flex flex-col p-1.5 lg:p-2.5 group bg-clip-padding border lg:border-2 overflow-visible justify-between cursor-pointer",
+                          "absolute inset-0 rounded-lg lg:rounded-xl transition-all flex flex-col group bg-clip-padding border lg:border-2 overflow-hidden cursor-pointer",
                           getStatusColor(booking),
                           getStatusBorderStyle(booking),
                           "shadow-sm lg:shadow-md hover:shadow-lg lg:hover:shadow-xl hover:scale-[1.02] hover:z-[100]"
@@ -830,62 +830,83 @@ export default function Calendar() {
                           zIndex: 10
                         }}
                       >
-                        {/* Top section */}
-                        <div className="space-y-1 lg:space-y-2">
-                          {/* Header with avatar and status - Desktop only */}
-                          <div className="hidden lg:flex items-center justify-between">
-                            <div className="flex items-center gap-1.5 min-w-0">
-                              <Avatar className="h-6 w-6 border border-background flex-shrink-0">
-                                <AvatarFallback className="bg-background/60 text-foreground font-bold text-[10px]">
-                                  {booking.customers.full_name.split(' ').map(n => n[0]).join('').toUpperCase()}
-                                </AvatarFallback>
-                              </Avatar>
-                              <span className="font-semibold text-xs truncate">{booking.customers.full_name}</span>
+                        {/* Mobile: Ultra-compact layout */}
+                        <div className="lg:hidden h-full flex items-center gap-1.5 px-1.5 py-1">
+                          {/* Avatar with initials */}
+                          <Avatar className="h-6 w-6 border border-background/50 flex-shrink-0">
+                            <AvatarFallback className="bg-background/40 text-foreground font-bold text-[9px]">
+                              {booking.customers.full_name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
+                            </AvatarFallback>
+                          </Avatar>
+                          {/* Text content - truncated single line */}
+                          <div className="flex-1 min-w-0 overflow-hidden">
+                            <div className="font-semibold text-[10px] leading-tight truncate">
+                              {booking.customers.full_name.split(' ')[0]}
                             </div>
-                            <Badge variant="outline" className="text-[8px] px-1 py-0 font-semibold border border-current flex-shrink-0">
-                              {(() => {
-                                const hasFullPayment = booking.payments?.some(p => p.status === 'succeeded' && p.kind === 'full');
-                                const hasDepositPayment = booking.payments?.some(p => p.status === 'succeeded' && p.kind === 'deposit');
-                                if (hasFullPayment) return "✓";
-                                if (hasDepositPayment) return "D";
-                                if (booking.status === "pending") return "P";
-                                if (booking.status === "confirmed") return "C";
-                                return "?";
-                              })()}
-                            </Badge>
+                            {durationSlots >= 2 && (
+                              <div className="text-[8px] opacity-70 font-medium truncate">
+                                {format(parseISO(booking.start_at), "HH:mm")}
+                              </div>
+                            )}
                           </div>
-
-                          {/* Mobile: Service name + time in column */}
-                          <div className="lg:hidden flex flex-col gap-0.5">
-                            <div className="font-bold text-[10px] leading-tight line-clamp-2">
-                              {booking.services.name}
-                            </div>
-                            <div className="text-[9px] opacity-80 font-semibold">
-                              {format(parseISO(booking.start_at), "HH:mm")} • {booking.services.duration_min}m
-                            </div>
-                          </div>
-
-                          {/* Desktop: Service */}
-                          <div className="hidden lg:block">
-                            <div className="text-[8px] font-bold uppercase tracking-wide opacity-60 leading-none">
-                              SERVICE
-                            </div>
-                            <div className="font-bold text-[10px] leading-tight mt-0.5">
-                              {booking.services.name}
-                            </div>
-                          </div>
+                          {/* Status indicator dot */}
+                          <div className={cn(
+                            "w-2 h-2 rounded-full flex-shrink-0",
+                            booking.payments?.some(p => p.status === 'succeeded' && p.kind === 'full') ? "bg-emerald-500" :
+                            booking.payments?.some(p => p.status === 'succeeded' && p.kind === 'deposit') ? "bg-blue-500" :
+                            booking.status === "pending" ? "bg-amber-500" : "bg-purple-500"
+                          )} />
                         </div>
 
-                        {/* Bottom: time & price - Desktop only */}
-                        <div className="hidden lg:flex items-end justify-between text-[8px] gap-1">
-                          <div className="flex items-center gap-1">
-                            <Clock className="w-2.5 h-2.5 opacity-70" />
-                            <span className="font-semibold">
-                              {format(parseISO(booking.start_at), "HH:mm")}
-                            </span>
+                        {/* Desktop: Full layout */}
+                        <div className="hidden lg:flex flex-col h-full p-2.5 justify-between">
+                          {/* Top section */}
+                          <div className="space-y-2">
+                            {/* Header with avatar and status */}
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <Avatar className="h-6 w-6 border border-background flex-shrink-0">
+                                  <AvatarFallback className="bg-background/60 text-foreground font-bold text-[10px]">
+                                    {booking.customers.full_name.split(' ').map(n => n[0]).join('').toUpperCase()}
+                                  </AvatarFallback>
+                                </Avatar>
+                                <span className="font-semibold text-xs truncate">{booking.customers.full_name}</span>
+                              </div>
+                              <Badge variant="outline" className="text-[8px] px-1 py-0 font-semibold border border-current flex-shrink-0">
+                                {(() => {
+                                  const hasFullPayment = booking.payments?.some(p => p.status === 'succeeded' && p.kind === 'full');
+                                  const hasDepositPayment = booking.payments?.some(p => p.status === 'succeeded' && p.kind === 'deposit');
+                                  if (hasFullPayment) return "✓";
+                                  if (hasDepositPayment) return "D";
+                                  if (booking.status === "pending") return "P";
+                                  if (booking.status === "confirmed") return "C";
+                                  return "?";
+                                })()}
+                              </Badge>
+                            </div>
+
+                            {/* Service */}
+                            <div>
+                              <div className="text-[8px] font-bold uppercase tracking-wide opacity-60 leading-none">
+                                SERVICE
+                              </div>
+                              <div className="font-bold text-[10px] leading-tight mt-0.5">
+                                {booking.services.name}
+                              </div>
+                            </div>
                           </div>
-                          <div className="font-bold text-[10px]">
-                            £{booking.total_price}
+
+                          {/* Bottom: time & price */}
+                          <div className="flex items-end justify-between text-[8px] gap-1">
+                            <div className="flex items-center gap-1">
+                              <Clock className="w-2.5 h-2.5 opacity-70" />
+                              <span className="font-semibold">
+                                {format(parseISO(booking.start_at), "HH:mm")}
+                              </span>
+                            </div>
+                            <div className="font-bold text-[10px]">
+                              £{booking.total_price}
+                            </div>
                           </div>
                         </div>
 
