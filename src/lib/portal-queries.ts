@@ -635,6 +635,172 @@ export const getBusinessStats = async (businessId: string) => {
   };
 };
 
+// Get weekly revenue for bar chart (last 7 days starting from Monday)
+export const getWeeklyRevenue = async (businessId: string) => {
+  const now = new Date();
+  const dayOfWeek = now.getDay();
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1));
+  monday.setHours(0, 0, 0, 0);
+  
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+  sunday.setHours(23, 59, 59, 999);
+
+  const { data: appointments } = await supabase
+    .from('appointments')
+    .select('start_at, total_price, status')
+    .eq('business_id', businessId)
+    .gte('start_at', monday.toISOString())
+    .lte('start_at', sunday.toISOString())
+    .in('status', ['confirmed', 'completed', 'pending']);
+
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const weeklyData = days.map((day, index) => {
+    const dayDate = new Date(monday);
+    dayDate.setDate(monday.getDate() + index);
+    
+    const dayAppointments = appointments?.filter(apt => {
+      const aptDate = new Date(apt.start_at);
+      return aptDate.toDateString() === dayDate.toDateString();
+    }) || [];
+
+    const completedRevenue = dayAppointments
+      .filter(apt => apt.status === 'completed')
+      .reduce((sum, apt) => sum + (apt.total_price || 0), 0);
+    
+    const pendingRevenue = dayAppointments
+      .filter(apt => apt.status === 'pending' || apt.status === 'confirmed')
+      .reduce((sum, apt) => sum + (apt.total_price || 0), 0);
+
+    return {
+      day,
+      completed: completedRevenue,
+      pending: pendingRevenue,
+      total: completedRevenue + pendingRevenue
+    };
+  });
+
+  return weeklyData;
+};
+
+// Get top services by booking count
+export const getTopServices = async (businessId: string, limit = 4) => {
+  const now = new Date();
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+  const { data: appointments } = await supabase
+    .from('appointments')
+    .select(`
+      service_id,
+      total_price,
+      services (
+        id,
+        name
+      )
+    `)
+    .eq('business_id', businessId)
+    .gte('start_at', startOfMonth.toISOString())
+    .in('status', ['confirmed', 'completed', 'pending']);
+
+  // Group by service
+  const serviceStats: Record<string, { name: string; count: number; revenue: number }> = {};
+  
+  appointments?.forEach(apt => {
+    const serviceId = apt.service_id;
+    const serviceName = apt.services?.name || 'Unknown Service';
+    
+    if (!serviceStats[serviceId]) {
+      serviceStats[serviceId] = { name: serviceName, count: 0, revenue: 0 };
+    }
+    serviceStats[serviceId].count += 1;
+    serviceStats[serviceId].revenue += apt.total_price || 0;
+  });
+
+  // Convert to array and sort by count
+  const sortedServices = Object.entries(serviceStats)
+    .map(([id, stats]) => ({ id, ...stats }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, limit);
+
+  // Calculate max count for percentage
+  const maxCount = sortedServices.length > 0 ? sortedServices[0].count : 1;
+
+  return sortedServices.map((service, index) => ({
+    ...service,
+    rank: index + 1,
+    percentage: Math.round((service.count / maxCount) * 100)
+  }));
+};
+
+// Get recent customers
+export const getRecentCustomers = async (businessId: string, limit = 4) => {
+  const { data: recentAppointments } = await supabase
+    .from('appointments')
+    .select(`
+      customer_id,
+      created_at,
+      total_price,
+      customers (
+        id,
+        full_name,
+        email,
+        created_at
+      )
+    `)
+    .eq('business_id', businessId)
+    .order('created_at', { ascending: false })
+    .limit(50);
+
+  // Get unique customers with their most recent booking
+  const customerMap = new Map<string, {
+    id: string;
+    name: string;
+    email: string;
+    lastBooking: string;
+    totalSpent: number;
+    bookingCount: number;
+    isNew: boolean;
+  }>();
+
+  const now = new Date();
+  const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+  recentAppointments?.forEach(apt => {
+    const customerId = apt.customer_id;
+    const customer = apt.customers;
+    
+    if (!customer) return;
+    
+    const existing = customerMap.get(customerId);
+    const customerCreatedAt = new Date(customer.created_at);
+    const isNew = customerCreatedAt >= thirtyDaysAgo;
+    
+    if (!existing) {
+      customerMap.set(customerId, {
+        id: customerId,
+        name: customer.full_name,
+        email: customer.email,
+        lastBooking: apt.created_at,
+        totalSpent: apt.total_price || 0,
+        bookingCount: 1,
+        isNew
+      });
+    } else {
+      existing.totalSpent += apt.total_price || 0;
+      existing.bookingCount += 1;
+      if (new Date(apt.created_at) > new Date(existing.lastBooking)) {
+        existing.lastBooking = apt.created_at;
+      }
+    }
+  });
+
+  // Convert to array, sort by most recent booking, and limit
+  return Array.from(customerMap.values())
+    .sort((a, b) => new Date(b.lastBooking).getTime() - new Date(a.lastBooking).getTime())
+    .slice(0, limit);
+};
+
 // Create service
 export const createService = async (businessId: string, serviceData: {
   name: string;
