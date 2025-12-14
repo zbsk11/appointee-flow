@@ -400,13 +400,12 @@ export default function CustomerBookingManage() {
     
     setProcessing(true);
     try {
-      // Cancel the booking completely
-      const { error: updateError } = await supabase
-        .from('appointments')
-        .update({ status: 'cancelled' })
-        .eq('id', booking.id);
+      // Cancel the booking completely using edge function to bypass RLS
+      const { data, error } = await supabase.functions.invoke('cancel-booking', {
+        body: { appointmentId: booking.id, reason: 'Customer declined reschedule and cancelled booking' }
+      });
 
-      if (updateError) throw updateError;
+      if (error) throw error;
 
       // Mark change as declined
       const { error: changeError } = await supabase
