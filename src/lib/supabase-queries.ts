@@ -304,6 +304,13 @@ export const getBusinessDetail = async (identifier: string): Promise<any> => {
       description,
       payment_method,
       deposit_amount,
+      booking_slot_min,
+      booking_notice_min,
+      booking_window_type,
+      booking_window_days,
+      slot_release_frequency,
+      slot_release_day,
+      slot_release_weeks,
       created_at
     `)
     .eq('slug', identifier);
@@ -331,6 +338,13 @@ export const getBusinessDetail = async (identifier: string): Promise<any> => {
         description,
         payment_method,
         deposit_amount,
+        booking_slot_min,
+        booking_notice_min,
+        booking_window_type,
+        booking_window_days,
+        slot_release_frequency,
+        slot_release_day,
+        slot_release_weeks,
         created_at
       `)
       .eq('id', identifier);
