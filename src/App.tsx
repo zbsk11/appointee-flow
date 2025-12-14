@@ -51,6 +51,7 @@ import Shoutouts from "./pages/portal/Shoutouts";
 import Permissions from "./pages/portal/Permissions";
 import SetupBusinessUsers from "./pages/SetupBusinessUsers";
 import RescheduleApproval from "./pages/RescheduleApproval";
+import CustomerReschedule from "./pages/CustomerReschedule";
 import Install from "./pages/Install";
 import { AuthProvider } from "./hooks/useAuth";
 import AdminPortalLayout from "./components/admin/AdminPortalLayout";
@@ -94,6 +95,7 @@ const App = () => (
             <Route path="/book/:businessId" element={<BookingPage />} />
             <Route path="/book/:businessId/service/:serviceId" element={<BookingPage />} />
             <Route path="/reschedule-approve/:changeId" element={<RescheduleApproval />} />
+            <Route path="/reschedule/:appointmentId" element={<CustomerReschedule />} />
             <Route path="/setup-users" element={<SetupBusinessUsers />} />
             <Route path="/install" element={<Install />} />
             <Route path="/portal/loading" element={<BusinessPortalLoading />} />

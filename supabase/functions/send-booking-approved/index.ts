@@ -19,7 +19,7 @@ const getEmailTemplate = (content: string) => `
     <!-- Logo Header -->
     <tr>
       <td style="padding: 40px 40px 32px 40px; border-bottom: 1px solid #e5e7eb;">
-        <span style="font-size: 24px; font-weight: 700; color: #16a34a; letter-spacing: -0.5px;">Reservet</span>
+        <span style="font-size: 24px; font-weight: 700; color: #2563eb; letter-spacing: -0.5px;">Reservet</span>
       </td>
     </tr>
     
@@ -73,9 +73,9 @@ serve(async (req) => {
     const formattedDate = format(new Date(dateTime), 'EEEE, MMMM d, yyyy');
     const formattedTime = format(new Date(dateTime), 'h:mm a');
     
-    // Build reschedule URL
+    // Build reschedule URL - new dedicated reschedule page
     const baseUrl = 'https://reservet.co.uk';
-    const rescheduleUrl = `${baseUrl}/book/${businessSlug}?reschedule=${appointmentId}`;
+    const rescheduleUrl = `${baseUrl}/reschedule/${appointmentId}`;
 
     const subject = `Booking Confirmed! - ${businessName}`;
 
@@ -95,33 +95,33 @@ serve(async (req) => {
     </tr>
     <tr>
       <td style="padding: 0 40px 32px 40px;">
-        <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 24px;">
+        <div style="background-color: #f9fafb; border-radius: 8px; padding: 24px;">
           <table style="width: 100%; border-collapse: collapse;">
             <tr>
-              <td style="padding: 8px 0; font-size: 14px; color: #166534;">Business</td>
-              <td style="padding: 8px 0; font-size: 14px; color: #166534; font-weight: 600; text-align: right;">${businessName}</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280;">Business</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #111827; font-weight: 500; text-align: right;">${businessName}</td>
             </tr>
             <tr>
-              <td style="padding: 8px 0; font-size: 14px; color: #166534; border-top: 1px solid #bbf7d0;">Service</td>
-              <td style="padding: 8px 0; font-size: 14px; color: #166534; font-weight: 600; text-align: right; border-top: 1px solid #bbf7d0;">${serviceName}</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280; border-top: 1px solid #e5e7eb;">Service</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #111827; font-weight: 500; text-align: right; border-top: 1px solid #e5e7eb;">${serviceName}</td>
             </tr>
             <tr>
-              <td style="padding: 8px 0; font-size: 14px; color: #166534; border-top: 1px solid #bbf7d0;">Date</td>
-              <td style="padding: 8px 0; font-size: 14px; color: #166534; font-weight: 600; text-align: right; border-top: 1px solid #bbf7d0;">${formattedDate}</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280; border-top: 1px solid #e5e7eb;">Date</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #111827; font-weight: 500; text-align: right; border-top: 1px solid #e5e7eb;">${formattedDate}</td>
             </tr>
             <tr>
-              <td style="padding: 8px 0; font-size: 14px; color: #166534; border-top: 1px solid #bbf7d0;">Time</td>
-              <td style="padding: 8px 0; font-size: 14px; color: #166534; font-weight: 600; text-align: right; border-top: 1px solid #bbf7d0;">${formattedTime}</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280; border-top: 1px solid #e5e7eb;">Time</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #111827; font-weight: 500; text-align: right; border-top: 1px solid #e5e7eb;">${formattedTime}</td>
             </tr>
             ${address ? `
             <tr>
-              <td style="padding: 8px 0; font-size: 14px; color: #166534; border-top: 1px solid #bbf7d0;">Location</td>
-              <td style="padding: 8px 0; font-size: 14px; color: #166534; text-align: right; border-top: 1px solid #bbf7d0;">${address}</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #6b7280; border-top: 1px solid #e5e7eb;">Location</td>
+              <td style="padding: 8px 0; font-size: 14px; color: #111827; text-align: right; border-top: 1px solid #e5e7eb;">${address}</td>
             </tr>
             ` : ''}
             <tr>
-              <td style="padding: 12px 0 0 0; font-size: 16px; color: #166534; font-weight: 600; border-top: 1px solid #bbf7d0;">Total</td>
-              <td style="padding: 12px 0 0 0; font-size: 18px; color: #166534; font-weight: 700; text-align: right; border-top: 1px solid #bbf7d0;">£${totalPrice.toFixed(2)}</td>
+              <td style="padding: 12px 0 0 0; font-size: 16px; color: #111827; font-weight: 600; border-top: 1px solid #e5e7eb;">Total</td>
+              <td style="padding: 12px 0 0 0; font-size: 18px; color: #2563eb; font-weight: 700; text-align: right; border-top: 1px solid #e5e7eb;">£${totalPrice.toFixed(2)}</td>
             </tr>
             ${depositAmount && depositAmount > 0 ? `
             <tr>
@@ -129,7 +129,7 @@ serve(async (req) => {
               <td style="padding: 4px 0; font-size: 13px; color: #166534; font-weight: 600; text-align: right;">£${depositAmount.toFixed(2)}</td>
             </tr>
             <tr>
-              <td style="padding: 4px 0; font-size: 13px; color: #4b5563;">Remaining balance</td>
+              <td style="padding: 4px 0; font-size: 13px; color: #6b7280;">Remaining balance</td>
               <td style="padding: 4px 0; font-size: 13px; color: #111827; font-weight: 500; text-align: right;">£${(totalPrice - depositAmount).toFixed(2)}</td>
             </tr>
             ` : ''}
