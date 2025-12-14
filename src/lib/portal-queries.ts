@@ -527,6 +527,8 @@ export const rescheduleAppointment = async (
       requested_by: 'business',
       proposed_start: newStartTime,
       proposed_end: newEndTime,
+      original_start: oldStartTime,
+      original_end: appointment.end_at,
       approved_by_business: true,
       approved_by_customer: null
     })

@@ -53,6 +53,8 @@ interface PendingChange {
   id: string;
   proposed_start: string;
   proposed_end: string;
+  original_start: string | null;
+  original_end: string | null;
   requested_by: string;
   approved_by_customer: boolean | null;
   approved_by_business: boolean | null;
@@ -473,7 +475,7 @@ export default function CustomerBookingManage() {
     try {
       const newEndAt = new Date(selectedDateTime.getTime() + booking.service.duration_min * 60000);
 
-      // Create change request
+      // Create change request - store original time
       const { error: changeError } = await supabase
         .from('appointment_changes')
         .insert({
@@ -482,6 +484,8 @@ export default function CustomerBookingManage() {
           requested_by: 'customer',
           proposed_start: selectedDateTime.toISOString(),
           proposed_end: newEndAt.toISOString(),
+          original_start: booking.start_at,
+          original_end: booking.end_at,
           approved_by_customer: true,
           approved_by_business: null
         });
@@ -776,10 +780,10 @@ export default function CustomerBookingManage() {
                 <Label className="text-sm text-muted-foreground mb-2 block">Previous Time</Label>
                 <div className="bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-lg p-4">
                   <p className="font-medium line-through text-muted-foreground">
-                    {format(new Date(booking.start_at), "EEEE, MMMM d, yyyy")}
+                    {format(new Date(pendingChange.original_start || booking.start_at), "EEEE, MMMM d, yyyy")}
                   </p>
                   <p className="text-sm line-through text-muted-foreground">
-                    {format(new Date(booking.start_at), "h:mm a")} - {format(new Date(booking.end_at), "h:mm a")}
+                    {format(new Date(pendingChange.original_start || booking.start_at), "h:mm a")} - {format(new Date(pendingChange.original_end || booking.end_at), "h:mm a")}
                   </p>
                 </div>
               </div>
