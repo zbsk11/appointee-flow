@@ -417,22 +417,24 @@ export const approveAppointment = async (appointmentId: string) => {
 
   if (error) throw error;
 
-  // Send confirmation email
+  // Send approval confirmation email
   try {
-    await supabase.functions.invoke('send-booking-confirmation', {
+    await supabase.functions.invoke('send-booking-approved', {
       body: {
         email: appointment.customers.email,
         customerName: appointment.customers.full_name,
         businessName: appointment.businesses.name,
+        businessSlug: appointment.businesses.slug,
         serviceName: appointment.services.name,
         dateTime: appointment.start_at,
         totalPrice: appointment.total_price,
         depositAmount: appointment.deposit_amount || 0,
-        address: `${appointment.businesses.line1}, ${appointment.businesses.city}`
+        address: appointment.businesses.line1 ? `${appointment.businesses.line1}, ${appointment.businesses.city}` : null,
+        appointmentId: appointmentId
       }
     });
   } catch (emailError) {
-    console.error('Error sending confirmation email:', emailError);
+    console.error('Error sending approval email:', emailError);
   }
 
   return data;
