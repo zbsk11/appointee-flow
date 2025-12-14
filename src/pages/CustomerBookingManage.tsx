@@ -718,6 +718,7 @@ export default function CustomerBookingManage() {
                 {booking.status === 'confirmed' && isBookingUpcoming() && 'See you soon!'}
                 {booking.status === 'confirmed' && isBookingPast() && 'We hope you had a great experience!'}
                 {booking.status === 'completed' && 'We hope you enjoyed your visit!'}
+                {booking.status === 'cancelled' && 'This booking has been cancelled.'}
               </p>
             </div>
           </div>
@@ -925,6 +926,18 @@ export default function CustomerBookingManage() {
                   Cancel Booking
                 </Button>
               </div>
+            )}
+
+            {/* Book New Appointment button for cancelled bookings */}
+            {booking.status === 'cancelled' && (
+              <Button
+                onClick={() => navigate(`/${booking.business.slug || booking.business.id}`)}
+                className="w-full"
+                size="lg"
+              >
+                <Calendar className="w-4 h-4 mr-2" />
+                Book a New Appointment
+              </Button>
             )}
 
             {/* Review Section */}
