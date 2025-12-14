@@ -14,6 +14,16 @@ import { toast } from "sonner";
 import ShopManagement from "@/components/portal/ShopManagement";
 import OnboardingGuide from "@/components/portal/OnboardingGuide";
 import { useOnboarding } from "@/hooks/useOnboarding";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export default function Profile() {
   const navigate = useNavigate();
@@ -41,6 +51,8 @@ export default function Profile() {
   const [userShop, setUserShop] = useState<any>(null);
   const [isShopMember, setIsShopMember] = useState(false);
   const [pendingInvites, setPendingInvites] = useState<any[]>([]);
+  const [showCancelDialog, setShowCancelDialog] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   
   const logoInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
@@ -339,6 +351,38 @@ export default function Profile() {
     setShowSaveDialog(hasChanges);
   };
 
+  const handleCancelSubscription = async () => {
+    if (!business?.stripe_subscription_id) {
+      toast.error("No active subscription found");
+      return;
+    }
+
+    setCancelling(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast.error("Please sign in to cancel your subscription");
+        return;
+      }
+
+      const { data, error } = await supabase.functions.invoke('cancel-stripe-subscription', {
+        body: { subscriptionId: business.stripe_subscription_id }
+      });
+
+      if (error) throw error;
+
+      toast.success("Subscription cancelled successfully");
+      setShowCancelDialog(false);
+      // Reload to reflect updated subscription status
+      window.location.reload();
+    } catch (error: any) {
+      console.error('Error cancelling subscription:', error);
+      toast.error(error.message || "Failed to cancel subscription");
+    } finally {
+      setCancelling(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="p-4 md:p-6 space-y-4 md:space-y-6 max-w-5xl mx-auto">
@@ -410,13 +454,13 @@ export default function Profile() {
              business?.subscription_plan?.toLowerCase().includes('basic') ? (
               <>
                 <button 
-                  onClick={() => navigate('/portal/pricing')}
+                  onClick={() => navigate('/portal/upgrade')}
                   className="flex-1 py-2 px-3 text-xs font-medium rounded-lg bg-white/10 hover:bg-white/20 backdrop-blur-sm transition-all border border-white/10"
                 >
                   Manage
                 </button>
                 <button 
-                  onClick={() => navigate('/portal/pricing')}
+                  onClick={() => setShowCancelDialog(true)}
                   className="py-2 px-3 text-xs font-medium rounded-lg text-red-300 hover:text-red-200 hover:bg-red-500/10 transition-all"
                 >
                   Cancel
@@ -424,13 +468,41 @@ export default function Profile() {
               </>
             ) : (
               <button 
-                onClick={() => navigate('/portal/pricing')}
+                onClick={() => navigate('/portal/upgrade')}
                 className="w-full py-2.5 px-4 text-xs font-semibold rounded-lg bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 transition-all shadow-lg shadow-purple-500/25"
               >
                 Upgrade to Premium
               </button>
             )}
           </div>
+
+          {/* Cancel Subscription Dialog */}
+          <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
+            <AlertDialogContent className="max-w-md">
+              <AlertDialogHeader>
+                <AlertDialogTitle>Cancel Subscription</AlertDialogTitle>
+                <AlertDialogDescription className="space-y-2">
+                  <p>Are you sure you want to cancel your subscription?</p>
+                  <ul className="list-disc list-inside text-sm mt-2 space-y-1">
+                    <li>You'll lose access to premium features</li>
+                    <li>You'll be removed from any shops you're a member of</li>
+                    <li>Smart pricing rules will be disabled</li>
+                  </ul>
+                  <p className="mt-2 font-medium">This action cannot be undone.</p>
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel disabled={cancelling}>Keep Subscription</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={handleCancelSubscription}
+                  disabled={cancelling}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                >
+                  {cancelling ? "Cancelling..." : "Yes, Cancel Subscription"}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </CardContent>
       </Card>
 
