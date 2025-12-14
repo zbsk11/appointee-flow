@@ -309,10 +309,6 @@ export default function Bookings() {
           <h1 className="text-xl lg:text-3xl font-bold text-brand-primary">Bookings</h1>
           <p className="text-muted-foreground text-xs lg:text-sm hidden sm:block">Manage your appointments and reservations</p>
         </div>
-        <Button className="bg-primary text-primary-foreground hover:bg-primary/90" size="sm">
-          <Plus className="w-4 h-4 lg:mr-2" />
-          <span className="hidden lg:inline">New Booking</span>
-        </Button>
       </div>
 
       {/* Search Bar */}
@@ -328,48 +324,56 @@ export default function Bookings() {
 
       {/* Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-3 h-auto p-1">
-          <TabsTrigger 
-            value="today" 
-            className="data-[state=active]:bg-blue-500/10 data-[state=active]:text-blue-600 dark:data-[state=active]:text-blue-400 flex flex-col gap-1 py-2 relative"
-          >
-            <span className="text-xs lg:text-sm font-medium">Today</span>
-            <span className="text-lg lg:text-xl font-bold">{stats.today}</span>
-            {/* Show indicator if there are pending items for today */}
-            {filteredBookings.filter(b => {
-              const bookingDate = new Date(b.start_at);
-              const now = new Date();
-              const startOfToday = new Date(now.setHours(0, 0, 0, 0));
-              const endOfToday = new Date(now.setHours(23, 59, 59, 999));
-              return b.status === "pending" && bookingDate >= startOfToday && bookingDate <= endOfToday;
-            }).length > 0 && (
-              <span className="absolute top-1 right-1 w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
-            )}
-          </TabsTrigger>
-          <TabsTrigger 
-            value="upcoming" 
-            className="data-[state=active]:bg-purple-500/10 data-[state=active]:text-purple-600 dark:data-[state=active]:text-purple-400 flex flex-col gap-1 py-2 relative"
-          >
-            <span className="text-xs lg:text-sm font-medium">Upcoming</span>
-            <span className="text-lg lg:text-xl font-bold">{stats.upcoming}</span>
-            {/* Show indicator if there are pending items for upcoming */}
-            {filteredBookings.filter(b => {
-              const bookingDate = new Date(b.start_at);
-              const now = new Date();
-              const endOfToday = new Date(now.setHours(23, 59, 59, 999));
-              return b.status === "pending" && bookingDate > endOfToday;
-            }).length > 0 && (
-              <span className="absolute top-1 right-1 w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
-            )}
-          </TabsTrigger>
-          <TabsTrigger 
-            value="past" 
-            className="data-[state=active]:bg-slate-500/10 data-[state=active]:text-slate-600 dark:data-[state=active]:text-slate-400 flex flex-col gap-1 py-2"
-          >
-            <span className="text-xs lg:text-sm font-medium">Past</span>
-            <span className="text-lg lg:text-xl font-bold">{stats.past}</span>
-          </TabsTrigger>
-        </TabsList>
+        <div className="bg-card border border-border rounded-xl p-1.5 shadow-sm">
+          <TabsList className="grid w-full grid-cols-3 h-auto p-0 bg-transparent gap-1">
+            <TabsTrigger 
+              value="today" 
+              className="relative rounded-lg px-3 py-3 lg:py-4 transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md data-[state=inactive]:hover:bg-muted/50"
+            >
+              <div className="flex flex-col items-center gap-0.5">
+                <span className="text-2xl lg:text-3xl font-bold">{stats.today}</span>
+                <span className="text-[10px] lg:text-xs font-medium uppercase tracking-wider opacity-80">Today</span>
+              </div>
+              {/* Pending indicator */}
+              {bookings.filter(b => {
+                const bookingDate = new Date(b.start_at);
+                const now = new Date();
+                const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+                return b.status === "pending" && bookingDate >= startOfToday && bookingDate <= endOfToday;
+              }).length > 0 && (
+                <span className="absolute top-2 right-2 w-2.5 h-2.5 bg-amber-500 rounded-full animate-pulse ring-2 ring-card" />
+              )}
+            </TabsTrigger>
+            <TabsTrigger 
+              value="upcoming" 
+              className="relative rounded-lg px-3 py-3 lg:py-4 transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md data-[state=inactive]:hover:bg-muted/50"
+            >
+              <div className="flex flex-col items-center gap-0.5">
+                <span className="text-2xl lg:text-3xl font-bold">{stats.upcoming}</span>
+                <span className="text-[10px] lg:text-xs font-medium uppercase tracking-wider opacity-80">Upcoming</span>
+              </div>
+              {/* Pending indicator */}
+              {bookings.filter(b => {
+                const bookingDate = new Date(b.start_at);
+                const now = new Date();
+                const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+                return b.status === "pending" && bookingDate > endOfToday;
+              }).length > 0 && (
+                <span className="absolute top-2 right-2 w-2.5 h-2.5 bg-amber-500 rounded-full animate-pulse ring-2 ring-card" />
+              )}
+            </TabsTrigger>
+            <TabsTrigger 
+              value="past" 
+              className="rounded-lg px-3 py-3 lg:py-4 transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md data-[state=inactive]:hover:bg-muted/50"
+            >
+              <div className="flex flex-col items-center gap-0.5">
+                <span className="text-2xl lg:text-3xl font-bold">{stats.past}</span>
+                <span className="text-[10px] lg:text-xs font-medium uppercase tracking-wider opacity-80">Past</span>
+              </div>
+            </TabsTrigger>
+          </TabsList>
+        </div>
 
         {/* Today, Upcoming, Past Tabs */}
         {["today", "upcoming", "past"].map(tab => (
@@ -898,32 +902,45 @@ export default function Bookings() {
                                       </a>
                                     </DropdownMenuItem>
                                   )}
-                                  {booking.status === 'pending' && (
+                                  {/* Approve - only for pending future bookings */}
+                                  {booking.status === 'pending' && new Date(booking.start_at) >= new Date() ? (
                                     <DropdownMenuItem onClick={() => handleApprove(booking.id)}>
                                       <Check className="w-4 h-4 mr-2" />
                                       Approve
                                     </DropdownMenuItem>
+                                  ) : booking.status === 'pending' && (
+                                    <DropdownMenuItem disabled className="opacity-50 cursor-not-allowed">
+                                      <Check className="w-4 h-4 mr-2" />
+                                      Approve
+                                    </DropdownMenuItem>
                                   )}
+                                  {/* Reschedule - only for non-cancelled, non-completed, and future bookings */}
+                                  {booking.status !== 'cancelled' && booking.status !== 'completed' && new Date(booking.start_at) >= new Date() ? (
+                                    <DropdownMenuItem onClick={() => {
+                                      setSelectedBooking(booking);
+                                      setRescheduleOpen(true);
+                                    }}>
+                                      <CalendarClock className="w-4 h-4 mr-2" />
+                                      Reschedule
+                                    </DropdownMenuItem>
+                                  ) : booking.status !== 'cancelled' && booking.status !== 'completed' && (
+                                    <DropdownMenuItem disabled className="opacity-50 cursor-not-allowed">
+                                      <CalendarClock className="w-4 h-4 mr-2" />
+                                      Reschedule
+                                    </DropdownMenuItem>
+                                  )}
+                                  {/* Cancel - only for non-cancelled, non-completed bookings (future or past) */}
                                   {booking.status !== 'cancelled' && booking.status !== 'completed' && (
-                                    <>
-                                      <DropdownMenuItem onClick={() => {
+                                    <DropdownMenuItem 
+                                      className="text-destructive"
+                                      onClick={() => {
                                         setSelectedBooking(booking);
-                                        setRescheduleOpen(true);
-                                      }}>
-                                        <CalendarClock className="w-4 h-4 mr-2" />
-                                        Reschedule
-                                      </DropdownMenuItem>
-                                      <DropdownMenuItem 
-                                        className="text-destructive"
-                                        onClick={() => {
-                                          setSelectedBooking(booking);
-                                          setCancelOpen(true);
-                                        }}
-                                      >
-                                        <X className="w-4 h-4 mr-2" />
-                                        Cancel
-                                      </DropdownMenuItem>
-                                    </>
+                                        setCancelOpen(true);
+                                      }}
+                                    >
+                                      <X className="w-4 h-4 mr-2" />
+                                      Cancel
+                                    </DropdownMenuItem>
                                   )}
                                 </DropdownMenuContent>
                               </DropdownMenu>
@@ -958,7 +975,7 @@ export default function Bookings() {
           setDetailsOpen(false);
           setRescheduleOpen(true);
         }}
-        canReschedule={selectedBooking?.status !== 'cancelled' && selectedBooking?.status !== 'completed'}
+        canReschedule={selectedBooking?.status !== 'cancelled' && selectedBooking?.status !== 'completed' && selectedBooking && new Date(selectedBooking.start_at) >= new Date()}
       />
 
       {/* Reschedule Dialog */}
