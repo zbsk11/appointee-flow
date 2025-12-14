@@ -383,7 +383,8 @@ export default function Calendar() {
     return "bg-muted/30 border-b";
   };
 
-  const getDurationInSlots = (appointment: Appointment) => {
+  // Get exact duration in minutes for accurate height calculation
+  const getDurationMinutes = (appointment: Appointment) => {
     const start = parseISO(appointment.start_at);
     const end = parseISO(appointment.end_at);
     const durationMinutes = (end.getTime() - start.getTime()) / 60000;
@@ -395,10 +396,32 @@ export default function Calendar() {
         calculatedMinutes: durationMinutes,
         serviceDuration: appointment.services.duration_min
       });
-      return Math.ceil(appointment.services.duration_min / 30);
+      return appointment.services.duration_min;
     }
     
-    return Math.ceil(durationMinutes / 30); // 30-min slots
+    return durationMinutes;
+  };
+
+  // Calculate pixel height based on exact minutes (48px per 30 minutes = 1.6px per minute)
+  const getBookingHeight = (appointment: Appointment) => {
+    const minutes = getDurationMinutes(appointment);
+    return (minutes / 30) * 48; // 48px per 30-min slot
+  };
+
+  // Calculate the offset in pixels from the start of a slot
+  const getBookingTopOffset = (appointment: Appointment, slotTime: string) => {
+    const [slotH, slotM] = slotTime.split(':').map(Number);
+    const slotStartMinutes = slotH * 60 + slotM;
+    
+    const start = parseISO(appointment.start_at);
+    const bookingStartMinutes = start.getHours() * 60 + start.getMinutes();
+    
+    const offsetMinutes = bookingStartMinutes - slotStartMinutes;
+    return (offsetMinutes / 30) * 48; // Convert to pixels
+  };
+
+  const getDurationInSlots = (appointment: Appointment) => {
+    return Math.ceil(getDurationMinutes(appointment) / 30);
   };
 
   const handleApprove = async (appointmentId: string) => {
@@ -800,17 +823,28 @@ export default function Calendar() {
                   return time === timeSlots[0];
                 })();
 
-                // Calculate time off duration in slots
-                const getTimeOffDurationSlots = () => {
-                  if (!timeOff) return 1;
+                // Calculate time off height in pixels (accurate, not rounded)
+                const getTimeOffHeight = () => {
+                  if (!timeOff) return 48;
                   const offStart = parseISO(timeOff.starts_at);
                   const offEnd = parseISO(timeOff.ends_at);
                   if (timeOff.type === 'break') {
                     const durationMin = (offEnd.getTime() - offStart.getTime()) / 60000;
-                    return Math.ceil(durationMin / 30);
+                    return (durationMin / 30) * 48;
                   }
                   // For day_off, span full grid
-                  return timeSlots.length;
+                  return timeSlots.length * 48;
+                };
+
+                // Calculate time off top offset in pixels
+                const getTimeOffTopOffset = () => {
+                  if (!timeOff || timeOff.type !== 'break') return 0;
+                  const offStart = parseISO(timeOff.starts_at);
+                  const [slotH, slotM] = time.split(':').map(Number);
+                  const slotStartMinutes = slotH * 60 + slotM;
+                  const offStartMinutes = offStart.getHours() * 60 + offStart.getMinutes();
+                  const offsetMinutes = offStartMinutes - slotStartMinutes;
+                  return (offsetMinutes / 30) * 48;
                 };
 
                 // If this slot is covered by a booking but it's not the start, don't render anything
@@ -825,18 +859,18 @@ export default function Calendar() {
                     className="relative overflow-visible"
                     style={{ minHeight: '48px' }}
                   >
-                    {/* Skip rendering for continuation slots - the booking card from start slot covers this */}
                     {isBookingContinuation ? null : isBookingStart ? (
                       <div
                         onClick={(e) => handleBookingClick(booking, e)}
                         className={cn(
-                          "absolute inset-0 rounded-lg lg:rounded-xl transition-all flex flex-col group bg-clip-padding border lg:border-2 overflow-hidden cursor-pointer",
+                          "absolute left-0 right-0 rounded-lg lg:rounded-xl transition-all flex flex-col group bg-clip-padding border lg:border-2 overflow-hidden cursor-pointer",
                           getStatusColor(booking),
                           getStatusBorderStyle(booking),
                           "shadow-sm lg:shadow-md hover:shadow-lg lg:hover:shadow-xl hover:scale-[1.02] hover:z-[100]"
                         )}
                         style={{
-                          height: `${durationSlots * 48}px`,
+                          top: `${getBookingTopOffset(booking, time)}px`,
+                          height: `${getBookingHeight(booking)}px`,
                           zIndex: 10
                         }}
                       >
@@ -924,12 +958,13 @@ export default function Calendar() {
                     ) : isTimeOffStart ? (
                       <div
                         className={cn(
-                          "absolute inset-0 rounded-lg transition-all flex flex-col p-1.5 lg:p-2 items-center justify-center",
+                          "absolute left-0 right-0 rounded-lg transition-all flex flex-col p-1.5 lg:p-2 items-center justify-center",
                           "bg-gradient-to-br from-slate-200 to-slate-300 dark:from-slate-700 dark:to-slate-800",
                           "border border-slate-400 dark:border-slate-600 border-dashed"
                         )}
                         style={{
-                          height: `${getTimeOffDurationSlots() * 48}px`,
+                          top: `${getTimeOffTopOffset()}px`,
+                          height: `${getTimeOffHeight()}px`,
                           zIndex: 5
                         }}
                       >
