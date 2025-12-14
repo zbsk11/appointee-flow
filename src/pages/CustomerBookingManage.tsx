@@ -518,14 +518,14 @@ export default function CustomerBookingManage() {
     
     setProcessing(true);
     try {
-      const { error } = await supabase
-        .from('appointments')
-        .update({ status: 'cancelled' })
-        .eq('id', booking.id);
+      // Use edge function to bypass RLS
+      const { data, error } = await supabase.functions.invoke('cancel-booking', {
+        body: { appointmentId: booking.id }
+      });
 
       if (error) throw error;
 
-      // Send cancellation email
+      // Send cancellation email to customer
       try {
         await supabase.functions.invoke('send-booking-cancellation', {
           body: {
@@ -538,11 +538,32 @@ export default function CustomerBookingManage() {
           }
         });
       } catch (e) {
-        console.error('Error sending cancellation email:', e);
+        console.error('Error sending cancellation email to customer:', e);
+      }
+
+      // Send cancellation email to business owner
+      if (booking.business.email) {
+        try {
+          await supabase.functions.invoke('send-booking-cancellation', {
+            body: {
+              email: booking.business.email,
+              customerName: booking.business.name,
+              businessName: booking.customer.full_name,
+              serviceName: booking.service.name,
+              dateTime: booking.start_at,
+              cancelledBy: 'customer',
+              reason: 'Customer cancelled booking'
+            }
+          });
+        } catch (e) {
+          console.error('Error sending cancellation email to business:', e);
+        }
       }
 
       toast.success("Booking cancelled");
-      loadBookingData();
+      // Update local state to show cancelled booking details
+      setBooking({ ...booking, status: 'cancelled' });
+      setViewMode('details');
     } catch (err) {
       console.error("Error cancelling booking:", err);
       toast.error("Failed to cancel booking");
