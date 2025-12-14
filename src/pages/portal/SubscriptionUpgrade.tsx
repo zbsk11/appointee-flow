@@ -41,10 +41,23 @@ export default function SubscriptionUpgrade() {
     const fetchCurrentPlan = async () => {
       if (!user) return;
 
+      // Query via business_members to get the business the user is a member of
+      const { data: memberData, error: memberError } = await supabase
+        .from("business_members")
+        .select("business_id")
+        .eq("user_id", user.id)
+        .limit(1)
+        .single();
+
+      if (memberError || !memberData) {
+        setLoading(false);
+        return;
+      }
+
       const { data, error } = await supabase
         .from("businesses")
         .select("subscription_plan")
-        .eq("user_id", user.id)
+        .eq("id", memberData.business_id)
         .single();
 
       if (!error && data) {
