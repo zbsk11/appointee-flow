@@ -324,17 +324,16 @@ export default function Bookings() {
 
       {/* Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <div className="bg-card border border-border rounded-xl p-1.5 shadow-sm">
+        <div className="bg-card border border-border rounded-lg p-1 shadow-sm">
           <TabsList className="grid w-full grid-cols-3 h-auto p-0 bg-transparent gap-1">
             <TabsTrigger 
               value="today" 
-              className="relative rounded-lg px-3 py-3 lg:py-4 transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md data-[state=inactive]:hover:bg-muted/50"
+              className="relative rounded-md px-2 py-2 transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm data-[state=inactive]:hover:bg-muted/50"
             >
-              <div className="flex flex-col items-center gap-0.5">
-                <span className="text-2xl lg:text-3xl font-bold">{stats.today}</span>
-                <span className="text-[10px] lg:text-xs font-medium uppercase tracking-wider opacity-80">Today</span>
+              <div className="flex items-center justify-center gap-1.5">
+                <span className="text-lg font-bold">{stats.today}</span>
+                <span className="text-xs font-medium">Today</span>
               </div>
-              {/* Pending indicator */}
               {bookings.filter(b => {
                 const bookingDate = new Date(b.start_at);
                 const now = new Date();
@@ -342,34 +341,33 @@ export default function Bookings() {
                 const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
                 return b.status === "pending" && bookingDate >= startOfToday && bookingDate <= endOfToday;
               }).length > 0 && (
-                <span className="absolute top-2 right-2 w-2.5 h-2.5 bg-amber-500 rounded-full animate-pulse ring-2 ring-card" />
+                <span className="absolute top-1 right-1 w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
               )}
             </TabsTrigger>
             <TabsTrigger 
               value="upcoming" 
-              className="relative rounded-lg px-3 py-3 lg:py-4 transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md data-[state=inactive]:hover:bg-muted/50"
+              className="relative rounded-md px-2 py-2 transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm data-[state=inactive]:hover:bg-muted/50"
             >
-              <div className="flex flex-col items-center gap-0.5">
-                <span className="text-2xl lg:text-3xl font-bold">{stats.upcoming}</span>
-                <span className="text-[10px] lg:text-xs font-medium uppercase tracking-wider opacity-80">Upcoming</span>
+              <div className="flex items-center justify-center gap-1.5">
+                <span className="text-lg font-bold">{stats.upcoming}</span>
+                <span className="text-xs font-medium">Upcoming</span>
               </div>
-              {/* Pending indicator */}
               {bookings.filter(b => {
                 const bookingDate = new Date(b.start_at);
                 const now = new Date();
                 const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
                 return b.status === "pending" && bookingDate > endOfToday;
               }).length > 0 && (
-                <span className="absolute top-2 right-2 w-2.5 h-2.5 bg-amber-500 rounded-full animate-pulse ring-2 ring-card" />
+                <span className="absolute top-1 right-1 w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
               )}
             </TabsTrigger>
             <TabsTrigger 
               value="past" 
-              className="rounded-lg px-3 py-3 lg:py-4 transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md data-[state=inactive]:hover:bg-muted/50"
+              className="rounded-md px-2 py-2 transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm data-[state=inactive]:hover:bg-muted/50"
             >
-              <div className="flex flex-col items-center gap-0.5">
-                <span className="text-2xl lg:text-3xl font-bold">{stats.past}</span>
-                <span className="text-[10px] lg:text-xs font-medium uppercase tracking-wider opacity-80">Past</span>
+              <div className="flex items-center justify-center gap-1.5">
+                <span className="text-lg font-bold">{stats.past}</span>
+                <span className="text-xs font-medium">Past</span>
               </div>
             </TabsTrigger>
           </TabsList>
