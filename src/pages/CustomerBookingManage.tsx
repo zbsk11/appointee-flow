@@ -1,14 +1,13 @@
 import { useState, useEffect, useCallback } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { format, isPast, differenceInMinutes, differenceInHours } from "date-fns";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
+import { format, isPast, differenceInMinutes } from "date-fns";
 import { 
   Calendar, Clock, Check, X, Loader2, ArrowLeft, MapPin, 
   Star, RefreshCw, AlertCircle, CalendarClock, CheckCircle2,
-  Ban, MessageSquare
+  Ban, MessageSquare, PartyPopper
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -58,11 +57,15 @@ interface PendingChange {
   approved_by_business: boolean | null;
 }
 
-type ViewMode = 'details' | 'reschedule' | 'review' | 'pending-reschedule';
+type ViewMode = 'details' | 'reschedule' | 'review' | 'pending-reschedule' | 'review-submitted';
 
 export default function CustomerBookingManage() {
   const { appointmentId, changeId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  
+  // Track if user came from a reschedule approval link
+  const isRescheduleApprovalFlow = !!changeId;
   
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
@@ -70,6 +73,7 @@ export default function CustomerBookingManage() {
   const [pendingChange, setPendingChange] = useState<PendingChange | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('details');
+  const [previousViewMode, setPreviousViewMode] = useState<ViewMode>('details');
   
   // Reschedule state
   const [selectedDateTime, setSelectedDateTime] = useState<Date | null>(null);
@@ -195,21 +199,6 @@ export default function CustomerBookingManage() {
           business: appointmentData.businesses as any,
         });
 
-        // Check for any pending business-initiated reschedule
-        const { data: pendingChanges } = await supabase
-          .from('appointment_changes')
-          .select('*')
-          .eq('appointment_id', appointmentId)
-          .eq('requested_by', 'business')
-          .is('approved_by_customer', null)
-          .order('created_at', { ascending: false })
-          .limit(1);
-
-        if (pendingChanges && pendingChanges.length > 0) {
-          setPendingChange(pendingChanges[0] as PendingChange);
-          setViewMode('pending-reschedule');
-        }
-
         // Check if user has already reviewed
         const { data: reviews } = await supabase
           .from('reviews')
@@ -309,6 +298,40 @@ export default function CustomerBookingManage() {
     return !isPast(new Date(booking.start_at));
   };
 
+  // Handle back navigation
+  const handleBack = () => {
+    if (viewMode === 'reschedule') {
+      // When in reschedule view, go back to where we came from
+      setViewMode(previousViewMode);
+      setSelectedDateTime(null);
+    } else if (viewMode === 'review') {
+      setViewMode('details');
+    } else if (viewMode === 'pending-reschedule') {
+      // From reschedule approval, back should go home since there's nothing else to do
+      navigate('/');
+    } else if (viewMode === 'review-submitted') {
+      navigate('/');
+    } else {
+      // From details view, go home
+      navigate('/');
+    }
+  };
+
+  // Get header title
+  const getHeaderTitle = () => {
+    if (viewMode === 'reschedule') return 'Select New Time';
+    if (viewMode === 'review') return 'Leave a Review';
+    if (viewMode === 'review-submitted') return 'Thank You';
+    if (viewMode === 'pending-reschedule') return 'Reschedule Request';
+    return 'Your Booking';
+  };
+
+  // Get back button label
+  const getBackLabel = () => {
+    if (viewMode === 'reschedule' || viewMode === 'review') return 'Back';
+    return 'Home';
+  };
+
   // Handle reschedule approval (for business-initiated reschedules)
   const handleApproveReschedule = async (useAlternative = false) => {
     if (!pendingChange || !booking) return;
@@ -364,8 +387,8 @@ export default function CustomerBookingManage() {
 
       toast.success("Reschedule approved! Your booking is confirmed.");
       setPendingChange(null);
-      setViewMode('details');
-      loadBookingData();
+      // Navigate to the booking details page
+      navigate(`/booking/${booking.id}`);
     } catch (err) {
       console.error("Error approving reschedule:", err);
       toast.error("Failed to approve reschedule");
@@ -389,8 +412,8 @@ export default function CustomerBookingManage() {
 
       toast.success("Reschedule declined. Your original booking time remains.");
       setPendingChange(null);
-      setViewMode('details');
-      loadBookingData();
+      // Navigate to the booking details page
+      navigate(`/booking/${booking.id}`);
     } catch (err) {
       console.error("Error declining reschedule:", err);
       toast.error("Failed to decline reschedule");
@@ -505,9 +528,8 @@ export default function CustomerBookingManage() {
 
       if (error) throw error;
 
-      toast.success("Thank you! Your review has been submitted for approval.");
       setExistingReview(true);
-      setViewMode('details');
+      setViewMode('review-submitted');
     } catch (err) {
       console.error("Error submitting review:", err);
       toast.error("Failed to submit review");
@@ -564,17 +586,14 @@ export default function CustomerBookingManage() {
         <div className="max-w-2xl mx-auto px-4">
           <div className="flex items-center justify-between h-14">
             <button
-              onClick={() => viewMode !== 'details' ? setViewMode('details') : navigate('/')}
+              onClick={handleBack}
               className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
             >
               <ArrowLeft className="h-5 w-5" />
-              <span>{viewMode !== 'details' ? 'Back' : 'Home'}</span>
+              <span>{getBackLabel()}</span>
             </button>
             <h1 className="text-lg font-semibold">
-              {viewMode === 'reschedule' ? 'Reschedule Booking' : 
-               viewMode === 'review' ? 'Leave a Review' :
-               viewMode === 'pending-reschedule' ? 'Reschedule Request' : 
-               'Your Booking'}
+              {getHeaderTitle()}
             </h1>
             <div className="w-16" />
           </div>
@@ -582,12 +601,48 @@ export default function CustomerBookingManage() {
       </header>
 
       <main className="max-w-2xl mx-auto px-4 py-6 space-y-6">
-        {/* Status Banner */}
+        {/* Review Submitted Thank You */}
+        {viewMode === 'review-submitted' && (
+          <Card className="border-green-200 dark:border-green-800 bg-green-50/50 dark:bg-green-950/20">
+            <CardContent className="p-8 text-center space-y-4">
+              <div className="mx-auto w-16 h-16 bg-green-100 dark:bg-green-900/50 rounded-full flex items-center justify-center">
+                <PartyPopper className="w-8 h-8 text-green-600 dark:text-green-400" />
+              </div>
+              <h2 className="text-2xl font-semibold text-green-800 dark:text-green-200">
+                Thank You!
+              </h2>
+              <p className="text-muted-foreground">
+                Your review has been submitted and is pending approval. Your feedback helps others make informed decisions.
+              </p>
+              <Button onClick={() => navigate('/')} className="mt-4">
+                Return Home
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Status Banner for Pending Reschedule View */}
+        {viewMode === 'pending-reschedule' && (
+          <div className="rounded-xl p-4 flex items-center gap-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
+            <Clock className="w-6 h-6 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+            <div>
+              <p className="font-semibold text-amber-800 dark:text-amber-200">
+                Awaiting Confirmation
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Please approve or decline the proposed reschedule.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Status Banner for Details View */}
         {viewMode === 'details' && (
           <div className={`rounded-xl p-4 flex items-center gap-3 ${
             booking.status === 'confirmed' ? 'bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800' :
             booking.status === 'pending' ? 'bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800' :
             booking.status === 'cancelled' ? 'bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800' :
+            booking.status === 'completed' ? 'bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800' :
             'bg-muted border'
           }`}>
             {booking.status === 'confirmed' ? (
@@ -596,6 +651,8 @@ export default function CustomerBookingManage() {
               <Clock className="w-6 h-6 text-amber-600 dark:text-amber-400 flex-shrink-0" />
             ) : booking.status === 'cancelled' ? (
               <Ban className="w-6 h-6 text-red-600 dark:text-red-400 flex-shrink-0" />
+            ) : booking.status === 'completed' ? (
+              <CheckCircle2 className="w-6 h-6 text-blue-600 dark:text-blue-400 flex-shrink-0" />
             ) : (
               <Calendar className="w-6 h-6 text-muted-foreground flex-shrink-0" />
             )}
@@ -604,9 +661,10 @@ export default function CustomerBookingManage() {
                 booking.status === 'confirmed' ? 'text-green-800 dark:text-green-200' :
                 booking.status === 'pending' ? 'text-amber-800 dark:text-amber-200' :
                 booking.status === 'cancelled' ? 'text-red-800 dark:text-red-200' :
+                booking.status === 'completed' ? 'text-blue-800 dark:text-blue-200' :
                 'text-foreground'
               }`}>
-                {booking.status === 'confirmed' ? 'Booking Confirmed' :
+                {booking.status === 'confirmed' ? 'Confirmed' :
                  booking.status === 'pending' ? 'Awaiting Confirmation' :
                  booking.status === 'cancelled' ? 'Booking Cancelled' :
                  booking.status === 'completed' ? 'Completed' :
@@ -616,6 +674,7 @@ export default function CustomerBookingManage() {
                 {booking.status === 'pending' && 'The business will confirm your booking shortly.'}
                 {booking.status === 'confirmed' && isBookingUpcoming() && 'See you soon!'}
                 {booking.status === 'confirmed' && isBookingPast() && 'We hope you had a great experience!'}
+                {booking.status === 'completed' && 'We hope you enjoyed your visit!'}
               </p>
             </div>
           </div>
@@ -623,7 +682,7 @@ export default function CustomerBookingManage() {
 
         {/* Pending Reschedule View */}
         {viewMode === 'pending-reschedule' && pendingChange && (
-          <Card className="border-amber-200 dark:border-amber-800">
+          <Card>
             <CardHeader className="text-center pb-4">
               <div className="mx-auto w-14 h-14 bg-amber-100 dark:bg-amber-900/50 rounded-full flex items-center justify-center mb-3">
                 <CalendarClock className="w-7 h-7 text-amber-600 dark:text-amber-400" />
@@ -685,7 +744,7 @@ export default function CustomerBookingManage() {
                     className="border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground"
                   >
                     {processing ? <Loader2 className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4 mr-2" />}
-                    Decline
+                    Keep Original
                   </Button>
                   <Button
                     onClick={() => handleApproveReschedule(false)}
@@ -697,7 +756,10 @@ export default function CustomerBookingManage() {
                   </Button>
                 </div>
                 <Button
-                  onClick={() => setViewMode('reschedule')}
+                  onClick={() => {
+                    setPreviousViewMode('pending-reschedule');
+                    setViewMode('reschedule');
+                  }}
                   variant="outline"
                   className="w-full"
                 >
@@ -754,41 +816,71 @@ export default function CustomerBookingManage() {
               </CardContent>
             </Card>
 
-            {/* Action Buttons */}
-            {!isBookingPast() && booking.status !== 'cancelled' && (
+            {/* Action Buttons - Only show for upcoming, non-cancelled, non-completed bookings */}
+            {!isBookingPast() && booking.status !== 'cancelled' && booking.status !== 'completed' && (
               <div className="space-y-3">
-                {canReschedule() && (
-                  <Button
-                    onClick={() => setViewMode('reschedule')}
-                    variant="outline"
-                    className="w-full"
-                    size="lg"
-                  >
-                    <RefreshCw className="w-4 h-4 mr-2" />
-                    Reschedule Booking
-                  </Button>
-                )}
+                <Button
+                  onClick={() => {
+                    setPreviousViewMode('details');
+                    setViewMode('reschedule');
+                  }}
+                  variant="outline"
+                  className="w-full"
+                  size="lg"
+                  disabled={!canReschedule()}
+                >
+                  <RefreshCw className="w-4 h-4 mr-2" />
+                  Reschedule Booking
+                </Button>
 
-                {canCancel() && (
-                  <Button
-                    onClick={handleCancel}
-                    disabled={processing}
-                    variant="outline"
-                    className="w-full border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground"
-                    size="lg"
-                  >
-                    {processing ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <X className="w-4 h-4 mr-2" />}
-                    Cancel Booking
-                  </Button>
-                )}
+                <Button
+                  onClick={handleCancel}
+                  disabled={processing || !canCancel()}
+                  variant="outline"
+                  className="w-full border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground disabled:opacity-50 disabled:cursor-not-allowed"
+                  size="lg"
+                >
+                  {processing ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <X className="w-4 h-4 mr-2" />}
+                  Cancel Booking
+                </Button>
 
-                {!canReschedule() && !canCancel() && (
+                {(!canReschedule() || !canCancel()) && (
                   <div className="bg-muted rounded-lg p-4 text-center">
                     <p className="text-sm text-muted-foreground">
-                      The deadline to reschedule or cancel has passed. Please contact {booking.business.name} directly.
+                      {!canReschedule() && !canCancel() 
+                        ? `The deadline to reschedule or cancel has passed. Please contact ${booking.business.name} directly.`
+                        : !canReschedule() 
+                          ? `The reschedule deadline has passed.`
+                          : `The cancellation deadline has passed.`
+                      }
                     </p>
                   </div>
                 )}
+              </div>
+            )}
+
+            {/* Greyed out buttons for completed bookings */}
+            {(isBookingPast() || booking.status === 'completed') && booking.status !== 'cancelled' && (
+              <div className="space-y-3">
+                <Button
+                  variant="outline"
+                  className="w-full opacity-50 cursor-not-allowed"
+                  size="lg"
+                  disabled
+                >
+                  <RefreshCw className="w-4 h-4 mr-2" />
+                  Reschedule Booking
+                </Button>
+
+                <Button
+                  variant="outline"
+                  className="w-full opacity-50 cursor-not-allowed border-muted text-muted-foreground"
+                  size="lg"
+                  disabled
+                >
+                  <X className="w-4 h-4 mr-2" />
+                  Cancel Booking
+                </Button>
               </div>
             )}
 
@@ -866,7 +958,7 @@ export default function CustomerBookingManage() {
                   </div>
 
                   <Button
-                    onClick={pendingChange ? () => handleApproveReschedule(true) : handleSubmitReschedule}
+                    onClick={previousViewMode === 'pending-reschedule' && pendingChange ? () => handleApproveReschedule(true) : handleSubmitReschedule}
                     disabled={processing}
                     className="w-full"
                     size="lg"
@@ -876,7 +968,7 @@ export default function CustomerBookingManage() {
                     ) : (
                       <Check className="w-4 h-4 mr-2" />
                     )}
-                    {pendingChange ? 'Confirm Alternative Time' : 'Request Reschedule'}
+                    {previousViewMode === 'pending-reschedule' && pendingChange ? 'Confirm Alternative Time' : 'Request Reschedule'}
                   </Button>
                 </div>
               )}
