@@ -53,3 +53,6 @@ verify_jwt = false
 
 [functions.create-portal-booking]
 verify_jwt = true
+
+[functions.cancel-booking]
+verify_jwt = false
