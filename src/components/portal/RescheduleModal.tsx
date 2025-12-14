@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { format, parseISO, isSameDay, addDays, startOfWeek, addMinutes, isBefore, startOfDay, isWithinInterval } from "date-fns";
-import { ChevronLeft, ChevronRight, Check, Loader2, Zap } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ChevronLeft, ChevronRight, Check, Loader2, Zap, X } from "lucide-react";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -421,90 +421,112 @@ export function RescheduleModal({
   const availableSlots = timeSlots.filter(s => s.available);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Reschedule Booking</DialogTitle>
-        </DialogHeader>
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent 
+        side="right" 
+        className="w-full sm:max-w-lg p-0 flex flex-col"
+        style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
+      >
+        {/* Header */}
+        <SheetHeader className="px-6 py-5 border-b bg-muted/30 flex-shrink-0">
+          <div className="flex items-center justify-between">
+            <SheetTitle className="text-xl font-semibold">Reschedule Booking</SheetTitle>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => onOpenChange(false)}
+              className="h-9 w-9 rounded-full"
+            >
+              <X className="h-5 w-5" />
+            </Button>
+          </div>
+        </SheetHeader>
         
         {booking && (
-          <div className="space-y-5">
+          <div className="flex-1 overflow-y-auto px-6 py-6 space-y-8">
             {/* Current Booking Info */}
-            <div className="bg-muted/50 rounded-lg p-3">
-              <Label className="text-xs text-muted-foreground">Current Appointment</Label>
-              <p className="font-medium text-sm">
-                {booking.customers.full_name} - {booking.services.name}
+            <div className="bg-muted/50 rounded-xl p-5 space-y-2">
+              <Label className="text-xs text-muted-foreground uppercase tracking-wide">Current Appointment</Label>
+              <p className="font-semibold text-base">
+                {booking.customers.full_name}
               </p>
               <p className="text-sm text-muted-foreground">
+                {booking.services.name}
+              </p>
+              <p className="text-sm font-medium">
                 {format(parseISO(booking.start_at), "EEEE, MMMM d 'at' h:mm a")}
               </p>
               {originalHadSmartPricing && (
-                <div className="flex items-center gap-1 mt-1 text-xs text-amber-600">
-                  <Zap className="w-3 h-3" />
+                <div className="flex items-center gap-1.5 mt-2 text-xs text-amber-600 dark:text-amber-400">
+                  <Zap className="w-3.5 h-3.5" />
                   <span>Smart pricing slot - only similar slots shown</span>
                 </div>
               )}
             </div>
 
             {/* Date Selection */}
-            <div className="space-y-2">
-              <Label>Select Date</Label>
-              <div className="flex items-center justify-between mb-2">
+            <div className="space-y-4">
+              <Label className="text-sm font-medium">Select Date</Label>
+              <div className="flex items-center justify-between">
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setWeekStart(addDays(weekStart, -7))}
+                  className="h-10 w-10 p-0"
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  <ChevronLeft className="w-5 h-5" />
                 </Button>
-                <span className="text-sm font-medium">
+                <span className="text-sm font-semibold">
                   {format(weekStart, 'MMM d')} - {format(addDays(weekStart, 6), 'MMM d, yyyy')}
                 </span>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setWeekStart(addDays(weekStart, 7))}
+                  className="h-10 w-10 p-0"
                 >
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="w-5 h-5" />
                 </Button>
               </div>
               
-              <div className="grid grid-cols-7 gap-1">
+              <div className="grid grid-cols-7 gap-2">
                 {weekDays.map((day) => (
                   <button
                     key={day.date.toISOString()}
                     onClick={() => !day.isDisabled && setSelectedDate(day.date)}
                     disabled={day.isDisabled}
                     className={cn(
-                      "flex flex-col items-center p-2 rounded-lg border transition-colors",
-                      day.isSelected && "bg-primary text-primary-foreground border-primary",
-                      !day.isSelected && !day.isDisabled && "hover:bg-muted",
-                      day.isDisabled && "opacity-40 cursor-not-allowed",
+                      "flex flex-col items-center py-3 px-1 rounded-xl border-2 transition-all",
+                      day.isSelected && "bg-primary text-primary-foreground border-primary shadow-md",
+                      !day.isSelected && !day.isDisabled && "hover:bg-muted border-border",
+                      day.isDisabled && "opacity-40 cursor-not-allowed border-transparent bg-muted/30",
                       day.isToday && !day.isSelected && "border-primary/50"
                     )}
                   >
-                    <span className="text-[10px] uppercase">{day.dayName}</span>
-                    <span className="text-sm font-semibold">{day.dayNumber}</span>
-                    {day.isClosed && <span className="text-[8px] text-muted-foreground">Closed</span>}
-                    {day.isHoliday && !day.isClosed && <span className="text-[8px] text-muted-foreground">Holiday</span>}
+                    <span className="text-[10px] uppercase font-medium opacity-70">{day.dayName}</span>
+                    <span className="text-base font-bold">{day.dayNumber}</span>
+                    {day.isClosed && <span className="text-[9px] text-muted-foreground mt-0.5">Closed</span>}
+                    {day.isHoliday && !day.isClosed && <span className="text-[9px] text-muted-foreground mt-0.5">Holiday</span>}
                   </button>
                 ))}
               </div>
             </div>
 
             {/* Time Selection */}
-            <div className="space-y-2">
-              <Label>Select Time</Label>
-              <p className="text-xs text-muted-foreground">
-                Duration: {booking.services.duration_min} minutes | Slot interval: {bookingSlotMin} min
-              </p>
+            <div className="space-y-4">
+              <div>
+                <Label className="text-sm font-medium">Select Time</Label>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Duration: {booking.services.duration_min} min • Interval: {bookingSlotMin} min
+                </p>
+              </div>
               
               {loadingSlots ? (
-                <div className="flex items-center justify-center py-8">
-                  <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+                <div className="flex items-center justify-center py-12">
+                  <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
                 </div>
               ) : availableSlots.length > 0 ? (
-                <div className="grid grid-cols-4 gap-2 max-h-[200px] overflow-y-auto p-1">
+                <div className="grid grid-cols-4 gap-2.5 max-h-[280px] overflow-y-auto py-1">
                   {availableSlots.map((slot) => (
                     <Button
                       key={slot.time}
@@ -512,14 +534,14 @@ export function RescheduleModal({
                       size="sm"
                       onClick={() => setSelectedTime(slot.time)}
                       className={cn(
-                        "text-xs h-9 relative",
-                        selectedTime === slot.time && "ring-2 ring-primary"
+                        "text-sm h-11 relative font-medium",
+                        selectedTime === slot.time && "ring-2 ring-primary ring-offset-2"
                       )}
                     >
                       {slot.time}
                       {slot.smartPricing && (
                         <span className={cn(
-                          "absolute -top-1 -right-1 text-[9px] px-1 py-0.5 rounded-full",
+                          "absolute -top-1.5 -right-1.5 text-[9px] px-1.5 py-0.5 rounded-full font-semibold",
                           slot.smartPricing.modifier < 0
                             ? "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300"
                             : "bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300"
@@ -535,7 +557,7 @@ export function RescheduleModal({
                   ))}
                 </div>
               ) : selectedDate ? (
-                <div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg p-3">
+                <div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
                   <p className="text-sm text-amber-900 dark:text-amber-100">
                     No available slots for this day.
                     {originalHadSmartPricing 
@@ -546,44 +568,49 @@ export function RescheduleModal({
                   </p>
                 </div>
               ) : (
-                <p className="text-sm text-muted-foreground text-center py-4">
-                  Select a date to see available times
-                </p>
+                <div className="text-center py-8 text-muted-foreground">
+                  <p className="text-sm">Select a date to see available times</p>
+                </div>
               )}
             </div>
 
             {/* Info Box */}
-            <div className="bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
-              <p className="text-sm text-blue-900 dark:text-blue-100">
+            <div className="bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
+              <p className="text-sm text-blue-900 dark:text-blue-100 leading-relaxed">
                 The customer will receive an email to confirm the new time. The booking will remain pending until they approve.
               </p>
             </div>
-
-            {/* Actions */}
-            <div className="flex gap-2 pt-2">
-              <Button 
-                variant="outline" 
-                className="flex-1"
-                onClick={() => onOpenChange(false)}
-              >
-                Cancel
-              </Button>
-              <Button 
-                className="flex-1"
-                onClick={handleConfirmReschedule}
-                disabled={!selectedTime || isRescheduling}
-              >
-                {isRescheduling ? (
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                ) : (
-                  <Check className="w-4 h-4 mr-2" />
-                )}
-                {isRescheduling ? "Rescheduling..." : "Confirm Reschedule"}
-              </Button>
-            </div>
           </div>
         )}
-      </DialogContent>
-    </Dialog>
+
+        {/* Fixed Footer Actions */}
+        {booking && (
+          <div 
+            className="flex-shrink-0 border-t bg-background px-6 py-5 space-y-3"
+            style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
+          >
+            <Button 
+              className="w-full h-12 text-base font-semibold"
+              onClick={handleConfirmReschedule}
+              disabled={!selectedTime || isRescheduling}
+            >
+              {isRescheduling ? (
+                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+              ) : (
+                <Check className="w-5 h-5 mr-2" />
+              )}
+              {isRescheduling ? "Rescheduling..." : "Confirm Reschedule"}
+            </Button>
+            <Button 
+              variant="ghost" 
+              className="w-full h-11 text-base"
+              onClick={() => onOpenChange(false)}
+            >
+              Cancel
+            </Button>
+          </div>
+        )}
+      </SheetContent>
+    </Sheet>
   );
 }
