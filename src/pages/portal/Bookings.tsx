@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { BookingDetailsDialog } from "@/components/portal/BookingDetailsDialog";
+import { RescheduleModal } from "@/components/portal/RescheduleModal";
 import { 
   DropdownMenu,
   DropdownMenuContent,
@@ -26,7 +27,7 @@ import {
   TableHeader, 
   TableRow 
 } from "@/components/ui/table";
-import { getUserBusiness, getBusinessAppointments, approveAppointment, cancelAppointment, rescheduleAppointment } from "@/lib/portal-queries";
+import { getUserBusiness, getBusinessAppointments, approveAppointment, cancelAppointment, rescheduleAppointment, getBusinessOpeningHours } from "@/lib/portal-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
@@ -44,10 +45,10 @@ export default function Bookings() {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [rescheduleOpen, setRescheduleOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
-  const [newStartDate, setNewStartDate] = useState("");
-  const [newStartTime, setNewStartTime] = useState("");
   const [approvingBookingId, setApprovingBookingId] = useState<string | null>(null);
   const [cancelReason, setCancelReason] = useState("");
+  const [openingHours, setOpeningHours] = useState<Array<{ weekday: number; start_time: string; end_time: string }>>([]);
+  const [isRescheduling, setIsRescheduling] = useState(false);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -106,8 +107,13 @@ export default function Bookings() {
             toast({ title: "No cached data available offline", variant: "destructive" });
           }
         } else {
-          const appointmentsData = await getBusinessAppointments(businessData.id);
+          const [appointmentsData, hoursData] = await Promise.all([
+            getBusinessAppointments(businessData.id),
+            getBusinessOpeningHours(businessData.id)
+          ]);
+          
           setBookings(appointmentsData);
+          setOpeningHours(hoursData as Array<{ weekday: number; start_time: string; end_time: string }>);
 
           // Fetch bookings awaiting customer confirmation (only future bookings)
           const now = new Date();
@@ -197,32 +203,30 @@ export default function Bookings() {
     }
   };
 
-  const handleReschedule = async () => {
-    if (!selectedBooking || !newStartDate || !newStartTime) return;
+  const handleReschedule = async (newStart: string, newEnd: string) => {
+    if (!selectedBooking) return;
     if (!isOnline) {
       toast({ title: "You're offline. Cannot reschedule bookings until you're back online.", variant: "destructive" });
       return;
     }
+    
+    setIsRescheduling(true);
     try {
-      const duration = selectedBooking.services?.duration_min || 60;
-      const newStart = new Date(`${newStartDate}T${newStartTime}`);
-      const newEnd = new Date(newStart.getTime() + duration * 60000);
-      
       await rescheduleAppointment(
         selectedBooking.id,
-        newStart.toISOString(),
-        newEnd.toISOString(),
+        newStart,
+        newEnd,
         business.id
       );
       
       toast({ title: "Booking rescheduled successfully" });
       setRescheduleOpen(false);
-      setNewStartDate("");
-      setNewStartTime("");
       loadData();
     } catch (error) {
       console.error('Error rescheduling booking:', error);
       toast({ title: "Failed to reschedule booking", variant: "destructive" });
+    } finally {
+      setIsRescheduling(false);
     }
   };
 
@@ -1056,55 +1060,18 @@ export default function Bookings() {
         canReschedule={selectedBooking?.status !== 'cancelled' && selectedBooking?.status !== 'completed' && selectedBooking && new Date(selectedBooking.start_at) >= new Date()}
       />
 
-      {/* Reschedule Dialog */}
-      <Dialog open={rescheduleOpen} onOpenChange={setRescheduleOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Reschedule Booking</DialogTitle>
-            <DialogDescription>
-              Change the date and time for this booking
-            </DialogDescription>
-          </DialogHeader>
-          {selectedBooking && (
-            <div className="space-y-4">
-              <div>
-                <Label className="text-muted-foreground">Current Appointment</Label>
-                <p className="text-sm">
-                  {new Date(selectedBooking.start_at).toLocaleDateString()} at{' '}
-                  {new Date(selectedBooking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                </p>
-              </div>
-              <div>
-                <Label htmlFor="new-date">New Date</Label>
-                <Input
-                  id="new-date"
-                  type="date"
-                  value={newStartDate}
-                  onChange={(e) => setNewStartDate(e.target.value)}
-                  min={new Date().toISOString().split('T')[0]}
-                />
-              </div>
-              <div>
-                <Label htmlFor="new-time">New Time</Label>
-                <Input
-                  id="new-time"
-                  type="time"
-                  value={newStartTime}
-                  onChange={(e) => setNewStartTime(e.target.value)}
-                />
-              </div>
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => setRescheduleOpen(false)}>
-                  Cancel
-                </Button>
-                <Button onClick={handleReschedule} disabled={!newStartDate || !newStartTime}>
-                  Reschedule
-                </Button>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      {/* Reschedule Modal */}
+      <RescheduleModal
+        open={rescheduleOpen}
+        onOpenChange={setRescheduleOpen}
+        booking={selectedBooking}
+        businessId={business?.id || ''}
+        bookingSlotMin={business?.booking_slot_min || 15}
+        openingHours={openingHours}
+        appointments={bookings}
+        onReschedule={handleReschedule}
+        isRescheduling={isRescheduling}
+      />
 
       {/* Cancel Dialog */}
       <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
