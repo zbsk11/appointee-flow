@@ -433,31 +433,45 @@ export default function Bookings() {
                                     </div>
                                   </div>
 
-                                  <div className="flex gap-2 pt-2 border-t border-border/50">
-                                    {booking.customers?.phone && (
-                                      <Button 
-                                        variant="outline" 
-                                        size="sm"
-                                        className="flex-1 h-8 text-xs"
-                                        asChild
-                                      >
-                                        <a href={`tel:${booking.customers.phone}`} className="flex items-center gap-1">
-                                          <Phone className="w-3 h-3" />
-                                          <span>Call</span>
-                                        </a>
-                                      </Button>
-                                    )}
-                                    {!isPast && (
-                                      <Button 
-                                        variant="default" 
-                                        size="sm"
-                                        className="flex-1 h-8 text-xs"
-                                        onClick={() => handleApprove(booking.id)}
-                                      >
-                                        <Check className="w-3 h-3 mr-1" />
-                                        Approve
-                                      </Button>
-                                    )}
+                                  <div className="space-y-2 pt-2 border-t border-border/50">
+                                    <div className="flex gap-2">
+                                      {booking.customers?.phone && (
+                                        <Button 
+                                          variant="outline" 
+                                          size="sm"
+                                          className="flex-1 h-8 text-xs"
+                                          asChild
+                                        >
+                                          <a href={`tel:${booking.customers.phone}`} className="flex items-center gap-1">
+                                            <Phone className="w-3 h-3" />
+                                            <span>Call</span>
+                                          </a>
+                                        </Button>
+                                      )}
+                                      {!isPast && (
+                                        <Button 
+                                          variant="default" 
+                                          size="sm"
+                                          className="flex-1 h-8 text-xs"
+                                          onClick={() => handleApprove(booking.id)}
+                                        >
+                                          <Check className="w-3 h-3 mr-1" />
+                                          Approve
+                                        </Button>
+                                      )}
+                                    </div>
+                                    <Button 
+                                      variant="ghost" 
+                                      size="sm"
+                                      className="w-full h-8 text-xs text-muted-foreground hover:text-foreground"
+                                      onClick={() => {
+                                        const bookingDate = new Date(booking.start_at);
+                                        navigate(`/portal/calendar?view=week&date=${bookingDate.toISOString().split('T')[0]}`);
+                                      }}
+                                    >
+                                      <Calendar className="w-3 h-3 mr-1" />
+                                      View on Calendar
+                                    </Button>
                                   </div>
                                 </div>
 
@@ -493,6 +507,16 @@ export default function Bookings() {
                                   </div>
 
                                   <div className="flex items-center gap-2">
+                                    <Button 
+                                      variant="ghost" 
+                                      size="sm"
+                                      onClick={() => {
+                                        const bookingDate = new Date(booking.start_at);
+                                        navigate(`/portal/calendar?view=week&date=${bookingDate.toISOString().split('T')[0]}`);
+                                      }}
+                                    >
+                                      <Calendar className="w-4 h-4" />
+                                    </Button>
                                     {booking.customers?.phone && (
                                       <Button 
                                         variant="outline" 

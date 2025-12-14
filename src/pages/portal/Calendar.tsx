@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useSearchParams } from "react-router-dom";
 import { format, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, addDays, subDays, startOfMonth, endOfMonth, eachWeekOfInterval, addMonths, subMonths, addWeeks, subWeeks, addMinutes, isToday, isSameMonth, parseISO, isWithinInterval } from "date-fns";
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, Plus, Check, Edit, RefreshCw, Radio, X, Phone, Coffee } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -53,8 +54,14 @@ interface Appointment {
 }
 
 export default function Calendar() {
-  const [currentDate, setCurrentDate] = useState(new Date());
-  const [view, setView] = useState<ViewType>("week");
+  const [searchParams] = useSearchParams();
+  
+  // Initialize from URL params
+  const initialDate = searchParams.get('date') ? parseISO(searchParams.get('date')!) : new Date();
+  const initialView = (searchParams.get('view') as ViewType) || "week";
+  
+  const [currentDate, setCurrentDate] = useState(initialDate);
+  const [view, setView] = useState<ViewType>(initialView);
   const [selectedBooking, setSelectedBooking] = useState<Appointment | null>(null);
   const [showBookingDetails, setShowBookingDetails] = useState(false);
   const [showBookingDialog, setShowBookingDialog] = useState(false);
