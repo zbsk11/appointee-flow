@@ -270,11 +270,13 @@ export default function Bookings() {
 
       switch (activeTab) {
         case "today":
-          return bookingDate >= startOfToday && bookingDate <= endOfToday;
+          return bookingDate >= startOfToday && bookingDate <= endOfToday && booking.status !== "cancelled";
         case "upcoming":
           return bookingDate > endOfToday && booking.status !== "cancelled" && booking.status !== "completed";
         case "past":
-          return bookingDate < startOfToday || booking.status === "completed";
+          return (bookingDate < startOfToday || booking.status === "completed") && booking.status !== "cancelled";
+        case "cancelled":
+          return booking.status === "cancelled";
         default:
           return true;
       }
@@ -289,7 +291,7 @@ export default function Bookings() {
       const now = new Date();
       const startOfToday = new Date(now.setHours(0, 0, 0, 0));
       const endOfToday = new Date(now.setHours(23, 59, 59, 999));
-      return bookingDate >= startOfToday && bookingDate <= endOfToday;
+      return bookingDate >= startOfToday && bookingDate <= endOfToday && b.status !== "cancelled";
     }).length,
     upcoming: bookings.filter(b => {
       const bookingDate = new Date(b.start_at);
@@ -301,8 +303,9 @@ export default function Bookings() {
       const bookingDate = new Date(b.start_at);
       const now = new Date();
       const startOfToday = new Date(now.setHours(0, 0, 0, 0));
-      return bookingDate < startOfToday || b.status === "completed";
-    }).length
+      return (bookingDate < startOfToday || b.status === "completed") && b.status !== "cancelled";
+    }).length,
+    cancelled: bookings.filter(b => b.status === "cancelled").length
   };
 
   if (loading) {
@@ -382,10 +385,17 @@ export default function Bookings() {
             <span className="font-semibold">{stats.past}</span>
             <span>Past</span>
           </TabsTrigger>
+          <TabsTrigger 
+            value="cancelled" 
+            className="inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+          >
+            <span className="font-semibold">{stats.cancelled}</span>
+            <span>Cancelled</span>
+          </TabsTrigger>
         </TabsList>
 
-        {/* Today, Upcoming, Past Tabs */}
-        {["today", "upcoming", "past"].map(tab => (
+        {/* Today, Upcoming, Past, Cancelled Tabs */}
+        {["today", "upcoming", "past", "cancelled"].map(tab => (
           <TabsContent key={tab} value={tab} className="mt-6">
             {/* Show approval sections for today and upcoming tabs */}
             {(tab === "today" || tab === "upcoming") && (

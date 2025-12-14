@@ -359,6 +359,7 @@ export default function Calendar() {
     const hasFullPayment = appointment.payments?.some(p => p.status === 'succeeded' && p.kind === 'full');
     const hasDepositPayment = appointment.payments?.some(p => p.status === 'succeeded' && p.kind === 'deposit');
     
+    if (appointment.status === "cancelled") return "bg-gradient-to-br from-red-100 to-red-200 dark:from-red-900 dark:to-red-800 text-red-900 dark:text-red-100 border-red-300 dark:border-red-700 opacity-70";
     if (hasFullPayment) return "bg-gradient-to-br from-emerald-100 to-emerald-200 dark:from-emerald-900 dark:to-emerald-800 text-emerald-900 dark:text-emerald-100 border-emerald-300 dark:border-emerald-700";
     if (hasDepositPayment) return "bg-gradient-to-br from-blue-100 to-blue-200 dark:from-blue-900 dark:to-blue-800 text-blue-900 dark:text-blue-100 border-blue-300 dark:border-blue-700";
     if (appointment.status === "pending") return "bg-gradient-to-br from-amber-100 to-amber-200 dark:from-amber-900 dark:to-amber-800 text-amber-900 dark:text-amber-100 border-amber-400 dark:border-amber-600";
@@ -375,6 +376,7 @@ export default function Calendar() {
     const hasFullPayment = appointment.payments?.some(p => p.status === 'succeeded' && p.kind === 'full');
     const hasDepositPayment = appointment.payments?.some(p => p.status === 'succeeded' && p.kind === 'deposit');
     
+    if (appointment.status === "cancelled") return "Cancelled";
     if (hasFullPayment) return "Paid in Full";
     if (hasDepositPayment) return "Deposit Paid";
     if (appointment.status === "pending") return "Pending";
@@ -387,6 +389,7 @@ export default function Calendar() {
     const hasFullPayment = appointment.payments?.some(p => p.status === 'succeeded' && p.kind === 'full');
     const hasDepositPayment = appointment.payments?.some(p => p.status === 'succeeded' && p.kind === 'deposit');
     
+    if (appointment.status === "cancelled") return "bg-red-50 dark:bg-red-950 border-b border-red-200 dark:border-red-800";
     if (hasFullPayment) return "bg-emerald-50 dark:bg-emerald-950 border-b border-emerald-200 dark:border-emerald-800";
     if (hasDepositPayment) return "bg-blue-50 dark:bg-blue-950 border-b border-blue-200 dark:border-blue-800";
     if (appointment.status === "pending") return "bg-amber-50 dark:bg-amber-950 border-b border-amber-200 dark:border-amber-800";
@@ -1255,6 +1258,10 @@ export default function Calendar() {
             <div className="flex items-center gap-1">
               <div className="w-3 h-3 lg:w-4 lg:h-4 rounded bg-gradient-to-br from-purple-100 to-purple-200 border border-purple-300"></div>
               <span className="font-medium">Confirmed</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <div className="w-3 h-3 lg:w-4 lg:h-4 rounded bg-gradient-to-br from-red-100 to-red-200 border border-red-300 opacity-70"></div>
+              <span className="font-medium">Cancelled</span>
             </div>
           </div>
         </div>

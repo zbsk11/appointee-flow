@@ -108,15 +108,10 @@ export default function CustomerBookingManage() {
           return;
         }
 
-        // Check if already processed
-        if (changeRecord.approved_by_customer === true) {
-          setError("This reschedule has already been approved");
-          setLoading(false);
-          return;
-        }
-        if (changeRecord.approved_by_customer === false) {
-          setError("This reschedule has already been declined");
-          setLoading(false);
+        // Check if already processed - redirect to booking review page instead of showing error
+        if (changeRecord.approved_by_customer === true || changeRecord.approved_by_customer === false) {
+          // Redirect to the booking review page
+          navigate(`/booking/${changeRecord.appointment_id}`, { replace: true });
           return;
         }
 
@@ -397,12 +392,20 @@ export default function CustomerBookingManage() {
     }
   };
 
-  const handleDeclineReschedule = async () => {
+  const handleCancelFromReschedule = async () => {
     if (!pendingChange || !booking) return;
     
     setProcessing(true);
     try {
-      // Revert to original times (which are still on the appointment since business only proposed)
+      // Cancel the booking completely
+      const { error: updateError } = await supabase
+        .from('appointments')
+        .update({ status: 'cancelled' })
+        .eq('id', booking.id);
+
+      if (updateError) throw updateError;
+
+      // Mark change as declined
       const { error: changeError } = await supabase
         .from('appointment_changes')
         .update({ approved_by_customer: false })
@@ -410,13 +413,30 @@ export default function CustomerBookingManage() {
 
       if (changeError) throw changeError;
 
-      toast.success("Reschedule declined. Your original booking time remains.");
+      // Send cancellation email
+      try {
+        await supabase.functions.invoke('send-booking-cancellation', {
+          body: {
+            email: booking.customer.email,
+            customerName: booking.customer.full_name,
+            businessName: booking.business.name,
+            serviceName: booking.service.name,
+            dateTime: booking.start_at,
+            cancelledBy: 'customer',
+            reason: 'Customer declined reschedule and cancelled booking'
+          }
+        });
+      } catch (e) {
+        console.error('Error sending cancellation email:', e);
+      }
+
+      toast.success("Booking cancelled successfully");
       setPendingChange(null);
-      // Navigate to the booking details page
+      // Navigate to the booking details page showing cancelled status
       navigate(`/booking/${booking.id}`);
     } catch (err) {
-      console.error("Error declining reschedule:", err);
-      toast.error("Failed to decline reschedule");
+      console.error("Error cancelling booking:", err);
+      toast.error("Failed to cancel booking");
     } finally {
       setProcessing(false);
     }
@@ -738,13 +758,13 @@ export default function CustomerBookingManage() {
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <Button
-                    onClick={handleDeclineReschedule}
+                    onClick={handleCancelFromReschedule}
                     disabled={processing}
                     variant="outline"
                     className="border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground"
                   >
                     {processing ? <Loader2 className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4 mr-2" />}
-                    Keep Original
+                    Cancel Booking
                   </Button>
                   <Button
                     onClick={() => handleApproveReschedule(false)}
