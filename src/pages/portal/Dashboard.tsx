@@ -13,7 +13,10 @@ import {
   ArrowUpRight,
   Sparkles,
   RefreshCw,
-  Radio
+  Radio,
+  ChevronLeft,
+  ChevronRight,
+  Clock
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -31,6 +34,7 @@ export default function Dashboard() {
   const [copied, setCopied] = useState(false);
   const [statsPeriod, setStatsPeriod] = useState<'weekly' | 'monthly'>('weekly');
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [activeStatCard, setActiveStatCard] = useState(0);
 
   const loadDashboardData = async () => {
     try {
@@ -365,70 +369,106 @@ export default function Dashboard() {
           )}
         </div>
 
-        {/* Performance Stats */}
-        <div>
-          {/* Toggle Tabs - Pill Style */}
-          <div className="flex items-center justify-center mb-4 md:mb-6">
-            <div className="inline-flex items-center gap-2 p-1 bg-muted/50 rounded-full">
+        {/* Performance Stats Section */}
+        <div className="mt-6 md:mt-8">
+          {/* Section Header */}
+          <div className="flex items-center justify-between mb-4 md:mb-6">
+            <div>
+              <h2 className="text-base md:text-lg font-semibold text-foreground">Performance</h2>
+              <p className="text-[10px] md:text-xs text-muted-foreground">Your business analytics at a glance</p>
+            </div>
+            
+            {/* Period Toggle - Right side */}
+            <div className="inline-flex items-center gap-1 p-1 bg-muted/50 rounded-full">
               <button
                 onClick={() => setStatsPeriod('weekly')}
-                className={`flex items-center gap-1.5 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-medium transition-all ${
+                className={`px-3 py-1.5 rounded-full text-[10px] md:text-xs font-medium transition-all ${
                   statsPeriod === 'weekly'
                     ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                <TrendingUp className="w-3.5 h-3.5" />
                 Weekly
               </button>
               <button
                 onClick={() => setStatsPeriod('monthly')}
-                className={`flex items-center gap-1.5 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-medium transition-all ${
+                className={`px-3 py-1.5 rounded-full text-[10px] md:text-xs font-medium transition-all ${
                   statsPeriod === 'monthly'
                     ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                <Calendar className="w-3.5 h-3.5" />
                 Monthly
               </button>
             </div>
           </div>
 
-          {/* Stats Cards - Clean Design */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+          {/* Mobile Card Navigation */}
+          <div className="md:hidden mb-3">
+            <div className="flex items-center justify-between">
+              <button
+                onClick={() => setActiveStatCard(prev => prev === 0 ? 2 : prev - 1)}
+                className="p-2 rounded-full bg-muted/50 hover:bg-muted transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4 text-muted-foreground" />
+              </button>
+              
+              <div className="flex items-center gap-2">
+                {['Bookings', 'Revenue', 'Clients'].map((label, idx) => (
+                  <button
+                    key={label}
+                    onClick={() => setActiveStatCard(idx)}
+                    className={`px-3 py-1 rounded-full text-[10px] font-medium transition-all ${
+                      activeStatCard === idx
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              
+              <button
+                onClick={() => setActiveStatCard(prev => prev === 2 ? 0 : prev + 1)}
+                className="p-2 rounded-full bg-muted/50 hover:bg-muted transition-colors"
+              >
+                <ChevronRight className="w-4 h-4 text-muted-foreground" />
+              </button>
+            </div>
+          </div>
+
+          {/* Stats Cards - Desktop: 3 columns, Mobile: 1 at a time */}
+          <div className="hidden md:grid md:grid-cols-3 gap-4">
             {/* Booking Insights Card */}
-            <div className="bg-card border border-border rounded-xl md:rounded-2xl p-4 md:p-6">
-              {/* Title and Description - No Icon */}
-              <div className="mb-4 md:mb-6">
-                <h3 className="text-sm md:text-base font-semibold text-foreground">Booking insights</h3>
-                <p className="text-[10px] md:text-xs text-muted-foreground">Track your booking performance over time.</p>
+            <div className="bg-card border border-border rounded-2xl p-6">
+              <div className="mb-6">
+                <h3 className="text-base font-semibold text-foreground">Booking insights</h3>
+                <p className="text-xs text-muted-foreground">Track your booking performance.</p>
               </div>
 
-              {/* Main Metric */}
-              <div className="flex items-center justify-between mb-4 md:mb-6">
+              <div className="flex items-center justify-between mb-6">
                 <div>
-                  <p className="text-[10px] md:text-xs text-muted-foreground mb-1">Total Bookings</p>
+                  <p className="text-xs text-muted-foreground mb-1">Total Bookings</p>
                   <div className="flex items-baseline gap-2">
-                    <span className="text-2xl md:text-4xl font-bold text-foreground">{stats?.totalBookings || 0}</span>
-                    <span className={`text-xs md:text-sm font-medium ${mockWeeklyChange >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
-                      {mockWeeklyChange >= 0 ? '+' : ''}{mockWeeklyChange}% vs last {statsPeriod === 'weekly' ? 'week' : 'month'}
+                    <span className="text-3xl font-bold text-foreground">{stats?.totalBookings || 0}</span>
+                    <span className={`text-sm font-medium ${mockWeeklyChange >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+                      {mockWeeklyChange >= 0 ? '+' : ''}{mockWeeklyChange}%
                     </span>
                   </div>
                 </div>
-                <Button variant="outline" size="sm" className="text-xs h-7 md:h-8" onClick={() => navigate("/portal/bookings")}>
+                <Button variant="outline" size="sm" className="text-xs h-8" onClick={() => navigate("/portal/bookings")}>
                   Details
                 </Button>
               </div>
 
-              {/* Progress Bar with Gaps */}
-              <div className="mb-4 md:mb-6">
-                <div className="h-2 md:h-3 rounded-full flex gap-1">
+              <div className="mb-6">
+                <div className="h-3 rounded-full flex gap-1">
                   <div className="bg-purple-200 dark:bg-purple-400 h-full rounded-full" style={{ width: '45%' }} />
                   <div className="bg-amber-200 dark:bg-amber-400 h-full rounded-full" style={{ width: '30%' }} />
                   <div className="bg-emerald-200 dark:bg-emerald-400 h-full rounded-full" style={{ width: '25%' }} />
                 </div>
-                <div className="flex items-center gap-4 mt-2 md:mt-3 text-[10px] md:text-xs">
+                <div className="flex items-center gap-4 mt-3 text-xs">
                   <div className="flex items-center gap-1.5">
                     <div className="w-2 h-2 rounded-full bg-purple-200 dark:bg-purple-400" />
                     <span className="text-muted-foreground">Confirmed</span>
@@ -444,106 +484,267 @@ export default function Dashboard() {
                 </div>
               </div>
 
-              {/* Separator below legend */}
-              <div className="border-t border-border pt-4 md:pt-6">
-                {/* Breakdown Table */}
-                <div className="space-y-2 md:space-y-3">
-                  <div className="flex items-center justify-between text-xs md:text-sm">
-                    <span className="text-muted-foreground">New Clients</span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-foreground">{stats?.newCustomers || 0}</span>
-                      <span className="text-emerald-600 dark:text-emerald-400 text-[10px] md:text-xs">↑ +5.2%</span>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between text-xs md:text-sm">
-                    <span className="text-muted-foreground">Repeat Clients</span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-foreground">{Math.max(0, (stats?.totalBookings || 0) - (stats?.newCustomers || 0))}</span>
-                      <span className="text-emerald-600 dark:text-emerald-400 text-[10px] md:text-xs">↑ +3.8%</span>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between text-xs md:text-sm">
-                    <span className="text-muted-foreground">Completion Rate</span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-foreground">94%</span>
-                      <span className="text-emerald-600 dark:text-emerald-400 text-[10px] md:text-xs">↑ +4.5%</span>
-                    </div>
+              <div className="border-t border-border pt-6 space-y-3">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Completion Rate</span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-foreground">94%</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 text-xs">↑ +4.5%</span>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Revenue Card */}
-            <div className="bg-card border border-border rounded-xl md:rounded-2xl p-4 md:p-6">
-              {/* Title and Description - No Icon */}
-              <div className="mb-4 md:mb-6">
-                <h3 className="text-sm md:text-base font-semibold text-foreground">Revenue breakdown</h3>
-                <p className="text-[10px] md:text-xs text-muted-foreground">Track earnings and growth trends.</p>
+            <div className="bg-card border border-border rounded-2xl p-6">
+              <div className="mb-6">
+                <h3 className="text-base font-semibold text-foreground">Revenue breakdown</h3>
+                <p className="text-xs text-muted-foreground">Track earnings and growth.</p>
               </div>
 
-              {/* Main Metric */}
-              <div className="flex items-center justify-between mb-4 md:mb-6">
+              <div className="flex items-center justify-between mb-6">
                 <div>
-                  <p className="text-[10px] md:text-xs text-muted-foreground mb-1">Total Revenue</p>
+                  <p className="text-xs text-muted-foreground mb-1">Total Revenue</p>
                   <div className="flex items-baseline gap-2">
-                    <span className="text-2xl md:text-4xl font-bold text-foreground">£{stats?.revenue.toFixed(0) || '0'}</span>
-                    <span className={`text-xs md:text-sm font-medium ${mockMonthlyChange >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+                    <span className="text-3xl font-bold text-foreground">£{stats?.revenue.toFixed(0) || '0'}</span>
+                    <span className={`text-sm font-medium ${mockMonthlyChange >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
                       {mockMonthlyChange >= 0 ? '+' : ''}{mockMonthlyChange}%
                     </span>
                   </div>
                 </div>
-                <Button variant="outline" size="sm" className="text-xs h-7 md:h-8" onClick={() => navigate("/portal/payments")}>
+                <Button variant="outline" size="sm" className="text-xs h-8" onClick={() => navigate("/portal/payments")}>
                   Report
                 </Button>
               </div>
 
-              {/* Revenue Breakdown by Source with Gaps */}
-              <div className="grid grid-cols-3 gap-2 md:gap-4 mb-4 md:mb-6">
+              <div className="grid grid-cols-3 gap-4 mb-6">
                 <div className="text-center">
-                  <p className="text-lg md:text-2xl font-bold text-foreground">65%</p>
-                  <p className="text-[10px] md:text-xs text-muted-foreground">Services</p>
+                  <p className="text-2xl font-bold text-foreground">65%</p>
+                  <p className="text-xs text-muted-foreground">Services</p>
                   <div className="h-1.5 bg-blue-200 dark:bg-blue-400 rounded-full mt-1.5" />
                 </div>
                 <div className="text-center">
-                  <p className="text-lg md:text-2xl font-bold text-foreground">23%</p>
-                  <p className="text-[10px] md:text-xs text-muted-foreground">Add-ons</p>
+                  <p className="text-2xl font-bold text-foreground">23%</p>
+                  <p className="text-xs text-muted-foreground">Add-ons</p>
                   <div className="h-1.5 bg-amber-200 dark:bg-amber-400 rounded-full mt-1.5" />
                 </div>
                 <div className="text-center">
-                  <p className="text-lg md:text-2xl font-bold text-foreground">12%</p>
-                  <p className="text-[10px] md:text-xs text-muted-foreground">Tips</p>
+                  <p className="text-2xl font-bold text-foreground">12%</p>
+                  <p className="text-xs text-muted-foreground">Tips</p>
                   <div className="h-1.5 bg-emerald-200 dark:bg-emerald-400 rounded-full mt-1.5" />
                 </div>
               </div>
 
-              {/* Separator below metrics */}
-              <div className="border-t border-border pt-4 md:pt-6">
-                {/* Revenue Metrics */}
-                <div className="space-y-2 md:space-y-3">
-                  <div className="flex items-center justify-between text-xs md:text-sm">
-                    <span className="text-muted-foreground">Avg. per booking</span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-foreground">£{stats?.totalBookings ? (stats.revenue / stats.totalBookings).toFixed(2) : '0.00'}</span>
-                      <span className="text-emerald-600 dark:text-emerald-400 text-[10px] md:text-xs">↑ +2.1%</span>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between text-xs md:text-sm">
-                    <span className="text-muted-foreground">Best day</span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-foreground">Saturday</span>
-                      <span className="text-muted-foreground text-[10px] md:text-xs">38% of total</span>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between text-xs md:text-sm">
-                    <span className="text-muted-foreground">Repeat client value</span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-foreground">£{((stats?.revenue || 0) * 0.72).toFixed(0)}</span>
-                      <span className="text-emerald-600 dark:text-emerald-400 text-[10px] md:text-xs">72%</span>
-                    </div>
+              <div className="border-t border-border pt-6 space-y-3">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Avg. per booking</span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-foreground">£{stats?.totalBookings ? (stats.revenue / stats.totalBookings).toFixed(2) : '0.00'}</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 text-xs">↑ +2.1%</span>
                   </div>
                 </div>
               </div>
             </div>
+
+            {/* Client Insights Card */}
+            <div className="bg-card border border-border rounded-2xl p-6">
+              <div className="mb-6">
+                <h3 className="text-base font-semibold text-foreground">Client insights</h3>
+                <p className="text-xs text-muted-foreground">Understand your customer base.</p>
+              </div>
+
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <p className="text-xs text-muted-foreground mb-1">Total Clients</p>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-3xl font-bold text-foreground">{stats?.newCustomers || 0}</span>
+                    <span className="text-sm font-medium text-emerald-600 dark:text-emerald-400">+8.3%</span>
+                  </div>
+                </div>
+                <Button variant="outline" size="sm" className="text-xs h-8" onClick={() => navigate("/portal/bookings")}>
+                  View
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 mb-6">
+                <div className="text-center p-3 bg-muted/30 rounded-xl">
+                  <p className="text-2xl font-bold text-foreground">{stats?.newCustomers || 0}</p>
+                  <p className="text-xs text-muted-foreground">New</p>
+                  <div className="h-1.5 bg-blue-200 dark:bg-blue-400 rounded-full mt-1.5" />
+                </div>
+                <div className="text-center p-3 bg-muted/30 rounded-xl">
+                  <p className="text-2xl font-bold text-foreground">{Math.max(0, (stats?.totalBookings || 0) - (stats?.newCustomers || 0))}</p>
+                  <p className="text-xs text-muted-foreground">Returning</p>
+                  <div className="h-1.5 bg-purple-200 dark:bg-purple-400 rounded-full mt-1.5" />
+                </div>
+              </div>
+
+              <div className="border-t border-border pt-6 space-y-3">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Retention rate</span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-foreground">72%</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 text-xs">↑ +3.2%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Mobile: Single Card View */}
+          <div className="md:hidden">
+            {activeStatCard === 0 && (
+              <div className="bg-card border border-border rounded-xl p-4 animate-fade-in">
+                <div className="mb-4">
+                  <h3 className="text-sm font-semibold text-foreground">Booking insights</h3>
+                  <p className="text-[10px] text-muted-foreground">Track your booking performance.</p>
+                </div>
+
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <p className="text-[10px] text-muted-foreground mb-1">Total Bookings</p>
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-2xl font-bold text-foreground">{stats?.totalBookings || 0}</span>
+                      <span className={`text-xs font-medium ${mockWeeklyChange >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+                        {mockWeeklyChange >= 0 ? '+' : ''}{mockWeeklyChange}%
+                      </span>
+                    </div>
+                  </div>
+                  <Button variant="outline" size="sm" className="text-xs h-7" onClick={() => navigate("/portal/bookings")}>
+                    Details
+                  </Button>
+                </div>
+
+                <div className="mb-4">
+                  <div className="h-2 rounded-full flex gap-1">
+                    <div className="bg-purple-200 dark:bg-purple-400 h-full rounded-full" style={{ width: '45%' }} />
+                    <div className="bg-amber-200 dark:bg-amber-400 h-full rounded-full" style={{ width: '30%' }} />
+                    <div className="bg-emerald-200 dark:bg-emerald-400 h-full rounded-full" style={{ width: '25%' }} />
+                  </div>
+                  <div className="flex items-center gap-3 mt-2 text-[10px]">
+                    <div className="flex items-center gap-1">
+                      <div className="w-2 h-2 rounded-full bg-purple-200 dark:bg-purple-400" />
+                      <span className="text-muted-foreground">Confirmed</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <div className="w-2 h-2 rounded-full bg-amber-200 dark:bg-amber-400" />
+                      <span className="text-muted-foreground">Pending</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <div className="w-2 h-2 rounded-full bg-emerald-200 dark:bg-emerald-400" />
+                      <span className="text-muted-foreground">Completed</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="border-t border-border pt-4 space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">Completion Rate</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-foreground">94%</span>
+                      <span className="text-emerald-600 dark:text-emerald-400 text-[10px]">↑ +4.5%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeStatCard === 1 && (
+              <div className="bg-card border border-border rounded-xl p-4 animate-fade-in">
+                <div className="mb-4">
+                  <h3 className="text-sm font-semibold text-foreground">Revenue breakdown</h3>
+                  <p className="text-[10px] text-muted-foreground">Track earnings and growth.</p>
+                </div>
+
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <p className="text-[10px] text-muted-foreground mb-1">Total Revenue</p>
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-2xl font-bold text-foreground">£{stats?.revenue.toFixed(0) || '0'}</span>
+                      <span className={`text-xs font-medium ${mockMonthlyChange >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+                        {mockMonthlyChange >= 0 ? '+' : ''}{mockMonthlyChange}%
+                      </span>
+                    </div>
+                  </div>
+                  <Button variant="outline" size="sm" className="text-xs h-7" onClick={() => navigate("/portal/payments")}>
+                    Report
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 mb-4">
+                  <div className="text-center">
+                    <p className="text-lg font-bold text-foreground">65%</p>
+                    <p className="text-[10px] text-muted-foreground">Services</p>
+                    <div className="h-1.5 bg-blue-200 dark:bg-blue-400 rounded-full mt-1" />
+                  </div>
+                  <div className="text-center">
+                    <p className="text-lg font-bold text-foreground">23%</p>
+                    <p className="text-[10px] text-muted-foreground">Add-ons</p>
+                    <div className="h-1.5 bg-amber-200 dark:bg-amber-400 rounded-full mt-1" />
+                  </div>
+                  <div className="text-center">
+                    <p className="text-lg font-bold text-foreground">12%</p>
+                    <p className="text-[10px] text-muted-foreground">Tips</p>
+                    <div className="h-1.5 bg-emerald-200 dark:bg-emerald-400 rounded-full mt-1" />
+                  </div>
+                </div>
+
+                <div className="border-t border-border pt-4 space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">Avg. per booking</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-foreground">£{stats?.totalBookings ? (stats.revenue / stats.totalBookings).toFixed(2) : '0.00'}</span>
+                      <span className="text-emerald-600 dark:text-emerald-400 text-[10px]">↑ +2.1%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeStatCard === 2 && (
+              <div className="bg-card border border-border rounded-xl p-4 animate-fade-in">
+                <div className="mb-4">
+                  <h3 className="text-sm font-semibold text-foreground">Client insights</h3>
+                  <p className="text-[10px] text-muted-foreground">Understand your customer base.</p>
+                </div>
+
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <p className="text-[10px] text-muted-foreground mb-1">Total Clients</p>
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-2xl font-bold text-foreground">{stats?.newCustomers || 0}</span>
+                      <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">+8.3%</span>
+                    </div>
+                  </div>
+                  <Button variant="outline" size="sm" className="text-xs h-7" onClick={() => navigate("/portal/bookings")}>
+                    View
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  <div className="text-center p-3 bg-muted/30 rounded-lg">
+                    <p className="text-xl font-bold text-foreground">{stats?.newCustomers || 0}</p>
+                    <p className="text-[10px] text-muted-foreground">New</p>
+                    <div className="h-1.5 bg-blue-200 dark:bg-blue-400 rounded-full mt-1" />
+                  </div>
+                  <div className="text-center p-3 bg-muted/30 rounded-lg">
+                    <p className="text-xl font-bold text-foreground">{Math.max(0, (stats?.totalBookings || 0) - (stats?.newCustomers || 0))}</p>
+                    <p className="text-[10px] text-muted-foreground">Returning</p>
+                    <div className="h-1.5 bg-purple-200 dark:bg-purple-400 rounded-full mt-1" />
+                  </div>
+                </div>
+
+                <div className="border-t border-border pt-4 space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">Retention rate</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-foreground">72%</span>
+                      <span className="text-emerald-600 dark:text-emerald-400 text-[10px]">↑ +3.2%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
