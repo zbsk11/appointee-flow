@@ -72,12 +72,13 @@ serve(async (req) => {
 
     const formattedDate = format(new Date(dateTime), 'EEEE, MMMM d, yyyy');
     const formattedTime = format(new Date(dateTime), 'h:mm a');
+    const dateForSubject = format(new Date(dateTime), 'MMM d');
     
-    // Build reschedule URL - new dedicated reschedule page
+    // Build manage booking URL
     const baseUrl = 'https://reservet.co.uk';
-    const rescheduleUrl = `${baseUrl}/reschedule/${appointmentId}`;
+    const manageBookingUrl = `${baseUrl}/booking/${appointmentId}`;
 
-    const subject = `Booking Confirmed! - ${businessName}`;
+    const subject = `Booking Confirmed for ${dateForSubject} - ${businessName}`;
 
     const emailContent = `
     <tr>
@@ -148,15 +149,18 @@ serve(async (req) => {
     </tr>
     <tr>
       <td style="padding: 0 40px 24px 40px; text-align: center;">
-        <a href="${rescheduleUrl}" style="display: inline-block; background-color: #f3f4f6; color: #374151; padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; text-decoration: none; border: 1px solid #e5e7eb;">
-          Need to reschedule?
+        <a href="${manageBookingUrl}" style="display: inline-block; background-color: #2563eb; color: #ffffff; padding: 14px 28px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none;">
+          View or Manage Booking
         </a>
+        <p style="margin: 12px 0 0 0; font-size: 12px; color: #6b7280;">
+          Reschedule, cancel, or leave a review after your appointment
+        </p>
       </td>
     </tr>
     <tr>
       <td style="padding: 0 40px 40px 40px;">
         <p style="margin: 0; font-size: 14px; color: #6b7280; line-height: 1.6; text-align: center;">
-          If you need to cancel or have any questions, please contact <strong style="color: #111827;">${businessName}</strong> directly.
+          Questions? Contact <strong style="color: #111827;">${businessName}</strong> directly.
         </p>
       </td>
     </tr>

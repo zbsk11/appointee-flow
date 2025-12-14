@@ -60,7 +60,8 @@ serve(async (req) => {
       totalPrice,
       depositAmount,
       address,
-      businessLogoUrl
+      businessLogoUrl,
+      appointmentId
     } = await req.json();
 
     if (!email) {
@@ -71,9 +72,11 @@ serve(async (req) => {
     const formattedTime = format(new Date(dateTime), 'h:mm a');
     const isPaidBooking = depositAmount && depositAmount > 0;
 
+    // Add timestamp to subject to avoid email grouping
+    const dateForSubject = format(new Date(dateTime), 'MMM d');
     const subject = isPaidBooking 
-      ? `Booking Confirmed - ${businessName}`
-      : `Booking Request Received - ${businessName}`;
+      ? `Booking Confirmed for ${dateForSubject} - ${businessName}`
+      : `Booking Request for ${dateForSubject} - ${businessName}`;
 
     const headerText = isPaidBooking ? 'Booking confirmed' : 'Booking request received';
     
@@ -84,6 +87,9 @@ serve(async (req) => {
     const statusMessage = isPaidBooking
       ? `Your appointment with <strong>${businessName}</strong> has been confirmed. We look forward to seeing you!`
       : `Your booking request has been submitted to <strong>${businessName}</strong>. You'll receive an email once your appointment is confirmed.`;
+
+    const baseUrl = 'https://reservet.co.uk';
+    const manageBookingUrl = appointmentId ? `${baseUrl}/booking/${appointmentId}` : null;
 
     const emailContent = `
     <tr>
@@ -165,13 +171,22 @@ serve(async (req) => {
       </td>
     </tr>
     ` : ''}
+    ${manageBookingUrl ? `
+    <tr>
+      <td style="padding: 0 40px 24px 40px; text-align: center;">
+        <a href="${manageBookingUrl}" style="display: inline-block; background-color: #f3f4f6; color: #374151; padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; text-decoration: none; border: 1px solid #e5e7eb;">
+          View or Manage Booking
+        </a>
+      </td>
+    </tr>
+    ` : ''}
     <tr>
       <td style="padding: 0 40px 40px 40px;">
         <p style="margin: 0 0 8px 0; font-size: 14px; color: #6b7280; line-height: 1.6;">
           Please arrive 5 minutes early for your appointment.
         </p>
         <p style="margin: 0; font-size: 14px; color: #6b7280; line-height: 1.6;">
-          Need to reschedule or cancel? Contact <strong style="color: #111827;">${businessName}</strong> directly.
+          Questions? Contact <strong style="color: #111827;">${businessName}</strong> directly.
         </p>
       </td>
     </tr>
