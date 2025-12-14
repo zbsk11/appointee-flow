@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Calendar, Filter, Search, Plus, MoreHorizontal, User, Clock, PoundSterling, Check, X, CalendarClock, Eye, AlertCircle, Phone } from "lucide-react";
+import { Calendar, Filter, Search, Plus, MoreHorizontal, User, Clock, PoundSterling, Check, X, CalendarClock, Eye, AlertCircle, Phone, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,6 +46,7 @@ export default function Bookings() {
   const [cancelOpen, setCancelOpen] = useState(false);
   const [newStartDate, setNewStartDate] = useState("");
   const [newStartTime, setNewStartTime] = useState("");
+  const [approvingBookingId, setApprovingBookingId] = useState<string | null>(null);
   const [cancelReason, setCancelReason] = useState("");
 
   const handleSearch = (e: React.FormEvent) => {
@@ -163,6 +164,9 @@ export default function Bookings() {
       toast({ title: "You're offline. Cannot approve bookings until you're back online.", variant: "destructive" });
       return;
     }
+    if (approvingBookingId) return; // Prevent double clicks
+    
+    setApprovingBookingId(bookingId);
     try {
       await approveAppointment(bookingId);
       toast({ title: "Booking approved successfully" });
@@ -170,6 +174,8 @@ export default function Bookings() {
     } catch (error) {
       console.error('Error approving booking:', error);
       toast({ title: "Failed to approve booking", variant: "destructive" });
+    } finally {
+      setApprovingBookingId(null);
     }
   };
 
@@ -454,9 +460,19 @@ export default function Bookings() {
                                           size="sm"
                                           className="flex-1 h-8 text-xs"
                                           onClick={() => handleApprove(booking.id)}
+                                          disabled={approvingBookingId === booking.id}
                                         >
-                                          <Check className="w-3 h-3 mr-1" />
-                                          Approve
+                                          {approvingBookingId === booking.id ? (
+                                            <>
+                                              <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                                              Approving...
+                                            </>
+                                          ) : (
+                                            <>
+                                              <Check className="w-3 h-3 mr-1" />
+                                              Approve
+                                            </>
+                                          )}
                                         </Button>
                                       )}
                                     </div>
@@ -533,9 +549,19 @@ export default function Bookings() {
                                         variant="default" 
                                         size="sm"
                                         onClick={() => handleApprove(booking.id)}
+                                        disabled={approvingBookingId === booking.id}
                                       >
-                                        <Check className="w-4 h-4 mr-2" />
-                                        Approve
+                                        {approvingBookingId === booking.id ? (
+                                          <>
+                                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                            Approving...
+                                          </>
+                                        ) : (
+                                          <>
+                                            <Check className="w-4 h-4 mr-2" />
+                                            Approve
+                                          </>
+                                        )}
                                       </Button>
                                     )}
                                   </div>
