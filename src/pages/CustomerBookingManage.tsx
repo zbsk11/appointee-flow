@@ -36,6 +36,7 @@ interface BookingDetails {
     id: string;
     name: string;
     slug: string | null;
+    email: string | null;
     booking_slot_min: number;
     booking_notice_min: number | null;
     reschedule_deadline_hours: number | null;
@@ -124,7 +125,7 @@ export default function CustomerBookingManage() {
             id, start_at, end_at, total_price, status,
             customers!inner(id, full_name, email),
             services!inner(id, name, duration_min, price),
-            businesses!inner(id, name, slug, booking_slot_min, booking_notice_min, 
+            businesses!inner(id, name, slug, email, booking_slot_min, booking_notice_min, 
               reschedule_deadline_hours, reschedule_deadline_minutes,
               cancel_deadline_hours, cancel_deadline_minutes,
               line1, city, postcode)
@@ -163,7 +164,7 @@ export default function CustomerBookingManage() {
             id, start_at, end_at, total_price, status,
             customers!inner(id, full_name, email),
             services!inner(id, name, duration_min, price),
-            businesses!inner(id, name, slug, booking_slot_min, booking_notice_min,
+            businesses!inner(id, name, slug, email, booking_slot_min, booking_notice_min,
               reschedule_deadline_hours, reschedule_deadline_minutes,
               cancel_deadline_hours, cancel_deadline_minutes,
               line1, city, postcode)
@@ -413,7 +414,7 @@ export default function CustomerBookingManage() {
 
       if (changeError) throw changeError;
 
-      // Send cancellation email
+      // Send cancellation email to customer
       try {
         await supabase.functions.invoke('send-booking-cancellation', {
           body: {
@@ -427,7 +428,26 @@ export default function CustomerBookingManage() {
           }
         });
       } catch (e) {
-        console.error('Error sending cancellation email:', e);
+        console.error('Error sending cancellation email to customer:', e);
+      }
+
+      // Send notification email to business owner
+      if (booking.business.email) {
+        try {
+          await supabase.functions.invoke('send-booking-cancellation', {
+            body: {
+              email: booking.business.email,
+              customerName: booking.business.name,
+              businessName: booking.customer.full_name,
+              serviceName: booking.service.name,
+              dateTime: booking.start_at,
+              cancelledBy: 'customer',
+              reason: 'Customer cancelled booking'
+            }
+          });
+        } catch (e) {
+          console.error('Error sending cancellation email to business:', e);
+        }
       }
 
       toast.success("Booking cancelled successfully");
