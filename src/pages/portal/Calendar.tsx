@@ -81,9 +81,11 @@ export default function Calendar() {
   
   const weekScrollRef = useRef<HTMLDivElement>(null);
   const dayScrollRef = useRef<HTMLDivElement>(null);
+  const [slotInterval, setSlotInterval] = useState(15); // Default 15 min, loaded from business
 
-  // Helpers for week overlay lines
-  const slotHeight = 64; // px per 30-min slot in week view
+  // Slot height configuration - increased for more professional spacing
+  const SLOT_HEIGHT_PX = 56; // px per slot interval in week view
+  
   const parseHM = (t: string) => {
     const [h, m] = t.split(":").map(Number);
     return h * 60 + m;
@@ -150,6 +152,11 @@ export default function Calendar() {
     try {
       const { business } = await getUserBusiness();
       setBusinessId(business.id);
+      
+      // Set slot interval from business settings (default 15 min)
+      if (business.booking_slot_min) {
+        setSlotInterval(business.booking_slot_min);
+      }
       
       if (!navigator.onLine) {
         // Load from cache when offline
@@ -248,10 +255,13 @@ export default function Calendar() {
 
   const { startHour, endHour } = getTimeRange();
   
-  const timeSlots = Array.from({ length: (endHour - startHour) * 2 }, (_, i) => {
-    const hour = startHour + Math.floor(i / 2);
-    const minute = i % 2 === 0 ? "00" : "30";
-    return `${hour.toString().padStart(2, '0')}:${minute}`;
+  // Generate time slots based on the business slot interval
+  const slotsPerHour = 60 / slotInterval;
+  const timeSlots = Array.from({ length: (endHour - startHour) * slotsPerHour }, (_, i) => {
+    const totalMinutes = startHour * 60 + i * slotInterval;
+    const hour = Math.floor(totalMinutes / 60);
+    const minute = totalMinutes % 60;
+    return `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
   });
 
   // Auto-scroll to center current time when calendar loads
@@ -269,7 +279,7 @@ export default function Calendar() {
       // Only scroll if current time is within the grid
       if (currentTimeInMinutes >= gridStartMinutes && currentTimeInMinutes <= gridEndMinutes) {
         const offsetFromStart = currentTimeInMinutes - gridStartMinutes;
-        const topPosition = (offsetFromStart / 30) * 48; // 48px per 30-min slot
+        const topPosition = (offsetFromStart / slotInterval) * SLOT_HEIGHT_PX;
         
         const scrollContainer = view === 'week' ? weekScrollRef.current : dayScrollRef.current;
         if (scrollContainer) {
@@ -306,7 +316,7 @@ export default function Calendar() {
     const [hour, minute] = time.split(':').map(Number);
     const slotStart = new Date(date);
     slotStart.setHours(hour, minute, 0, 0);
-    const slotEnd = addMinutes(slotStart, 30);
+    const slotEnd = addMinutes(slotStart, slotInterval);
     
     for (const timeOff of timeOffs) {
       const offStart = parseISO(timeOff.starts_at);
@@ -333,7 +343,7 @@ export default function Calendar() {
     const [hour, minute] = time.split(':').map(Number);
     const slotStart = new Date(date);
     slotStart.setHours(hour, minute, 0, 0);
-    const slotEnd = addMinutes(slotStart, 30);
+    const slotEnd = addMinutes(slotStart, slotInterval);
     
     return appointments.filter(appointment => {
       const bookingStart = parseISO(appointment.start_at);
@@ -403,9 +413,10 @@ export default function Calendar() {
   };
 
   // Calculate pixel height based on exact minutes (48px per 30 minutes = 1.6px per minute)
+  // Calculate pixel height based on exact minutes
   const getBookingHeight = (appointment: Appointment) => {
     const minutes = getDurationMinutes(appointment);
-    return (minutes / 30) * 48; // 48px per 30-min slot
+    return (minutes / slotInterval) * SLOT_HEIGHT_PX;
   };
 
   // Calculate the offset in pixels from the start of a slot
@@ -417,11 +428,11 @@ export default function Calendar() {
     const bookingStartMinutes = start.getHours() * 60 + start.getMinutes();
     
     const offsetMinutes = bookingStartMinutes - slotStartMinutes;
-    return (offsetMinutes / 30) * 48; // Convert to pixels
+    return (offsetMinutes / slotInterval) * SLOT_HEIGHT_PX;
   };
 
   const getDurationInSlots = (appointment: Appointment) => {
-    return Math.ceil(getDurationMinutes(appointment) / 30);
+    return Math.ceil(getDurationMinutes(appointment) / slotInterval);
   };
 
   const handleApprove = async (appointmentId: string) => {
@@ -619,7 +630,7 @@ export default function Calendar() {
           const [h, m] = time.split(':').map(Number);
           const slotStart = new Date(currentDate);
           slotStart.setHours(h, m, 0, 0);
-          const slotEnd = addMinutes(slotStart, 30);
+          const slotEnd = addMinutes(slotStart, slotInterval);
           const isBookingStart = !!(hasBooking && bookingStartDate && bookingStartDate >= slotStart && bookingStartDate < slotEnd);
           
           // If this slot is covered by a previously rendered booking, render empty slot
@@ -773,7 +784,7 @@ export default function Calendar() {
             // Only show if current time is within the grid
             if (currentTimeInMinutes >= gridStartMinutes && currentTimeInMinutes <= gridEndMinutes) {
               const offsetFromStart = currentTimeInMinutes - gridStartMinutes;
-              const topPosition = (offsetFromStart / 30) * 48; // 48px per 30-min slot
+              const topPosition = (offsetFromStart / slotInterval) * SLOT_HEIGHT_PX;
               
               return (
                 <div 
@@ -794,7 +805,7 @@ export default function Calendar() {
             return null;
           })()}
           {timeSlots.map((time, slotIndex) => (
-            <div key={time} className="grid grid-cols-8 gap-0.5 lg:gap-2 items-start relative px-4 lg:px-0" style={{ minHeight: '48px' }}>
+            <div key={time} className="grid grid-cols-8 gap-0.5 lg:gap-2 items-start relative px-4 lg:px-0" style={{ minHeight: `${SLOT_HEIGHT_PX}px` }}>
               <div className="w-10 lg:w-16 text-[10px] lg:text-xs text-muted-foreground font-medium text-right pr-1 lg:pr-2 pt-1">
                 {time}
               </div>
@@ -809,7 +820,7 @@ export default function Calendar() {
                 const [h, m] = time.split(':').map(Number);
                 const slotStart = new Date(day);
                 slotStart.setHours(h, m, 0, 0);
-                const slotEnd = addMinutes(slotStart, 30);
+                const slotEnd = addMinutes(slotStart, slotInterval);
                 const isBookingStart = !!(hasBooking && bookingStartDate && bookingStartDate >= slotStart && bookingStartDate < slotEnd);
                 const durationSlots = hasBooking ? getDurationInSlots(booking) : 1;
 
@@ -825,15 +836,15 @@ export default function Calendar() {
 
                 // Calculate time off height in pixels (accurate, not rounded)
                 const getTimeOffHeight = () => {
-                  if (!timeOff) return 48;
+                  if (!timeOff) return SLOT_HEIGHT_PX;
                   const offStart = parseISO(timeOff.starts_at);
                   const offEnd = parseISO(timeOff.ends_at);
                   if (timeOff.type === 'break') {
                     const durationMin = (offEnd.getTime() - offStart.getTime()) / 60000;
-                    return (durationMin / 30) * 48;
+                    return (durationMin / slotInterval) * SLOT_HEIGHT_PX;
                   }
                   // For day_off, span full grid
-                  return timeSlots.length * 48;
+                  return timeSlots.length * SLOT_HEIGHT_PX;
                 };
 
                 // Calculate time off top offset in pixels
@@ -844,7 +855,7 @@ export default function Calendar() {
                   const slotStartMinutes = slotH * 60 + slotM;
                   const offStartMinutes = offStart.getHours() * 60 + offStart.getMinutes();
                   const offsetMinutes = offStartMinutes - slotStartMinutes;
-                  return (offsetMinutes / 30) * 48;
+                  return (offsetMinutes / slotInterval) * SLOT_HEIGHT_PX;
                 };
 
                 // If this slot is covered by a booking but it's not the start, don't render anything
@@ -857,104 +868,154 @@ export default function Calendar() {
                     data-date={day.toISOString()}
                     data-time={time}
                     className="relative overflow-visible"
-                    style={{ minHeight: '48px' }}
+                    style={{ minHeight: `${SLOT_HEIGHT_PX}px` }}
                   >
                     {isBookingContinuation ? null : isBookingStart ? (
-                      <div
-                        onClick={(e) => handleBookingClick(booking, e)}
-                        className={cn(
-                          "absolute left-0 right-0 rounded-lg lg:rounded-xl transition-all flex flex-col group bg-clip-padding border lg:border-2 overflow-hidden cursor-pointer",
-                          getStatusColor(booking),
-                          getStatusBorderStyle(booking),
-                          "shadow-sm lg:shadow-md hover:shadow-lg lg:hover:shadow-xl hover:scale-[1.02] hover:z-[100]"
-                        )}
-                        style={{
-                          top: `${getBookingTopOffset(booking, time)}px`,
-                          height: `${getBookingHeight(booking)}px`,
-                          zIndex: 10
-                        }}
-                      >
-                        {/* Mobile: Ultra-compact layout */}
-                        <div className="lg:hidden h-full flex items-center gap-1.5 px-1.5 py-1">
-                          {/* Avatar with initials */}
-                          <Avatar className="h-6 w-6 border border-background/50 flex-shrink-0">
-                            <AvatarFallback className="bg-background/40 text-foreground font-bold text-[9px]">
-                              {booking.customers.full_name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
-                            </AvatarFallback>
-                          </Avatar>
-                          {/* Text content - truncated single line */}
-                          <div className="flex-1 min-w-0 overflow-hidden">
-                            <div className="font-semibold text-[10px] leading-tight truncate">
-                              {booking.customers.full_name.split(' ')[0]}
-                            </div>
-                            {durationSlots >= 2 && (
-                              <div className="text-[8px] opacity-70 font-medium truncate">
-                                {format(parseISO(booking.start_at), "HH:mm")}
+                      (() => {
+                        const bookingHeightPx = getBookingHeight(booking);
+                        // Determine display mode based on actual pixel height
+                        const isUltraCompact = bookingHeightPx < 40;
+                        const isCompact = bookingHeightPx >= 40 && bookingHeightPx < 70;
+                        const isMedium = bookingHeightPx >= 70 && bookingHeightPx < 100;
+                        // Full mode is >= 100px
+                        
+                        return (
+                          <div
+                            onClick={(e) => handleBookingClick(booking, e)}
+                            className={cn(
+                              "absolute left-0 right-0 rounded-md lg:rounded-lg transition-all flex flex-col group bg-clip-padding border overflow-hidden cursor-pointer",
+                              getStatusColor(booking),
+                              getStatusBorderStyle(booking),
+                              "shadow-sm hover:shadow-md hover:scale-[1.02] hover:z-[100]"
+                            )}
+                            style={{
+                              top: `${getBookingTopOffset(booking, time)}px`,
+                              height: `${bookingHeightPx}px`,
+                              zIndex: 10
+                            }}
+                          >
+                            {/* Ultra-compact: Just initials + first name truncated */}
+                            {isUltraCompact && (
+                              <div className="h-full flex items-center gap-1 px-1">
+                                <span className="font-bold text-[9px] flex-shrink-0">
+                                  {booking.customers.full_name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
+                                </span>
+                                <span className="font-semibold text-[8px] truncate flex-1 min-w-0">
+                                  {booking.customers.full_name.split(' ')[0]}
+                                </span>
+                                <div className={cn(
+                                  "w-1.5 h-1.5 rounded-full flex-shrink-0",
+                                  booking.payments?.some(p => p.status === 'succeeded' && p.kind === 'full') ? "bg-emerald-500" :
+                                  booking.payments?.some(p => p.status === 'succeeded' && p.kind === 'deposit') ? "bg-blue-500" :
+                                  booking.status === "pending" ? "bg-amber-500" : "bg-purple-500"
+                                )} />
+                              </div>
+                            )}
+
+                            {/* Compact: Avatar + name + status dot */}
+                            {isCompact && (
+                              <div className="h-full flex items-center gap-1.5 px-1.5 py-0.5">
+                                <Avatar className="h-5 w-5 border border-background/50 flex-shrink-0">
+                                  <AvatarFallback className="bg-background/40 text-foreground font-bold text-[8px]">
+                                    {booking.customers.full_name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
+                                  </AvatarFallback>
+                                </Avatar>
+                                <div className="flex-1 min-w-0 overflow-hidden">
+                                  <div className="font-semibold text-[9px] leading-tight truncate">
+                                    {booking.customers.full_name}
+                                  </div>
+                                </div>
+                                <div className={cn(
+                                  "w-2 h-2 rounded-full flex-shrink-0",
+                                  booking.payments?.some(p => p.status === 'succeeded' && p.kind === 'full') ? "bg-emerald-500" :
+                                  booking.payments?.some(p => p.status === 'succeeded' && p.kind === 'deposit') ? "bg-blue-500" :
+                                  booking.status === "pending" ? "bg-amber-500" : "bg-purple-500"
+                                )} />
+                              </div>
+                            )}
+
+                            {/* Medium: Avatar + name + time */}
+                            {isMedium && (
+                              <div className="h-full flex flex-col justify-between p-1.5">
+                                <div className="flex items-center gap-1.5">
+                                  <Avatar className="h-5 w-5 border border-background/50 flex-shrink-0">
+                                    <AvatarFallback className="bg-background/40 text-foreground font-bold text-[8px]">
+                                      {booking.customers.full_name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
+                                    </AvatarFallback>
+                                  </Avatar>
+                                  <span className="font-semibold text-[10px] truncate flex-1 min-w-0">
+                                    {booking.customers.full_name}
+                                  </span>
+                                  <div className={cn(
+                                    "w-2 h-2 rounded-full flex-shrink-0",
+                                    booking.payments?.some(p => p.status === 'succeeded' && p.kind === 'full') ? "bg-emerald-500" :
+                                    booking.payments?.some(p => p.status === 'succeeded' && p.kind === 'deposit') ? "bg-blue-500" :
+                                    booking.status === "pending" ? "bg-amber-500" : "bg-purple-500"
+                                  )} />
+                                </div>
+                                <div className="flex items-center justify-between text-[8px]">
+                                  <span className="font-medium opacity-70">
+                                    {format(parseISO(booking.start_at), "HH:mm")}
+                                  </span>
+                                  <span className="font-bold">
+                                    £{booking.total_price}
+                                  </span>
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Full: All details */}
+                            {!isUltraCompact && !isCompact && !isMedium && (
+                              <div className="flex flex-col h-full p-2 justify-between">
+                                {/* Top section */}
+                                <div className="space-y-1">
+                                  {/* Header with avatar and status */}
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-1.5 min-w-0">
+                                      <Avatar className="h-5 w-5 border border-background flex-shrink-0">
+                                        <AvatarFallback className="bg-background/60 text-foreground font-bold text-[9px]">
+                                          {booking.customers.full_name.split(' ').map(n => n[0]).join('').toUpperCase()}
+                                        </AvatarFallback>
+                                      </Avatar>
+                                      <span className="font-semibold text-[10px] truncate">{booking.customers.full_name}</span>
+                                    </div>
+                                    <Badge variant="outline" className="text-[7px] px-1 py-0 font-semibold border border-current flex-shrink-0">
+                                      {(() => {
+                                        const hasFullPayment = booking.payments?.some(p => p.status === 'succeeded' && p.kind === 'full');
+                                        const hasDepositPayment = booking.payments?.some(p => p.status === 'succeeded' && p.kind === 'deposit');
+                                        if (hasFullPayment) return "✓";
+                                        if (hasDepositPayment) return "D";
+                                        if (booking.status === "pending") return "P";
+                                        if (booking.status === "confirmed") return "C";
+                                        return "?";
+                                      })()}
+                                    </Badge>
+                                  </div>
+
+                                  {/* Service */}
+                                  <div className="font-bold text-[9px] leading-tight truncate">
+                                    {booking.services.name}
+                                  </div>
+                                </div>
+
+                                {/* Bottom: time & price */}
+                                <div className="flex items-end justify-between text-[8px] gap-1">
+                                  <div className="flex items-center gap-1">
+                                    <Clock className="w-2.5 h-2.5 opacity-70" />
+                                    <span className="font-semibold">
+                                      {format(parseISO(booking.start_at), "HH:mm")}
+                                    </span>
+                                  </div>
+                                  <div className="font-bold text-[9px]">
+                                    £{booking.total_price}
+                                  </div>
+                                </div>
                               </div>
                             )}
                           </div>
-                          {/* Status indicator dot */}
-                          <div className={cn(
-                            "w-2 h-2 rounded-full flex-shrink-0",
-                            booking.payments?.some(p => p.status === 'succeeded' && p.kind === 'full') ? "bg-emerald-500" :
-                            booking.payments?.some(p => p.status === 'succeeded' && p.kind === 'deposit') ? "bg-blue-500" :
-                            booking.status === "pending" ? "bg-amber-500" : "bg-purple-500"
-                          )} />
-                        </div>
-
-                        {/* Desktop: Full layout */}
-                        <div className="hidden lg:flex flex-col h-full p-2.5 justify-between">
-                          {/* Top section */}
-                          <div className="space-y-2">
-                            {/* Header with avatar and status */}
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-1.5 min-w-0">
-                                <Avatar className="h-6 w-6 border border-background flex-shrink-0">
-                                  <AvatarFallback className="bg-background/60 text-foreground font-bold text-[10px]">
-                                    {booking.customers.full_name.split(' ').map(n => n[0]).join('').toUpperCase()}
-                                  </AvatarFallback>
-                                </Avatar>
-                                <span className="font-semibold text-xs truncate">{booking.customers.full_name}</span>
-                              </div>
-                              <Badge variant="outline" className="text-[8px] px-1 py-0 font-semibold border border-current flex-shrink-0">
-                                {(() => {
-                                  const hasFullPayment = booking.payments?.some(p => p.status === 'succeeded' && p.kind === 'full');
-                                  const hasDepositPayment = booking.payments?.some(p => p.status === 'succeeded' && p.kind === 'deposit');
-                                  if (hasFullPayment) return "✓";
-                                  if (hasDepositPayment) return "D";
-                                  if (booking.status === "pending") return "P";
-                                  if (booking.status === "confirmed") return "C";
-                                  return "?";
-                                })()}
-                              </Badge>
-                            </div>
-
-                            {/* Service */}
-                            <div>
-                              <div className="text-[8px] font-bold uppercase tracking-wide opacity-60 leading-none">
-                                SERVICE
-                              </div>
-                              <div className="font-bold text-[10px] leading-tight mt-0.5">
-                                {booking.services.name}
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Bottom: time & price */}
-                          <div className="flex items-end justify-between text-[8px] gap-1">
-                            <div className="flex items-center gap-1">
-                              <Clock className="w-2.5 h-2.5 opacity-70" />
-                              <span className="font-semibold">
-                                {format(parseISO(booking.start_at), "HH:mm")}
-                              </span>
-                            </div>
-                            <div className="font-bold text-[10px]">
-                              £{booking.total_price}
-                            </div>
-                          </div>
-                        </div>
-
-                      </div>
+                        );
+                      })()
+                    
                     ) : isTimeOffStart ? (
                       <div
                         className={cn(
