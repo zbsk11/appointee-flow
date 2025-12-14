@@ -140,11 +140,14 @@ export function NotificationBell({ businessId }: NotificationBellProps) {
   };
 
   useEffect(() => {
+    if (!businessId) return;
+    
     loadNotifications();
 
-    // Subscribe to new notifications
+    // Subscribe to new notifications with unique channel name
+    const channelName = `notifications-${businessId}-${Date.now()}`;
     const channel = supabase
-      .channel('notifications-changes')
+      .channel(channelName)
       .on(
         'postgres_changes',
         {
@@ -153,8 +156,12 @@ export function NotificationBell({ businessId }: NotificationBellProps) {
           table: 'notifications',
           filter: `business_id=eq.${businessId}`,
         },
-        () => {
-          loadNotifications();
+        (payload) => {
+          console.log('New notification received:', payload);
+          // Immediately update state with new notification
+          const newNotification = payload.new as Notification;
+          setNotifications(prev => [newNotification, ...prev]);
+          setUnreadCount(prev => prev + 1);
         }
       )
       .on(
@@ -165,11 +172,23 @@ export function NotificationBell({ businessId }: NotificationBellProps) {
           table: 'notifications',
           filter: `business_id=eq.${businessId}`,
         },
-        () => {
-          loadNotifications();
+        (payload) => {
+          console.log('Notification updated:', payload);
+          const updatedNotification = payload.new as Notification;
+          setNotifications(prev => 
+            prev.map(n => n.id === updatedNotification.id ? updatedNotification : n)
+          );
+          // Recalculate unread count
+          setNotifications(prev => {
+            const unread = prev.filter(n => !n.read).length;
+            setUnreadCount(unread);
+            return prev;
+          });
         }
       )
-      .subscribe();
+      .subscribe((status) => {
+        console.log('Notification subscription status:', status);
+      });
 
     return () => {
       supabase.removeChannel(channel);

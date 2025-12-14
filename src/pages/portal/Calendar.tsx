@@ -813,6 +813,9 @@ export default function Calendar() {
                   return timeSlots.length;
                 };
 
+                // If this slot is covered by a booking but it's not the start, don't render anything
+                const isBookingContinuation = hasBooking && !isBookingStart;
+
                 return (
                   <div
                     key={`${day.toISOString()}-${time}`}
@@ -822,8 +825,8 @@ export default function Calendar() {
                     className="relative overflow-visible"
                     style={{ minHeight: '48px' }}
                   >
-
-                    {isBookingStart ? (
+                    {/* Skip rendering for continuation slots - the booking card from start slot covers this */}
+                    {isBookingContinuation ? null : isBookingStart ? (
                       <div
                         onClick={(e) => handleBookingClick(booking, e)}
                         className={cn(
@@ -940,14 +943,14 @@ export default function Calendar() {
                           </span>
                         )}
                       </div>
-                    ) : hasTimeOff ? (
+                    ) : hasTimeOff && !hasBooking ? (
                       <div className="h-full bg-slate-200/50 dark:bg-slate-700/50 border border-dashed border-slate-300 dark:border-slate-600 rounded" />
-                    ) : (
+                    ) : !hasBooking ? (
                       <div
                         className="h-full border border-muted/50 rounded cursor-pointer hover:bg-muted/30 transition-colors"
                         onClick={() => handleTimeSlotClick(day, time)}
                       />
-                    )}
+                    ) : null}
                   </div>
                 );
               })}
