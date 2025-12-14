@@ -219,7 +219,7 @@ export function NotificationBell({ businessId }: NotificationBellProps) {
       </SheetTrigger>
       <SheetContent className="w-full sm:max-w-md p-0 flex flex-col">
         {/* Header */}
-        <SheetHeader className="px-4 py-4 border-b bg-gradient-to-r from-primary/5 to-primary/10">
+        <SheetHeader className="px-4 py-4 pr-12 border-b bg-gradient-to-r from-primary/5 to-primary/10">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-full bg-primary/10">
