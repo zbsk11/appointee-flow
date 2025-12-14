@@ -368,65 +368,66 @@ export default function Profile() {
       </OnboardingGuide>
 
       {/* Plan & Billing Card */}
-      <Card className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
-        <CardContent className="p-0">
-          <div className="p-4 md:p-6">
-            {/* Member Since Badge */}
-            <div className="inline-flex items-center px-4 py-2 rounded-full bg-gradient-to-r from-purple-600 to-purple-500 text-white text-sm font-medium mb-4">
-              Member since {business?.created_at ? new Date(business.created_at).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : 'N/A'}
+      <Card className="relative overflow-hidden border-0 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white rounded-2xl shadow-xl">
+        {/* Subtle glow effect */}
+        <div className="absolute inset-0 bg-gradient-to-r from-purple-500/10 via-transparent to-orange-500/10" />
+        
+        <CardContent className="relative p-4 md:p-5">
+          <div className="flex items-start justify-between gap-3 mb-3">
+            {/* Plan Badge */}
+            <div className="flex items-center gap-2">
+              <div className={`w-2 h-2 rounded-full ${
+                business?.subscription_plan?.toLowerCase().includes('premium') 
+                  ? 'bg-gradient-to-r from-purple-400 to-orange-400' 
+                  : 'bg-emerald-400'
+              } animate-pulse`} />
+              <span className="text-base md:text-lg font-semibold tracking-tight">
+                {business?.subscription_plan?.toLowerCase().includes('premium') 
+                  ? "Premium" 
+                  : business?.subscription_plan?.toLowerCase().includes('standard') || business?.subscription_plan?.toLowerCase().includes('basic')
+                    ? "Standard"
+                    : "Free"}
+              </span>
             </div>
             
-            {/* Plan Name */}
-            <h3 className="text-xl md:text-2xl font-bold text-foreground mb-1">
-              {business?.subscription_plan?.toLowerCase().includes('premium') 
-                ? "Premium plan" 
-                : business?.subscription_plan?.toLowerCase().includes('standard') || business?.subscription_plan?.toLowerCase().includes('basic')
-                  ? "Standard plan"
-                  : "Free plan"}
-            </h3>
-            
-            {/* Billing Frequency */}
-            {business?.subscription_plan && !business?.subscription_plan?.toLowerCase().includes('free') && (
-              <p className="text-muted-foreground text-sm mb-4">
-                {business?.subscription_plan?.toLowerCase().includes('monthly') ? "Billed monthly" : "Billed yearly"}
-              </p>
-            )}
+            {/* Member Since */}
+            <span className="text-[10px] md:text-xs text-slate-400 whitespace-nowrap">
+              Since {business?.created_at ? new Date(business.created_at).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : 'N/A'}
+            </span>
           </div>
           
-          {/* Action Links */}
-          <div className="border-t border-border">
+          {/* Billing info */}
+          {business?.subscription_plan && !business?.subscription_plan?.toLowerCase().includes('free') && (
+            <p className="text-xs text-slate-400 mb-3">
+              {business?.subscription_plan?.toLowerCase().includes('monthly') ? "Billed monthly" : "Billed yearly"}
+            </p>
+          )}
+          
+          {/* Action buttons */}
+          <div className="flex gap-2 mt-2">
             {business?.subscription_plan?.toLowerCase().includes('premium') || 
              business?.subscription_plan?.toLowerCase().includes('standard') || 
              business?.subscription_plan?.toLowerCase().includes('basic') ? (
               <>
                 <button 
                   onClick={() => navigate('/portal/pricing')}
-                  className="w-full flex items-center justify-between px-4 md:px-6 py-4 hover:bg-muted/50 transition-colors border-b border-border"
+                  className="flex-1 py-2 px-3 text-xs font-medium rounded-lg bg-white/10 hover:bg-white/20 backdrop-blur-sm transition-all border border-white/10"
                 >
-                  <span className="font-medium text-foreground">Manage subscription</span>
-                  <svg className="w-5 h-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
+                  Manage
                 </button>
                 <button 
                   onClick={() => navigate('/portal/pricing')}
-                  className="w-full flex items-center justify-between px-4 md:px-6 py-4 hover:bg-muted/50 transition-colors text-destructive"
+                  className="py-2 px-3 text-xs font-medium rounded-lg text-red-300 hover:text-red-200 hover:bg-red-500/10 transition-all"
                 >
-                  <span className="font-medium">Cancel subscription</span>
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
+                  Cancel
                 </button>
               </>
             ) : (
               <button 
                 onClick={() => navigate('/portal/pricing')}
-                className="w-full flex items-center justify-between px-4 md:px-6 py-4 hover:bg-muted/50 transition-colors bg-gradient-to-r from-purple-600/10 to-orange-500/10"
+                className="w-full py-2.5 px-4 text-xs font-semibold rounded-lg bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 transition-all shadow-lg shadow-purple-500/25"
               >
-                <span className="font-medium bg-gradient-to-r from-purple-600 to-orange-500 bg-clip-text text-transparent">Upgrade to Premium</span>
-                <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
+                Upgrade to Premium
               </button>
             )}
           </div>
@@ -684,12 +685,12 @@ export default function Profile() {
           </CardContent>
         </Card>
 
-        {/* Basic Information */}
+        {/* Business Information (Basic + Contact combined) */}
         <Card className="bg-card border border-border rounded-xl shadow-sm">
           <CardHeader className="pb-3 px-4 md:px-6">
             <CardTitle className="text-sm md:text-lg flex items-center gap-2">
               <Building2 className="w-3.5 h-3.5 md:w-5 md:h-5" />
-              <span>Basic Information</span>
+              <span>Business Information</span>
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 px-4 md:px-6">
@@ -700,7 +701,7 @@ export default function Profile() {
                 value={formData.name}
                 onChange={(e) => handleInputChange("name", e.target.value)}
                 placeholder="Your business name"
-                className="text-sm h-11"
+                className="text-xs md:text-sm h-10 md:h-11 placeholder:text-[11px] md:placeholder:text-sm"
               />
             </div>
             
@@ -711,28 +712,21 @@ export default function Profile() {
                 value={formData.description}
                 onChange={(e) => handleInputChange("description", e.target.value)}
                 placeholder="Describe your business..."
-                rows={4}
-                className="text-sm"
+                rows={3}
+                className="text-xs md:text-sm placeholder:text-[11px] md:placeholder:text-sm"
               />
             </div>
-          </CardContent>
-        </Card>
-
-        {/* Contact Information */}
-        <Card className="bg-card border border-border rounded-xl shadow-sm">
-          <CardHeader className="pb-3 px-4 md:px-6">
-            <CardTitle className="text-sm md:text-lg">Contact Information</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4 px-4 md:px-6">
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            
+            {/* Contact fields */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 pt-2 border-t border-border">
               <div>
                 <Label htmlFor="phone" className="text-xs md:text-sm mb-1.5 block">Phone</Label>
                 <Input
                   id="phone"
                   value={formData.phone}
                   onChange={(e) => handleInputChange("phone", e.target.value)}
-                  placeholder="+44 123 456 7890"
-                  className="text-sm h-11"
+                  placeholder="+44 123 456"
+                  className="text-xs md:text-sm h-10 md:h-11 placeholder:text-[11px] md:placeholder:text-sm"
                 />
               </div>
               
@@ -743,8 +737,8 @@ export default function Profile() {
                   type="email"
                   value={formData.email}
                   onChange={(e) => handleInputChange("email", e.target.value)}
-                  placeholder="contact@business.com"
-                  className="text-sm h-11"
+                  placeholder="email@business.com"
+                  className="text-xs md:text-sm h-10 md:h-11 placeholder:text-[11px] md:placeholder:text-sm"
                 />
               </div>
             </div>
@@ -757,21 +751,21 @@ export default function Profile() {
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm md:text-lg">Address</CardTitle>
               {isShopMember && userShop && (
-                <Badge className="bg-green-100 text-green-700 border-green-200 hover:bg-green-100">
+                <Badge className="bg-green-100 text-green-700 border-green-200 hover:bg-green-100 text-[10px] md:text-xs">
                   {userShop.name}
                 </Badge>
               )}
             </div>
           </CardHeader>
-          <CardContent className="space-y-4 px-4 md:px-6">
+          <CardContent className="space-y-3 md:space-y-4 px-4 md:px-6">
             <div>
               <Label htmlFor="line1" className="text-xs md:text-sm mb-1.5 block">Address Line 1</Label>
               <Input
-                 id="line1"
+                id="line1"
                 value={isShopMember && userShop?.shop_locations?.[0] ? userShop.shop_locations[0].line1 : formData.line1}
                 onChange={(e) => handleInputChange("line1", e.target.value)}
                 placeholder="123 High Street"
-                className="text-sm h-11"
+                className="text-xs md:text-sm h-10 md:h-11 placeholder:text-[11px] md:placeholder:text-sm"
                 disabled={isShopMember}
               />
             </div>
@@ -779,24 +773,24 @@ export default function Profile() {
             <div>
               <Label htmlFor="line2" className="text-xs md:text-sm mb-1.5 block">Address Line 2</Label>
               <Input
-                 id="line2"
+                id="line2"
                 value={isShopMember && userShop?.shop_locations?.[0] ? userShop.shop_locations[0].line2 : formData.line2}
                 onChange={(e) => handleInputChange("line2", e.target.value)}
-                placeholder="Apartment, studio, or floor (optional)"
-                className="text-sm h-11"
+                placeholder="Apt, suite, floor"
+                className="text-xs md:text-sm h-10 md:h-11 placeholder:text-[11px] md:placeholder:text-sm"
                 disabled={isShopMember}
               />
             </div>
             
-            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
               <div>
                 <Label htmlFor="city" className="text-xs md:text-sm mb-1.5 block">City</Label>
                 <Input
-                 id="city"
+                  id="city"
                   value={isShopMember && userShop?.shop_locations?.[0] ? userShop.shop_locations[0].city : formData.city}
                   onChange={(e) => handleInputChange("city", e.target.value)}
-                  placeholder="London"
-                  className="text-sm h-11"
+                  placeholder="City"
+                  className="text-xs md:text-sm h-10 md:h-11 placeholder:text-[11px] md:placeholder:text-sm"
                   disabled={isShopMember}
                 />
               </div>
@@ -804,23 +798,23 @@ export default function Profile() {
               <div>
                 <Label htmlFor="postcode" className="text-xs md:text-sm mb-1.5 block">Postcode</Label>
                 <Input
-                 id="postcode"
+                  id="postcode"
                   value={isShopMember && userShop?.shop_locations?.[0] ? userShop.shop_locations[0].postcode : formData.postcode}
                   onChange={(e) => handleInputChange("postcode", e.target.value)}
-                  placeholder="SW1A 1AA"
-                  className="text-sm h-11"
+                  placeholder="Code"
+                  className="text-xs md:text-sm h-10 md:h-11 placeholder:text-[11px] md:placeholder:text-sm"
                   disabled={isShopMember}
                 />
               </div>
               
-              <div className="col-span-2 lg:col-span-1">
+              <div>
                 <Label htmlFor="country" className="text-xs md:text-sm mb-1.5 block">Country</Label>
                 <Input
-                 id="country"
+                  id="country"
                   value={isShopMember && userShop?.shop_locations?.[0] ? userShop.shop_locations[0].country : formData.country}
                   onChange={(e) => handleInputChange("country", e.target.value)}
                   placeholder="GB"
-                  className="text-sm h-11"
+                  className="text-xs md:text-sm h-10 md:h-11 placeholder:text-[11px] md:placeholder:text-sm"
                   disabled={isShopMember}
                 />
               </div>
