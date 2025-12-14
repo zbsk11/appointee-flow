@@ -426,6 +426,7 @@ export function RescheduleModal({
         side="right" 
         className="w-full sm:max-w-lg p-0 flex flex-col"
         style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
+        hideCloseButton
       >
         {/* Header */}
         <SheetHeader className="px-6 py-5 border-b bg-muted/30 flex-shrink-0">
@@ -435,7 +436,7 @@ export function RescheduleModal({
               variant="ghost" 
               size="icon" 
               onClick={() => onOpenChange(false)}
-              className="h-9 w-9 rounded-full"
+              className="h-9 w-9 rounded-full text-destructive hover:text-destructive hover:bg-destructive/10"
             >
               <X className="h-5 w-5" />
             </Button>
@@ -445,8 +446,8 @@ export function RescheduleModal({
         {booking && (
           <div className="flex-1 overflow-y-auto px-6 py-6 space-y-8">
             {/* Current Booking Info */}
-            <div className="bg-muted/50 rounded-xl p-5 space-y-2">
-              <Label className="text-xs text-muted-foreground uppercase tracking-wide">Current Appointment</Label>
+            <div className="bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 rounded-xl p-5 space-y-2">
+              <Label className="text-xs text-blue-600 dark:text-blue-400 uppercase tracking-wide">Current Appointment</Label>
               <p className="font-semibold text-base">
                 {booking.customers.full_name}
               </p>

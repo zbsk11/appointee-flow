@@ -390,8 +390,13 @@ export default function Bookings() {
             {/* Show approval sections for today and upcoming tabs */}
             {(tab === "today" || tab === "upcoming") && (
               <div className="space-y-6 mb-6">
-                {/* Needs Your Approval Section */}
-                {filteredBookings.filter(b => b.status === "pending").length > 0 && (
+                {/* Needs Your Approval Section - exclude bookings awaiting customer confirmation */}
+                {(() => {
+                  const awaitingCustomerIds = new Set(awaitingApproval.map(c => c.appointment_id));
+                  const pendingForApproval = filteredBookings.filter(b => 
+                    b.status === "pending" && !awaitingCustomerIds.has(b.id)
+                  );
+                  return pendingForApproval.length > 0 && (
                   <div>
                     <div className="flex items-center gap-2 mb-4">
                       <div className="h-8 w-1 bg-amber-500 rounded-full" />
@@ -401,8 +406,7 @@ export default function Bookings() {
                       </div>
                     </div>
                     <div className="space-y-3">
-                      {filteredBookings
-                        .filter(b => b.status === "pending")
+                      {pendingForApproval
                         .map((booking) => {
                           const isPast = new Date(booking.start_at) < new Date();
                           return (
@@ -576,7 +580,8 @@ export default function Bookings() {
                         })}
                     </div>
                   </div>
-                )}
+                  );
+                })()}
 
                 {/* Awaiting Customer Confirmation Section */}
                 {awaitingApproval.filter(change => {
