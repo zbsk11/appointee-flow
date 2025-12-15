@@ -115,7 +115,7 @@ export default function Bookings() {
           setBookings(appointmentsData);
           setOpeningHours(hoursData as Array<{ weekday: number; start_time: string; end_time: string }>);
 
-          // Fetch bookings awaiting customer confirmation (only future bookings)
+          // Fetch bookings awaiting customer confirmation (only future, non-cancelled bookings)
           const now = new Date();
           const { data: pendingChanges } = await supabase
             .from('appointment_changes')
@@ -131,6 +131,7 @@ export default function Bookings() {
             .eq('request_type', 'reschedule')
             .eq('approved_by_business', true)
             .is('approved_by_customer', null)
+            .neq('appointments.status', 'cancelled')
             .gte('appointments.start_at', now.toISOString())
             .order('created_at', { ascending: false });
 

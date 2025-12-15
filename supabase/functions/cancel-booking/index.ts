@@ -37,7 +37,7 @@ serve(async (req) => {
         *,
         customers(id, full_name, email, phone),
         services(id, name, price, duration_min),
-        businesses:business_id(id, name, slug, email)
+        businesses:business_id(id, name, slug, email, user_id)
       `)
       .single();
 
@@ -50,6 +50,49 @@ serve(async (req) => {
     }
 
     console.log('Appointment cancelled successfully:', appointmentId);
+
+    // Get the business owner's user_id from business_members
+    const { data: businessMember } = await supabaseAdmin
+      .from('business_members')
+      .select('user_id')
+      .eq('business_id', appointment.business_id)
+      .eq('role', 'owner')
+      .single();
+
+    // Create a notification for the business owner
+    if (businessMember?.user_id) {
+      const customerName = appointment.customers?.full_name || 'Customer';
+      const serviceName = appointment.services?.name || 'Service';
+      const appointmentDate = new Date(appointment.start_at).toLocaleDateString('en-GB', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      const { error: notificationError } = await supabaseAdmin
+        .from('notifications')
+        .insert({
+          user_id: businessMember.user_id,
+          business_id: appointment.business_id,
+          type: 'booking_cancelled',
+          title: 'Booking Cancelled',
+          message: `${customerName} cancelled their ${serviceName} appointment on ${appointmentDate}`,
+          metadata: {
+            appointment_id: appointmentId,
+            customer_name: customerName,
+            service_name: serviceName,
+            reason: reason || null
+          }
+        });
+
+      if (notificationError) {
+        console.error('Error creating notification:', notificationError);
+      } else {
+        console.log('Notification created for business owner');
+      }
+    }
 
     return new Response(
       JSON.stringify({ success: true, appointment }),
