@@ -32,6 +32,7 @@ export default function SubscriptionUpgrade() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [currentPlan, setCurrentPlan] = useState<string | null>(null);
+  const [subscriptionStatus, setSubscriptionStatus] = useState<string | null>(null);
   const [isUpgrading, setIsUpgrading] = useState(false);
   const [isCanceling, setIsCanceling] = useState(false);
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
@@ -56,12 +57,13 @@ export default function SubscriptionUpgrade() {
 
       const { data, error } = await supabase
         .from("businesses")
-        .select("subscription_plan")
+        .select("subscription_plan, subscription_status")
         .eq("id", memberData.business_id)
         .single();
 
       if (!error && data) {
         setCurrentPlan(data.subscription_plan);
+        setSubscriptionStatus(data.subscription_status);
       }
       setLoading(false);
     };
@@ -325,7 +327,20 @@ export default function SubscriptionUpgrade() {
       {isPremium && (
         <Card className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 border-slate-700 text-white overflow-hidden relative">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-500/10 via-transparent to-transparent" />
-          <CardContent className="p-4 md:p-6 relative">
+          <CardContent className="p-4 md:p-6 relative space-y-4">
+            {/* Billing Issue Warning */}
+            {(subscriptionStatus === 'past_due' || subscriptionStatus === 'incomplete') && (
+              <div className="flex items-start gap-3 p-3 bg-red-500/20 border border-red-500/40 rounded-lg">
+                <AlertTriangle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+                <div className="flex-1">
+                  <p className="text-sm font-semibold text-red-300">Payment Issue</p>
+                  <p className="text-xs text-red-200/80">
+                    Your last payment failed. Please update your payment details to avoid service interruption.
+                  </p>
+                </div>
+              </div>
+            )}
+            
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-violet-600 flex items-center justify-center shadow-lg shadow-purple-500/20">

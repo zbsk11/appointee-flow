@@ -210,6 +210,37 @@ serve(async (req) => {
         } else {
           console.log('Business marked as past_due:', business.id);
         }
+
+        // Get business owner to create notification
+        const { data: businessMember } = await supabase
+          .from('business_members')
+          .select('user_id')
+          .eq('business_id', business.id)
+          .eq('role', 'owner')
+          .single();
+
+        if (businessMember?.user_id) {
+          const { error: notificationError } = await supabase
+            .from('notifications')
+            .insert({
+              user_id: businessMember.user_id,
+              business_id: business.id,
+              type: 'billing_issue',
+              title: 'Payment Failed',
+              message: 'Your subscription payment failed. Please update your payment method to avoid service interruption.',
+              metadata: {
+                invoice_id: invoice.id,
+                amount: invoice.amount_due,
+                currency: invoice.currency
+              }
+            });
+
+          if (notificationError) {
+            console.error('Error creating billing notification:', notificationError);
+          } else {
+            console.log('Billing issue notification created for business owner');
+          }
+        }
         break;
       }
 

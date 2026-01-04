@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Settings as SettingsIcon, Save, Bell, Clock, Shield, X, AlertCircle, Store, Trash2, Crown, Zap } from "lucide-react";
+import { Settings as SettingsIcon, Save, Bell, Clock, Shield, X, AlertCircle, Store, Trash2, Crown, Zap, CreditCard, Loader2, AlertTriangle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,6 +25,7 @@ export default function Settings() {
   const [saving, setSaving] = useState(false);
   const [closingShop, setClosingShop] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [openingBillingPortal, setOpeningBillingPortal] = useState(false);
   
   const [settings, setSettings] = useState({
     booking_notice_hours: 0,
@@ -212,9 +213,32 @@ export default function Settings() {
     );
   }
 
-  // Determine plan tier
+  // Determine plan tier and billing status
   const isPremium = business?.subscription_plan?.toLowerCase().includes("premium");
   const isStandard = business?.subscription_plan?.toLowerCase().includes("standard") || business?.subscription_plan?.toLowerCase().includes("advanced");
+  const hasBillingIssue = business?.subscription_status === 'past_due' || business?.subscription_status === 'incomplete';
+
+  const openBillingPortal = async () => {
+    setOpeningBillingPortal(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('create-billing-portal-session', {
+        body: { returnUrl: `${window.location.origin}/portal/settings` }
+      });
+
+      if (error) throw error;
+
+      if (data?.url) {
+        window.location.href = data.url;
+      } else {
+        throw new Error("No portal URL returned");
+      }
+    } catch (error: any) {
+      console.error('Error opening billing portal:', error);
+      toast.error(error.message || "Failed to open billing portal. Please try again.");
+    } finally {
+      setOpeningBillingPortal(false);
+    }
+  };
   
   // Plan colors and icons
   const planIcon = isPremium ? Crown : isStandard ? Zap : Crown;
@@ -736,6 +760,32 @@ export default function Settings() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 md:space-y-4 px-4 md:px-6">
+          {/* Billing Issue Warning */}
+          {isPremium && hasBillingIssue && (
+            <div className="flex items-start gap-3 p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-lg">
+              <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-red-700 dark:text-red-300">Payment Issue</p>
+                <p className="text-xs text-red-600 dark:text-red-400">
+                  Your last payment failed. Please update your payment details to avoid service interruption.
+                </p>
+              </div>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={openBillingPortal}
+                disabled={openingBillingPortal}
+                className="h-8 text-xs whitespace-nowrap border-red-300 text-red-600 hover:bg-red-100 dark:border-red-700 dark:text-red-400 dark:hover:bg-red-950/50"
+              >
+                {openingBillingPortal ? (
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                ) : (
+                  "Update Payment"
+                )}
+              </Button>
+            </div>
+          )}
+
           <div className="flex items-center justify-between gap-4">
             <div className="space-y-0.5 flex-1 min-w-0">
               <Label className="text-xs md:text-sm">Manage Your Plan</Label>
@@ -753,6 +803,35 @@ export default function Settings() {
               Manage Plan
             </Button>
           </div>
+          
+          {(isPremium || isStandard) && business?.stripe_customer_id && (
+            <>
+              <div className="border-t pt-3 mt-3">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="space-y-0.5 flex-1 min-w-0">
+                    <Label className="text-xs md:text-sm">Billing & Payments</Label>
+                    <p className="text-[10px] md:text-sm text-muted-foreground">
+                      Update payment method, view invoices, and manage billing
+                    </p>
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={openBillingPortal}
+                    disabled={openingBillingPortal}
+                    className={`h-8 text-xs whitespace-nowrap ${planBorderColor} ${planBgHover}`}
+                  >
+                    {openingBillingPortal ? (
+                      <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                    ) : (
+                      <CreditCard className="w-3 h-3 md:w-4 md:h-4 mr-1" />
+                    )}
+                    Manage Billing
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
           
           {(isPremium || isStandard) && business?.stripe_subscription_id && (
             <>
