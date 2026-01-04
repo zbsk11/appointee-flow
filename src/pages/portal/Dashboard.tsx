@@ -10,7 +10,9 @@ import {
   Sparkles,
   RefreshCw,
   Radio,
-  Users
+  Users,
+  AlertTriangle,
+  CreditCard
 } from "lucide-react";
 import { DashboardStats } from "@/components/portal/DashboardStats";
 import { Card, CardContent } from "@/components/ui/card";
@@ -142,8 +144,35 @@ export default function Dashboard() {
     );
   }
 
+  // Check for billing issues
+  const isPremium = business?.subscription_plan?.toLowerCase().includes('premium');
+  const hasBillingIssue = business?.subscription_status === 'past_due' || business?.subscription_status === 'incomplete';
+
   return (
     <div className="space-y-0 pb-20">
+      {/* Billing Issue Warning Banner */}
+      {isPremium && hasBillingIssue && (
+        <div 
+          onClick={() => navigate('/portal/settings')}
+          className="bg-gradient-to-r from-red-500 to-red-600 text-white px-4 py-3 cursor-pointer hover:from-red-600 hover:to-red-700 transition-all"
+        >
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <AlertTriangle className="w-5 h-5 flex-shrink-0" />
+              <div>
+                <p className="font-semibold text-sm">Payment Issue - Action Required</p>
+                <p className="text-xs text-red-100">Your last payment failed. Update your payment method to avoid service interruption.</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 text-sm font-medium whitespace-nowrap">
+              <CreditCard className="w-4 h-4" />
+              <span className="hidden sm:inline">Update Payment</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Sticky Header - Today's and Monthly Stats */}
       <div className="sticky top-0 z-20 bg-background border-b border-border/50 shadow-sm">
         <div className="p-3 md:p-6">
