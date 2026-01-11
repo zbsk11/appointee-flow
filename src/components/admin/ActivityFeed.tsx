@@ -51,7 +51,8 @@ export function ActivityFeed() {
 
   const loadActivities = async () => {
     try {
-      const data = await getRecentActivities(5);
+      // Load more activities to show meaningful content
+      const data = await getRecentActivities(10);
       setActivities(data);
     } catch (error) {
       console.error('Failed to load activities:', error);

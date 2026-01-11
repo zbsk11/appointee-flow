@@ -1,18 +1,18 @@
 import { useState, useEffect } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { 
   LayoutDashboard, 
   Building2,
   Store,
   Sliders,
-  Settings,
   LogOut,
-  User,
   ChevronDown,
   Shield,
   DollarSign,
-  MessageSquare
+  MessageSquare,
+  Activity
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -51,6 +51,7 @@ const adminSidebarGroups = [
       { id: "businesses", label: "Businesses", icon: Building2, path: "/admin/businesses" },
       { id: "shops", label: "Shops", icon: Store, path: "/admin/shops" },
       { id: "sliders", label: "Featured Content", icon: Sliders, path: "/admin/sliders" },
+      { id: "activity", label: "Activity", icon: Activity, path: "/admin/activity" },
     ]
   },
   {
@@ -60,6 +61,15 @@ const adminSidebarGroups = [
       { id: "support", label: "Support Tickets", icon: MessageSquare, path: "/admin/support" },
     ]
   }
+];
+
+// Mobile bottom navigation items
+const mobileNavItems = [
+  { id: "dashboard", label: "Home", icon: LayoutDashboard, path: "/admin/dashboard" },
+  { id: "businesses", label: "Business", icon: Building2, path: "/admin/businesses" },
+  { id: "shops", label: "Shops", icon: Store, path: "/admin/shops" },
+  { id: "activity", label: "Activity", icon: Activity, path: "/admin/activity" },
+  { id: "financials", label: "Finance", icon: DollarSign, path: "/admin/financials" },
 ];
 
 function AdminSidebar() {
@@ -152,11 +162,44 @@ function AdminSidebar() {
   );
 }
 
+function MobileBottomNav() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const currentPath = location.pathname;
+
+  return (
+    <nav className="fixed bottom-0 left-0 right-0 bg-background border-t border-border z-50 md:hidden safe-area-bottom">
+      <div className="flex items-center justify-around py-2">
+        {mobileNavItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = currentPath === item.path;
+          
+          return (
+            <button
+              key={item.id}
+              onClick={() => navigate(item.path)}
+              className={`flex flex-col items-center justify-center py-2 px-3 min-w-[60px] ${
+                isActive ? "text-destructive" : "text-muted-foreground"
+              }`}
+            >
+              <Icon className={`w-5 h-5 ${isActive ? "text-destructive" : ""}`} />
+              <span className={`text-[10px] mt-1 ${isActive ? "font-medium" : ""}`}>
+                {item.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
 export default function AdminPortalLayout() {
   const [isAdmin, setIsAdmin] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { user, loading } = useAuth();
+  const isMobile = useIsMobile();
   const currentPath = location.pathname;
 
   useEffect(() => {
@@ -193,6 +236,78 @@ export default function AdminPortalLayout() {
     );
   }
 
+  // Mobile layout - clean app-like experience
+  if (isMobile) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        {/* Minimal mobile header */}
+        <header className="bg-background border-b border-border sticky top-0 z-40 safe-area-top">
+          <div className="flex items-center justify-between px-4 py-3">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 bg-destructive rounded-lg flex items-center justify-center">
+                <Shield className="w-5 h-5 text-destructive-foreground" />
+              </div>
+              <h1 className="text-lg font-semibold text-destructive">
+                {adminSidebarGroups.flatMap(g => g.items).find(item => item.path === currentPath)?.label || "Dashboard"}
+              </h1>
+            </div>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-9 w-9">
+                  <Avatar className="w-8 h-8 border-2 border-destructive">
+                    <AvatarFallback className="bg-destructive text-destructive-foreground text-xs font-semibold">
+                      A
+                    </AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 bg-background">
+                <div className="px-2 py-2 border-b">
+                  <p className="text-sm font-medium">Administrator</p>
+                  <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
+                </div>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem 
+                  onClick={() => navigate("/admin/support")}
+                >
+                  <MessageSquare className="mr-2 h-4 w-4" />
+                  Support Tickets
+                </DropdownMenuItem>
+                <DropdownMenuItem 
+                  onClick={() => navigate("/admin/sliders")}
+                >
+                  <Sliders className="mr-2 h-4 w-4" />
+                  Featured Content
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem 
+                  onClick={async () => {
+                    await supabase.auth.signOut();
+                    navigate("/");
+                  }}
+                  className="text-destructive focus:text-destructive focus:bg-destructive/10"
+                >
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Logout
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </header>
+
+        {/* Main content with bottom padding for nav */}
+        <main className="flex-1 overflow-auto pb-20">
+          <Outlet />
+        </main>
+
+        {/* Mobile bottom navigation */}
+        <MobileBottomNav />
+      </div>
+    );
+  }
+
+  // Desktop layout with sidebar
   return (
     <SidebarProvider defaultOpen={true}>
       <div className="min-h-screen bg-gradient-to-br from-destructive/5 via-background to-destructive/10 w-full flex">
