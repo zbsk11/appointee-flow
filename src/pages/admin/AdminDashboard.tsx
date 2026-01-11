@@ -1,25 +1,22 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { 
-  TrendingUp, 
   Building2,
   Store,
   Calendar,
-  ArrowUp,
-  ArrowDown,
-  Activity,
   Mail
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { getAdminStats } from "@/lib/admin-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { ActivityFeed } from "@/components/admin/ActivityFeed";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const isMobile = useIsMobile();
 
   const loadStats = async () => {
     try {
@@ -82,27 +79,27 @@ export default function AdminDashboard() {
 
   const statsCards = [
     {
-      title: "Total Businesses",
+      title: "Businesses",
       value: stats?.totalBusinesses || 0,
       icon: Building2,
       color: "bg-blue-500/10 text-blue-600",
       onClick: () => navigate("/admin/businesses")
     },
     {
-      title: "Total Shops",
+      title: "Shops",
       value: stats?.totalShops || 0,
       icon: Store,
       color: "bg-purple-500/10 text-purple-600",
       onClick: () => navigate("/admin/shops")
     },
     {
-      title: "Total Appointments",
+      title: "Bookings",
       value: stats?.totalAppointments || 0,
       icon: Calendar,
       color: "bg-green-500/10 text-green-600"
     },
     {
-      title: "New Enquiries",
+      title: "Enquiries",
       value: stats?.newEnquiries || 0,
       icon: Mail,
       color: "bg-orange-500/10 text-orange-600",
@@ -112,108 +109,48 @@ export default function AdminDashboard() {
 
   if (loading) {
     return (
-      <div className="p-4 md:p-8 space-y-6">
+      <div className="p-4 space-y-4">
         <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-muted rounded w-1/3"></div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 grid-cols-2">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-32 bg-muted rounded"></div>
+              <div key={i} className="h-24 bg-muted rounded-xl"></div>
             ))}
           </div>
+          <div className="h-64 bg-muted rounded-xl"></div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="p-4 md:p-8 space-y-6">
-      {/* Welcome Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground">Admin Dashboard</h2>
-          <p className="text-sm md:text-base text-muted-foreground mt-1">
-            Platform overview and management
-          </p>
-        </div>
-      </div>
-
-      {/* Stats Grid */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="p-4 space-y-4">
+      {/* Stats Grid - 2x2 on mobile */}
+      <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
         {statsCards.map((stat, index) => {
           const Icon = stat.icon;
 
           return (
             <Card 
               key={index} 
-              className="hover:shadow-lg transition-all cursor-pointer"
+              className="hover:shadow-md transition-all cursor-pointer active:scale-[0.98]"
               onClick={stat.onClick}
             >
-              <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-                <CardTitle className="text-xs md:text-sm font-medium text-muted-foreground">
-                  {stat.title}
-                </CardTitle>
-                <div className={`p-2 rounded-lg ${stat.color}`}>
-                  <Icon className="w-4 h-4" />
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <div className={`p-2 rounded-lg ${stat.color}`}>
+                    <Icon className="w-4 h-4" />
+                  </div>
                 </div>
-              </CardHeader>
-              <CardContent>
-                <div className="flex items-end justify-between">
-                  <div className="text-2xl md:text-3xl font-bold">{stat.value}</div>
-                </div>
+                <div className="text-2xl font-bold">{stat.value}</div>
+                <p className="text-xs text-muted-foreground mt-1">{stat.title}</p>
               </CardContent>
             </Card>
           );
         })}
       </div>
 
-      {/* Quick Actions & Activity Feed */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-1">
-          <CardHeader>
-            <CardTitle className="text-base md:text-lg">Quick Actions</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-col gap-3">
-              <Button 
-                onClick={() => navigate("/admin/businesses")}
-                variant="outline"
-                className="w-full justify-start"
-              >
-                <Building2 className="w-4 h-4 mr-2" />
-                Manage Businesses
-              </Button>
-              <Button 
-                onClick={() => navigate("/admin/shops")}
-                variant="outline"
-                className="w-full justify-start"
-              >
-                <Store className="w-4 h-4 mr-2" />
-                Approve Shops
-              </Button>
-              <Button 
-                onClick={() => navigate("/admin/sliders")}
-                variant="outline"
-                className="w-full justify-start"
-              >
-                <TrendingUp className="w-4 h-4 mr-2" />
-                Featured Content
-              </Button>
-              <Button 
-                onClick={() => navigate("/")}
-                variant="outline"
-                className="w-full justify-start"
-              >
-                <Activity className="w-4 h-4 mr-2" />
-                View Live Site
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        <div className="lg:col-span-2">
-          <ActivityFeed />
-        </div>
-      </div>
+      {/* Activity Feed - Full width on mobile */}
+      <ActivityFeed />
     </div>
   );
 }
