@@ -60,6 +60,7 @@ import AdminShops from "./pages/admin/AdminShops";
 import AdminSliders from "./pages/admin/AdminSliders";
 import AdminSupport from "./pages/admin/AdminSupport";
 import AdminFinancials from "./pages/admin/AdminFinancials";
+import AdminActivity from "./pages/admin/AdminActivity";
 
 const queryClient = new QueryClient();
 
@@ -132,6 +133,7 @@ const App = () => (
               <Route path="sliders" element={<AdminSliders />} />
               <Route path="support" element={<AdminSupport />} />
               <Route path="financials" element={<AdminFinancials />} />
+              <Route path="activity" element={<AdminActivity />} />
               <Route index element={<AdminDashboard />} />
             </Route>
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
