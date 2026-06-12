@@ -1,465 +1,354 @@
 import { useState, useEffect, useRef } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  Search,
+  MapPin,
+  Calendar as CalendarIcon,
+  Sparkles,
+  Scissors,
+  Star,
+  Check,
+  ArrowRight,
+  BadgeCheck,
+  MoreHorizontal,
+  User,
+  Baby,
+  Palette,
+  Smile,
+} from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { Navigation } from "./Navigation";
-import { SearchBar } from "./SearchBar";
-import { BusinessCard } from "./BusinessCard";
-import { ShopCard } from "./ShopCard";
 import { Footer } from "./Footer";
-import { AnimatedGradientBackground } from "./AnimatedGradientBackground";
-
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
-import { SearchParams, BusinessWithReviews } from "@/types/reservet";
-import { 
-  getServiceCategories, 
-  searchBusinesses, 
-  getNewBusinesses 
-} from "@/lib/supabase-queries";
-import { getPublicSliderGroups } from "@/lib/admin-queries";
-import { supabase } from "@/integrations/supabase/client";
+import { BusinessWithReviews } from "@/types/reservet";
+import { getNewBusinesses } from "@/lib/supabase-queries";
+import barberHero from "@/assets/barber-hero.jpg";
 
-type SliderGroup = {
-  id: string;
-  title: string;
-  slug: string;
-  position: number;
-  items: Array<{
-    id: string;
-    type: 'business' | 'shop';
-    data: any;
-  }>;
-};
+const services = [
+  { label: "Haircut", icon: Scissors },
+  { label: "Beard Trim", icon: User },
+  { label: "Shave", icon: Scissors },
+  { label: "Kids Cut", icon: Baby },
+  { label: "Hair Colour", icon: Palette },
+  { label: "Facial", icon: Smile },
+  { label: "More", icon: MoreHorizontal },
+];
+
+function formatAddress(b: BusinessWithReviews) {
+  return [b.line1, b.city, b.postcode].filter(Boolean).join(", ");
+}
 
 export function ReservetLanding() {
   const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+  const [recommended, setRecommended] = useState<BusinessWithReviews[]>([]);
+  const carouselRef = useRef<HTMLDivElement>(null);
 
-  const [categories, setCategories] = useState<string[]>([]);
-  const [sliderGroups, setSliderGroups] = useState<SliderGroup[]>([]);
-  const [businesses, setBusinesses] = useState<BusinessWithReviews[]>([]);
-  const [newBusinesses, setNewBusinesses] = useState<BusinessWithReviews[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [searchLoading, setSearchLoading] = useState(false);
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [businessScrollPosition, setBusinessScrollPosition] = useState(0);
-  const [todayAppointmentsCount, setTodayAppointmentsCount] = useState(0);
-  const businessScrollRef = useRef<HTMLDivElement>(null);
-  const sliderScrollRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
-
-  // Load today's appointments count
   useEffect(() => {
-    const fetchTodayAppointments = async () => {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const todayISO = today.toISOString();
-
-      const { count, error } = await supabase
-        .from('appointments')
-        .select('*', { count: 'exact', head: true })
-        .gte('created_at', todayISO);
-
-      if (!error && count !== null) {
-        setTodayAppointmentsCount(count);
-      }
-    };
-
-    fetchTodayAppointments();
-
-    // Set up realtime subscription for new appointments
-    const channel = supabase
-      .channel('appointments-changes')
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'appointments'
-        },
-        (payload) => {
-          const appointmentDate = new Date(payload.new.created_at);
-          const today = new Date();
-          today.setHours(0, 0, 0, 0);
-          
-          // Only increment if the appointment is from today
-          if (appointmentDate >= today) {
-            setTodayAppointmentsCount(prev => prev + 1);
-          }
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    getNewBusinesses(12)
+      .then(setRecommended)
+      .catch((e) => console.error("Error loading businesses:", e));
   }, []);
 
-  // Load initial data
-  useEffect(() => {
-    const loadInitialData = async () => {
-      try {
-        const [categoriesData, sliderGroupsData, newBusinessesData] = await Promise.all([
-          getServiceCategories(),
-          getPublicSliderGroups(),
-          getNewBusinesses(12)
-        ]);
-
-        setCategories(categoriesData);
-        setSliderGroups(sliderGroupsData);
-        setNewBusinesses(newBusinessesData);
-      } catch (error) {
-        console.error('Error loading initial data:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadInitialData();
-  }, []);
-
-  const handleSearch = async (params: SearchParams) => {
-    // This is now optional - SearchBar will navigate directly
-    setSearchLoading(true);
-    try {
-      const businessResults = await searchBusinesses(params, 12, 0);
-      setBusinesses(businessResults);
-    } catch (error) {
-      console.error('Error searching:', error);
-    } finally {
-      setSearchLoading(false);
-    }
+  const handleSearch = () => {
+    const params = new URLSearchParams();
+    if (query.trim()) params.append("q", query.trim());
+    navigate(`/search?${params.toString()}`);
   };
 
-  const handleBusinessClick = (business: BusinessWithReviews) => {
-    console.log('Clicking business:', business);
-    const url = business.slug ? `/p/${business.slug}` : `/business/${business.id}`;
-    console.log('Navigating to:', url);
-    window.location.href = url; // Use window.location for more reliable navigation
+  const goToBusiness = (b: BusinessWithReviews) => {
+    const url = b.slug ? `/p/${b.slug}` : `/business/${b.id}`;
+    window.location.href = url;
   };
 
-
-  // Carousel navigation
-  const itemsPerView = 4;
-  const maxSlide = Math.max(0, Math.ceil(newBusinesses.length / itemsPerView) - 1);
-
-  const nextSlide = () => {
-    setCurrentSlide(prev => Math.min(prev + 1, maxSlide));
+  const scrollNext = () => {
+    carouselRef.current?.scrollBy({ left: 340, behavior: "smooth" });
   };
-
-  const prevSlide = () => {
-    setCurrentSlide(prev => Math.max(prev - 1, 0));
-  };
-
-  const scrollBusinesses = (direction: 'left' | 'right') => {
-    const container = businessScrollRef.current;
-    if (container) {
-      const scrollAmount = 320;
-      const newScrollLeft = direction === 'right' 
-        ? container.scrollLeft + scrollAmount 
-        : Math.max(0, container.scrollLeft - scrollAmount);
-      
-      container.scrollTo({ left: newScrollLeft, behavior: 'smooth' });
-      setBusinessScrollPosition(newScrollLeft);
-    }
-  };
-
-
-  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    const scrollLeft = e.currentTarget.scrollLeft;
-    setBusinessScrollPosition(scrollLeft);
-  };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Navigation />
-        <div className="flex items-center justify-center h-96">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-primary mx-auto mb-4"></div>
-            <p className="text-muted-foreground">Loading...</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
-    <div className="min-h-screen bg-background relative font-poppins">
-      {/* Animated gradient splashes */}
-      <AnimatedGradientBackground />
-      
-      <div className="relative z-10">
-      <Navigation />
-      
-      {/* Hero Section - Professional Fresha Style */}
-      <section className="relative pt-32 pb-8 md:pb-24 overflow-hidden">
-        
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="text-center md:text-center max-w-6xl mx-auto mb-12">
-            <h1 className="hidden md:block text-center text-4xl lg:text-5xl font-bold mb-2 text-gray-900">
-              <span>Don't just book it</span>
-              <span className="ml-2">Reservet</span>
+    <div
+      className="min-h-screen relative"
+      style={{
+        background:
+          "radial-gradient(ellipse 900px 700px at 85% 10%, #E6E2FA 0%, transparent 60%), radial-gradient(ellipse 800px 600px at 10% 30%, #EFEBFB 0%, transparent 55%), linear-gradient(180deg, #FBFAFF 0%, #F5F2FC 100%)",
+      }}
+    >
+      {/* NAV */}
+      <nav className="sticky top-0 z-50 backdrop-blur-md bg-white/40 pt-[env(safe-area-inset-top)]">
+        <div className="max-w-7xl mx-auto px-5 md:px-8 h-16 md:h-20 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2">
+            <div
+              className="h-8 w-8 md:h-9 md:w-9 rounded-lg flex items-center justify-center text-white font-extrabold text-lg"
+              style={{ background: "linear-gradient(135deg, #6366F1, #8B5CF6)" }}
+            >
+              R
+            </div>
+            <span className="text-xl md:text-2xl font-extrabold tracking-tight" style={{ color: "#15152B" }}>
+              Reservet
+            </span>
+          </Link>
+
+          <div className="hidden lg:flex items-center gap-10 text-[15px] font-medium" style={{ color: "#15152B" }}>
+            <Link to="/" className="hover:text-[#6366F1] transition-colors">For customers</Link>
+            <Link to="/" className="hover:text-[#6366F1] transition-colors">For businesses</Link>
+            <Link to="/" className="hover:text-[#6366F1] transition-colors">Gift cards</Link>
+            <Link to="/about" className="hover:text-[#6366F1] transition-colors">About us</Link>
+          </div>
+
+          <div className="flex items-center gap-2 md:gap-3">
+            <Link to="/business-signin">
+              <Button
+                variant="ghost"
+                className="bg-white border border-gray-200 hover:bg-white rounded-full font-semibold text-sm h-10 px-5"
+                style={{ color: "#15152B" }}
+              >
+                Log in
+              </Button>
+            </Link>
+            <Link to="/business-enrollment" className="hidden sm:block">
+              <Button
+                className="rounded-full font-semibold text-sm h-10 px-5 text-white hover:opacity-90"
+                style={{ backgroundColor: "#15152B" }}
+              >
+                List your business
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </nav>
+
+      {/* HERO */}
+      <section className="max-w-7xl mx-auto px-5 md:px-8 pt-6 md:pt-10 pb-12 md:pb-16">
+        <div className="grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
+          {/* LEFT */}
+          <div>
+            <div
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm mb-6"
+              style={{ backgroundColor: "#EDEAFC" }}
+            >
+              <Sparkles className="h-4 w-4" style={{ color: "#6366F1" }} />
+              <span className="font-bold" style={{ color: "#15152B" }}>The smarter</span>
+              <span style={{ color: "#6B7280" }}>way to book your next cut</span>
+            </div>
+
+            <h1
+              className="font-extrabold tracking-tight leading-[1.05] text-[44px] sm:text-[56px] lg:text-[68px] mb-5"
+              style={{ color: "#15152B", letterSpacing: "-0.03em" }}
+            >
+              Book your perfect barber{" "}
+              <span
+                className="bg-clip-text text-transparent"
+                style={{ backgroundImage: "linear-gradient(135deg, #6366F1, #8B5CF6)" }}
+              >
+                experience
+              </span>
             </h1>
-            <p className="hidden md:block text-xs md:text-sm text-gray-500 mb-10 font-medium">
-              Your beauty and wellness journey starts here with endless options
+
+            <p className="text-base md:text-lg max-w-md mb-8" style={{ color: "#6B7280" }}>
+              Discover top-rated barbershops near you and book instantly with ease.
             </p>
-            
-            {/* Simple search bar with rounded styling */}
-            <div className="max-w-3xl mx-auto mb-8">
-              <SearchBar 
-                categories={categories} 
-                onSearch={handleSearch}
+
+            {/* SEARCH PILL */}
+            <div className="bg-white rounded-full shadow-[0_10px_40px_-10px_rgba(99,102,241,0.25)] p-2 flex flex-col md:flex-row items-stretch md:items-center gap-2 md:gap-0 mb-10 max-w-2xl">
+              <div className="flex items-center gap-2 md:gap-3 px-3 md:px-4 flex-1 min-w-0">
+                <Search className="h-4 w-4 flex-none" style={{ color: "#6B7280" }} />
+                <Input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                  placeholder="Search barbershops, services..."
+                  className="border-0 bg-transparent h-11 p-0 text-sm focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-gray-400"
+                />
+              </div>
+              <div className="hidden md:block w-px h-7 bg-gray-200" />
+              <div className="hidden md:flex items-center gap-2 px-4 text-sm flex-none" style={{ color: "#6B7280" }}>
+                <MapPin className="h-4 w-4" />
+                <span>Current location</span>
+              </div>
+              <div className="hidden md:block w-px h-7 bg-gray-200" />
+              <div className="hidden md:flex items-center gap-2 px-4 text-sm flex-none" style={{ color: "#6B7280" }}>
+                <CalendarIcon className="h-4 w-4" />
+                <span>Anytime</span>
+              </div>
+              <Button
+                onClick={handleSearch}
+                className="rounded-full h-11 px-6 font-semibold text-white hover:opacity-90 flex-none"
+                style={{ backgroundColor: "#15152B" }}
+              >
+                Search
+              </Button>
+            </div>
+
+            {/* POPULAR SERVICES */}
+            <div>
+              <h3 className="text-sm font-bold mb-4" style={{ color: "#15152B" }}>
+                Popular services
+              </h3>
+              <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2">
+                {services.map((s) => (
+                  <button
+                    key={s.label}
+                    onClick={() => navigate(`/search?q=${encodeURIComponent(s.label)}`)}
+                    className="flex-none w-[88px] h-[88px] bg-white border border-gray-200 rounded-2xl flex flex-col items-center justify-center gap-2 hover:border-[#8B5CF6] hover:shadow-md transition-all"
+                  >
+                    <s.icon className="h-5 w-5" style={{ color: "#15152B" }} strokeWidth={1.5} />
+                    <span className="text-xs font-medium" style={{ color: "#15152B" }}>
+                      {s.label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT */}
+          <div className="relative">
+            <div className="relative rounded-[28px] overflow-hidden aspect-[4/5] lg:aspect-[5/6] shadow-2xl">
+              <img
+                src={barberHero}
+                alt="Professional barber giving a haircut"
+                className="w-full h-full object-cover"
+              />
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(251,250,255,0.0) 60%, rgba(237,234,252,0.6) 100%), linear-gradient(90deg, rgba(237,234,252,0.5) 0%, rgba(251,250,255,0) 15%)",
+                }}
               />
             </div>
-            
-            {/* Live Stats */}
-            <div className="text-center">
-              <p className="text-sm md:text-lg font-medium text-gray-700 mb-4">
-                <span className="font-bold text-gray-900">{todayAppointmentsCount.toLocaleString()}</span> appointments booked today
-              </p>
-              <Link to="/">
-                <Button 
-                  variant="outline" 
-                  className="rounded-full border-gray-300 hover:bg-gray-50"
-                >
-                  For businesses
-                </Button>
-              </Link>
+
+            {/* Floating join card */}
+            <div className="absolute top-8 -left-4 md:left-auto md:right-6 md:top-1/3 bg-white rounded-2xl shadow-xl px-4 py-3 flex items-center gap-3">
+              <div className="flex -space-x-2">
+                {[0, 1, 2].map((i) => (
+                  <div
+                    key={i}
+                    className="h-8 w-8 rounded-full border-2 border-white"
+                    style={{
+                      background: `linear-gradient(135deg, hsl(${250 + i * 20}, 70%, 65%), hsl(${260 + i * 20}, 70%, 75%))`,
+                    }}
+                  />
+                ))}
+              </div>
+              <div className="leading-tight">
+                <div className="text-sm font-extrabold" style={{ color: "#15152B" }}>
+                  Join 100,000+
+                </div>
+                <div className="text-xs" style={{ color: "#6B7280" }}>
+                  happy customers
+                </div>
+              </div>
+            </div>
+
+            {/* Checklist */}
+            <div className="absolute bottom-6 right-4 md:right-6 space-y-2">
+              {["Top rated barbers", "Instant booking", "Easy rescheduling"].map((t) => (
+                <div key={t} className="flex items-center gap-2 bg-white/70 backdrop-blur px-3 py-1.5 rounded-full">
+                  <div
+                    className="h-5 w-5 rounded-full flex items-center justify-center flex-none"
+                    style={{ backgroundColor: "#15152B" }}
+                  >
+                    <Check className="h-3 w-3 text-white" strokeWidth={3} />
+                  </div>
+                  <span className="text-sm font-medium" style={{ color: "#15152B" }}>
+                    {t}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Main Content */}
-      <main className="relative z-10">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 md:py-8">
-        
-        {/* Search Results */}
-        {searchLoading ? (
-          <div className="text-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-primary mx-auto mb-4"></div>
-            <p className="text-muted-foreground">Searching...</p>
-          </div>
-        ) : (
-          <>
-            {/* Dynamic Slider Groups */}
-            {sliderGroups.map((group) => (
-              group.items.length > 0 && (
-                <section key={group.id} className="mb-8 md:mb-16">
-                  <div className="flex items-center justify-between mb-4 md:mb-8">
-                    <h2 className="text-lg md:text-2xl font-medium text-brand-primary">
-                      {group.title}
-                    </h2>
-                  </div>
-                  
-                  <div className="relative">
-                    <div 
-                      ref={(el) => { sliderScrollRefs.current[group.id] = el; }}
-                      className="flex gap-3 md:gap-6 overflow-x-auto scrollbar-hide pb-4 scroll-smooth cursor-grab"
-                      style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-                      onMouseDown={(e) => {
-                        const slider = e.currentTarget;
-                        let isDown = false;
-                        let startX = 0;
-                        let scrollLeft = 0;
-                        
-                        const handleMouseDown = (e: MouseEvent) => {
-                          isDown = true;
-                          startX = e.pageX - slider.offsetLeft;
-                          scrollLeft = slider.scrollLeft;
-                          slider.style.cursor = 'grabbing';
-                        };
-                        
-                        const handleMouseLeave = () => {
-                          isDown = false;
-                          slider.style.cursor = 'grab';
-                        };
-                        
-                        const handleMouseUp = () => {
-                          isDown = false;
-                          slider.style.cursor = 'grab';
-                        };
-                        
-                        const handleMouseMove = (e: MouseEvent) => {
-                          if (!isDown) return;
-                          e.preventDefault();
-                          const x = e.pageX - slider.offsetLeft;
-                          const walk = (x - startX) * 2;
-                          slider.scrollLeft = scrollLeft - walk;
-                        };
-                        
-                        slider.addEventListener('mousedown', handleMouseDown);
-                        slider.addEventListener('mouseleave', handleMouseLeave);
-                        slider.addEventListener('mouseup', handleMouseUp);
-                        slider.addEventListener('mousemove', handleMouseMove);
-                        
-                        return () => {
-                          slider.removeEventListener('mousedown', handleMouseDown);
-                          slider.removeEventListener('mouseleave', handleMouseLeave);
-                          slider.removeEventListener('mouseup', handleMouseUp);
-                          slider.removeEventListener('mousemove', handleMouseMove);
-                        };
-                      }}
-                    >
-                      {group.items.map((item) => (
-                        <div key={item.id} className="flex-none w-64 md:w-80">
-                          {item.type === 'business' ? (
-                            <BusinessCard
-                              id={item.data.id}
-                              name={item.data.name}
-                              slug={item.data.slug || ''}
-                              category={item.data.category}
-                              address={{
-                                line1: item.data.line1,
-                                city: item.data.city,
-                                postcode: item.data.postcode,
-                                country: item.data.country
-                              }}
-                              avgRating={item.data.avg_rating}
-                              reviewsCount={item.data.reviews_count}
-                              imageUrl={item.data.imageUrl}
-                              logoUrl={item.data.logo_url}
-                              coverImageUrl={item.data.cover_image_url}
-                              onClick={() => {
-                                const url = item.data.slug ? `/p/${item.data.slug}` : `/business/${item.data.id}`;
-                                window.open(url, '_self');
-                              }}
-                            />
-                          ) : (
-                            <ShopCard
-                              id={item.data.id}
-                              name={item.data.name}
-                              slug={item.data.slug || ''}
-                              logoUrl={item.data.logo_url}
-                              coverImageUrl={item.data.cover_image_url}
-                              locations={item.data.locations || []}
-                              onClick={() => {
-                                const url = item.data.slug ? `/shop/${item.data.slug}` : `/shop/${item.data.id}`;
-                                window.open(url, '_self');
-                              }}
-                            />
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </section>
-              )
-            ))}
-
-            {/* Businesses Horizontal Scroll */}
-            {businesses.length > 0 && (
-              <section className="mb-8 md:mb-16">
-                <div className="flex items-center justify-between mb-4 md:mb-8">
-                  <h2 className="text-lg md:text-2xl font-medium text-brand-primary">
-                    All Businesses
-                  </h2>
-                </div>
-                
-                <div className="relative">
-                  <div 
-                    ref={businessScrollRef}
-                    className="flex gap-3 md:gap-6 overflow-x-auto scrollbar-hide pb-4 scroll-smooth cursor-grab"
-                    style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-                    onScroll={handleScroll}
-                    onMouseDown={(e) => {
-                      const slider = e.currentTarget;
-                      let isDown = false;
-                      let startX = 0;
-                      let scrollLeft = 0;
-                      
-                      const handleMouseDown = (e: MouseEvent) => {
-                        isDown = true;
-                        startX = e.pageX - slider.offsetLeft;
-                        scrollLeft = slider.scrollLeft;
-                        slider.style.cursor = 'grabbing';
-                      };
-                      
-                      const handleMouseLeave = () => {
-                        isDown = false;
-                        slider.style.cursor = 'grab';
-                      };
-                      
-                      const handleMouseUp = () => {
-                        isDown = false;
-                        slider.style.cursor = 'grab';
-                      };
-                      
-                      const handleMouseMove = (e: MouseEvent) => {
-                        if (!isDown) return;
-                        e.preventDefault();
-                        const x = e.pageX - slider.offsetLeft;
-                        const walk = (x - startX) * 2;
-                        slider.scrollLeft = scrollLeft - walk;
-                      };
-                      
-                      slider.addEventListener('mousedown', handleMouseDown);
-                      slider.addEventListener('mouseleave', handleMouseLeave);
-                      slider.addEventListener('mouseup', handleMouseUp);
-                      slider.addEventListener('mousemove', handleMouseMove);
-                      
-                      return () => {
-                        slider.removeEventListener('mousedown', handleMouseDown);
-                        slider.removeEventListener('mouseleave', handleMouseLeave);
-                        slider.removeEventListener('mouseup', handleMouseUp);
-                        slider.removeEventListener('mousemove', handleMouseMove);
-                      };
-                    }}
-                  >
-                    {businesses.map((business) => (
-                      <div key={business.id} className="flex-none w-64 md:w-80">
-                        <BusinessCard
-                          id={business.id}
-                          name={business.name}
-                          slug={business.slug || ''}
-                          category={business.category}
-                          address={{
-                            line1: business.line1,
-                            city: business.city,
-                            postcode: business.postcode,
-                            country: business.country
-                          }}
-                          avgRating={business.avg_rating}
-                          reviewsCount={business.reviews_count}
-                          imageUrl={business.imageUrl}
-                          logoUrl={business.logo_url}
-                          coverImageUrl={business.cover_image_url}
-                          onClick={() => handleBusinessClick(business)}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                  
-                  {/* Left Scroll Button - Desktop only */}
-                  {businessScrollPosition > 0 && (
-                    <button
-                      className="hidden md:block absolute left-0 top-1/2 -translate-y-1/2 bg-white border border-border p-3 rounded-full z-10 hover:bg-muted transition-colors"
-                      onClick={() => scrollBusinesses('left')}
-                    >
-                      <ChevronLeft className="h-6 w-6" />
-                    </button>
-                  )}
-                  
-                  {/* Right Scroll Button - Desktop only */}
-                  <button
-                    className="hidden md:block absolute right-0 top-1/2 -translate-y-1/2 bg-white border border-border p-3 rounded-full z-10 hover:bg-muted transition-colors"
-                    onClick={() => scrollBusinesses('right')}
-                  >
-                    <ChevronRight className="h-6 w-6" />
-                  </button>
-                </div>
-              </section>
-            )}
-
-          </>
-        )}
-
-
+      {/* RECOMMENDED */}
+      <section className="max-w-7xl mx-auto px-5 md:px-8 pb-16 md:pb-24">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight" style={{ color: "#15152B" }}>
+            Recommended for you
+          </h2>
+          <Link
+            to="/search"
+            className="flex items-center gap-1 text-sm font-semibold"
+            style={{ color: "#15152B" }}
+          >
+            View all <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
-      </main>
 
-      {/* Footer */}
+        <div className="relative">
+          <div
+            ref={carouselRef}
+            className="flex gap-4 md:gap-6 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-4"
+          >
+            {recommended.map((b) => {
+              const img = b.cover_image_url || b.imageUrl || b.logo_url || "/placeholder-business.png";
+              return (
+                <div
+                  key={b.id}
+                  onClick={() => goToBusiness(b)}
+                  className="flex-none w-[260px] md:w-[300px] snap-start bg-white rounded-2xl overflow-hidden shadow-[0_6px_24px_-12px_rgba(21,21,43,0.18)] cursor-pointer hover:shadow-[0_12px_32px_-12px_rgba(99,102,241,0.3)] transition-shadow"
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden">
+                    <img
+                      src={img}
+                      alt={b.name}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = "/placeholder-business.png";
+                      }}
+                    />
+                    {b.avg_rating > 0 && (
+                      <div
+                        className="absolute top-3 right-3 flex items-center gap-1 px-2.5 py-1 rounded-full text-white text-xs font-bold"
+                        style={{ backgroundColor: "rgba(21,21,43,0.85)" }}
+                      >
+                        <Star className="h-3 w-3 fill-red-500 text-red-500" />
+                        {b.avg_rating.toFixed(1)}
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-4">
+                    <div className="flex items-center gap-1.5 mb-1.5">
+                      <h3 className="font-bold text-[15px]" style={{ color: "#15152B" }}>
+                        {b.name}
+                      </h3>
+                      <BadgeCheck className="h-4 w-4" style={{ color: "#6366F1" }} />
+                    </div>
+                    <div className="flex items-start gap-1.5 mb-3">
+                      <MapPin className="h-3.5 w-3.5 mt-0.5 flex-none" style={{ color: "#6B7280" }} />
+                      <span className="text-xs line-clamp-1" style={{ color: "#6B7280" }}>
+                        {formatAddress(b)}
+                      </span>
+                    </div>
+                    {b.category && (
+                      <span
+                        className="inline-block px-3 py-1 rounded-full text-xs font-semibold"
+                        style={{ backgroundColor: "#E8F0FE", color: "#1E40AF" }}
+                      >
+                        {b.category.charAt(0).toUpperCase() + b.category.slice(1)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {recommended.length > 0 && (
+            <button
+              onClick={scrollNext}
+              className="hidden md:flex absolute -right-2 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-white shadow-lg items-center justify-center hover:scale-105 transition-transform"
+              aria-label="Next"
+            >
+              <ArrowRight className="h-5 w-5" style={{ color: "#15152B" }} />
+            </button>
+          )}
+        </div>
+      </section>
+
       <Footer />
-      </div>
     </div>
   );
 }
