@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { BusinessWithReviews } from "@/types/reservet";
 import { getNewBusinesses } from "@/lib/supabase-queries";
 import barberHero from "@/assets/barber-hero.jpg";
+import barberHeroAsset from "@/assets/barber-hero-new.png.asset.json";
 
 const services = [
   { label: "Haircut", icon: Scissors },
@@ -118,8 +119,82 @@ export function ReservetLanding() {
       </nav>
 
       {/* HERO */}
-      <section className="max-w-7xl mx-auto px-5 md:px-8 pt-6 md:pt-10 pb-12 md:pb-16">
-        <div className="grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
+      <section className="relative max-w-7xl mx-auto px-5 md:px-8 pt-6 md:pt-10 pb-12 md:pb-16">
+        {/* Desktop full-bleed image (absolute, extends to viewport right edge) */}
+        <div
+          className="hidden lg:block absolute top-0 bottom-0 pointer-events-none"
+          style={{
+            right: "calc(50% - 50vw)",
+            left: "50%",
+          }}
+        >
+          <div className="relative w-full h-full">
+            <img
+              src={barberHeroAsset.url}
+              alt="Professional barber giving a haircut"
+              className="absolute inset-0 w-full h-full object-cover"
+              style={{
+                maskImage:
+                  "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.5) 18%, black 48%)",
+                WebkitMaskImage:
+                  "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.5) 18%, black 48%)",
+              }}
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(to right, rgba(139,92,246,0.12) 0%, rgba(139,92,246,0) 60%)",
+                maskImage:
+                  "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.5) 18%, black 48%)",
+                WebkitMaskImage:
+                  "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.5) 18%, black 48%)",
+              }}
+            />
+
+            {/* Floating join card */}
+            <div className="pointer-events-auto absolute top-16 right-10 bg-white rounded-2xl shadow-xl px-4 py-3 flex items-center gap-3">
+              <div className="flex -space-x-2">
+                {[0, 1, 2].map((i) => (
+                  <div
+                    key={i}
+                    className="h-8 w-8 rounded-full border-2 border-white"
+                    style={{
+                      background: `linear-gradient(135deg, hsl(${250 + i * 20}, 70%, 65%), hsl(${260 + i * 20}, 70%, 75%))`,
+                    }}
+                  />
+                ))}
+              </div>
+              <div className="leading-tight">
+                <div className="text-sm font-extrabold" style={{ color: "#15152B" }}>
+                  Join 100,000+
+                </div>
+                <div className="text-xs" style={{ color: "#6B7280" }}>
+                  happy customers
+                </div>
+              </div>
+            </div>
+
+            {/* Checklist */}
+            <div className="pointer-events-auto absolute bottom-10 right-10 space-y-2">
+              {["Top rated barbers", "Instant booking", "Easy rescheduling"].map((t) => (
+                <div key={t} className="flex items-center gap-2 bg-white/80 backdrop-blur px-3 py-1.5 rounded-full shadow-sm">
+                  <div
+                    className="h-5 w-5 rounded-full flex items-center justify-center flex-none"
+                    style={{ backgroundColor: "#15152B" }}
+                  >
+                    <Check className="h-3 w-3 text-white" strokeWidth={3} />
+                  </div>
+                  <span className="text-sm font-medium" style={{ color: "#15152B" }}>
+                    {t}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="relative grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
           {/* LEFT */}
           <div>
             <div
@@ -201,61 +276,54 @@ export function ReservetLanding() {
             </div>
           </div>
 
-          {/* RIGHT */}
-          <div className="relative">
-            <div className="relative rounded-[28px] overflow-hidden aspect-[4/5] lg:aspect-[5/6] shadow-2xl">
+          {/* MOBILE IMAGE (stacked below text, full-width with top fade) */}
+          <div className="relative lg:hidden -mx-5 md:-mx-8">
+            <div className="relative aspect-[4/5] overflow-hidden">
               <img
-                src={barberHero}
+                src={barberHeroAsset.url}
                 alt="Professional barber giving a haircut"
-                className="w-full h-full object-cover"
+                className="absolute inset-0 w-full h-full object-cover"
+                style={{
+                  maskImage: "linear-gradient(to bottom, transparent, black 40%)",
+                  WebkitMaskImage: "linear-gradient(to bottom, transparent, black 40%)",
+                }}
               />
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    "linear-gradient(180deg, rgba(251,250,255,0.0) 60%, rgba(237,234,252,0.6) 100%), linear-gradient(90deg, rgba(237,234,252,0.5) 0%, rgba(251,250,255,0) 15%)",
+                    "linear-gradient(to bottom, rgba(139,92,246,0.12) 0%, rgba(139,92,246,0) 60%)",
+                  maskImage: "linear-gradient(to bottom, transparent, black 40%)",
+                  WebkitMaskImage: "linear-gradient(to bottom, transparent, black 40%)",
                 }}
               />
-            </div>
-
-            {/* Floating join card */}
-            <div className="absolute top-8 -left-4 md:left-auto md:right-6 md:top-1/3 bg-white rounded-2xl shadow-xl px-4 py-3 flex items-center gap-3">
-              <div className="flex -space-x-2">
-                {[0, 1, 2].map((i) => (
-                  <div
-                    key={i}
-                    className="h-8 w-8 rounded-full border-2 border-white"
-                    style={{
-                      background: `linear-gradient(135deg, hsl(${250 + i * 20}, 70%, 65%), hsl(${260 + i * 20}, 70%, 75%))`,
-                    }}
-                  />
+              <div className="absolute top-12 right-4 bg-white rounded-2xl shadow-xl px-3 py-2 flex items-center gap-2">
+                <div className="flex -space-x-2">
+                  {[0, 1, 2].map((i) => (
+                    <div
+                      key={i}
+                      className="h-7 w-7 rounded-full border-2 border-white"
+                      style={{
+                        background: `linear-gradient(135deg, hsl(${250 + i * 20}, 70%, 65%), hsl(${260 + i * 20}, 70%, 75%))`,
+                      }}
+                    />
+                  ))}
+                </div>
+                <div className="leading-tight">
+                  <div className="text-xs font-extrabold" style={{ color: "#15152B" }}>Join 100,000+</div>
+                  <div className="text-[10px]" style={{ color: "#6B7280" }}>happy customers</div>
+                </div>
+              </div>
+              <div className="absolute bottom-4 right-4 space-y-1.5">
+                {["Top rated barbers", "Instant booking", "Easy rescheduling"].map((t) => (
+                  <div key={t} className="flex items-center gap-2 bg-white/85 backdrop-blur px-2.5 py-1 rounded-full shadow-sm">
+                    <div className="h-4 w-4 rounded-full flex items-center justify-center flex-none" style={{ backgroundColor: "#15152B" }}>
+                      <Check className="h-2.5 w-2.5 text-white" strokeWidth={3} />
+                    </div>
+                    <span className="text-xs font-medium" style={{ color: "#15152B" }}>{t}</span>
+                  </div>
                 ))}
               </div>
-              <div className="leading-tight">
-                <div className="text-sm font-extrabold" style={{ color: "#15152B" }}>
-                  Join 100,000+
-                </div>
-                <div className="text-xs" style={{ color: "#6B7280" }}>
-                  happy customers
-                </div>
-              </div>
-            </div>
-
-            {/* Checklist */}
-            <div className="absolute bottom-6 right-4 md:right-6 space-y-2">
-              {["Top rated barbers", "Instant booking", "Easy rescheduling"].map((t) => (
-                <div key={t} className="flex items-center gap-2 bg-white/70 backdrop-blur px-3 py-1.5 rounded-full">
-                  <div
-                    className="h-5 w-5 rounded-full flex items-center justify-center flex-none"
-                    style={{ backgroundColor: "#15152B" }}
-                  >
-                    <Check className="h-3 w-3 text-white" strokeWidth={3} />
-                  </div>
-                  <span className="text-sm font-medium" style={{ color: "#15152B" }}>
-                    {t}
-                  </span>
-                </div>
-              ))}
             </div>
           </div>
         </div>
