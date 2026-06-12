@@ -1173,7 +1173,7 @@ export const uploadShopGalleryImage = async (shopId: string, file: File, imageNu
   const columnName = `image_${imageNumber}_path`;
   const { error: updateError } = await supabase
     .from('shops')
-    .update({ [columnName]: fileName })
+    .update({ [columnName]: fileName } as any)
     .eq('id', shopId);
   
   if (updateError) throw updateError;
@@ -1425,7 +1425,7 @@ export const updateShopDetails = async (
 ) => {
   const { data, error } = await supabase
     .from('shops')
-    .update(details)
+    .update(details as any)
     .eq('id', shopId)
     .select()
     .single();

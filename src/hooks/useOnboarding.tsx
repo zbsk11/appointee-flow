@@ -194,7 +194,7 @@ export function OnboardingProvider({ children, businessId }: { children: React.R
     try {
       const { error } = await supabase
         .from('onboarding_status')
-        .update({ [step.dbField]: true })
+        .update({ [step.dbField]: true } as any)
         .eq('business_id', businessId);
 
       if (error) throw error;
