@@ -44,10 +44,6 @@ export function ReservetLanding() {
     navigate(b.slug ? `/p/${b.slug}` : `/business/${b.id}`);
   };
 
-  const scrollNext = () => {
-    carouselRef.current?.scrollBy({ left: 340, behavior: "smooth" });
-  };
-
   const renderCard = (b: BusinessWithReviews) => {
     const img = b.cover_image_url || b.imageUrl || b.logo_url || "/placeholder-business.png";
     return (
@@ -185,15 +181,6 @@ export function ReservetLanding() {
           </>
         )}
 
-        {!loading && businesses.length > 4 && (
-          <div className="hidden md:flex justify-end mt-6">
-            <button
-              onClick={scrollNext}
-              className="hidden"
-              aria-hidden
-            />
-          </div>
-        )}
       </section>
 
       <Footer />
