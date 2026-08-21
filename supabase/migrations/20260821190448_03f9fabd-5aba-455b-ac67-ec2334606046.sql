@@ -1,0 +1,1 @@
+DELETE FROM public.businesses WHERE id = '5ce7fe98-81d2-4f3a-9979-ccc9551ad02e';
