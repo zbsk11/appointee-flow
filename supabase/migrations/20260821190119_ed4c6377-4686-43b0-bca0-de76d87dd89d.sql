@@ -1,0 +1,1 @@
+UPDATE public.businesses SET name = 'Roulette.Studios', slug = 'roulette.studios' WHERE id = 'ff8a7b7e-961e-458d-9751-addbb2fd7d52';
